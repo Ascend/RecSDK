@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,10 +19,11 @@
 
 using namespace AscendC;
 
-extern "C" __global__ __aicore__ void rma_swap_multi_tables(GM_ADDR swapInIndex, GM_ADDR swapOutIndex,
-                                                            GM_ADDR table_a, GM_ADDR table_b, GM_ADDR table_c,
-                                                            GM_ADDR table_d, GM_ADDR table_e, GM_ADDR table_f,
-                        GM_ADDR output, GM_ADDR workspace, GM_ADDR tiling) {
+extern "C" __global__ __aicore__ void rma_swap_multi_tables(GM_ADDR swapInIndex, GM_ADDR swapOutIndex, GM_ADDR table_a,
+                                                            GM_ADDR table_b, GM_ADDR table_c, GM_ADDR table_d,
+                                                            GM_ADDR table_e, GM_ADDR table_f, GM_ADDR output,
+                                                            GM_ADDR workspace, GM_ADDR tiling)
+{
     GET_TILING_DATA(tiling_data, tiling);
 
     GM_ADDR usrWorkspace = AscendC::GetUserWorkspace(workspace);
@@ -39,10 +40,8 @@ extern "C" __global__ __aicore__ void rma_swap_multi_tables(GM_ADDR swapInIndex,
     }
     if (TILING_KEY_IS(1)) {
         RmaSwapMultiTables opKernel;
-        opKernel.Init(table_a, table_b, table_c, table_d, table_e, table_f,
-                      tableNum, tableLength, swapInIndex, swapOutIndex, swapInLen,
-                      svmBuffSwapIn, svmBuffSwapOut, usrWorkspace, dimNum, dimValue, output
-        );
+        opKernel.Init(table_a, table_b, table_c, table_d, table_e, table_f, tableNum, tableLength, swapInIndex,
+                      swapOutIndex, swapInLen, svmBuffSwapIn, svmBuffSwapOut, usrWorkspace, dimNum, dimValue, output);
 
         opKernel.Process();
     }

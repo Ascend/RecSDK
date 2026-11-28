@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #include <algorithm>
 #include <cmath>
 #include <limits>
@@ -23,9 +24,9 @@ See the License for the specific language governing permissions and
 namespace {
 uint64_t AlignUp(uint32_t value, uint64_t alignment)
 {
-    return (value + alignment -1) & ~(alignment - 1);
+    return (value + alignment - 1) & ~(alignment - 1);
 }
-}
+}  // namespace
 
 namespace optiling {
 
@@ -48,7 +49,7 @@ static ge::graphStatus CheckNullPointer(T* pointer, const char* errorMessage)
     return ge::GRAPH_SUCCESS;
 }
 
-static ge::graphStatus TilingShapeInfo(const gert::TilingContext* context, SgdTilingData &tilingData)
+static ge::graphStatus TilingShapeInfo(const gert::TilingContext* context, SgdTilingData& tilingData)
 {
     const gert::StorageShape* gradShape = context->GetInputShape(0);
     if (CheckNullPointer(gradShape, "gradShape") != ge::GRAPH_SUCCESS) {
@@ -77,7 +78,7 @@ static ge::graphStatus TilingShapeInfo(const gert::TilingContext* context, SgdTi
     return ge::GRAPH_SUCCESS;
 }
 
-static ge::graphStatus TilingAttr(gert::TilingContext* context, SgdTilingData &tilingData)
+static ge::graphStatus TilingAttr(gert::TilingContext* context, SgdTilingData& tilingData)
 {
     auto attrs = context->GetAttrs();
     if (CheckNullPointer(attrs, "GetAttrs attrs") != ge::GRAPH_SUCCESS) {
@@ -99,7 +100,7 @@ static ge::graphStatus TilingAttr(gert::TilingContext* context, SgdTilingData &t
     return ge::GRAPH_SUCCESS;
 }
 
-static ge::graphStatus TilingCore(gert::TilingContext* context, SgdTilingData &tilingData)
+static ge::graphStatus TilingCore(gert::TilingContext* context, SgdTilingData& tilingData)
 {
     auto platformInfo = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     uint32_t aivCoreNum = platformInfo.GetCoreNumAiv();
@@ -135,7 +136,7 @@ static ge::graphStatus TilingCore(gert::TilingContext* context, SgdTilingData &t
     return ge::GRAPH_SUCCESS;
 }
 
-static ge::graphStatus CheckTilingDataValid(SgdTilingData &tilingData)
+static ge::graphStatus CheckTilingDataValid(SgdTilingData& tilingData)
 {
     constexpr uint32_t ASCENDC_ONE_BLK_SIZE = 32;
     constexpr uint32_t UB_BUFFER_SIZE = 2;
@@ -188,8 +189,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
     context->GetRawTilingData()->SetDataSize(tilingData.GetDataSize());
     return ge::GRAPH_SUCCESS;
 }
-}
-
+}  // namespace optiling
 
 namespace ge {
 static ge::graphStatus InferShape(gert::InferShapeContext* context)
@@ -216,8 +216,7 @@ static ge::graphStatus InferDataType([[maybe_unused]] gert::InferDataTypeContext
     return GRAPH_SUCCESS;
 }
 
-}
-
+}  // namespace ge
 
 namespace ops {
 class Sgd : public OpDef {
@@ -253,8 +252,7 @@ public:
 
         this->SetInferShape(ge::InferShape).SetInferDataType(ge::InferDataType);
 
-        this->AICore()
-            .SetTiling(optiling::TilingFunc);
+        this->AICore().SetTiling(optiling::TilingFunc);
         this->AICore().AddConfig("ascend910b");
         this->AICore().AddConfig("ascend910_93");
 #ifdef SUPPORT_950
@@ -264,4 +262,4 @@ public:
 };
 
 OP_ADD(Sgd);
-}
+}  // namespace ops
