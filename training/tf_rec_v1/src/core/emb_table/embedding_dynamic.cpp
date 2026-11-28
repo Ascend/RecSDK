@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "emb_table/embedding_dynamic.h"
 #include "hd_transfer/hd_transfer.h"
@@ -22,12 +23,11 @@ See the License for the specific language governing permissions and
 
 using namespace MxRec;
 
-EmbeddingDynamic::EmbeddingDynamic()
-{
-}
+EmbeddingDynamic::EmbeddingDynamic() {}
 
 EmbeddingDynamic::EmbeddingDynamic(const EmbInfo& info, const RankInfo& rankInfo, int inSeed)
-    : EmbeddingTable(info, rankInfo, inSeed), deviceId(rankInfo.deviceId)
+    : EmbeddingTable(info, rankInfo, inSeed),
+      deviceId(rankInfo.deviceId)
 {
     if (isDynamic_) {
         auto ret = aclrtSetDevice(static_cast<int32_t>(rankInfo.deviceId));
@@ -45,12 +45,13 @@ EmbeddingDynamic::EmbeddingDynamic(const EmbInfo& info, const RankInfo& rankInfo
 
 EmbeddingDynamic::~EmbeddingDynamic()
 {
-    for (auto& it: memoryList_) {
+    for (auto& it : memoryList_) {
         aclError ret = aclrtFree(it);
         if (ret != ACL_SUCCESS) {
             auto error = Error(ModuleName::M_ACL, ErrorType::ACL_ERROR,
                                StringFormat("Acl free memory failed, table:%s, error:%d."
-                                            " Check plog for detail.", name.c_str(), ret));
+                                            " Check plog for detail.",
+                                            name.c_str(), ret));
             LOG_ERROR(error.ToString());
         }
     }
@@ -58,7 +59,7 @@ EmbeddingDynamic::~EmbeddingDynamic()
 
 void EmbeddingDynamic::Key2Offset(std::vector<emb_key_t>& keys, int channel)
 {
-    std::unique_lock<std::shared_mutex> lock(keyOffsetMutex_); // lock for PROCESS_THREAD
+    std::unique_lock<std::shared_mutex> lock(keyOffsetMutex_);  // lock for PROCESS_THREAD
     for (emb_key_t& key : keys) {
         if (key == INVALID_KEY_VALUE) {
             key = INVALID_DYNAMIC_EXPANSION_ADDR;
@@ -85,7 +86,7 @@ void EmbeddingDynamic::Key2Offset(std::vector<emb_key_t>& keys, int channel)
 
 void EmbeddingDynamic::Key2OffsetForDp(std::vector<emb_key_t>& keys, int channel)
 {
-    std::unique_lock<std::shared_mutex> lock(keyOffsetMutex_); // lock for PROCESS_THREAD
+    std::unique_lock<std::shared_mutex> lock(keyOffsetMutex_);  // lock for PROCESS_THREAD
     for (emb_key_t& key : keys) {
         if (key == INVALID_KEY_VALUE) {
             key = INVALID_DYNAMIC_EXPANSION_ADDR;
@@ -119,24 +120,25 @@ int64_t EmbeddingDynamic::GetEmptyEmbeddingAddress()
     if (embeddingList_.empty()) {
         MallocEmbeddingBlock(BLOCK_EMB_NUM);
     }
-    float *addr = embeddingList_.front();
+    float* addr = embeddingList_.front();
     embeddingList_.pop_front();
     return reinterpret_cast<int64_t>(addr);
 }
 
 void EmbeddingDynamic::MallocEmbeddingBlock(int embNum)
 {
-    void *block = nullptr;
+    void* block = nullptr;
     aclError ec = aclrtMalloc(&block, embNum * extEmbSize_ * sizeof(float), ACL_MEM_MALLOC_HUGE_FIRST);
     if (ec != 0) {
         LOG_ERROR("Failed to malloc device memory, please check whether the device memory is sufficient. "
-                  "aclrtMalloc error code:{}.", ec);
+                  "aclrtMalloc error code:{}.",
+                  ec);
         throw std::bad_alloc();
     }
     memoryList_.push_back(block);
     RandomInit(block, embNum);
     for (int i = 0; i < embNum; i++) {
-        float *embAddr = static_cast<float*>(block) + (i * extEmbSize_);
+        float* embAddr = static_cast<float*>(block) + (i * extEmbSize_);
         embeddingList_.push_back(embAddr);
     }
     capacity_.fetch_add(embNum);
@@ -144,30 +146,29 @@ void EmbeddingDynamic::MallocEmbeddingBlock(int embNum)
 
 void EmbeddingDynamic::RandomInit(void* addr, size_t embNum)
 {
-    LOG_INFO("Device GenerateEmbData Start, table:{}, seed:{}, initializer num:{}",
-             name, seed_, embInfo_.initializeInfos.size());
+    LOG_INFO("Device GenerateEmbData Start, table:{}, seed:{}, initializer num:{}", name, seed_,
+             embInfo_.initializeInfos.size());
     vector<float> hostmem(embNum * extEmbSize_);
-    for (const auto& initializeInfo: as_const(embInfo_.initializeInfos)) {
+    for (const auto& initializeInfo : as_const(embInfo_.initializeInfos)) {
         for (size_t i = 0; i < embNum; ++i) {
             initializeInfo.initializer->GenerateData(&hostmem[i * extEmbSize_], extEmbSize_);
         }
     }
     LOG_INFO("Device GenerateEmbData End, table:{}.", name);
 
-    aclError ret = aclrtMemcpy(addr, embNum * extEmbSize_ * sizeof(float),
-                               hostmem.data(), embNum * extEmbSize_ * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
+    aclError ret = aclrtMemcpy(addr, embNum * extEmbSize_ * sizeof(float), hostmem.data(),
+                               embNum * extEmbSize_ * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
     if (ret != ACL_SUCCESS) {
-        auto error = Error(ModuleName::M_EMB_TABLE, ErrorType::ACL_ERROR,
-                           StringFormat("Execute aclrtMemcpy from host to device failed, table:%s, error:%d.",
-                                        name.c_str(), ret));
+        auto error = Error(
+            ModuleName::M_EMB_TABLE, ErrorType::ACL_ERROR,
+            StringFormat("Execute aclrtMemcpy from host to device failed, table:%s, error:%d.", name.c_str(), ret));
         LOG_ERROR(error.ToString());
         throw std::runtime_error(error.ToString());
     }
 }
 
-
-void EmbeddingDynamic::Save(const string& savePath, const int pythonBatchId, bool saveDelta, const map<emb_key_t,
-                            KeyInfo>& keyInfo)
+void EmbeddingDynamic::Save(const string& savePath, const int pythonBatchId, bool saveDelta,
+                            const map<emb_key_t, KeyInfo>& keyInfo)
 {
     // Param pythonBatchId not use in this method, and only use in embedding_ddr.
     SaveKey(savePath, saveDelta, keyInfo);
@@ -199,22 +200,24 @@ void EmbeddingDynamic::SaveKey(const string& savePath, bool saveDelta, const map
             embAddress.push_back(result->second);
         }
     } else {
-        for (const auto &it: keyOffsetMap) {
+        for (const auto& it : keyOffsetMap) {
             deviceKey.push_back(it.first);
             embAddress.push_back(it.second);
         }
     }
 
     LOG_INFO("Get device keys and embAddress, table: {}, save path: {}, rank id: {}, device key size: {}, device "
-             "embAddress size: {}.", name, savePath, rankId_, deviceKey.size(), embAddress.size());
+             "embAddress size: {}.",
+             name, savePath, rankId_, deviceKey.size(), embAddress.size());
 
     CheckFileSystemPtr();
     size_t writeSize = static_cast<size_t>(deviceKey.size() * sizeof(int64_t));
-    ssize_t res = fileSystemPtr_->Write(ss.str(), reinterpret_cast<const char *>(deviceKey.data()), writeSize);
+    ssize_t res = fileSystemPtr_->Write(ss.str(), reinterpret_cast<const char*>(deviceKey.data()), writeSize);
     if (res == -1) {
         auto error = Error(ModuleName::M_EMB_TABLE, ErrorType::LOGIC_ERROR,
                            StringFormat("Error: Save keys failed. An error occurred while writing"
-                                        " file:%s, table:%s.", ss.str().c_str(), name.c_str()));
+                                        " file:%s, table:%s.",
+                                        ss.str().c_str(), name.c_str()));
         LOG_ERROR(error.ToString());
         throw std::runtime_error(error.ToString());
     }
@@ -230,13 +233,13 @@ void EmbeddingDynamic::SaveKey(const string& savePath, bool saveDelta, const map
 
 void EmbeddingDynamic::SaveEmbAndOptim(const string& savePath)
 {
-    for (const string &param: optimParams) {
+    for (const string& param : optimParams) {
         optimAddressMap[param].clear();
     }
 
-    for (int64_t &address: embAddress) {
+    for (int64_t& address : embAddress) {
         int optim_param_count = 1;
-        for (const string &param: optimParams) {
+        for (const string& param : optimParams) {
             optimAddressMap[param].push_back(address + optim_param_count * embSize_ * sizeof(float));
             optim_param_count++;
         }
@@ -249,7 +252,7 @@ void EmbeddingDynamic::SetOptimizerInfo(OptimizerInfo& optimizerInfo)
 {
     optimName = optimizerInfo.optimName;
     optimParams = optimizerInfo.optimParams;
-    for (const string &param: optimParams) {
+    for (const string& param : optimParams) {
         optimAddressMap[param] = vector<int64_t>{};
     }
 }
@@ -265,11 +268,11 @@ void EmbeddingDynamic::SaveEmbData(const string& savePath)
     fileSystemPtr_->WriteEmbedding(ss.str(), embSize_, embAddress, deviceId);
 }
 
-void EmbeddingDynamic::SaveOptimData(const string &savePath)
+void EmbeddingDynamic::SaveOptimData(const string& savePath)
 {
     CheckFileSystemPtr();
 
-    for (const auto &content: optimAddressMap) {
+    for (const auto& content : optimAddressMap) {
         stringstream ss;
         ss << savePath << "/" << name << "/" << optimName + "_" + content.first << "/";
         MakeDir(ss.str());
@@ -309,7 +312,7 @@ void EmbeddingDynamic::LoadEmbAndOptim(const string& savePath)
 
     // 读optim
     int optimIndex = 1;
-    for (const auto &param: optimParams) {
+    for (const auto& param : optimParams) {
         stringstream paramStream;
         paramStream << ss.str() << "/" << optimName + "_" + param << "/slice.data";
         try {
@@ -361,13 +364,14 @@ void EmbeddingDynamic::LoadKey(const string& savePath)
     }
 
     auto datasetSize = deviceKey.size() * extEmbSize_ * sizeof(float);
-    void *newBlock = nullptr;
+    void* newBlock = nullptr;
     aclError ret = aclrtMalloc(&newBlock, static_cast<int>(datasetSize), ACL_MEM_MALLOC_HUGE_FIRST);
     if (ret != ACL_SUCCESS) {
         free(static_cast<void*>(buf));
         auto error = Error(ModuleName::M_ACL, ErrorType::LOGIC_ERROR,
                            StringFormat("Error: in dynamic expansion mode, "
-                                        "aclrtMalloc failed, table:%s, malloc size:%d.", name.c_str(), datasetSize));
+                                        "aclrtMalloc failed, table:%s, malloc size:%d.",
+                                        name.c_str(), datasetSize));
         LOG_ERROR(error.ToString());
         throw runtime_error(error.ToString());
     }

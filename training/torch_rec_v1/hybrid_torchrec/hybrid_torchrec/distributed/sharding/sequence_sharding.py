@@ -40,46 +40,36 @@ class HybridSequenceShardingContext(SequenceShardingContext):
             unbucketize_permute_tensor,
             lengths_after_input_dist,
         )
+        # 显式声明后续会在 to()/pin_memory() 中重新赋值的成员，便于静态检查识别
+        self.features_before_input_dist = features_before_input_dist
+        self.sparse_features_recat = sparse_features_recat
+        self.unbucketize_permute_tensor = unbucketize_permute_tensor
+        self.lengths_after_input_dist = lengths_after_input_dist
 
-    def to(
-        self, device: torch.device, non_blocking: bool = False
-    ) -> "HybridSequenceShardingContext":
-        new_context = HybridSequenceShardingContext(
+    def to(self, device: torch.device, non_blocking: bool = False) -> "HybridSequenceShardingContext":
+        return HybridSequenceShardingContext(
             self.batch_size_per_rank,
             self.batch_size_per_rank_per_feature,
             self.batch_size_per_feature_pre_a2a,
             self.variable_batch_per_feature,
-            self.features_before_input_dist,
+            self.features_before_input_dist.to(device=device, non_blocking=non_blocking)
+            if self.features_before_input_dist is not None
+            else None,
             self.input_splits,
             self.output_splits,
-            self.sparse_features_recat,
-            self.unbucketize_permute_tensor,
-            self.lengths_after_input_dist,
+            self.sparse_features_recat.to(device=device, non_blocking=non_blocking)
+            if self.sparse_features_recat is not None
+            else None,
+            self.unbucketize_permute_tensor.to(device=device, non_blocking=non_blocking)
+            if self.unbucketize_permute_tensor is not None
+            else None,
+            self.lengths_after_input_dist.to(device=device, non_blocking=non_blocking)
+            if self.lengths_after_input_dist is not None
+            else None,
         )
 
-        if self.features_before_input_dist is not None:
-            new_context.features_before_input_dist = self.features_before_input_dist.to(
-                device=device, non_blocking=non_blocking
-            )
-
-        if self.sparse_features_recat is not None:
-            new_context.sparse_features_recat = self.sparse_features_recat.to(
-                device=device, non_blocking=non_blocking
-            )
-
-        if self.unbucketize_permute_tensor is not None:
-            new_context.unbucketize_permute_tensor = self.unbucketize_permute_tensor.to(
-                device=device, non_blocking=non_blocking
-            )
-
-        if self.lengths_after_input_dist is not None:
-            new_context.lengths_after_input_dist = self.lengths_after_input_dist.to(
-                device=device, non_blocking=non_blocking
-            )
-
-        return new_context
-
     def pin_memory(self):
+        # 与 torchrec 的 SequenceShardingContext 保持一致：原地将张量迁移到锁页内存
         if self.features_before_input_dist is not None:
             self.features_before_input_dist = self.features_before_input_dist.pin_memory()
 

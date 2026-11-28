@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -105,8 +105,7 @@ bool SaveBinaryFileWithTensorKV(const absl::flat_hash_map<common::emb_key_t, com
     return true;
 }
 
-bool LoadBinaryFileWithTensorKV(absl::flat_hash_map<common::emb_key_t, common::i32>& map,
-                                const std::string& filePath)
+bool LoadBinaryFileWithTensorKV(absl::flat_hash_map<common::emb_key_t, common::i32>& map, const std::string& filePath)
 {
     int fd = open(filePath.c_str(), O_RDONLY);
     if (fd == -1) {

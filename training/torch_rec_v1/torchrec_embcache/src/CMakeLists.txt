@@ -7,6 +7,12 @@ set(CMAKE_SKIP_RPATH TRUE)
 set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
+# 关闭 IPO/LTO：pybind11 会为 GCC 注入专有参数 -flto=auto，写入 compile_commands.json 后
+# clang-tidy（pre-commit hook）无法识别，会报 clang-diagnostic-error 导致检查失败
+if(NOT DEFINED CMAKE_INTERPROCEDURAL_OPTIMIZATION)
+    set(CMAKE_INTERPROCEDURAL_OPTIMIZATION OFF)
+endif()
+
 # 设置构建类型默认值
 if(NOT CMAKE_BUILD_TYPE)
     set(CMAKE_BUILD_TYPE "Release")

@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "emb_table/embedding_static.h"
 
@@ -22,18 +23,14 @@ See the License for the specific language governing permissions and
 
 using namespace MxRec;
 
-EmbeddingStatic::EmbeddingStatic()
-{
-}
+EmbeddingStatic::EmbeddingStatic() {}
 
 EmbeddingStatic::EmbeddingStatic(const EmbInfo& info, const RankInfo& rankInfo, int inSeed)
     : EmbeddingTable(info, rankInfo, inSeed)
 {
 }
 
-EmbeddingStatic::~EmbeddingStatic()
-{
-}
+EmbeddingStatic::~EmbeddingStatic() {}
 
 void EmbeddingStatic::Key2Offset(std::vector<emb_key_t>& keys, int channel)
 {
@@ -100,7 +97,7 @@ void EmbeddingStatic::EmplaceKeyOffset(std::vector<emb_key_t>& keys, const std::
 
 void EmbeddingStatic::Key2OffsetForDp(std::vector<emb_key_t>& keys, int channel)
 {
-    std::unique_lock<std::shared_mutex> lock(keyOffsetMutex_); // lock for PROCESS_THREAD
+    std::unique_lock<std::shared_mutex> lock(keyOffsetMutex_);  // lock for PROCESS_THREAD
     for (emb_key_t& key : keys) {
         if (key == INVALID_KEY_VALUE) {
             continue;
@@ -112,10 +109,10 @@ void EmbeddingStatic::Key2OffsetForDp(std::vector<emb_key_t>& keys, int channel)
         }
         // New key.
         if (channel == TRAIN_CHANNEL_ID) {
-            auto error =
-                Error(ModuleName::M_EMB_TABLE, ErrorType::NOT_FOUND,
-                      StringFormat("LookupKeys contains invalid key:%d,"
-                                   " key must exist in the offset map, table:%s.", key, name.c_str()));
+            auto error = Error(ModuleName::M_EMB_TABLE, ErrorType::NOT_FOUND,
+                               StringFormat("LookupKeys contains invalid key:%d,"
+                                            " key must exist in the offset map, table:%s.",
+                                            key, name.c_str()));
             LOG_ERROR(error.ToString());
             throw runtime_error(error.ToString());
         }
@@ -152,7 +149,8 @@ void EmbeddingStatic::SaveKey(const string& savePath, bool saveDelta, const map<
                 auto error = MxRec::Error(ModuleName::M_EMB_TABLE, ErrorType::NOT_FOUND,
                                           StringFormat("Key: %s not in keyOffsetMap, please check if deltaMap "
                                                        "update correctly or get keyInfo from deltaMap is correct,"
-                                                       " table:%s.", it.first, name.c_str()));
+                                                       " table:%s.",
+                                                       it.first, name.c_str()));
                 LOG_ERROR(error.ToString());
                 throw runtime_error(StringFormat("Key: %s not in keyOffsetMap.", it.first));
             }
@@ -160,19 +158,20 @@ void EmbeddingStatic::SaveKey(const string& savePath, bool saveDelta, const map<
             deviceOffset.push_back(result->second);
         }
     } else {
-        for (const auto& it: keyOffsetMap) {
+        for (const auto& it : keyOffsetMap) {
             deviceKey.push_back(it.first);
             deviceOffset.push_back(it.second);
         }
     }
 
     LOG_INFO("Get device keys and offsets, table: {}, save path: {}, rank id: {}, device key size: {}, device offset "
-             "size: {}.", name, savePath, rankId_, deviceKey.size(), deviceOffset.size());
+             "size: {}.",
+             name, savePath, rankId_, deviceKey.size(), deviceOffset.size());
 
     CheckFileSystemPtr();
 
     size_t writeSize = static_cast<size_t>(deviceKey.size() * sizeof(int64_t));
-    ssize_t res = fileSystemPtr_->Write(ss.str(), reinterpret_cast<const char *>(deviceKey.data()), writeSize);
+    ssize_t res = fileSystemPtr_->Write(ss.str(), reinterpret_cast<const char*>(deviceKey.data()), writeSize);
     if (res == -1) {
         auto error = Error(ModuleName::M_EMB_TABLE, ErrorType::LOGIC_ERROR,
                            StringFormat("Save keys failed. An error occurred while writing file %s, table:%s",
