@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #include "key_count_map_ckpt.h"
 
 using namespace std;
@@ -71,8 +72,8 @@ CkptTransData KeyCountMapCkpt::GetDataset(CkptDataType dataType, string embName)
         transArr.push_back(it.first);
         transArr.push_back(it.second);
     }
-    LOG_INFO("GetDataset, tabel:{}, CkptDataType::EMB_INFO:{}, dataType:{}.",
-             embName, CkptDataType::EMB_INFO, dataType);
+    LOG_INFO("GetDataset, tabel:{}, CkptDataType::EMB_INFO:{}, dataType:{}.", embName, CkptDataType::EMB_INFO,
+             dataType);
     return move(transferData);
 }
 
@@ -85,7 +86,7 @@ void KeyCountMapCkpt::SetDataset(CkptDataType dataType, string embName, CkptTran
     const auto& transArr = transferData.int64Arr;
 
     for (size_t i = 0; i < transArr.size(); i += embHashElmtNum) {
-        int64_t key { transArr.at(i) };
+        int64_t key{transArr.at(i)};
         singleKeyCountMap[key] = transArr.at(i + 1);
     }
     LOG_INFO("SetDataset, table:{}, dataType:{}.", embName, dataType);

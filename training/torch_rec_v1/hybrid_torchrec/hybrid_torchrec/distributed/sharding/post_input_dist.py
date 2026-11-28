@@ -44,19 +44,18 @@ class ThreadPoolExecutorSingleton:
     def __new__(cls, *args, **kwargs):
         if cls._instance:
             return cls._instance
-        cls._instance = super(ThreadPoolExecutorSingleton, cls).__new__(
-            cls, *args, **kwargs
-        )
+        cls._instance = super(ThreadPoolExecutorSingleton, cls).__new__(cls, *args, **kwargs)
         try:
             max_threads = int(os.environ.get("POST_INPUT_THREADS", DEFAULT_POST_INPUT_THREADS))
             if max_threads <= 0 or max_threads > MAX_POST_INPUT_THREADS:
-                raise ValueError(f"POST_INPUT_THREADS expected in range [1, {MAX_POST_INPUT_THREADS}],"
-                                    f"but got {max_threads}.") 
+                raise ValueError(
+                    f"POST_INPUT_THREADS expected in range [1, {MAX_POST_INPUT_THREADS}],but got {max_threads}."
+                )
             cls.executor = ThreadPoolExecutor(max_threads)
             return cls._instance
         except ValueError as e:
             if "invalid literal for int()" in str(e):
-                raise Exception("Environment variable POST_INPUT_THREADS is not a valid integer.") from e
+                raise ValueError("Environment variable POST_INPUT_THREADS is not a valid integer.") from e
             raise
 
 
@@ -72,9 +71,7 @@ def get_feature_len_groupby_table_name(grouped_embedding_configs):
 
 
 class PostInputKJTListAwaitable(LazyAwaitable[KJTList]):
-    def __init__(
-        self, feature_awaitables: List[LazyAwaitable[KeyedJaggedTensor]]
-    ) -> None:
+    def __init__(self, feature_awaitables: List[LazyAwaitable[KeyedJaggedTensor]]) -> None:
         super().__init__()
         self._feature_awaitables = feature_awaitables
 
@@ -95,9 +92,6 @@ class EmptyKJTAwaitable(LazyAwaitable[KeyedJaggedTensor]):
 
 
 class BasePostInputProcess(torch.nn.Module):
-    def __init__(self) -> None:
-        super().__init__()
-
     def forward(
         self,
         sparse_features: KeyedJaggedTensor,
@@ -106,9 +100,7 @@ class BasePostInputProcess(torch.nn.Module):
 
 
 class SparseFeaturesPostDist(torch.nn.Module):
-    def __init__(
-        self, feature_processor: Optional[BasePostInputProcess] = None
-    ) -> None:
+    def __init__(self, feature_processor: Optional[BasePostInputProcess] = None) -> None:
         super().__init__()
         self._dist = feature_processor
 
@@ -131,12 +123,8 @@ def do_unique_hash(
     hash_indices_all_table = []
     unique_indices, unique_inverse, unique_offset_list = [], [], []
     start = 0
-    for ind, features_shard in enumerate(
-        origin_kjt.split(segments=feature_split_by_table)
-    ):
-        hash_indices, unique, inverse = hashmap_list[ind](
-            features_shard.values()
-        )
+    for ind, features_shard in enumerate(origin_kjt.split(segments=feature_split_by_table)):
+        hash_indices, unique, inverse = hashmap_list[ind](features_shard.values())
         feature_lens.append(len(features_shard.keys()))
         unique_indices.append(unique)
         unique_inverse.append(inverse)
@@ -183,10 +171,10 @@ def split_keys_offset(origin_kjt: KeyedJaggedTensor, feature_split_by_table: Lis
 def _unwrap_ids_mapper(hm):
     if hasattr(hm, "ids2indices_unique_out") and not isinstance(hm, torch.nn.Module):
         return hm
-    
+
     if hasattr(hm, "ids_mapper"):
         return hm.ids_mapper
-    
+
     raise TypeError(f"Cannot extract IdsMapper from hashmap type: {type(hm)}")
 
 
@@ -211,9 +199,7 @@ def do_unique_hash_out(
         # 不包含counts属性时使用空tensor, 统计时会用1作为count
         counts = origin_kjt.counts if hasattr(origin_kjt, "counts") else torch.empty((0,), dtype=torch.int64)
         for table_i in range(num_of_table):
-            hashmap_list[table_i].statistic_key_count(
-                ids, offsets, counts, table_i
-            )
+            hashmap_list[table_i].statistic_key_count(ids, offsets, counts, table_i)
 
     use_parallel = os.getenv("ENABLE_PARALLEL_GLOBAL_UNIQUE", "0") == "1"
 
@@ -234,7 +220,7 @@ def do_unique_hash_out(
         )
         logger.debug(
             "[do_unique_hash_out] run parallel batch implementation. Time cost: %.1f ms",
-            (time.perf_counter() - start_tm) * 1000
+            (time.perf_counter() - start_tm) * 1000,
         )
     else:
         for table_i in range(num_of_table):
@@ -250,15 +236,13 @@ def do_unique_hash_out(
             )
         logger.debug(
             "[do_unique_hash_out] run serial for-loop implementation. Time cost: %.1f ms",
-            (time.perf_counter() - start_tm) * 1000
+            (time.perf_counter() - start_tm) * 1000,
         )
 
     unique_offset_list_single = unique_offset.tolist()
     unique_offset_list = []
     for table_i in range(num_of_table):
-        unique_offset_list.extend(
-            [unique_offset_list_single[table_i]] * feature_split_by_table[table_i]
-        )
+        unique_offset_list.extend([unique_offset_list_single[table_i]] * feature_split_by_table[table_i])
     unique_offset_list.append(unique_offset_list_single[-1])
     unique_offset = torch.LongTensor(unique_offset_list)
     unique.resize_(unique_offset_list[-1])

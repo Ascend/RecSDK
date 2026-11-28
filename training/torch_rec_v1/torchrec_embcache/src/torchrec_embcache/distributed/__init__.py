@@ -31,5 +31,5 @@ __all__ = [
     "EmbCacheEmbeddingCollection",
     "EmbCacheTrainPipelineSparseDist",
     "EmbCacheEmbeddingBagCollectionSharder",
-    "EmbCacheEmbeddingCollectionSharder"
+    "EmbCacheEmbeddingCollectionSharder",
 ]

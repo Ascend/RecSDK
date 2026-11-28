@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #include "emb_table/embedding_mgmt.h"
 
 #include <future>
@@ -25,9 +26,7 @@ See the License for the specific language governing permissions and
 
 using namespace MxRec;
 
-EmbeddingMgmt::EmbeddingMgmt()
-{
-}
+EmbeddingMgmt::EmbeddingMgmt() {}
 
 void EmbeddingMgmt::Init(const RankInfo& rInfo, const vector<EmbInfo>& eInfos, int seed)
 {
@@ -68,7 +67,7 @@ size_t EmbeddingMgmt::GetMaxOffset(const std::string& name)
 std::map<EmbNameT, size_t> EmbeddingMgmt::GetMaxOffset()
 {
     std::map<EmbNameT, size_t> maxoffset;
-    for (auto &it: embeddings) {
+    for (auto& it : embeddings) {
         maxoffset[it.first] = it.second->GetMaxOffset();
     }
     return maxoffset;
@@ -77,7 +76,7 @@ std::map<EmbNameT, size_t> EmbeddingMgmt::GetMaxOffset()
 KeyOffsetMemT EmbeddingMgmt::GetKeyOffsetMap()
 {
     KeyOffsetMemT keyOffsetMap;
-    for (auto &it: embeddings) {
+    for (auto& it : embeddings) {
         keyOffsetMap[it.first] = it.second->GetKeyOffsetMap();
     }
     return keyOffsetMap;
@@ -100,22 +99,22 @@ void EmbeddingMgmt::EvictKeys(const string& name, const vector<emb_cache_key_t>&
 void EmbeddingMgmt::EvictKeysCombine(const vector<emb_cache_key_t>& keys)
 {
     if (keys.size() != 0) {
-        for (auto& table: embeddings) {
+        for (auto& table : embeddings) {
             table.second->EvictKeys(keys);
         }
     }
-    for (auto& table: embeddings) {
+    for (auto& table : embeddings) {
         // 初始化 dev
         table.second->EvictInitDeviceEmb();
     }
 }
 
-int64_t EmbeddingMgmt::GetSize(const std::string &name)
+int64_t EmbeddingMgmt::GetSize(const std::string& name)
 {
     return embeddings[name]->size();
 }
 
-int64_t EmbeddingMgmt::GetCapacity(const std::string &name)
+int64_t EmbeddingMgmt::GetCapacity(const std::string& name)
 {
     return embeddings[name]->capacity();
 }
@@ -131,7 +130,7 @@ void EmbeddingMgmt::Load(const string& name, const string& filePath,
 void EmbeddingMgmt::Load(const string& filePath, map<string, unordered_set<emb_cache_key_t>>& trainKeySet,
                          vector<string> warmStartTables)
 {
-    for (auto& tablePair: embeddings) {
+    for (auto& tablePair : embeddings) {
         tablePair.second->SetFileSystemPtr(filePath);
         tablePair.second->Load(filePath, trainKeySet, warmStartTables);
         tablePair.second->UnsetFileSystemPtr();
@@ -149,26 +148,26 @@ void EmbeddingMgmt::Save(const string& name, const string& filePath, const int p
 void EmbeddingMgmt::Save(const string& filePath, const int pythonBatchId, bool saveDelta,
                          const map<string, map<emb_key_t, KeyInfo>>& keyInfoMap)
 {
-    for (auto& tablePair: embeddings) {
+    for (auto& tablePair : embeddings) {
         tablePair.second->SetFileSystemPtr(filePath);
     }
     // use multi-thread to prevent receiving save_d2h blocked when table order different between cpp and python
     vector<future<void>> futures;
-    for (auto& tablePair: embeddings) {
+    for (auto& tablePair : embeddings) {
         map<emb_key_t, KeyInfo> keyInfo;
         if (saveDelta) {
             keyInfo = keyInfoMap.at(tablePair.first);
         }
         futures.emplace_back(
-            std::async(std::launch::async,
-                       [table = tablePair.second, filePath, pythonBatchId, saveDelta,
-                        keyInfo] { table->Save(filePath, pythonBatchId, saveDelta, keyInfo); }));
+            std::async(std::launch::async, [table = tablePair.second, filePath, pythonBatchId, saveDelta, keyInfo] {
+                table->Save(filePath, pythonBatchId, saveDelta, keyInfo);
+            }));
     }
-    for (auto& f: futures) {
+    for (auto& f : futures) {
         f.get();  // get() will repost exception if happened
     }
 
-    for (auto& tablePair: embeddings) {
+    for (auto& tablePair : embeddings) {
         tablePair.second->UnsetFileSystemPtr();
     }
 }
@@ -176,8 +175,8 @@ void EmbeddingMgmt::Save(const string& filePath, const int pythonBatchId, bool s
 OffsetMapT EmbeddingMgmt::GetDeviceOffsets()
 {
     OffsetMapT AllDeviceOffsets;
-    for (auto& tablePair: embeddings) {
-        AllDeviceOffsets[tablePair.first] = tablePair.second ->GetDeviceOffset();
+    for (auto& tablePair : embeddings) {
+        AllDeviceOffsets[tablePair.first] = tablePair.second->GetDeviceOffset();
     }
     return AllDeviceOffsets;
 }
@@ -190,43 +189,43 @@ void EmbeddingMgmt::SetOptimizerInfo(const string& name, OptimizerInfo& optimize
 OffsetMapT EmbeddingMgmt::GetLoadOffsets()
 {
     OffsetMapT AllLoadOffsets;
-    for (auto& tablePair: embeddings) {
-        AllLoadOffsets[tablePair.first] = tablePair.second ->GetLoadOffset();
+    for (auto& tablePair : embeddings) {
+        AllLoadOffsets[tablePair.first] = tablePair.second->GetLoadOffset();
     }
     return AllLoadOffsets;
 }
 
 void EmbeddingMgmt::SetCacheManagerForEmbTable(CacheManager* cacheManager)
 {
-    for (auto& table: embeddings) {
+    for (auto& table : embeddings) {
         table.second->SetCacheManager(cacheManager);
     }
 }
 
 void EmbeddingMgmt::SetHDTransferForEmbTable(HDTransfer* hdTransfer)
 {
-    for (auto& table: embeddings) {
+    for (auto& table : embeddings) {
         table.second->SetHDTransfer(hdTransfer);
     }
 }
 
 void EmbeddingMgmt::SetEmbCacheForEmbTable(const ock::ctr::EmbCacheManagerPtr& embCache)
 {
-    for (auto& table: embeddings) {
+    for (auto& table : embeddings) {
         table.second->SetEmbCache(embCache);
     }
 }
 
 void EmbeddingMgmt::BackUpTrainStatusBeforeLoad()
 {
-    for (auto& table: embeddings) {
+    for (auto& table : embeddings) {
         table.second->BackUpTrainStatus();
     }
 }
 
 void EmbeddingMgmt::RecoverTrainStatus()
 {
-    for (auto& table: embeddings) {
+    for (auto& table : embeddings) {
         table.second->RecoverTrainStatus();
     }
 }
@@ -238,11 +237,7 @@ void EmbeddingMgmt::SyncLatestEmbedding(int pythonBatchId)
         syncThreadPool = make_unique<ThreadPool>(embeddings.size());
     }
 
-    for (const auto& table: embeddings) {
-        syncThreadPool->enqueue(
-            [table, pythonBatchId]() {
-                table.second->SyncLatestEmbedding(pythonBatchId);
-            }
-        );
+    for (const auto& table : embeddings) {
+        syncThreadPool->enqueue([table, pythonBatchId]() { table.second->SyncLatestEmbedding(pythonBatchId); });
     }
 }

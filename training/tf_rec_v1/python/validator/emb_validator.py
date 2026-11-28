@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+# Copyright 2023 Huawei Technologies Co., Ltd
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 from typing import Union, Optional, List
 
@@ -137,19 +149,25 @@ def check_and_format_emb_padding_keys(
 
     if isinstance(padding_keys, int):
         if padding_keys < ValidatorParams.MIN_INT64.value or padding_keys > ValidatorParams.MAX_INT64.value:
-            raise ValueError(f"the padding keys should be between {ValidatorParams.MIN_INT64.value} and {ValidatorParams.MAX_INT64.value}")
+            raise ValueError(
+                f"the padding keys should be between {ValidatorParams.MIN_INT64.value} and {ValidatorParams.MAX_INT64.value}"
+            )
     elif isinstance(padding_keys, list):
         if len(padding_keys) < 1 or len(padding_keys) > ValidatorParams.MAX_INT32.value:
-            raise ValueError(f"the length of the padding keys should be between 1 and {ValidatorParams.MAX_INT32.value}")
+            raise ValueError(
+                f"the length of the padding keys should be between 1 and {ValidatorParams.MAX_INT32.value}"
+            )
         for padding_key in padding_keys:
             if padding_key < ValidatorParams.MIN_INT64.value or padding_key > ValidatorParams.MAX_INT64.value:
-                raise ValueError(f"the padding keys should be between {ValidatorParams.MIN_INT64.value} and {ValidatorParams.MAX_INT64.value}")
+                raise ValueError(
+                    f"the padding keys should be between {ValidatorParams.MIN_INT64.value} and {ValidatorParams.MAX_INT64.value}"
+                )
     elif isinstance(padding_keys, type(None)):
         if padding_keys_mask:
             raise ValueError("the padding keys mask be False when padding keys is None")
         return []
     else:
-        raise TypeError(f"the padding keys must be None/int/list type")
+        raise TypeError("the padding keys must be None/int/list type")
 
     if not padding_keys_mask:
         raise ValueError("Padding keys mask be True when padding keys is not None.")

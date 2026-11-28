@@ -15,6 +15,7 @@ limitations under the License.
 
 #include <sstream>
 #include <fstream>
+#include <thread>
 #include "common.h"
 
 void UniqueTest::SetUpTestCase()
@@ -30,7 +31,7 @@ TEST_F(UniqueTest, Conf)
     UniquePtr unique;
     ASSERT_EQ(factory->CreateUnique(unique), 0);
 
-    ASSERT_EQ(Factory::Create(factory), -1); // 重复创建检查
+    ASSERT_EQ(Factory::Create(factory), -1);  // 重复创建检查
 
     UniqueConf conf;
     conf.usePadding = true;
@@ -44,36 +45,37 @@ TEST_F(UniqueTest, Conf)
     conf.shardingNum = 2;
     conf.paddingSize = 1;
     conf.outputType = OutputType::ENHANCED;
-    ASSERT_EQ(unique->Initialize(conf), 4); // maxIdVal为0错误
+    ASSERT_EQ(unique->Initialize(conf), 4);  // maxIdVal为0错误
     conf.maxIdVal = 9;
     conf.shardingNum = 0;
-    ASSERT_EQ(unique->Initialize(conf), 4); // shardingNum为0错误
+    ASSERT_EQ(unique->Initialize(conf), 4);  // shardingNum为0错误
     conf.shardingNum = 4;
     conf.maxThreadNum = 0;
-    ASSERT_EQ(unique->Initialize(conf), 1); // maxThreadNum为0错误
+    ASSERT_EQ(unique->Initialize(conf), 1);  // maxThreadNum为0错误
     conf.maxThreadNum = 2;
     conf.paddingSize = 0;
-    ASSERT_EQ(unique->Initialize(conf), 4); // paddingSize为0错误
+    ASSERT_EQ(unique->Initialize(conf), 4);  // paddingSize为0错误
     conf.desiredSize = 0;
-    ASSERT_EQ(unique->Initialize(conf), 4); // desiredSize为0错误
+    ASSERT_EQ(unique->Initialize(conf), 4);  // desiredSize为0错误
     conf.desiredSize = 1431655766;
-    ASSERT_EQ(unique->Initialize(conf), 1); // desiredSize为1431655766错误
+    ASSERT_EQ(unique->Initialize(conf), 1);  // desiredSize为1431655766错误
     conf.desiredSize = 6;
-    conf.minThreadNum = 100;
-    conf.maxThreadNum = 100;
-    ASSERT_EQ(unique->Initialize(conf), 1); // minThreadNum过大错误
+    conf.paddingSize = 1;  // paddingSize置为合法值，避免被优先级更低的校验提前拦截
+    conf.minThreadNum = std::thread::hardware_concurrency() + 1;
+    conf.maxThreadNum = std::thread::hardware_concurrency() + 1;
+    ASSERT_EQ(unique->Initialize(conf), 1);  // 线程数超过CPU核数错误
     conf.minThreadNum = 1;
     conf.maxThreadNum = 1;
     conf.paddingSize = 1;
-    ASSERT_EQ(unique->Initialize(conf), 0); // 配置正确
+    ASSERT_EQ(unique->Initialize(conf), 0);  // 配置正确
 
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(6);
     vector<uint32_t> index(6);
-    int *idCnt = new int[6];
-    int *idCntFill = new int[6];
-    int *uniqueIdCntInBucket = new int[6];
-    int64_t *uniqueIdInBucket = new int64_t[6];
+    int* idCnt = new int[6];
+    int* idCntFill = new int[6];
+    int* uniqueIdCntInBucket = new int[6];
+    int64_t* uniqueIdInBucket = new int64_t[6];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = 6;
@@ -85,16 +87,16 @@ TEST_F(UniqueTest, Conf)
     uniqueOut.idCnt = idCnt;
     uniqueOut.idCntFill = idCntFill;
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket;
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
-    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 3); // uniqueId 空指针
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
+    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 3);  // uniqueId 空指针
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.uniqueIdCntInBucket = nullptr;
-    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 3); // uniqueIdCntInBucket空指针
+    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 3);  // uniqueIdCntInBucket空指针
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket;
     uniqueOut.idCntFill = nullptr;
-    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 3); // idCntFill空指针
+    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 3);  // idCntFill空指针
     uniqueOut.idCntFill = idCntFill;
-    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 7); // padding长度过小
+    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 7);  // padding长度过小
 
     unique->UnInitialize();
     delete[] idCnt;
@@ -151,7 +153,7 @@ TEST_F(UniqueTest, useNegativeDesiredSize)
 TEST_F(UniqueTest, DoUniqueNormal)
 {
     std::cout << "===========DoUniqueNormal start=============" << std::endl;
-    char *path = get_current_dir_name();
+    char* path = get_current_dir_name();
     std::string input_path(path);
     std::cout << "input_path:" + input_path + "/data30.txt" << std::endl;
     std::ifstream input(input_path + "/data30.txt");
@@ -197,10 +199,10 @@ TEST_F(UniqueTest, DoUniqueNormal)
     uniqueIn.inputId = nullptr;
 
     UniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.uniqueIdCnt = 0;
-    ASSERT_EQ(unique->DoUnique(uniqueIn, uniqueOut), 3); // idCntFill空指针
+    ASSERT_EQ(unique->DoUnique(uniqueIn, uniqueOut), 3);  // idCntFill空指针
 
     uniqueIn.inputId = inputId.data();
     unique->DoUnique(uniqueIn, uniqueOut);
@@ -247,7 +249,7 @@ TEST_F(UniqueTest, UseErrOutputTypeEnhanced)
     ASSERT_EQ(unique->Initialize(conf), 0);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 1 };
+    vector<int64_t> inputId = {1};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
 
@@ -256,7 +258,7 @@ TEST_F(UniqueTest, UseErrOutputTypeEnhanced)
     uniqueIn.inputId = inputId.data();
 
     UniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.uniqueIdCnt = 0;
 
@@ -289,7 +291,7 @@ TEST_F(UniqueTest, UseErrOutputTypeNormal)
     ASSERT_EQ(unique->Initialize(conf), 0);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
 
@@ -298,7 +300,7 @@ TEST_F(UniqueTest, UseErrOutputTypeNormal)
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
 
     int ret = unique->DoEnhancedUnique(uniqueIn, uniqueOut);
@@ -327,7 +329,7 @@ TEST_F(UniqueTest, DoEnhancedUnique)
     ASSERT_EQ(unique->Initialize(conf), 0);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
 
@@ -336,7 +338,7 @@ TEST_F(UniqueTest, DoEnhancedUnique)
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
 
     unique->DoEnhancedUnique(uniqueIn, uniqueOut);
@@ -379,22 +381,22 @@ TEST_F(UniqueTest, DoEnhancedUniqueErr)
     ASSERT_EQ(unique->Initialize(conf), 0);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
 
     int size = 6;
     vector<int> idCntFill(size);
     vector<int> uniqueIdCntInBucket(size);
-    int64_t *uniqueIdInBucket = new int64_t[size];
-    int *idCnt = new int[size];
+    int64_t* uniqueIdInBucket = new int64_t[size];
+    int* idCnt = new int[size];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
 
     // 不开启padding counting但是传入地址
@@ -443,7 +445,7 @@ TEST_F(UniqueTest, DoEnhancedUnique_UniqueIdSize)
     ASSERT_EQ(unique->Initialize(conf), 0);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
 
@@ -452,7 +454,7 @@ TEST_F(UniqueTest, DoEnhancedUnique_UniqueIdSize)
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
 
     unique->DoEnhancedUnique(uniqueIn, uniqueOut);
@@ -493,17 +495,17 @@ TEST_F(UniqueTest, idCntIsNull)
     ASSERT_EQ(unique->Initialize(conf), 0);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
-    int *idCnt = nullptr;
+    int* idCnt = nullptr;
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt;
 
@@ -537,25 +539,25 @@ TEST_F(UniqueTest, idCntIsNullSharding)
     ASSERT_EQ(unique->Initialize(conf), 0);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
-    int *idCnt = nullptr;
-    int *idCntFill = nullptr;
-    int *uniqueIdCntInBucket = new int[inputLen];
-    int64_t *uniqueIdInBucket = new int64_t[inputLen];
+    int* idCnt = nullptr;
+    int* idCntFill = nullptr;
+    int* uniqueIdCntInBucket = new int[inputLen];
+    int64_t* uniqueIdInBucket = new int64_t[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt;
     uniqueOut.idCntFill = idCntFill;
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket;
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
 
     int ret = unique->DoEnhancedUnique(uniqueIn, uniqueOut);
     ASSERT_EQ(ret, 3);
@@ -591,23 +593,23 @@ TEST_F(UniqueTest, DoUniqueShard)
     unique->SetExternalThreadFuncInner(SimpleThreadPool::SyncRun);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
     vector<int> idCnt(inputLen);
     vector<int> uniqueIdCntInBucket(conf.shardingNum);
-    int64_t *uniqueIdInBucket = new int64_t[inputLen];
+    int64_t* uniqueIdInBucket = new int64_t[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt.data();
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket.data();
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
 
     unique->DoEnhancedUnique(uniqueIn, uniqueOut);
 
@@ -668,21 +670,21 @@ TEST_F(UniqueTest, DoUniqueOnlyShard)
     unique->SetExternalThreadFuncInner(SimpleThreadPool::SyncRun);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
     vector<int> uniqueIdCntInBucket(conf.shardingNum);
-    int64_t *uniqueIdInBucket = new int64_t[inputLen];
+    int64_t* uniqueIdInBucket = new int64_t[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket.data();
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
 
     unique->DoEnhancedUnique(uniqueIn, uniqueOut);
 
@@ -726,7 +728,7 @@ TEST_F(UniqueTest, DoUniquePadding)
     conf.useSharding = true;
     conf.paddingVal = -1;
     conf.paddingSize = 4;
-    conf.desiredSize = 1; // 配置空间小于实际输入数组长度，验证正常运行
+    conf.desiredSize = 1;  // 配置空间小于实际输入数组长度，验证正常运行
     conf.dataType = DataType::INT64;
     conf.useIdCount = true;
     conf.maxIdVal = 9;
@@ -737,25 +739,25 @@ TEST_F(UniqueTest, DoUniquePadding)
     unique->SetExternalThreadFuncInner(SimpleThreadPool::SyncRun);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 4, 4, 5, 6, 4, 0 };
+    vector<int64_t> inputId = {4, 4, 5, 6, 4, 0};
     vector<int64_t> uniqueId(conf.paddingSize * conf.shardingNum);
     vector<uint32_t> index(inputLen);
-    int *idCnt = new int[inputLen];
+    int* idCnt = new int[inputLen];
     vector<int> idCntFill(conf.paddingSize * conf.shardingNum);
     vector<int> uniqueIdCntInBucket(conf.shardingNum);
-    int64_t *uniqueIdInBucket = new int64_t[inputLen];
+    int64_t* uniqueIdInBucket = new int64_t[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = 6;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt;
     uniqueOut.idCntFill = idCntFill.data();
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket.data();
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
 
     unique->DoEnhancedUnique(uniqueIn, uniqueOut);
 
@@ -806,7 +808,7 @@ TEST_F(UniqueTest, DoUniqueNoThreadPool)
     factory->SetExternalLogFuncInner(CTRLog);
 
     UniqueConf conf;
-    conf.desiredSize = 20; // 配置空间大于实际输入数组长度，验证正常运行
+    conf.desiredSize = 20;  // 配置空间大于实际输入数组长度，验证正常运行
     conf.dataType = DataType::INT64;
     conf.useIdCount = true;
     conf.maxIdVal = 9;
@@ -815,7 +817,7 @@ TEST_F(UniqueTest, DoUniqueNoThreadPool)
     ASSERT_EQ(unique->Initialize(conf), 0);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
     vector<int> idCnt(inputLen);
@@ -825,7 +827,7 @@ TEST_F(UniqueTest, DoUniqueNoThreadPool)
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt.data();
 
@@ -882,23 +884,23 @@ TEST_F(UniqueTest, DoUniqueShardNumberOversize)
     unique->SetExternalThreadFuncInner(SimpleThreadPool::SyncRun);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
     vector<int> idCnt(inputLen);
     vector<int> uniqueIdCntInBucket(conf.shardingNum);
-    int64_t *uniqueIdInBucket = new int64_t[inputLen];
+    int64_t* uniqueIdInBucket = new int64_t[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt.data();
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket.data();
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
 
     unique->DoEnhancedUnique(uniqueIn, uniqueOut);
 
@@ -965,7 +967,7 @@ TEST_F(UniqueTest, DoUniqueSpecial)
     conf.shardingNum = 2;
     conf.outputType = OutputType::ENHANCED;
 
-    ASSERT_EQ(unique->Initialize(conf), 4); // maxIdVal为0错误
+    ASSERT_EQ(unique->Initialize(conf), 4);  // maxIdVal为0错误
     conf.maxIdVal = count + 1;
     ASSERT_EQ(unique->Initialize(conf), 0);
 
@@ -976,23 +978,23 @@ TEST_F(UniqueTest, DoUniqueSpecial)
     for (int i = 0; i < count; i++) {
         inputData[i] = count;
     }
-    int64_t *uniqueData = new int64_t[count];
-    uint32_t *index = new uint32_t[count];
-    int *idCnt = new int[count];
-    int *idCntFill = new int[count];
-    int *uniqueIdCntInBucket = new int[count];
-    int64_t *uniqueIdInBucket = new int64_t[count];
+    int64_t* uniqueData = new int64_t[count];
+    uint32_t* index = new uint32_t[count];
+    int* idCnt = new int[count];
+    int* idCntFill = new int[count];
+    int* uniqueIdCntInBucket = new int[count];
+    int64_t* uniqueIdInBucket = new int64_t[count];
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = count;
     uniqueIn.inputId = inputData.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueData);
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueData);
     uniqueOut.index = index;
     uniqueOut.idCnt = idCnt;
     uniqueOut.idCntFill = idCntFill;
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket;
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
 
     for (int i = 0; i < 2; i++) {
         ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 0);
@@ -1036,21 +1038,21 @@ TEST_F(UniqueTest, IdLarge)
     unique->SetExternalThreadFuncInner(SimpleThreadPool::SyncRun);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
-    int *idCnt = new int[inputLen];
+    int* idCnt = new int[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt;
 
-    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 6); // ID太大
+    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 6);  // ID太大
 
     unique->UnInitialize();
     delete[] idCnt;
@@ -1080,23 +1082,23 @@ TEST_F(UniqueTest, DoUniqueNormalInt32)
     unique->SetExternalThreadFuncInner(SimpleThreadPool::SyncRun);
 
     int inputLen = 6;
-    vector<int32_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int32_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int32_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
     vector<int> idCnt(inputLen);
     vector<int> uniqueIdCntInBucket(conf.shardingNum);
-    int32_t *uniqueIdInBucket = new int32_t[inputLen];
+    int32_t* uniqueIdInBucket = new int32_t[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt.data();
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket.data();
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
 
     unique->DoEnhancedUnique(uniqueIn, uniqueOut);
 
@@ -1151,17 +1153,16 @@ TEST_F(UniqueTest, DoUniqueMultipleTimes)
     unique->SetExternalThreadFuncInner(SimpleThreadPool::SyncRun);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
-
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
 
     for (int i = 0; i < 1000; i++) {
@@ -1207,23 +1208,23 @@ TEST_F(UniqueTest, DoUniqueShardMultipleTimes)
     unique->SetExternalThreadFuncInner(SimpleThreadPool::SyncRun);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
     vector<int> idCnt(inputLen);
     vector<int> uniqueIdCntInBucket(conf.shardingNum);
-    int64_t *uniqueIdInBucket = new int64_t[inputLen];
+    int64_t* uniqueIdInBucket = new int64_t[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt.data();
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket.data();
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
 
     for (int i = 0; i < 1000; i++) {
         unique->DoEnhancedUnique(uniqueIn, uniqueOut);
@@ -1294,25 +1295,25 @@ TEST_F(UniqueTest, DoUniquePaddingMultipleTimes)
     unique->SetExternalThreadFuncInner(SimpleThreadPool::SyncRun);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 4, 4, 5, 6, 4, 0 };
+    vector<int64_t> inputId = {4, 4, 5, 6, 4, 0};
     vector<int64_t> uniqueId(conf.paddingSize * conf.shardingNum);
     vector<uint32_t> index(inputLen);
-    int *idCnt = new int[inputLen];
+    int* idCnt = new int[inputLen];
     vector<int> idCntFill(conf.paddingSize * conf.shardingNum);
     vector<int> uniqueIdCntInBucket(conf.shardingNum);
-    int64_t *uniqueIdInBucket = new int64_t[inputLen];
+    int64_t* uniqueIdInBucket = new int64_t[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = 6;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt;
     uniqueOut.idCntFill = idCntFill.data();
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket.data();
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
 
     for (int i = 0; i < 1000; i++) {
         unique->DoEnhancedUnique(uniqueIn, uniqueOut);
@@ -1374,21 +1375,21 @@ TEST_F(UniqueTest, IdCntSmall)
     unique->SetExternalThreadFuncInner(SimpleThreadPool::SyncRun);
 
     int inputLen = 6;
-    vector<int64_t> inputId = { 5, 5, 3, 1, 5, 2 };
+    vector<int64_t> inputId = {5, 5, 3, 1, 5, 2};
     vector<int64_t> uniqueId(inputLen);
     vector<uint32_t> index(inputLen);
-    int *idCnt = new int[inputLen];
+    int* idCnt = new int[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = 0;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt;
 
-    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 4); // idcnt过小
+    ASSERT_EQ(unique->DoEnhancedUnique(uniqueIn, uniqueOut), 4);  // idcnt过小
 
     unique->UnInitialize();
     delete[] idCnt;
@@ -1399,7 +1400,7 @@ TEST_F(UniqueTest, IdCntSmall)
 TEST_F(UniqueTest, DoUniqueLotsDataFunction)
 {
     std::cout << "===========DoUniqueLotsDataFunction start=============" << std::endl;
-    char *path = get_current_dir_name();
+    char* path = get_current_dir_name();
     std::string input_path(path);
     std::cout << "input_path:" + input_path + "/data40.txt" << std::endl;
     std::ifstream input(input_path + "/data40.txt");
@@ -1422,7 +1423,7 @@ TEST_F(UniqueTest, DoUniqueLotsDataFunction)
     int inputLen = numbers.size();
     UniqueConf conf;
     conf.useSharding = true;
-    conf.desiredSize = 1; // 配置空间小于实际输入数组长度，验证正常运行
+    conf.desiredSize = 1;  // 配置空间小于实际输入数组长度，验证正常运行
     conf.dataType = DataType::INT64;
     conf.useIdCount = true;
     conf.minThreadNum = 1;
@@ -1443,14 +1444,14 @@ TEST_F(UniqueTest, DoUniqueLotsDataFunction)
     vector<uint32_t> index(inputLen);
     vector<int> idCnt(inputLen);
     vector<int> uniqueIdCntInBucket(conf.shardingNum);
-    int64_t *uniqueIdInBucket = new int64_t[inputLen];
+    int64_t* uniqueIdInBucket = new int64_t[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt.data();
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket.data();
@@ -1501,11 +1502,10 @@ TEST_F(UniqueTest, DoUniqueLotsDataFunction)
     std::cout << "===========DoUniqueLotsDataFunction end=============" << std::endl;
 }
 
-
 TEST_F(UniqueTest, DoUniqueLotsDataPaddingFunction)
 {
     std::cout << "===========DoUniqueLotsDataPaddingFunction start=============" << std::endl;
-    char *path = get_current_dir_name();
+    char* path = get_current_dir_name();
     std::string input_path(path);
     std::cout << "input_path:" + input_path + "/data30.txt" << std::endl;
     std::ifstream input(input_path + "/data30.txt");
@@ -1551,22 +1551,22 @@ TEST_F(UniqueTest, DoUniqueLotsDataPaddingFunction)
 
     vector<int64_t> uniqueId(conf.paddingSize * conf.shardingNum);
     vector<uint32_t> index(inputLen);
-    int *idCnt = new int[inputLen];
+    int* idCnt = new int[inputLen];
     vector<int> idCntFill(conf.paddingSize * conf.shardingNum);
     vector<int> uniqueIdCntInBucket(conf.shardingNum);
-    int64_t *uniqueIdInBucket = new int64_t[inputLen];
+    int64_t* uniqueIdInBucket = new int64_t[inputLen];
 
     UniqueIn uniqueIn;
     uniqueIn.inputIdCnt = inputLen;
     uniqueIn.inputId = inputId.data();
 
     EnhancedUniqueOut uniqueOut;
-    uniqueOut.uniqueId = reinterpret_cast<void *>(uniqueId.data());
+    uniqueOut.uniqueId = reinterpret_cast<void*>(uniqueId.data());
     uniqueOut.index = index.data();
     uniqueOut.idCnt = idCnt;
     uniqueOut.idCntFill = idCntFill.data();
     uniqueOut.uniqueIdCntInBucket = uniqueIdCntInBucket.data();
-    uniqueOut.uniqueIdInBucket = reinterpret_cast<void *>(uniqueIdInBucket);
+    uniqueOut.uniqueIdInBucket = reinterpret_cast<void*>(uniqueIdInBucket);
 
     for (int i = 0; i < 3; i++) {
         unique->DoEnhancedUnique(uniqueIn, uniqueOut);
