@@ -1,8 +1,17 @@
-/**
- * @file relative_attn_bias_time.cpp
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
- * Copyright (C) 2025. Huawei Technologies Co., Ltd. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 #include <string>
 #include <algorithm>
@@ -38,7 +47,7 @@ std::tuple<at::Tensor, at::Tensor> relative_attn_bias_time_impl(const Tensor& ti
     const int64_t numLayers = timestampsWeights.size(0);
     const int64_t bs = timestampsConti.size(0);
     const int64_t s = timestampsConti.size(1);
-    constexpr int64_t MAX_S = 4300; // 算子约束最大4300
+    constexpr int64_t MAX_S = 4300;  // 算子约束最大4300
     TORCH_CHECK(s > 0 && s <= MAX_S, "timestamps size must be between 1 and ", MAX_S);
     const int64_t sx2 = s * 2;
 
