@@ -1,9 +1,17 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
- * All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 #include "swap_manager.h"
 
@@ -41,29 +49,28 @@ ComputeSwapRet SwapManager::ComputeSwapInfo(const std::vector<int64_t>& keys)
 
     // 每个线程一个本地 missedIdx 缓冲
     std::vector<std::vector<int64_t>> missed_chunks(at::get_num_threads());
-    at::parallel_for(
-        0, keys.size(), std::ceil(keys.size() * 1.0 / at::get_num_threads()), [&](int64_t begin, int64_t end) {
-            const int tid = at::get_thread_num();
-            auto& local_missed = missed_chunks[tid];
-            local_missed.reserve(end - begin);
+    at::parallel_for(0, keys.size(), std::ceil(keys.size() * 1.0 / at::get_num_threads()),
+                     [&](int64_t begin, int64_t end) {
+                         const int tid = at::get_thread_num();
+                         auto& local_missed = missed_chunks[tid];
+                         local_missed.reserve(end - begin);
 
-            for (int64_t i = begin; i < end; ++i) {
-                int64_t key = keys[i];
-                if (key == INVALID_KEY) {
-                    batchOffs[i] = OFFSET_OF_INVALID_KEY;
-                    continue;
-                }
-                auto it = key2off_.find(key);
-                if (it != key2off_.end()) {
-                    int64_t off = it->second;
-                    batchOffs[i] = off;
-                    UpdateCache(key, off, nowVersion_);
-                } else {
-                    local_missed.push_back(i);
-                }
-            }
-        }
-    );
+                         for (int64_t i = begin; i < end; ++i) {
+                             int64_t key = keys[i];
+                             if (key == INVALID_KEY) {
+                                 batchOffs[i] = OFFSET_OF_INVALID_KEY;
+                                 continue;
+                             }
+                             auto it = key2off_.find(key);
+                             if (it != key2off_.end()) {
+                                 int64_t off = it->second;
+                                 batchOffs[i] = off;
+                                 UpdateCache(key, off, nowVersion_);
+                             } else {
+                                 local_missed.push_back(i);
+                             }
+                         }
+                     });
 
     // 合并各线程 missed 结果
     missedIdx.clear();
