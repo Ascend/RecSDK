@@ -1,13 +1,17 @@
-/* Copyright (C) 2025. Huawei Technologies Co., Ltd. All rights reserved.
+/*
+ * Copyright 2025-2026 Huawei Technologies Co., Ltd
  *
- * This program is free software; you can redistribute it and/or modify
- * it under the terms of the Apache License Version 2.0.You may not use this file except in compliance with the License.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE. See the
- * Apache License for more details at
  * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 #include "graph/operator.h"
@@ -45,14 +49,11 @@ Status ParseOnnxParamsHstuDenseForwardFuxi(const ge::Operator& op_src, ge::Opera
 
 REGISTER_CUSTOM_OP("HstuDenseForwardFuxi")
     .FrameworkType(ONNX)
-    .OriginOpType({ge::AscendString("ai.onnx::9::HstuDenseForwardFuxi"),
-                   ge::AscendString("ai.onnx::10::HstuDenseForwardFuxi"),
-                   ge::AscendString("ai.onnx::11::HstuDenseForwardFuxi"),
-                   ge::AscendString("ai.onnx::12::HstuDenseForwardFuxi"),
-                   ge::AscendString("ai.onnx::13::HstuDenseForwardFuxi"),
-                   ge::AscendString("ai.onnx::14::HstuDenseForwardFuxi"),
-                   ge::AscendString("ai.onnx::15::HstuDenseForwardFuxi"),
-                   ge::AscendString("ai.onnx::17::HstuDenseForwardFuxi")})
+    .OriginOpType(
+        {ge::AscendString("ai.onnx::9::HstuDenseForwardFuxi"), ge::AscendString("ai.onnx::10::HstuDenseForwardFuxi"),
+         ge::AscendString("ai.onnx::11::HstuDenseForwardFuxi"), ge::AscendString("ai.onnx::12::HstuDenseForwardFuxi"),
+         ge::AscendString("ai.onnx::13::HstuDenseForwardFuxi"), ge::AscendString("ai.onnx::14::HstuDenseForwardFuxi"),
+         ge::AscendString("ai.onnx::15::HstuDenseForwardFuxi"), ge::AscendString("ai.onnx::17::HstuDenseForwardFuxi")})
     .ParseParamsByOperatorFn(ParseOnnxParamsHstuDenseForwardFuxi)
     .ImplyType(ImplyType::TVM);
 }  // namespace domi

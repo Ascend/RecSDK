@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025-2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "register/op_def_registry.h"
 #include "tiling_policy_paged.h"
@@ -46,36 +47,35 @@ ge::graphStatus TilingPolicyPaged::TilingProcess(gert::TilingContext* context)
               return ge::GRAPH_FAILED);
 
     // step7: set workspace
-    OPS_CHECK(!TilingWorkSpace(context), OPS_LOG_E("", "Set workspace size is failed.\n"),
-    return ge::GRAPH_FAILED);
+    OPS_CHECK(!TilingWorkSpace(context), OPS_LOG_E("", "Set workspace size is failed.\n"), return ge::GRAPH_FAILED);
 
     return ge::GRAPH_SUCCESS;
 }
 
 bool TilingPolicyPaged::TilingAttribute(gert::TilingContext* context, optiling::HstuPagedForwardTilingData& tiling)
 {
-    const gert::RuntimeAttrs *attrs = context->GetAttrs();
+    const gert::RuntimeAttrs* attrs = context->GetAttrs();
     OPS_CHECK_PTR_NULL(attrs, return false);
 
-    const uint32_t *maskType = attrs->GetAttrPointer<uint32_t>(PAGED_ATTR_INDEX_T::MASKTYPE_INDEX);
+    const uint32_t* maskType = attrs->GetAttrPointer<uint32_t>(PAGED_ATTR_INDEX_T::MASKTYPE_INDEX);
     OPS_CHECK_PTR_NULL(maskType, return false);
 
-    const uint32_t *maxSeqLen = attrs->GetAttrPointer<uint32_t>(PAGED_ATTR_INDEX_T::MAX_SEQ_Q_INDEX);
+    const uint32_t* maxSeqLen = attrs->GetAttrPointer<uint32_t>(PAGED_ATTR_INDEX_T::MAX_SEQ_Q_INDEX);
     OPS_CHECK_PTR_NULL(maxSeqLen, return false);
 
-    const uint32_t *maxSeqLenk = attrs->GetAttrPointer<uint32_t>(PAGED_ATTR_INDEX_T::MAX_SEQ_K_INDEX);
+    const uint32_t* maxSeqLenk = attrs->GetAttrPointer<uint32_t>(PAGED_ATTR_INDEX_T::MAX_SEQ_K_INDEX);
     OPS_CHECK_PTR_NULL(maxSeqLenk, return false);
 
-    const float *siluScale = attrs->GetAttrPointer<float>(PAGED_ATTR_INDEX_T::SILU_SCALE_INDEX);
+    const float* siluScale = attrs->GetAttrPointer<float>(PAGED_ATTR_INDEX_T::SILU_SCALE_INDEX);
     OPS_CHECK_PTR_NULL(siluScale, return false);
 
-    const float *alpha = attrs->GetAttrPointer<float>(PAGED_ATTR_INDEX_T::ALPHA_INDEX);
+    const float* alpha = attrs->GetAttrPointer<float>(PAGED_ATTR_INDEX_T::ALPHA_INDEX);
     OPS_CHECK_PTR_NULL(alpha, return false);
 
-    const bool *deterministic = attrs->GetAttrPointer<bool>(PAGED_ATTR_INDEX_T::DETERMINISTIC_INDEX);
+    const bool* deterministic = attrs->GetAttrPointer<bool>(PAGED_ATTR_INDEX_T::DETERMINISTIC_INDEX);
     OPS_CHECK_PTR_NULL(deterministic, return false);
 
-    const uint32_t *targetGroupSize = attrs->GetAttrPointer<uint32_t>(PAGED_ATTR_INDEX_T::TARGET_GROUP_SIZE_INDEX);
+    const uint32_t* targetGroupSize = attrs->GetAttrPointer<uint32_t>(PAGED_ATTR_INDEX_T::TARGET_GROUP_SIZE_INDEX);
     OPS_CHECK_PTR_NULL(targetGroupSize, return false);
 
     auto biasTensor = context->GetOptionalInputTensor(PAGED_INPUT_INDEX_T::ATTN_BIAS_INDEX);
@@ -158,7 +158,7 @@ bool TilingPolicyPaged::TilingShape(gert::TilingContext* context, optiling::Hstu
 
     uint32_t masktype = tiling.get_maskType();
 
-    const bool *deterministic = context->GetAttrs()->GetAttrPointer<bool>(PAGED_ATTR_INDEX_T::DETERMINISTIC_INDEX);
+    const bool* deterministic = context->GetAttrs()->GetAttrPointer<bool>(PAGED_ATTR_INDEX_T::DETERMINISTIC_INDEX);
     OPS_CHECK_PTR_NULL(deterministic, return false);
     tiling.set_deterministic(*deterministic);
 
@@ -213,12 +213,11 @@ bool TilingPolicyPaged::TilingShapePaged(gert::TilingContext* context, optiling:
     auto offsetsLenT = context->GetInputShape(PAGED_INPUT_INDEX_T::SEQ_OFFSET_T_INDEX)->GetStorageShape().GetDim(0);
 
     OPS_CHECK(offsetsLenQ != offsetsLenK || offsetsLenQ != offsetsLenT,
-        OPS_LOG_E("Tiling Debug", "offsetsLenQ, offsetsLenK and offsetsLenT should have the same shape."),
-        return false);
+              OPS_LOG_E("Tiling Debug", "offsetsLenQ, offsetsLenK and offsetsLenT should have the same shape."),
+              return false);
     // pageSize [32, 64, 128, 256]
     OPS_CHECK(BLOCK_HEIGHT % pageSize != 0 || pageSize < MIN_PAGE_SIZE,
-        OPS_LOG_E("Tiling Debug", "PageSize should be 32, 64, 128 or 256."),
-        return false);
+              OPS_LOG_E("Tiling Debug", "PageSize should be 32, 64, 128 or 256."), return false);
     tiling.set_pageSize(pageSize);
     return true;
 }
@@ -226,15 +225,13 @@ bool TilingPolicyPaged::TilingShapePaged(gert::TilingContext* context, optiling:
 bool TilingPolicyPaged::TilingKeySet(gert::TilingContext* context, optiling::HstuPagedForwardTilingData& tiling)
 {
     uint32_t typeTilingKey = PAGED_TILING_KEY & 0x3;
-    TilingKeyParam param {
-        .enableBias = tiling.get_enableBias(),
-        .deterministic = tiling.get_deterministic(),
-        .maskType = tiling.get_maskType(),
-        .dimQ = tiling.get_dim(),
-        .dimV = tiling.get_vDim(),
-        .maxSeqLenQ = tiling.get_maxSeqLenq(),
-        .maxSeqLenK = tiling.get_maxSeqLenk()
-    };
+    TilingKeyParam param{.enableBias = tiling.get_enableBias(),
+                         .deterministic = tiling.get_deterministic(),
+                         .maskType = tiling.get_maskType(),
+                         .dimQ = tiling.get_dim(),
+                         .dimV = tiling.get_vDim(),
+                         .maxSeqLenQ = tiling.get_maxSeqLenq(),
+                         .maxSeqLenK = tiling.get_maxSeqLenk()};
     return TilingKeySetImpl(context, param, typeTilingKey);
 }
 
@@ -249,7 +246,7 @@ bool TilingPolicyPaged::TilingSaveToBuffer(gert::TilingContext* context, optilin
 bool TilingPolicyPaged::TilingWorkSpace(gert::TilingContext* context)
 {
     auto ascendPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
-    size_t *currentWorkspace = context->GetWorkspaceSizes(1);
+    size_t* currentWorkspace = context->GetWorkspaceSizes(1);
     OPS_CHECK_PTR_NULL(currentWorkspace, return false);
     size_t systemWorkspacesSize = ascendPlatform.GetLibApiWorkSpaceSize();
     size_t coreNum = ascendPlatform.GetCoreNumAic();
@@ -265,4 +262,4 @@ bool TilingPolicyPaged::TilingWorkSpace(gert::TilingContext* context)
     currentWorkspace[0] = workspaceSize + systemWorkspacesSize + syncSize;
     return true;
 }
-}
+}  // namespace HstuPagedForward

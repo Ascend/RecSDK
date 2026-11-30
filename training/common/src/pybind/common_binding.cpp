@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025-2026 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -27,25 +27,25 @@
 namespace py = pybind11;
 namespace {
 
-    int32_t GetLogicID(uint32_t phyid)
-    {
-        uint32_t logicId;
-        int32_t ret = dsmi_get_logicid_from_phyid(phyid, &logicId);
-        if (ret != 0) {
-            LOG_ERROR("dsmi_get_logicid_from_phyid get logicId failed, ret:{}", ret);
-            return -1;
-        }
-        if (logicId > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())) {
-            LOG_ERROR("dsmi_get_logicid_from_phyid logicId invalid, logicId:{}", logicId);
-            return -1;
-        }
-        return static_cast<int32_t>(logicId);
+int32_t GetLogicID(uint32_t phyid)
+{
+    uint32_t logicId;
+    int32_t ret = dsmi_get_logicid_from_phyid(phyid, &logicId);
+    if (ret != 0) {
+        LOG_ERROR("dsmi_get_logicid_from_phyid get logicId failed, ret:{}", ret);
+        return -1;
     }
-
-    PYBIND11_MODULE(common_binding, m)
-    {
-        m.def("get_logic_id", &GetLogicID, py::arg("physic_id"));
-        m.def("get_device_count", &MxRec::GetDeviceCount);
-        m.def("get_chip_name", &MxRec::GetChipName, py::arg("device_id"));
+    if (logicId > static_cast<uint32_t>(std::numeric_limits<int32_t>::max())) {
+        LOG_ERROR("dsmi_get_logicid_from_phyid logicId invalid, logicId:{}", logicId);
+        return -1;
     }
+    return static_cast<int32_t>(logicId);
 }
+
+PYBIND11_MODULE(common_binding, m)
+{
+    m.def("get_logic_id", &GetLogicID, py::arg("physic_id"));
+    m.def("get_device_count", &MxRec::GetDeviceCount);
+    m.def("get_chip_name", &MxRec::GetChipName, py::arg("device_id"));
+}
+}  // namespace
