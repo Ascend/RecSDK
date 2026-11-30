@@ -1,5 +1,7 @@
 # 安装部署<a name="ZH-CN_TOPIC_0000002336148865"></a>
 
+本文档介绍Rec SDK Torch的安装部署，涵盖配套版本与依赖软件说明、镜像安装、源码安装、离线安装、安装验证及环境变量配置，适用于需要在昇腾环境部署Rec SDK Torch的开发人员。
+
 ## 安装说明<a name="ZH-CN_TOPIC_0000002302229632"></a>
 
 ### 配套版本<a id="section146113514599"></a>
@@ -43,14 +45,14 @@ Rec SDK Torch基于NPU环境运行，如下为宿主机依赖软件说明。若�
 
 | 依赖名称/操作               | 推荐版本                     | 获取方式/安装说明                                                                                                                                                                                                                                                            |
 | --------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| 昇腾硬件产品驱动          | Ascend HDK 26.2.0 | 请参考[《CANN快速安装》](https://www.hiascend.com/cann/download)安装昇腾NPU驱动，并配置环境变量。         |
+| 昇腾硬件产品驱动          | Ascend HDK 26.2.0 | 请参见《[CANN快速安装](https://www.hiascend.com/cann/download)》安装昇腾NPU驱动，并配置环境变量。         |
 | Ascend Docker Runtime | MindCluster 7.3.0        | 若宿主机未安装Docker，请参见[Docker社区或官网](https://docs.docker.com/engine/install/)先安装Docker。请参见《MindCluster 集群调度用户指南》的“安装 > [安装部署](https://www.hiascend.com/document/detail/zh/mindcluster/730/clustersched/dlug/dlug_installation_009.html)”章节下载和安装`Ascend Docker Runtime`软件包。 |
 
 #### 容器内训练框架依赖
 
 | 依赖名称/操作            | 推荐版本        | 获取方式/安装说明                                                                                                                                                                                                                                                                                                                                    |
 | ------------------ | ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CANN软件包            | CANN 9.2.0  | 请参考[《CANN快速安装》](https://www.hiascend.com/cann/download)安装昇腾CANN软件包（包含Toolkit和ops包），并配置环境变量。                                                                                                                                                                                                                                                                                      |
+| CANN软件包            | CANN 9.2.0  | 请参见《[CANN快速安装](https://www.hiascend.com/cann/download)》安装昇腾CANN软件包（包含Toolkit和ops包），并配置环境变量。                                                                                                                                                                                                                                                                                      |
 | PyTorch和TorchNPU | 2.7.1/2.10.0 | 容器内依赖，若容器内未安装，请在容器内安装。<br>2.7.1/2.10.0版本：请前往[TorchNPU2.7.1/2.10.0下载](https://www.hiascend.com/developer/software/ai-frameworks/pytorch/download?versionId=175&ids=89dda9ba9de741349efa03687a487678%2C96%2C108%2C1%2C6%2C177%2C)页面获取。<br>安装时请根据PyTorch版本、Python版本（建议使用Python 3.11）、CPU架构选择对应的安装指令。<br>如需卸载，可通过`pip3 uninstall -y torch_npu torch`指令进行卸载。 |
 
 > [!NOTE]
@@ -124,7 +126,7 @@ Rec SDK Torch软件包如下表：
 如需查看Rec SDK Torch软件包的历史安装记录，请参见[查看Rec SDK Torch安装与卸载记录](../06_common_operations/common_operations.md)。
 
 > \[!NOTE]
-> 对于用户集成的开源和第三方软件，漏洞和问题请自行跟踪社区并及时进行修复；可以并且不限于通过[CVE（通用漏洞字典）官网](https://www.cve.org/)确认对应开源软件版本的已知漏洞，并通过版本升级、使用patch补丁包更新等方式修复。
+> 对于用户集成的开源和第三方软件，漏洞和问题请自行跟踪社区并及时进行修复；可以但不限于通过[CVE（通用漏洞字典）官网](https://www.cve.org/)确认对应开源软件版本的已知漏洞，并通过版本升级、使用patch补丁包更新等方式修复。
 
 构建/安装前先安装如下Python构建工具包和tensordict包（最新版本tensordict依赖PyTorch 2.14版本，默认安装会导致PyTorch版本错误）：
 
@@ -160,8 +162,8 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 
    从[昇腾镜像仓库](https://www.hiascend.com/developer/ascendhub/detail/66155ae6a2f34eff9142f069612da088)获取镜像的Docker指令示例如下：
 
-   - 获取Ubuntu镜像: `docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/recsdk:26.1.0-cann9.1.0-910b-ubuntu22.04-py3.11-pt`
-   - 获取openEuler镜像: `docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/recsdk:26.1.0-cann9.1.0-910b-openeuler22.03-py3.11-pt`
+   - 获取Ubuntu镜像：`docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/recsdk:26.1.0-cann9.1.0-910b-ubuntu22.04-py3.11-pt`
+   - 获取openEuler镜像：`docker pull swr.cn-south-1.myhuaweicloud.com/ascendhub/recsdk:26.1.0-cann9.1.0-910b-openeuler22.03-py3.11-pt`
 
    也可手动制作基础训练镜像，请参见[基础镜像构建](../../../../../docker/OVERVIEW.zh.md#本地构建镜像)中“PyTorch 镜像”章节制作镜像。
 
@@ -190,7 +192,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
    > \[!NOTE]
    > 部分参数含义：
    >
-   > - -m 300g 表示设置容器内可以使用的内存大小上限为300G，可根据实际情况进行配置。
+   > - -m 300g 表示设置容器内可以使用的内存大小上限为300GB，可根据实际情况进行配置。
    > - -e ASCEND\_VISIBLE\_DEVICES=0-7 表示将服务器上编号为device0\~device7的NPU设备挂载到容器内，可根据实际情况进行配置。
    > - image_name：镜像名称，该参数为`REPOSITORY:TAG`形式，例如[昇腾镜像仓库](https://www.hiascend.com/developer/ascendhub/detail/66155ae6a2f34eff9142f069612da088)中26.1.0版本适用于Atlas A2训练系列产品的镜像名称为：`swr.cn-south-1.myhuaweicloud.com/ascendhub/recsdk:26.1.0-cann9.1.0-910b-ubuntu22.04-py3.11-pt`。
 
@@ -241,29 +243,29 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 
    **自定义算子包源码编译耗时较长，建议优先参考[离线安装自定义算子包](#install_custom_op_by_download)章节**安装算子包。若有修改对应算子代码，再参考本章节后续内容进行源码编译安装。
 
-   a）**安装fbgemm_ascend算子包**
+   1. **安装fbgemm_ascend算子包**
 
-   fbgemm_ascend为Rec SDK Torch的三方依赖，请参见[fbgemm\_ascend编译](https://gitcode.com/Ascend/fbgemm-ascend/blob/main/README.md#源码编译与安装)进行源码编译和安装。
+      fbgemm_ascend为Rec SDK Torch的三方依赖，请参见[fbgemm\_ascend编译](https://gitcode.com/Ascend/fbgemm-ascend/blob/main/README.md#源码编译与安装)进行源码编译和安装。
 
-   b）**安装rec_cust_ops算子包**
+   2. **安装rec_cust_ops算子包**
 
-   下载[RecSDK](https://gitcode.com/Ascend/RecSDK)源码，再按照如下指令进行算子相关包的编译和安装。
+      下载[RecSDK](https://gitcode.com/Ascend/RecSDK)源码，再按照如下指令进行算子相关包的编译和安装。
 
-   ```bash
-   # 配置CANN 环境变量
-   source /usr/local/Ascend/ascend-toolkit/set_env.sh
-   # 进入RecSDK源码目录（git submodule 需在仓库根目录执行）
-   cd RecSDK
-   # 拉取三方模块（部分算子依赖 CATLASS）
-   git submodule update --init --recursive
-   # 编译算子包
-   cd cust_op
-   RECSDK_BUILD_VERS=A2 bash build_whl.sh
-   # 安装算子包
-   pip3 uninstall -y rec_cust_ops
-   cd dist
-   pip3 install rec_cust_ops*.whl
-   ```
+      ```bash
+      # 配置CANN 环境变量
+      source /usr/local/Ascend/ascend-toolkit/set_env.sh
+      # 进入RecSDK源码目录（git submodule 需在仓库根目录执行）
+      cd RecSDK
+      # 拉取三方模块（部分算子依赖 CATLASS）
+      git submodule update --init --recursive
+      # 编译算子包
+      cd cust_op
+      RECSDK_BUILD_VERS=A2 bash build_whl.sh
+      # 安装算子包
+      pip3 uninstall -y rec_cust_ops
+      cd dist
+      pip3 install rec_cust_ops*.whl
+      ```
 
    上述指令中编译rec_cust_ops算子包时仅编译Atlas A2训练系列产品对应算子包，若需编译其他昇腾硬件产品对应的算子包，请参见[rec_cust_ops编译安装](https://gitcode.com/Ascend/RecSDK/blob/develop/cust_op/README.md#build_recsdk_cust_ops)中`RECSDK_BUILD_VERS`参数说明。
 
@@ -288,7 +290,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 
    > \[!NOTE]
    > 1. 当前提供的Rec SDK一键安装部署软件包基于Python 3.11版本编译，**请在相同的Python版本环境下安装使用**。若需在其他Python版本环境下安装使用，请参见[源码编译 - 安装Rec SDK Torch一键安装部署软件包](#source_build_hybrid_torchrec)进行源码编译。
-   > 2. Rec SDK Torch一键安装部署软件包内包装了TorchRec昇腾注册包（torchrec NPU适配版）和Rec SDK Torch推荐算法框架包（hybrid_torchrec、torchrec_embcache）。使用该包时，torchrec/hybrid_torchrec/torchrec_embcache三个子包无法直接使用pip3指令进行查看，但可直接在Python脚本中进行import使用。
+   > 2. Rec SDK Torch一键安装部署软件包内包含了TorchRec昇腾注册包（torchrec NPU适配版）和Rec SDK Torch推荐算法框架包（hybrid_torchrec、torchrec_embcache）。使用该包时，torchrec/hybrid_torchrec/torchrec_embcache三个子包无法直接使用pip3指令进行查看，但可直接在Python脚本中进行import使用。
    > 3. Rec SDK Torch一键安装部署软件包同时支持PyTorch 2.7.1、2.10.0配套版本，安装时会根据当前环境中的PyTorch版本自动安装配套的软件包。
    > 4. 由于Rec SDK Torch一键安装部署软件包内同时打包了多种配套版本的软件包，因此软件包使用统一的Release版本号（即后续安装指令中的`{version}`），与[配套版本](#section146113514599)表格中“Rec SDK Torch”列的软件包版本号（如1.2.0、1.5.0）存在差异，属于正常现象。安装完成后，实际安装的Rec SDK Torch版本以[配套版本](#section146113514599)中当前环境PyTorch版本对应的版本为准。
 
@@ -303,7 +305,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 
    **安装软件包**
 
-   将下载的软件包上传到Docker容器内，实现方式可参考:
+   将下载的软件包上传到Docker容器内，可参考以下实现方式。
    - 方式1：在启动容器时，指定一个宿主机目录挂载到容器内，并将下载的软件包放在其中，使容器可以访问到下载的软件包。
 
      将宿主机目录挂载到Docker容器内，在[启动容器](#ZH-CN_TOPIC_0000002302389300)时增加如下参数（`dir1`修改为需要挂载的目录）：
@@ -320,7 +322,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
      docker cp host_file_path container_name:container_file_path
      ```
 
-     其中，host\_file\_path为宿主机文件路径，container\_name为待拷入的docker容器名称，container\_file\_path为待拷入的docker容器内的文件路径。
+     其中，host\_file\_path为宿主机文件路径，container\_name为待拷入的Docker容器名称，container\_file\_path为待拷入的Docker容器内的文件路径。
 
    执行如下指令进行安装：
 
@@ -333,7 +335,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 
    安装指令中 `{version}` 代表版本号，`{arch}` 代表操作系统架构，请根据实际安装包名称进行替换。
 
-   安装软件包时**会同时安装依赖包，请保持网络通畅**。若网络不通，可能导致安装依赖包时下载超时导致安装失败。首次安装时，视环境中依赖包缺失数量的多少，可能耗时5~10min。
+   安装软件包时**会同时安装依赖包，请保持网络通畅**。若网络不通，可能导致安装依赖包时下载超时，从而导致安装失败。首次安装时，视环境中依赖包缺失数量的多少，可能耗时5~10min。
 
 3. 安装自定义算子相关包<a id="install_custom_op_by_download"></a>
 
@@ -409,7 +411,7 @@ Rec SDK Torch环境变量的说明如[表1](#table126401659163820)所示。
 | WORLD\_SIZE                         | 参与训练的device数量。                                      | 可选    | 整数，取值范围：\[1，8]。                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | ASCEND\_VISIBLE\_DEVICES            | 昇腾处理器可见的设备，来指定程序只使用其中的部分设备。                         | 必选    | 使用ASCEND\_VISIBLE\_DEVICES环境变量指定训练中的NPU设备（用户可执行ls /dev/ \| grep davinci\*命令查询宿主机的NPU设备），使用设备序号指定设备，支持单个和范围指定且支持混用。例如：<ul> <li>ASCEND\_VISIBLE\_DEVICES=0：表示将0号设备（/dev/davinci0）挂载入容器中。</li><li>ASCEND\_VISIBLE\_DEVICES=1,3：表示将1、3号设备挂载入容器中。</li><li>ASCEND\_VISIBLE\_DEVICES=0-2：表示将0号至2号设备（包含0号和2号）挂载入容器中，效果同ASCEND\_VISIBLE\_DEVICES=0,1,2。</li><li>ASCEND\_VISIBLE\_DEVICES=0-2,4：表示将0号至2号以及4号设备挂载入容器，效果同ASCEND\_VISIBLE\_DEVICES=0,1,2,4。</li></ul> |
 | ASCEND\_OPP\_PATH                   | 算子库根目录。                                             | 必选    | 执行CANN环境变量配置脚本时设置，不建议用户修改。默认为/usr/local/Ascend/cann/opp。                                                                                                                                                                                                                                                                                                                                                                                                 |
-| GLOO\_SOCKET\_IFNAME                | gloo通信网卡配置。                                         | 可选    | 使用**ifconfig**或**ip a**命令查看服务器网卡名称，推荐配置为lo，多机时需改为可进行多机通信的网卡名称。                                                                                                                                                                                                                                                                                                                                                                                           |
+| GLOO\_SOCKET\_IFNAME                | Gloo通信网卡配置。                                         | 可选    | 使用**ifconfig**或**ip a**命令查看服务器网卡名称，推荐配置为lo，多机时需改为可进行多机通信的网卡名称。                                                                                                                                                                                                                                                                                                                                                                                           |
 | ENABLE\_FAST\_HASHMAP               | 是否启用快速哈希表                                           | 可选    | 字符串，支持"true"、"yes"、"1"表示启用，其他值表示不启用，默认为false。                                                                                                                                                                                                                                                                                                                                                                                                            |
 | EMB\_MEMORY\_POOL\_SIZE             | 快速哈希表的embedding内存池大小                                | 可选    | 整数，默认为102400，取值范围：\[1, 200000]。                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | FAST\_HASHMAP\_RESERVE\_BUCKET\_NUM | 快速哈希表预留桶数量                                          | 可选    | 整数，默认为2097152，取值范围：\[128, 4294967291]。                                                                                                                                                                                                                                                                                                                                                                                                                   |
@@ -442,7 +444,7 @@ Rec SDK Torch环境变量的说明如[表1](#table126401659163820)所示。
     pip3 uninstall torchrec -y
     ```
 
-用户如需移除Rec SDK Torch自定义算子相关包，可参考以下命令进行卸载。其中，
+用户如需移除Rec SDK Torch自定义算子相关包，可参考以下命令进行卸载。其中：
 
 - 自定义算子包（rec_cust_ops、fbgemm_ascend）实际安装在Python环境的site-packages目录下（rec_cust_ops/custom_opp/\<芯片变体\>、fbgemm_ascend/opp/\<芯片变体\>），运行时会通过ASCEND_CUSTOM_OPP_PATH注册；CANN的/usr/local/Ascend/cann/opp/vendors/下默认不会生成自定义算子目录。
 - 卸载自定义算子时，执行`pip3 uninstall rec_cust_ops fbgemm_ascend`并删除site-packages下对应的custom_opp/opp目录即可。可以通过[ai_core_op](https://gitcode.com/Ascend/RecSDK/tree/develop/cust_op/ascendc_op/ai_core_op)查看Rec SDK的自定义算子目录。

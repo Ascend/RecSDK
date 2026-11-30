@@ -76,10 +76,10 @@ little-demo仅作参考学习，不支持在little-demo上适配用户自己的�
         grads = dense_optimizer.compute_gradients(train_model.loss, var_list=dense_variables)
         avg_grads = []
         for grad, var in grads:
-           if Config.rank_size > 1:
-               grad = hccl_ops.allreduce(grad, "sum") if grad is not None else None
-           if grad is not None:
-               avg_grads.append((grad, var))
+            if Config.rank_size > 1:
+                grad = hccl_ops.allreduce(grad, "sum") if grad is not None else None
+            if grad is not None:
+                avg_grads.append((grad, var))
         train_ops.append(dense_optimizer.apply_gradients(avg_grads))
 
         # Do sparse optimization.
@@ -132,11 +132,11 @@ little-demo仅作参考学习，不支持在little-demo上适配用户自己的�
 
 本章节介绍通过环境变量设置资源信息，启动训练任务，包含单机单卡和单机多卡场景。
 
-**前提条件<a name="section16252115164"></a>**
+**前提条件**
 
-使用该方案启动训练任务，需要设置如下环境变量。详细的配置环境变量的方法可参考[little-demo的启动脚本](https://gitcode.com/Ascend/RecSDK/blob/develop_examples_and_tools/tf_rec_v2_examples/little_demo/run.sh)；关于环境变量的说明可参见[配置环境变量](../02_tf_installation_guide/recsdk_tf_installation_guide.md#配置环境变量)。
+使用该方案启动训练任务，需要设置如下环境变量。详细的配置环境变量的方法可参考[little-demo的启动脚本](https://gitcode.com/Ascend/RecSDK/blob/develop_examples_and_tools/tf_rec_v2_examples/little_demo/run.sh)；关于环境变量的说明请参见[配置环境变量](../02_tf_installation_guide/recsdk_tf_installation_guide.md#配置环境变量)。
 
-**启动训练<a name="section16252115164"></a>**
+**启动训练**
 
 模型训练启动命令：
 

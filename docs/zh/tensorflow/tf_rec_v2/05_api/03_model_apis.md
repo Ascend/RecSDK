@@ -32,9 +32,9 @@ def get_embedding_table(
 | initializer            | TensorFlow的初始化器类型 | 可选   | 稀疏表初始值生成器，默认值为随机正态分布初始化器。                                                                            |
 | key_dtype              | tf.int64          | 可选   | 稀疏特征key数据类型，默认值为tf.int64，可选类型仅限于tf.int64。                                                            |
 | value_dtype            | tf.float32        | 可选   | 稀疏特征value数据类型，默认值为tf.float32，可选类型仅限于tf.float32。                                                      |
-| distribution_strategy  | str               | 可选   | 稀疏表分布式并行模式，默认值为"MP"（模型并行），当前仅支持"MP"。                                                                 |
+| distribution_strategy  | str               | 可选   | 稀疏表分布式并行模式，默认值为“MP”（模型并行），当前仅支持“MP”。                                                                 |
 | min_used_times         | int / None        | 可选   | 特征准入功能，ID历史出现次数必须超过该值才能生效，否则使用该ID查表返回默认的Embedding值，取值范围[0, 2^31-1]。                                  |
-| max_cold_secs          | int / None        | 可选   | 特征淘汰功能，该值用于表示ID和Embedding自最后一次被访问后，最久能够容忍的未访问时长。超过这个阈值的ID将会在保存时，从存储Embedding的哈希表中删除，取值范围[0, 2^64-1]。 |
+| max_cold_secs          | int / None        | 可选   | 特征淘汰功能，该值用于表示ID和Embedding自最后一次被访问后，最久能够容忍的未访问时长。超过这个阈值的ID将会在保存时，从存储Embedding的哈希表中删除，取值范围[0, 2^64-1]。|
 
 > [!NOTE] 说明
 >
@@ -97,7 +97,7 @@ def embedding_lookup(
 
 **返回值说明<a name="section651195312311"></a>**
 
-- 成功：返回查询到Tensor结果
+- 成功：返回查询到的Tensor结果
 - 失败：抛出异常
 
 **使用示例<a name="section2553042232"></a>**
@@ -106,7 +106,7 @@ def embedding_lookup(
 import mxrec
 import tensorflow as tf
 
-# Mxrec init.
+# MxRec init.
 mxrec.init("toml_path")
 
 # Create an embedding table.

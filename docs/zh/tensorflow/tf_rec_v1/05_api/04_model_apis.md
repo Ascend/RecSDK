@@ -49,7 +49,7 @@ def create_table(key_dtype, dim, name, emb_initializer, device_vocabulary_size=1
 >- 若不使用片上内存侧的动态扩容方案，则根据host\_vocabulary\_size和ssd\_vocabulary\_size是否为0，来判断具体存储模式。
 >- 当“host\_vocabulary\_size”为“0”时，不开启Host侧DDR功能，不为“0”时开启。所有Embedding表必须保持同时使用Host侧DDR功能或同时不使用Host侧DDR功能，即所有表“host\_vocabulary\_size”参数**同时为“0”**或**同时不为“0”**，否则进行参数校验时会报错，报错信息参考如下。
 >
-> ```bash
+> ```output
 >  ValueError: The host-side DDR function of all tables must be used or not used at the same time. However, host voc size of each table is [].
 > ```
 
@@ -64,7 +64,7 @@ def create_table(key_dtype, dim, name, emb_initializer, device_vocabulary_size=1
     |size方法|获取稀疏表的大小。| ``` def size() -> int: ```     |无|<li>成功：返回稀疏表的大小。</li><li>失败：抛出异常。</li>|
     |capacity方法|获取稀疏表的容量。| ``` def capacity() -> int: ``` |无|<li>成功：返回稀疏表的容量。</li><li>失败：抛出异常。</li>|
 
-- 失败：抛出异常
+- 失败：抛出异常。
 
 **使用示例<a name="section2553042232"></a>**
 
@@ -83,7 +83,7 @@ table_capacity = sparse_hashtable.capacity()   # 获取返回稀疏表的容量�
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## sparse\_lookup<a name="ZH-CN_TOPIC_0000001630127061"></a>
 
@@ -93,7 +93,7 @@ Rec SDK TensorFlow模型训练框架，稀疏特征表查询接口。
 
 当前仅支持一表一查和一表多查。若存在一表多查的情况下，查询次数最大值为128。
 
-暂不支持tf.SparseTensor数据类型，若是tf.SparseTensor需转成tf.Tensor。示例代码如下：
+暂不支持tf.SparseTensor数据类型，若是tf.SparseTensor，需转成tf.Tensor。示例代码如下：
 
 ```python
 # 示例代码
@@ -157,7 +157,7 @@ embedding = sparse_lookup(sparse_hashtable,
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## get\_dense\_and\_sparse\_variable<a name="ZH-CN_TOPIC_0000001630046441"></a>
 
@@ -185,7 +185,7 @@ dense_variables, sparse_variables = get_dense_and_sparse_variable()
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例，参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## export<a name="ZH-CN_TOPIC_0000001629887077"></a>
 
@@ -206,7 +206,7 @@ def export(table_list=None):
 
 |参数名|类型|可选/必选|说明|
 |--|--|--|--|
-|table_list|list[str]|可选|需要导出的稀疏表列表，不传参默认导出所有稀疏表。列表长度范围：[1, 2^31-1]|
+|table_list|list[str]|可选|需要导出的稀疏表列表，不传参默认导出所有稀疏表。列表长度范围：[1, 2^31-1]。|
 
 **返回值说明<a name="section651195312311"></a>**
 
@@ -223,7 +223,7 @@ export(table_list=table_list)
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## if\_load<a name="ZH-CN_TOPIC_0000001675798377"></a>
 

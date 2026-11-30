@@ -29,9 +29,9 @@ class ShardingEnv:
 
 |参数名|类型|可选/必选|说明|
 |--|--|--|--|
-|world_size|int|必选|使用的卡数。取值范围：[1，8]|
-|rank|int|必选|当前的卡号。取值范围：[0，world_size -1]|
-|pg|dist.ProcessGroup|必选|分布式通讯链接。取值范围：只支持backend为hccl和gloo的链接。<div class="notice"><span class="noticetitle">须知</span><div class="notebody">“hccl”在PyTorch里面的backend_name为custom。</div></div>|
+|world_size|int|必选|使用的卡数。取值范围：[1, 8]|
+|rank|int|必选|当前的卡号。取值范围：[0, world_size -1]|
+|pg|dist.ProcessGroup|必选|分布式通讯链接。取值范围：只支持backend为hccl和gloo的链接。<br>注意：“hccl”在PyTorch里面的backend_name为custom。|
 |output_dtensor|bool|可选|仅支持默认值为False，不支持用户自定义。|
 
 **使用示例<a name="section193151694205"></a>**
@@ -45,7 +45,7 @@ host_env = ShardingEnv(world_size=world_size, rank=rank, pg=host_gp)
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## Topology（TorchRec）<a name="ZH-CN_TOPIC_0000002336268737"></a>
 
@@ -67,7 +67,7 @@ class Topology:
 
 |参数名|类型|可选/必选| 说明                                                |
 |--|--|--|---------------------------------------------------|
-|world_size|int|必选| 使用的卡数。取值范围：[1，8]                                  |
+|world_size|int|必选| 使用的卡数。取值范围：[1, 8]                                  |
 |compute_device|str|必选| 设备名称。当使用NPU设备时取值为"npu"，即npu设备。                    |
 |hbm_cap|int|可选| 当使用NPU设备时仅支持默认值为None，不支持用户自定义。                             |
 |ddr_cap|int|可选| 当使用NPU设备时仅支持默认值为None，不支持用户自定义。                             |
@@ -91,7 +91,7 @@ topo = Topology(world_size=world_size, compute_device="npu")
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DynamicEmbeddingCollectionSharder <a name="ZH-CN_TOPIC_0000002461958569"></a>
 
@@ -126,7 +126,7 @@ eb_sharder = DynamicEmbeddingCollectionSharder(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DynamicEmbeddingBagCollectionSharder <a name="ZH-CN_TOPIC_0000002461958570"></a>
 
@@ -168,7 +168,7 @@ eb_sharder = DynamicEmbeddingBagCollectionSharder(
 
 **参考资源<a name="section426664933313"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DynamicEmbParameterConstraints <a name="ZH-CN_TOPIC_0000002336148869"></a>
 
@@ -221,7 +221,7 @@ constraints = {
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DynamicEmbTableOptions <a name="ZH-CN_TOPIC_0000002338277269"></a>
 
@@ -275,7 +275,7 @@ table_options = [
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DynamicEmbInitializerMode <a name="ZH-CN_TOPIC_0000002304198202"></a>
 
@@ -311,7 +311,7 @@ initializer_args=DynamicEmbInitializerArgs(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DynamicEmbInitializerArgs <a name="ZH-CN_TOPIC_0000002508694909"></a>
 
@@ -352,7 +352,7 @@ initializer_args=DynamicEmbInitializerArgs(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DynamicEmbScoreStrategy<a name="ZH-CN_TOPIC_0000002338384297"></a>
 
@@ -385,7 +385,7 @@ table_options = DynamicEmbTableOptions(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## EmbOptimType <a name="ZH-CN_TOPIC_0000002476574952"></a>
 
@@ -429,7 +429,7 @@ table_options = [
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DynamicEmbeddingEnumerator<a name="ZH-CN_TOPIC_0000002396403112"></a>
 
@@ -467,7 +467,7 @@ enumerator=DynamicEmbeddingEnumerator(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DynamicEmbeddingShardingPlanner<a name="ZH-CN_TOPIC_0000002396403120"></a>
 
@@ -515,13 +515,13 @@ eb_planner = DynamicEmbeddingShardingPlanner(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DynamicEmbCheckMode <a name="ZH-CN_TOPIC_0000002396563024"></a>
 
 **功能描述<a name="section634582619155"></a>**
 
-枚举类,嵌入表索引插入安全检查模式。当动态嵌入表容量较小时，单个包含大量索引的特征可能导致哈希表无法插入索引的问题。启用安全检查后，可以观察到此类情况（包括索引插入失败的次数及每次失败的索引数量），从而判断动态嵌入表容量是否设置过低。
+枚举类，嵌入表索引插入安全检查模式。当动态嵌入表容量较小时，单个包含大量索引的特征可能导致哈希表无法插入索引的问题。启用安全检查后，可以观察到此类情况（包括索引插入失败的次数及每次失败的索引数量），从而判断动态嵌入表容量是否设置过低。
 
 **函数原型<a name="section1483104721911"></a>**
 
@@ -555,4 +555,4 @@ table_options = [
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。

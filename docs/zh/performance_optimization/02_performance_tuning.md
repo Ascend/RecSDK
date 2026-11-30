@@ -123,7 +123,7 @@ with tf.compat.v1.Session(config=session_config) as sess:
 print(result)
 ```
 
-1. 需要在循环运行推理，然后在模型开始推理一小段时间后，自行获取运行程序的pid，比如本次为9527，则运行如下命令动态采集数据：
+1. 需要在循环中运行推理，然后在模型开始推理一小段时间后，自行获取运行程序的pid，比如本次为9527，则运行如下命令动态采集数据：
 
     ```bash
     msprof --dynamic=on --pid=9527 --output=/home/projects/output --model-execution=on --runtime-api=on --aicpu=on
@@ -138,12 +138,12 @@ print(result)
 
     其中start命令之后，为动态采集的时间窗，到输入stop命令时结束采集。
 
-2. 采集出数据后，还需要手动解析，进入到上一步采集的目录（一般是一个带有时间戳的目录），使用以下命令解析数据
+2. 采集出数据后，还需要手动解析，进入到上一步采集的目录（一般是一个带有时间戳的目录），使用以下命令解析数据：
 
     ```bash
-    // 启用解析并将profiling输出到当前目录
+    # 启用解析并将profiling输出到当前目录
     msprof --parse=on --output=./
-    // 启用导出，并将结果以CSV格式保存到当前目录
+    # 启用导出，并将结果以CSV格式保存到当前目录
     msprof --export=on --output=. --summary-format=csv
     ```
 
@@ -238,7 +238,7 @@ host侧有计算工作量的，通过TensorFlow原生的Profiler工具导出，�
 
 最简单就是增大压力，PCIe时间明显变长，其他时间变化不大；
 
-PCIe的耗时在timeline文件中的耗时就是图中的model@inputcopy。
+PCIe的耗时在timeline文件中就是图中的model@inputcopy。
 
 ![](../figures/performance_tuning/zh-cn_image_0000002414375865.png)
 
@@ -246,11 +246,11 @@ PCIe的耗时在timeline文件中的耗时就是图中的model@inputcopy。
 
 ![](../figures/performance_tuning/zh-cn_image_0000002380656658.png)
 
-理论数据计算：假设是PCIe5.0版本，每条PCIe Lane的双向传输速率接近 8GB/s，一般卡是x4的接口，则理论最大速率接近32GB/s，实际根据传输的文件大小不同，速率不一样；一般认为最大能达到80%的理论带宽；实际带宽根据发送数据的shape和大小强相关。
+理论数据计算：假设是PCIe5.0版本，每条PCIe Lane的双向传输速率接近 8GB/s，一般卡是x4的接口，则理论最大速率接近32GB/s，实际根据传输的文件大小不同，速率不一样；一般认为最大能达到80%的理论带宽；实际带宽与发送数据的shape和大小强相关。
 
 **分析方向<a name="section1960542154611"></a>**
 
-1. 一个CPU对应多少张卡，是否可以通过numa node节点绑定等操作，减少PCIe抢占带来的耗时
+1. 一个CPU对应多少张卡，是否可以通过NUMA node节点绑定等操作，减少PCIe抢占带来的耗时
 2. 增大batchsize，减少PCIe传输头开销的占比
 3. 数据格式，从float32降低到float16也能有效解决（需要关注精度是否达标，或者客户接受）
 4. host侧先把数据攒到一起，把小份数据传输转换为大份数据传输（GE框架已自带该功能，如果客户调用aclrt接口需要自己实现）
@@ -263,7 +263,7 @@ PCIe的耗时在timeline文件中的耗时就是图中的model@inputcopy。
 
     ![](../figures/performance_tuning/zh-cn_image_0000002380816530.png)
 
-    如上图所示，input的数据量是20000/48\*2\*8=6.5KB。其中，48是因为数据被分配到48个核上、2表示有两个20000的shape、8表示int64、mte2时间为1051us，所以计算其带宽为0.005GB/s。这个带宽远不达理论带宽，肯定是有问题的。
+    如上图所示，input的数据量是20000/48\*2\*8=6.5KB。其中，48是因为数据被分配到48个核上、2表示有两个20000的shape、8表示int64、mte2时间为1.051ms，所以计算其带宽为5.12MB/s。这个带宽远达不到理论带宽，肯定是有问题的。
 
 2. 直接通过profiling文件的aiv\_mte2\_ratio字段，判断是否超过0.8。如果有大量超过0.8的算子出现，则这一部分是需要进行优化的，如下图所示：
 
@@ -273,7 +273,7 @@ PCIe的耗时在timeline文件中的耗时就是图中的model@inputcopy。
 
 1. 需要分析耗时是否合理
 2. vector算子融合，可以有效减少需要拷贝的数据量，从而释放访存压力
-3. 排查搬运的数据量是否非32byte对齐，非对齐场景也会导致带宽低，也需要在算子内做特殊处理
+3. 排查搬运的数据量是否非32Byte对齐，非对齐场景也会导致带宽低，也需要在算子内做特殊处理
 
 ### 案例分享1<a name="ZH-CN_TOPIC_0000002414255985"></a>
 
@@ -370,7 +370,7 @@ profiling分析--\>step3：
 
 针对Equal算子，1,4000;400,1的shape执行在230us+，理论上距离vector算子的算力相差很远。这里实际是因为Int64的实现造成的，通过测试，同shape的Int32 Equal算子只需要30us不到，Int64相较于Int32，是线上肯定不可能需要近一个数量级以上的时间。这里针对这种双广播场景，单独设计了一个Equal的Int64实现，可以将Equal算子时延降到75us上下。
 
-同时，我们发现这里还有Unique，Where等AICPU算子，
+同时，我们发现这里还有Unique、Where等AI CPU算子，
 
 算子需要依赖上层拆图（当前场景拆图逻辑受用户控制，在示例中未处理）。而Where算子，来源于以下这个结构，可以通过自定义Pass消除Where引入的动态结构。
 
@@ -390,7 +390,7 @@ profiling分析--\>step3：
 
 **使用背景<a name="section736814187110"></a>**
 
-因为SIMD原因，NPU上的AICPU算子普遍性能很差，对于该类算子，需要想办法消除，或将其切到CPU上执行。
+因为SIMD原因，NPU上的AI CPU算子普遍性能很差，对于该类算子，需要想办法消除，或将其切到CPU上执行。
 
 **使用约束<a name="section1042475016118"></a>**
 
@@ -400,11 +400,11 @@ profiling分析--\>step3：
 
 **案例一：**
 
-针对TopK算子，如果值为int32/int64类型，则只能在AICPU上执行；但如果值为fp32类型，则有ai vector实现。基于用户实际场景，如果可以满足int32/int64->fp32转换且不损失精度（值<2^24），则可以通过自定义Pass将索引为int32（int64处理类似）的TopK转为cast\(int32->fp32\) + TopK\(fp32\) + cast\(fp32->int32\)去执行。
+针对TopK算子，如果值为int32/int64类型，则只能在AI CPU上执行；但如果值为fp32类型，则有AI Vector实现。基于用户实际场景，如果可以满足int32/int64->fp32转换且不损失精度（值<2^24），则可以通过自定义Pass将索引为int32（int64处理类似）的TopK转为cast\(int32->fp32\) + TopK\(fp32\) + cast\(fp32->int32\)去执行。
 
 **案例二：**
 
-针对部分在NPU上执行的AICPU算子，没有vector实现，同时上层有其他不好切到CPU侧的算子时，需要考虑通过改图，让AICPU算子不依赖其他NPU算子。如下图，Bucketize算子依赖的Gather算子，索引来源于一大块NPU子图，这张子图本身不可能全部切到CPU执行。如果想把Bucketize算子切到CPU，需要分析Bucketize算子实际只直接依赖Gather算子，而Gather算子作为索引类算子，实际上可以针对Gather的Table做Bucketize而不是对Gather的结果做Bucketize（这里需要有table size 不会远大于gather output size的先验结论），如果将Bucketize挪至Gather的table分支上方，则发现squeeze算子实际上和Bucketize无顺序依赖，故可以将Bucketize挪到input上方，在CPU侧执行。
+针对部分在NPU上执行的AI CPU算子，没有vector实现，同时上层有其他不好切到CPU侧的算子时，需要考虑通过改图，让AI CPU算子不依赖其他NPU算子。如下图，Bucketize算子依赖的Gather算子，索引来源于一大块NPU子图，这张子图本身不可能全部切到CPU执行。如果想把Bucketize算子切到CPU，需要分析Bucketize算子实际只直接依赖Gather算子，而Gather算子作为索引类算子，实际上可以针对Gather的Table做Bucketize而不是对Gather的结果做Bucketize（这里需要有table size 不会远大于gather output size的先验结论），如果将Bucketize挪至Gather的table分支上方，则发现squeeze算子实际上和Bucketize无顺序依赖，故可以将Bucketize挪到input上方，在CPU侧执行。
 
 ![](../figures/performance_tuning/zh-cn_image_0000002417288229.png)
 
@@ -417,26 +417,26 @@ profiling分析--\>step3：
 Bmm算子内部本身有广播逻辑，如果周围有算子实现的正好是广播逻辑，则可以将其消除以提高性能。如下图，删掉Tile算子之后，能得到几个性能提升点：
 
 1. Tile算子本身时间。
-2. Tile算子引入的一块128\*8\*300\*32\*4 = 37.5M的访存，对其他实例的Cache命中率有影响。
+2. Tile算子引入的一块128\*8\*300\*32\*4 = 37.5MB的访存，对其他实例的Cache命中率有影响。
 3. BMM算子本身的mte速度，因为广播变快。
 
     ![](../figures/performance_tuning/zh-cn_image_0000002383734476.png)
 
 **案例二：同源concat**
 
-该场景构图时使用concat实际上与Tile算子实现的相同功能，但是tile算子的搬入数据量，只有concat的1/240, 同时，如果尾轴非对齐，concat算子还会有不少性能损失。
+该场景构图时使用concat实际上与Tile算子实现的相同功能，但是tile算子的搬入数据量，只有concat的1/240，同时，如果尾轴非对齐，concat算子还会有不少性能损失。
 
 ![](../figures/performance_tuning/zh-cn_image_0000002417333869.png)
 
 **案例三：广播BMM算子**
 
-可以观察到原始的BMM，做的是 1，32  300, 32的 matmul计算，在npu硬件单元上，只能利用cube矩阵单元1/16的算子，有很大的算力浪费，这里因为首轴有广播，所以通过将广播轴缩到k轴上，将128  8 次  1，32  300, 32 替换为8 次 128, 32  300, 32的矩阵运算，提高整体的Cube利用率. 这里引入的Reshape算子不在NPU上执行，引入的transpose算子影响比不上计算效率带来的提升，整体而言收益非常明显。
+可以观察到原始的BMM，做的是 1，32  300, 32的 matmul计算，在NPU硬件单元上，只能利用cube矩阵单元1/16的算子，有很大的算力浪费，这里因为首轴有广播，所以通过将广播轴缩到k轴上，将128  8 次  1，32  300, 32 替换为8 次 128, 32  300, 32的矩阵运算，提高整体的Cube利用率。这里引入的Reshape算子不在NPU上执行，引入的transpose算子影响比不上计算效率带来的提升，整体而言收益非常明显。
 
 ![](../figures/performance_tuning/zh-cn_image_0000002417293733.png)
 
 **案例四：Tile+Concat**
 
-通过交换tile/concat的执行顺序，将读访存量，从1\*32\*3+128\*32\*3 降到了 1\*32\*3+1\*96, 下降98.5%, 写访存量从128\*32\*3+128\*96下降到1\*96+128\*96, 下降50%。
+通过交换tile/concat的执行顺序，将读访存量，从1\*32\*3+128\*32\*3 降到了 1\*32\*3+1\*96，下降98.5%，写访存量从128\*32\*3+128\*96下降到1\*96+128\*96, 下降50%。
 
 ![](../figures/performance_tuning/zh-cn_image_0000002383574596.png)
 
@@ -454,13 +454,13 @@ TopK算子在推荐推理如TWINS模型中使用，该算子即使通过1.5.4中
 
 **案例二：自定义floormod算子**
 
-模型中，针对部分特征，采取了如下图实现的通过floormod进行分桶的方式处理，这里实现逻辑为0索引作为0，其余索引会针对一个数取余后+1作为分桶后的索引传递给Gather算子。当前，因为NPU实际上底层不直接支持int64的计算，floormod算子针对int64类型实际上是使用的scalar指令做运算，当入参数量多时，性能很差。从数学上，如果要将int64转换为两个int32计算，其计算逻辑和符号位的处理都很复杂。但基于这个结构，可以得到索引一定\>0的约束（否则Gather报错），同时floormod用于Gather索引分桶，所以除数（桶数）并不需要int64表达。因为底层fmod/除法指令只支持fp32/fp16的计算，分析除数如果转到fp32，在2^24-1（1677万）内不会出现精度损失，这个范围已经满足用户需求（实际上考虑算法需要桶数在2^21-1以内保证性能，也在大部分场景够用）。故设计算子可以设计为int64/fp32, 在vec范围内有实现，可以避免scalar的问题。
+模型中，针对部分特征，采取了如下图实现的通过floormod进行分桶的方式处理，这里实现逻辑为0索引作为0，其余索引会针对一个数取余后+1作为分桶后的索引传递给Gather算子。当前，因为NPU实际上底层不直接支持int64的计算，floormod算子针对int64类型实际上是使用的scalar指令做运算，当入参数量多时，性能很差。从数学上，如果要将int64转换为两个int32计算，其计算逻辑和符号位的处理都很复杂。但基于这个结构，可以得到索引一定\>0的约束（否则Gather报错），同时floormod用于Gather索引分桶，所以除数（桶数）并不需要int64表达。因为底层fmod/除法指令只支持fp32/fp16的计算，分析除数如果转到fp32，在2^24-1（1677万）内不会出现精度损失，这个范围已经满足用户需求（实际上考虑算法需要桶数在2^21-1以内保证性能，也在大部分场景够用）。故设计算子可以设计为int64/fp32，在vec范围内有实现，可以避免scalar的问题。
 
 ![](../figures/performance_tuning/zh-cn_image_0000002383735928.png)
 
 **案例三：自定义Gather算子**
 
-对于部分带有缺省值的特征，通过如下结构实现将<0的索引转为0向量，\>0的索引正常作为索引去Embedding. 该结构中Where算子作为AICPU算子，同时这个结构会被作为动态子图执行，性能很差。这里通过将该逻辑融入Gather算子中，在算子内部对每个索引值进行判断，然后将0向量或者embedding值搬到目标位置实现这一套逻辑，整体耗时减少3个数量级。
+对于部分带有缺省值的特征，通过如下结构实现将<0的索引转为0向量，\>0的索引正常作为索引去Embedding。该结构中Where算子作为AI CPU算子，同时这个结构会被作为动态子图执行，性能很差。这里通过将该逻辑融入Gather算子中，在算子内部对每个索引值进行判断，然后将0向量或者embedding值搬到目标位置实现这一套逻辑，整体耗时减少3个数量级。
 
 ![](../figures/performance_tuning/zh-cn_image_0000002383576056.png)
 
@@ -474,18 +474,18 @@ TopK算子在推荐推理如TWINS模型中使用，该算子即使通过1.5.4中
 
 1. 多流并行场景下，存在资源抢占，比如带宽，计算资源等，单个推理的时延，会比单流场景下单个推理的时延更长，在时延敏感场景使用需要做好时延控制；
 2. 多流如果不配合分核，可能会存在计算资源排队严重情况，需不需要配合分核一起使用，需要根据具体实际数据而定；
-3. 需要根据模型实际吞吐量，控制流数；流数越大，NPU利用率会越高，实际上卡的吞吐量就会越大，超过流数某个阈值之后，会存在不同流之间刷cache的现象，导致整体吞吐量下降。
+3. 需要根据模型实际吞吐量，控制流数；流数越大，NPU利用率会越高，实际上卡的吞吐量就会越大，流数超过某个阈值之后，会存在不同流之间刷cache的现象，导致整体吞吐量下降。
 
 **具体案例<a name="section1470014569106"></a>**
 
-- TensorFlow  demo：可以参考[GitCode.com](https://gitcode.com/Ascend/RecSDK/blob/develop_examples_and_tools/tf_rec_v1_examples/rec_infer/README.md)进行多流功能使能。
+- TensorFlow demo：可以参考[GitCode.com](https://gitcode.com/Ascend/RecSDK/blob/develop_examples_and_tools/tf_rec_v1_examples/rec_infer/README.md)进行多流功能使能。
 - PyTorch demo：在PyTorch框架中，由于社区对多流没有直接支持，推荐直接使用多进程方式进行推理。
 
 ### 分核<a name="ZH-CN_TOPIC_0000002380656642"></a>
 
 **使用背景<a name="section736814187110"></a>**
 
-以Atlas A2训练系列产品服务器配置的NPU卡为例，一个卡中包含ai cube core计算单元24个，ai vector core计算单元48个，算子执行时，会根据shape来计算所需要的核数，一般情况下会用满24个cube core或者48个vector core；算子使用的核数越多，算子每个核需要执行的计算量就会越少，导致算子的耗时降低。
+以Atlas A2训练系列产品服务器配置的NPU卡为例，一张卡中包含AI Cube Core计算单元24个，AI Vector Core计算单元48个，算子执行时，会根据shape来计算所需要的核数，一般情况下会用满24个cube core或者48个vector core；算子使用的核数越多，算子每个核需要执行的计算量就会越少，导致算子的耗时降低。
 
 针对CTR推理场景，有多实例并发的因素，对于算子的性能分析，不能单看算子的耗时，还需要看算子占用的资源总量，即核数。假设某个cube算子耗时100us，占24个cube core，那么在100us的时间内，NPU单卡只能执行这一个算子。同时，假设在相同算子，限核到12个cube core后，耗时150us，则相当于在150us内实际执行了2个该算子，平均执行时间只有75us，相较于原始场景更优。
 
@@ -503,14 +503,14 @@ TopK算子在推荐推理如TWINS模型中使用，该算子即使通过1.5.4中
 
 **具体案例<a name="section1470014569106"></a>**
 
-- TensorFlow  demo：修改方法可参考《TF Adapter 接口（1.x）》的“[session配置参数说明](https://www.hiascend.com/document/detail/zh/TensorFlowCommercial/800/API/tfadapter1x/tfmigr1_tfadapi_0020.html)”章节配置aicore\_num参数。
+- TensorFlow demo：修改方法可参考《TF Adapter 接口（1.x）》的“[session配置参数说明](https://www.hiascend.com/document/detail/zh/TensorFlowCommercial/800/API/tfadapter1x/tfmigr1_tfadapi_0020.html)”章节配置aicore\_num参数。
 - PyTorch demo：该特性暂不支持。
 
 ### batchsize调优<a name="ZH-CN_TOPIC_0000002414256009"></a>
 
 **使用背景<a name="section736814187110"></a>**
 
-针对部分小算子，增大batchsize可以降低头开销的占比。同时可能增大小算子占用核数以提升整体性能。能更大程度地利用NPU核的计算资源，减少权重的重复搬运。
+针对部分小算子，增大batchsize可以降低头开销的占比。同时可能增大小算子占用核数以提升整体性能，能更大程度地利用NPU核的计算资源，减少权重的重复搬运。
 
 **使用约束<a name="section1042475016118"></a>**
 
@@ -623,7 +623,7 @@ Host Bound问题主要由算子下发延迟、CPU计算负载过重两个因素�
 
 #### AI Core 控核（分核）
 
-针对多实例并行时易出现的硬件资源竞争问题，通过控制 AI Core 核心资源分配，避免实例间资源抢占冲突，保障各推理实例稳定运行，有效提升吞吐量并降低推理时延。
+针对多实例并行时易出现的硬件资源竞争问题，通过控制AI Core资源分配，避免实例间资源抢占冲突，保障各推理实例稳定运行，有效提升吞吐量并降低推理时延。
 
 #### 优化调度密度
 

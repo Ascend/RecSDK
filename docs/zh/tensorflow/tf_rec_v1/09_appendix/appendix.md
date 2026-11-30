@@ -41,7 +41,7 @@ TensorFlow对Embedding的支持是通过变量实现的，用户需要预估每�
 
 4. 反向梯度计算。
 
-    使用<b>tf.gradients\(loss, emb\)</b>接口对[3](#li16991598571)获取的嵌入表示结果求导，得到梯度（grad）。
+    使用<b>tf.gradients\(loss, emb\)</b>接口对[3. 获取嵌入表示结果（emb）和映射地址（addr）](#li16991598571)获取的嵌入表示结果求导，得到梯度（grad）。
 
 5. 反向稀疏表更新。
 
@@ -99,7 +99,7 @@ TensorFlow对Embedding的支持是通过变量实现的，用户需要预估每�
 
     >[!NOTE]
     >- 调用sparse\_optimizer.apply\_gradients\(grads\_and\_vars\)更新梯度时，若使用的vars（如address）是tensor而非variable，需要保证vars的维度和grads的第一个维度相等。
-    >- train\_address\_list地址列表需要是有效合法的，需通过[3. 获取映射地址](#li16991598571)获取。若使用非法地址，运行时会抛出AI Core Error等错误。
+    >- train\_address\_list地址列表需要是有效合法的，需通过[3. 获取嵌入表示结果（emb）和映射地址（addr）](#li16991598571)获取。若使用非法地址，运行时会抛出AI Core Error等错误。
 
 ### 动态shape<a name="ZH-CN_TOPIC_0000001630046445"></a>
 
@@ -357,7 +357,7 @@ warm_settings=tf.estimator.WarmStartSettings(
 
 |参数|参数类型|说明|
 |--|--|--|
-|ckpt_to_initialize_from|List(str(path))|指定从哪个检查点开始初始化|
+|ckpt_to_initialize_from|List(str(path))|指定从哪个检查点开始初始化。|
 |vars_to_warm_start|List(str/正则表达式/list[str]/list[variables])|指定从哪些变量开始初始化。<br>dense层变量的指定方式保持与TF原生一致；Embedding参数支持：正则表达式、str（表名）和list（表名list）。|
 |var_name_to_vocab_info|List(dict)|指定词汇表信息，用于恢复嵌入矩阵。|
 |var_name_to_prev_var_name|List(dict)|用于存储变量名到WarmStart路径中变量名的映射关系。<br>Embedding表名目前不支持名称映射。|
@@ -423,7 +423,7 @@ init(train_steps=args.train_steps,
 |systemd-network|无|-|
 |dbus|无|-|
 
-**CentOS系统中RecSDK-TensorFlow组件容器内的用户<a name="section1238015439358"></a>**
+**CentOS系统中RecSDK TensorFlow组件容器内的用户<a name="section1238015439358"></a>**
 
 |用户|描述|初始密码|密码修改方法|
 |--|--|--|--|

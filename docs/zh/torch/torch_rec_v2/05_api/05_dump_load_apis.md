@@ -27,7 +27,7 @@ def DynamicEmbDump(
 |model|nn.Module|必选|包含动态嵌入表的模型对象|
 |table_names|Optional[Dict[str, List[str]]]|可选|指定要导出的嵌入集合名称及对应的动态嵌入表列表。若为None，则导出所有动态嵌入表。|
 |optim|Optional[bool]|可选|是否保存优化器状态。默认为False。|
-|pg|dist.ProcessGroup|可选| 用于控制导出过程中通信范围的进程组。默认使用全局WORLD组。|
+|pg|dist.ProcessGroup|可选|用于控制导出过程中通信范围的进程组。默认使用全局WORLD组。|
 |allow_overwrite|bool|可选|是否覆盖已有文件夹。默认为False。|
 
 **使用示例<a name="section193151694205"></a>**
@@ -44,7 +44,7 @@ DynamicEmbDump(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## set_score 与 get_score 共用说明
 
@@ -202,7 +202,7 @@ DynamicEmbLoad(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## incremental_dump <a name="ZH-CN_TOPIC_0000002430202869"></a>
 

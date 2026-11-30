@@ -1,5 +1,7 @@
 # 迁移与训练<a name="ZH-CN_TOPIC_0000002302389292"></a>
 
+本文档介绍Rec SDK Torch模型的迁移与训练，说明基于Rec SDK Torch搭建网络、将TorchRec原生的稀疏表配置与训练流水线接口替换为Rec SDK Torch接口、把开源DLRM模型迁移到Rec SDK Torch框架的主要修改步骤，并给出纯显存模式与多级缓存模式的功能特性和代码示例，适用于需要将推荐模型迁移到昇腾NPU并完成训练的开发者。
+
 ## 训练场景介绍<a name="ZH-CN_TOPIC_0000002302229612"></a>
 
 **基于Rec SDK Torch搭建网络<a name="section16627105015515"></a>**
@@ -952,7 +954,7 @@ if __name__ == "__main__":
 
 **对比多级缓存EC模式差异**
 
-EBC模式对比EC模式，使用的创建稀疏表和分表器的API存在差异；以及整合模型的`forward()`中对稀疏表查表结果的处理方式存在差异。
+EBC模式对比EC模式，使用的创建稀疏表和分表器的API存在差异，以及整合模型的`forward()`中对稀疏表查表结果的处理方式存在差异。
 
 **代码示例**
 
@@ -1178,7 +1180,7 @@ from torchrec_embcache.distributed.configs import AdmitAndEvictConfig
 **说明**
 
 - 准入
-  - 使用展示次数与点击次数按权重合成准入分数：`score = alpha * 展示 + beta * 点击（参数见 ShowClickParams）`。
+  - 使用展示次数与点击次数按权重合成准入分数：`score = alpha * 展示 + beta * 点击`（参数见 ShowClickParams）。
   - 当 `showclick_params.admit_threshold > 0` 时表示开启准入，分数低于准入阈值的特征视为未准入。特征ID的Embedding查表结果为全0.0向量（值可在准入策略中配置）。
   - 特征ID的出现次数会进行AllToAll通信，确保所有进程都能获取到所有特征ID的出现次数。
 - 淘汰

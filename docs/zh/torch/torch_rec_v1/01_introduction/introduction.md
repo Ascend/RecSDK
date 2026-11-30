@@ -1,6 +1,6 @@
 # 简介<a name="ZH-CN_TOPIC_0000002302229580"></a>
 
-Rec SDK Torch 是基于 PyTorch 和 TorchRec 构建的推荐系统训练框架，依托昇腾 NPU 和 CANN 异构计算架构，为搜索、推荐、广告等场景提供大规模稀疏特征 Embedding 表的高性能分布式训练能力。
+Rec SDK Torch是基于PyTorch和TorchRec构建的推荐系统训练框架，依托昇腾NPU和CANN异构计算架构，为搜索、推荐、广告等场景提供大规模稀疏特征Embedding表的高性能分布式训练能力。
 
 ## 核心术语<a id="core_terms"></a>
 
@@ -17,7 +17,7 @@ Rec SDK Torch 是基于 PyTorch 和 TorchRec 构建的推荐系统训练框架�
 | JaggedTensor | 持有稀疏 ID 和特征长度的数据结构，每个样本的特征 ID 数量可以不同。 |
 | KeyedJaggedTensor | 在 JaggedTensor 基础上增加特征名称键（key），用于区分不同特征组。 |
 | Pooling | 将同一特征的多个 Embedding 向量聚合为一个向量的操作，支持 SUM（求和）、MEAN（取平均）、NONE（不做 Pooling）。 |
-| pipeline | 训练流水线，用于迭代数据集并进行训练。可将训练流程中部分不存在依赖关系的操作并行执行，提高训练效率。 |
+| pipeline | 训练流水线，用于迭代数据集并进行训练，可将训练流程中部分不存在依赖关系的操作并行执行，提高训练效率。 |
 | 纯显存模式 | 稀疏表数据全部存放在 NPU 显存中，通过 [HybridTrainPipelineSparseDist](../05_api/06_pipeline_apis.md#hybridtrainpipelinesparsedist) 作为pipeline进行训练。 |
 | 多级缓存模式 | 稀疏表数据分布在 CPU 内存和 NPU 显存之间，通过 [EmbCacheTrainPipelineSparseDist](../05_api/06_pipeline_apis.md#embcachetrainpipelinesparsedist) 作为pipeline进行训练，支持更大规模的 Embedding 表。 |
 | EBC（EmbeddingBagCollection） | 带 Pooling 的稀疏表，查表后自动对同一特征的多条 Embedding 做聚合。纯显存模式使用 [HashEmbeddingBagCollection](../05_api/02_table_creation_apis.md#hashembeddingbagcollection)，多级缓存模式使用 [EmbCacheEmbeddingBagCollection](../05_api/02_table_creation_apis.md#embcacheembeddingbagcollection)。 |
@@ -34,7 +34,7 @@ Rec SDK Torch涉及功能如下：
 
 - 模型训练基础功能
     - 支持单机单卡训练、单机多卡分布式训练。
-    - 支持基于Torch开发的模型。
+    - 支持基于PyTorch开发的模型。
 
 - 推荐场景特有功能
 
