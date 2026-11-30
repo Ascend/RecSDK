@@ -90,6 +90,8 @@ jobs:
           cp json-3.9.1/single_include/nlohmann/json.hpp ./
           ls -la ${ATOMGIT_WORKSPACE}/${{ inputs.servicename }}/cust_op/ascendc_op/build/scripts/onnx_plugin/
 
+          cd ${ATOMGIT_WORKSPACE}/${{ inputs.servicename }}
+          git submodule update --init --recursive
       - name: compile
         run: |
           set -e
