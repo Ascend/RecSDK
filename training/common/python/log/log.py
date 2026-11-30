@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -59,12 +59,14 @@ def _get_logger(log_level: str = LogLevel.INFO.value) -> logging.Logger:
         raise ValueError(f"log level set for mxRec is not valid, only {options} are allowed, but got {log_level}")
 
     rec_logger = logging.getLogger("RecSDK")
-    formatter = logging.Formatter(fmt="[RecSDK][%(asctime)s] [%(levelname)s] %(message)s",
-                                  datefmt="%m/%d/%Y %H:%M:%S %p")
+    formatter = logging.Formatter(
+        fmt="[RecSDK][%(asctime)s] [%(levelname)s] %(message)s", datefmt="%m/%d/%Y %H:%M:%S %p"
+    )
     stream_handler = logging.StreamHandler()
     stream_handler.setFormatter(formatter)
     rec_logger.addHandler(stream_handler)
     rec_logger.setLevel(log_level)
     return rec_logger
+
 
 LoggingProxy.set_instance(log_level=os.getenv(EnvOptionCommon.RECSDK_LOG_LEVEL.value, LogLevel.INFO.value))

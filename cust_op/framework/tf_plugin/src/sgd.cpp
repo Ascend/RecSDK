@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -16,14 +16,14 @@ See the License for the specific language governing permissions and
 #include "mxrec_tf_plugin.h"
 
 namespace tensorflow {
-    REGISTER_OP("Sgd")
-        .Input("gradient: float32")
-        .Input("indices: int32")
-        .Input("input_var: float32")
-        .Input("lr: float32")
-        .Attr("weightDecay: float = 0.0")
-        .Output("output_var: float32")
-        .SetIsStateful()
-        .SetShapeFn(::tensorflow::shape_inference::UnknownShape);
-    REGISTER_KERNEL_BUILDER(Name("Sgd").Device(DEVICE_CPU), MxRecTfPlugin::CustOps);
-}
+REGISTER_OP("Sgd")
+    .Input("gradient: float32")
+    .Input("indices: int32")
+    .Input("input_var: float32")
+    .Input("lr: float32")
+    .Attr("weightDecay: float = 0.0")
+    .Output("output_var: float32")
+    .SetIsStateful()
+    .SetShapeFn(::tensorflow::shape_inference::UnknownShape);
+REGISTER_KERNEL_BUILDER(Name("Sgd").Device(DEVICE_CPU), MxRecTfPlugin::CustOps);
+}  // namespace tensorflow

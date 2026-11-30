@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -21,12 +21,9 @@ constexpr int32_t SIZE_OF_HALF = 2;
 constexpr int32_t SIZE_OF_FLOAT_OR_INT = 4;
 
 template <typename T>
-class KernelEimtable_update
-{
+class KernelEimtable_update {
 public:
-    __aicore__ inline KernelEimtable_update()
-    {
-    }
+    __aicore__ inline KernelEimtable_update() {}
 
     __aicore__ inline void Init(GM_ADDR address, GM_ADDR embedding, GM_ADDR y)
     {
@@ -40,16 +37,16 @@ public:
         pipe.InitBuffer(outQueue, pingpongNum, veclen);
 
 #ifdef L2_CACHE_HINT
-    // set `GlobalTensor` cache mode explicitly
-    srcAddrGlobal.SetL2CacheHint(CacheMode::CACHE_MODE_NORMAL);
-    srcDataBufferGm.SetL2CacheHint(CacheMode::CACHE_MODE_NORMAL);
-    outDataGm.SetL2CacheHint(CacheMode::CACHE_MODE_NORMAL);
+        // set `GlobalTensor` cache mode explicitly
+        srcAddrGlobal.SetL2CacheHint(CacheMode::CACHE_MODE_NORMAL);
+        srcDataBufferGm.SetL2CacheHint(CacheMode::CACHE_MODE_NORMAL);
+        outDataGm.SetL2CacheHint(CacheMode::CACHE_MODE_NORMAL);
 #endif
-    // get start index for current core, core parallel block_indx block_dim
-        srcAddrGlobal.SetGlobalBuffer((__gm__ int64_t *)(address + block_idx * singleCoreAddrLen));
-        srcDataBufferGm.SetGlobalBuffer((__gm__ T *)(embedding + block_idx * singleCoreAddrLen
-        / sizeof(int64_t) * sizeof(T) * dim));
-        outDataGm.SetGlobalBuffer((__gm__ T *)(y));
+        // get start index for current core, core parallel block_indx block_dim
+        srcAddrGlobal.SetGlobalBuffer((__gm__ int64_t*)(address + block_idx * singleCoreAddrLen));
+        srcDataBufferGm.SetGlobalBuffer(
+            (__gm__ T*)(embedding + block_idx * singleCoreAddrLen / sizeof(int64_t) * sizeof(T) * dim));
+        outDataGm.SetGlobalBuffer((__gm__ T*)(y));
     }
 
     __aicore__ inline void Init_param(GM_ADDR tiling)
@@ -64,7 +61,9 @@ public:
         addrNumPerLoop = constData.addr_per_loop;
 
         int singleCoreAddrNum = (int)(addrNums / block_num);
-        singleCoreAddrNum = static_cast<int>(static_cast<unsigned int>(singleCoreAddrNum) & (~3U)); // & (~3U) 代表取4的倍数向下取整，处理的地址占8字节，对齐32B的话，数量需要是4倍数
+        singleCoreAddrNum =
+            static_cast<int>(static_cast<unsigned int>(singleCoreAddrNum) &
+                             (~3U));  // & (~3U) 代表取4的倍数向下取整，处理的地址占8字节，对齐32B的话，数量需要是4倍数
 
         veclen = addrNumPerLoop * typeSize * inputDimAligned;
         singleCoreAddrLen = singleCoreAddrNum * sizeof(int64_t);
@@ -75,8 +74,7 @@ public:
     {
         LocalTensor<int64_t> srcAddrLocal = tbuf.Get<int64_t>(addrNumPerLoop);
 
-        if (loopCount > 0)
-        {
+        if (loopCount > 0) {
             for (int32_t i = 0; i < loopCount; i++) {
                 DataCopy(srcAddrLocal, srcAddrGlobal[i * addrNumPerLoop], addrNumPerLoop);
                 MoveProcess(srcAddrLocal, i, addrNumPerLoop);
@@ -84,9 +82,9 @@ public:
         }
 
         int unProcess = (needComputeAddrLen / sizeof(int64_t)) % addrNumPerLoop;
-        if (unProcess != 0)
-        {
-            int unProcessAligned = (static_cast<unsigned int>(unProcess) + 3) & (~3U); // 处理 addressList 不对齐32b的情况
+        if (unProcess != 0) {
+            int unProcessAligned =
+                (static_cast<unsigned int>(unProcess) + 3) & (~3U);  // 处理 addressList 不对齐32b的情况
             DataCopy(srcAddrLocal, srcAddrGlobal[loopCount * addrNumPerLoop], unProcessAligned);
             MoveProcess(srcAddrLocal, loopCount, unProcess);
         }
@@ -104,13 +102,13 @@ private:
         LocalTensor<T> dataLocal;
 
         int64_t address = 0;
-        if (dim == inputDimAligned) // copyIn 和 compute一次，copyOut多次
+        if (dim == inputDimAligned)  // copyIn 和 compute一次，copyOut多次
         {
             dataLocal = inQueue.AllocTensor<T>();
             DataCopy(dataLocal, srcDataBufferGm[turns * addrNumPerLoop * dim], addrNum * inputDimAligned);
             inQueue.EnQue(dataLocal);
 
-            Compute(addrNum); // 只有copyOut的管道支持拷贝到gm上
+            Compute(addrNum);  // 只有copyOut的管道支持拷贝到gm上
 
             LocalTensor<T> dstLocal = outQueue.DeQue<T>();
             if (updateType == 0) {
@@ -149,7 +147,7 @@ private:
         LocalTensor<T> dstLocal = outQueue.AllocTensor<T>();
         DataCopyParams copyparams;
         copyparams.blockCount = 1;
-        copyparams.blockLen = (inputDimAligned * sizeof(T) * nums) >> 5; // >> 5， 除以32，ub空间对齐
+        copyparams.blockLen = (inputDimAligned * sizeof(T) * nums) >> 5;  // >> 5， 除以32，ub空间对齐
         DataCopy(dstLocal, srcLocal, copyparams);
         outQueue.EnQue<T>(dstLocal);
         inQueue.FreeTensor(srcLocal);
@@ -163,7 +161,7 @@ private:
 #ifdef L2_CACHE_HINT
             dstDataGm.SetL2CacheHint(CacheMode::CACHE_MODE_NORMAL);
 #endif
-            dstDataGm.SetGlobalBuffer((__gm__ T *)(address));
+            dstDataGm.SetGlobalBuffer((__gm__ T*)(address));
 
             if (updateType == 0) {
                 SetAtomicAdd<T>();
@@ -171,11 +169,11 @@ private:
 
 #if defined(__DAV_C220_VEC__)
             if (typeSize == SIZE_OF_FLOAT_OR_INT) {
-                copy_ubuf_to_gm_align_b32((__gm__ T *)dstDataGm.GetPhyAddr(), (__ubuf__ T *)dstLocal.GetPhyAddr(), 0,
-                                          1, dim * sizeof(T), 0, 0, 0, 0);
+                copy_ubuf_to_gm_align_b32((__gm__ T*)dstDataGm.GetPhyAddr(), (__ubuf__ T*)dstLocal.GetPhyAddr(), 0, 1,
+                                          dim * sizeof(T), 0, 0, 0, 0);
             } else if (typeSize == SIZE_OF_HALF) {
-                copy_ubuf_to_gm_align_b16((__gm__ T *)dstDataGm.GetPhyAddr(), (__ubuf__ T *)dstLocal.GetPhyAddr(), 0,
-                                          1, dim * sizeof(T), 0, 0, 0, 0);
+                copy_ubuf_to_gm_align_b16((__gm__ T*)dstDataGm.GetPhyAddr(), (__ubuf__ T*)dstLocal.GetPhyAddr(), 0, 1,
+                                          dim * sizeof(T), 0, 0, 0, 0);
             }
 #else
             DataCopy(dstDataGm, dstLocal, inputDimAligned);
@@ -195,7 +193,7 @@ private:
     GlobalTensor<T> srcDataBufferGm, dstDataGm, outDataGm;
     GlobalTensor<int64_t> srcAddrGlobal;
 };
-}
+}  // namespace KernelOps
 
 extern "C" __global__ __aicore__ void embedding_update_by_address(GM_ADDR address, GM_ADDR embedding, GM_ADDR y,
                                                                   GM_ADDR usrWorkspace, GM_ADDR tiling)
@@ -204,31 +202,24 @@ extern "C" __global__ __aicore__ void embedding_update_by_address(GM_ADDR addres
 
     int32_t embeddingType = constData.embedding_type;
 
-    switch (embeddingType)
-    {
-        case 0:
-        {
+    switch (embeddingType) {
+        case 0: {
             KernelOps::KernelEimtable_update<int32_t> op;
             op.Init_param(tiling);
             op.Init(address, embedding, y);
             op.Process();
-        }
-            break;
-        case 2:
-        {
+        } break;
+        case 2: {
             KernelOps::KernelEimtable_update<half> op;
             op.Init_param(tiling);
             op.Init(address, embedding, y);
             op.Process();
-        }
-            break;
-        default:
-        {
+        } break;
+        default: {
             KernelOps::KernelEimtable_update<float> op;
             op.Init_param(tiling);
             op.Init(address, embedding, y);
             op.Process();
-        }
-            break;
+        } break;
     }
 }

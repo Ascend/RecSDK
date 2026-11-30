@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ See the License for the specific language governing permissions and
 #include "matmul_check.h"
 using namespace MatmulTilingCheck;
 namespace optiling {
-static ge::graphStatus TilingCommonFunc(gert::TilingContext *context, HstuDenseBackwardFuxiTilingData &tiling)
+static ge::graphStatus TilingCommonFunc(gert::TilingContext* context, HstuDenseBackwardFuxiTilingData& tiling)
 {
     int64_t headDim = tiling.get_headDim();
     int64_t blockHeight = tiling.get_blockHeight();
@@ -68,15 +68,16 @@ static ge::graphStatus TilingCommonFunc(gert::TilingContext *context, HstuDenseB
 
     int64_t totalTempSpaceForOneVec =
         MID_USE_TIMES *
-            ((vGradAccumTempSpace + kGradAccumTempSpace + biasTimestampAccumTempSpace +
-              biasPositionAccumTempSpace) * sizeof(float) +
+            ((vGradAccumTempSpace + kGradAccumTempSpace + biasTimestampAccumTempSpace + biasPositionAccumTempSpace) *
+                 sizeof(float) +
              (qkMatmulTempSpace + gvMatmulTempSpace + scoreTempSpace + biasTimestampTempSpace + biasPositionTempSpace +
-              gpvMatmulTempSpace + gtvMatmulTempSpace) * dataTypeLength) +
+              gpvMatmulTempSpace + gtvMatmulTempSpace) *
+                 dataTypeLength) +
         maskTempSpace * dataTypeLength;
 
     int64_t workspaceSize = vecCoreNum * totalTempSpaceForOneVec + attnBiasGradTempSpace;
 
-    size_t *currentWorkspace = context->GetWorkspaceSizes(INDEX_T::INDEX_1);
+    size_t* currentWorkspace = context->GetWorkspaceSizes(INDEX_T::INDEX_1);
     OPS_LOG_E_IF_NULL("currentWorkspace", currentWorkspace, return ge::GRAPH_FAILED);
 
     size_t systemWorkspaceSize = ascendPlatform.GetLibApiWorkSpaceSize();
@@ -141,10 +142,8 @@ static ge::graphStatus TilingCommonFunc(gert::TilingContext *context, HstuDenseB
     biasMaskMatmul.SetBias(false);
     biasMaskMatmul.SetBufferSpace(-1, -1, -1);
 
-    if (qkMatmul.GetTiling(tiling.qkMatmul) == -1 ||
-        qGradMatmul.GetTiling(tiling.qGradMatmul) == -1 ||
-        kGradMatmul.GetTiling(tiling.kGradMatmul) == -1 ||
-        vGradMatmul.GetTiling(tiling.vGradMatmul) == -1 ||
+    if (qkMatmul.GetTiling(tiling.qkMatmul) == -1 || qGradMatmul.GetTiling(tiling.qGradMatmul) == -1 ||
+        kGradMatmul.GetTiling(tiling.kGradMatmul) == -1 || vGradMatmul.GetTiling(tiling.vGradMatmul) == -1 ||
         biasMaskMatmul.GetTiling(tiling.biasMaskMatmul) == -1) {
         OPS_LOG_E("TilingCommonFunc", "Get Matmul Tiling failed");
         return ge::GRAPH_FAILED;
@@ -164,7 +163,7 @@ static ge::graphStatus TilingCommonFunc(gert::TilingContext *context, HstuDenseB
 
     return ge::GRAPH_SUCCESS;
 }
-} // namespace optiling
+}  // namespace optiling
 
 namespace optiling {
 ge::graphStatus TilingFunc(gert::TilingContext* context)
@@ -174,8 +173,8 @@ ge::graphStatus TilingFunc(gert::TilingContext* context)
     OPS_LOG_E_IF_NULL("attrs", attrs, return ge::GRAPH_FAILED);
 
     InputLayout layout;
-    OPS_LOG_E_IF(GetInputLayout(attrs, layout) == ge::GRAPH_FAILED,
-                 context, return ge::GRAPH_FAILED, "GetInputLayout failed");
+    OPS_LOG_E_IF(GetInputLayout(attrs, layout) == ge::GRAPH_FAILED, context, return ge::GRAPH_FAILED,
+                 "GetInputLayout failed");
 
     HstuDenseBackwardFuxiTilingData tiling;
 
@@ -191,15 +190,15 @@ ge::graphStatus TilingFunc(gert::TilingContext* context)
 }  // namespace optiling
 
 namespace ge {
-static ge::graphStatus InferShape(gert::InferShapeContext *context)
+static ge::graphStatus InferShape(gert::InferShapeContext* context)
 {
     OPS_LOG_E_IF_NULL("context", context, return ge::GRAPH_FAILED);
-    const gert::RuntimeAttrs *attrs = context->GetAttrs();
+    const gert::RuntimeAttrs* attrs = context->GetAttrs();
     OPS_LOG_E_IF_NULL("attrs", attrs, return ge::GRAPH_FAILED);
 
     InputLayout layout;
-    OPS_LOG_E_IF(GetInputLayout(attrs, layout) == ge::GRAPH_FAILED,
-                 context, return ge::GRAPH_FAILED, "GetInputLayout failed");
+    OPS_LOG_E_IF(GetInputLayout(attrs, layout) == ge::GRAPH_FAILED, context, return ge::GRAPH_FAILED,
+                 "GetInputLayout failed");
     ge::graphStatus result = ge::GRAPH_SUCCESS;
     if (layout == InputLayout::JAGGED) {
         result = optiling::JaggedInferShape(context);
@@ -210,7 +209,7 @@ static ge::graphStatus InferShape(gert::InferShapeContext *context)
     return result;
 }
 
-static ge::graphStatus InferDtype(gert::InferDataTypeContext *context)
+static ge::graphStatus InferDtype(gert::InferDataTypeContext* context)
 {
     OPS_LOG_E_IF_NULL("context", context, return ge::GRAPH_FAILED);
     // q dataType
@@ -226,7 +225,7 @@ static ge::graphStatus InferDtype(gert::InferDataTypeContext *context)
 
     return ge::GRAPH_SUCCESS;
 }
-}
+}  // namespace ge
 
 namespace ops {
 class HstuDenseBackwardFuxi : public OpDef {
@@ -342,4 +341,4 @@ public:
 };
 
 OP_ADD(HstuDenseBackwardFuxi);
-} // namespace ops
+}  // namespace ops

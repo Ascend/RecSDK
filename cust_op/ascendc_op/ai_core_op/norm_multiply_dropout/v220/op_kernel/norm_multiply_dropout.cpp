@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+/* Copyright 2026 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -27,10 +27,10 @@ constexpr uint32_t DROPOUT_MODE = 3;
 template <typename T, bool isNeedDrop>
 class NormMultiplyDropout {
 public:
-    __aicore__ NormMultiplyDropout(){};
+    __aicore__ NormMultiplyDropout() {};
 
-    __aicore__ inline void init(GM_ADDR x, GM_ADDR u, GM_ADDR weight, GM_ADDR bias, GM_ADDR mask,
-                                GM_ADDR output, GM_ADDR mean, GM_ADDR var, GM_ADDR workspace,
+    __aicore__ inline void init(GM_ADDR x, GM_ADDR u, GM_ADDR weight, GM_ADDR bias, GM_ADDR mask, GM_ADDR output,
+                                GM_ADDR mean, GM_ADDR var, GM_ADDR workspace,
                                 const NormMultiplyDropoutTilingData& tiling)
     {
         ASSERT(GetBlockNum() != 0 && "useful core num can not be zero!!!")
@@ -75,19 +75,19 @@ public:
 
         if constexpr (!std::is_same<T, float>::value) {
             // 输入数据原始数据类型
-            pipe.InitBuffer(xCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));       // n * C * 2
-            pipe.InitBuffer(uCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));       // n * C * 2
-            pipe.InitBuffer(weightCastQue, NO_DOUBLE, xColCount * sizeof(T));                     // C * 2
-            pipe.InitBuffer(biasCastQue, NO_DOUBLE, xColCount * sizeof(T));                       // C * 2
+            pipe.InitBuffer(xCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));  // n * C * 2
+            pipe.InitBuffer(uCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));  // n * C * 2
+            pipe.InitBuffer(weightCastQue, NO_DOUBLE, xColCount * sizeof(T));                // C * 2
+            pipe.InitBuffer(biasCastQue, NO_DOUBLE, xColCount * sizeof(T));                  // C * 2
             // 输出数据转换为原始输入类型
             pipe.InitBuffer(outputCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));  // n * C * 2
         }
 
         // 输入数据float类型
-        pipe.InitBuffer(xQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));       // n * C * 4
-        pipe.InitBuffer(uQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));       // n * C * 4
-        pipe.InitBuffer(weightQue, NO_DOUBLE, xColCount * sizeof(float));                     // C * 4
-        pipe.InitBuffer(biasQue, NO_DOUBLE, xColCount * sizeof(float));                       // C * 4
+        pipe.InitBuffer(xQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));  // n * C * 4
+        pipe.InitBuffer(uQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));  // n * C * 4
+        pipe.InitBuffer(weightQue, NO_DOUBLE, xColCount * sizeof(float));                // C * 4
+        pipe.InitBuffer(biasQue, NO_DOUBLE, xColCount * sizeof(float));                  // C * 4
         if constexpr (isNeedDrop) {
             pipe.InitBuffer(maskQue, BUFFER_NUM,
                             singleBlockRows * xColCount / reduceRepeatStride * sizeof(uint8_t));  // n * C / 8
@@ -98,9 +98,9 @@ public:
         pipe.InitBuffer(meanQue, BUFFER_NUM, singleBlockRows * sizeof(float));                // n * 4
         pipe.InitBuffer(varQue, BUFFER_NUM, singleBlockRows * sizeof(float));                 // n * 4
 
-        pipe.InitBuffer(stdBuf, singleBlockRows * sizeof(float));                             // n * 4
-        pipe.InitBuffer(normBuf, singleBlockRows * xColCount * sizeof(float));                // n * C * 4
-        pipe.InitBuffer(lnOutBuf, singleBlockRows * xColCount * sizeof(float));               // n * C * 4
+        pipe.InitBuffer(stdBuf, singleBlockRows * sizeof(float));                // n * 4
+        pipe.InitBuffer(normBuf, singleBlockRows * xColCount * sizeof(float));   // n * C * 4
+        pipe.InitBuffer(lnOutBuf, singleBlockRows * xColCount * sizeof(float));  // n * C * 4
 
         // n * C / 64 第一次规约后的数据个数
         pipe.InitBuffer(meanBuf, (singleBlockRows * xColCount / (REDUCE_CALC_BYTES / sizeof(float))) * sizeof(float));
@@ -255,8 +255,8 @@ public:
         }
         Mul<float>(outputLocal, xLocal, xLocal, calcRows * xColCount);
         //  reduce_sum(pow(x - mean)) / N
-        WholeReduceSum<float>(meanTemp0, outputLocal, reduceElements, calcRows * xColCount / reduceElements,
-                              1, 1, reduceElements / oneBLockElements);
+        WholeReduceSum<float>(meanTemp0, outputLocal, reduceElements, calcRows * xColCount / reduceElements, 1, 1,
+                              reduceElements / oneBLockElements);
         WholeReduceSum<float>(varLocal, meanTemp0, xColCount / reduceElements, calcRows, 1, 1,
                               xColCount / reduceElements / oneBLockElements);
         Muls<float>(varLocal, varLocal, positiveOneFloat / xColCount, calcRows);
@@ -269,7 +269,7 @@ public:
         // std = sqrt(var + eps)
         Adds<float>(varLocal, varLocal, eps, calcRows);
 #ifdef SUPPORT_950
-        static constexpr SqrtConfig config = { SqrtAlgo::PRECISION_1ULP_FTZ_TRUE };
+        static constexpr SqrtConfig config = {SqrtAlgo::PRECISION_1ULP_FTZ_TRUE};
         Sqrt<float, config>(stdLocal, varLocal, calcRows);
 #else
         Sqrt(stdLocal, varLocal, calcRows);
@@ -360,10 +360,10 @@ private:
     // 输出参数类型转换
     TQue<QuePosition::VECOUT, BUFFER_NUM> outputCastQue;
     // 临时变量
-    TBuf<TPosition::VECCALC> meanBuf; // 计算均值时存放第一次规约化后的结果
-    TBuf<TPosition::VECCALC> stdBuf; // 归一化计算中的标准差
-    TBuf<TPosition::VECCALC> normBuf; // 归一化计算结果
-    TBuf<TPosition::VECCALC> lnOutBuf; // 仿射变换后的归一化结果
+    TBuf<TPosition::VECCALC> meanBuf;   // 计算均值时存放第一次规约化后的结果
+    TBuf<TPosition::VECCALC> stdBuf;    // 归一化计算中的标准差
+    TBuf<TPosition::VECCALC> normBuf;   // 归一化计算结果
+    TBuf<TPosition::VECCALC> lnOutBuf;  // 仿射变换后的归一化结果
     TBuf<TPosition::VECCALC> dropBuf;
 
     GlobalTensor<T> xGM;
@@ -428,7 +428,7 @@ private:
 };
 }  // namespace kernels
 
-template<bool isNeedDrop>
+template <bool isNeedDrop>
 __global__ __aicore__ void norm_multiply_dropout(GM_ADDR x, GM_ADDR u, GM_ADDR weight, GM_ADDR bias, GM_ADDR mask,
                                                  GM_ADDR output, GM_ADDR mean, GM_ADDR var, GM_ADDR workspace,
                                                  GM_ADDR tiling)

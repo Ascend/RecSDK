@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -34,7 +34,8 @@ inline int CheckSveHasZeroElement(const svbool_t pg_, svbool_t v_)
     return H_OK;
 }
 
-template <> int FloorMod<float>(float *input, float *mod, float *output, const size_t length)
+template <>
+int FloorMod<float>(float* input, float* mod, float* output, const size_t length)
 {
     if (OCK_PREDICT_FALSE(input == nullptr || mod == nullptr || output == nullptr)) {
         ExternalLogger::PrintLog(LogLevel::ERROR, "Parameter verification failed for the FloorMod Op.");
@@ -62,9 +63,10 @@ template <> int FloorMod<float>(float *input, float *mod, float *output, const s
     return H_OK;
 }
 
-template <> int FloorMod<double>(double *input, double *mod, double *output, const size_t length)
+template <>
+int FloorMod<double>(double* input, double* mod, double* output, const size_t length)
 {
-    if (OCK_PREDICT_FALSE(input == nullptr ||  output == nullptr || mod == nullptr)) {
+    if (OCK_PREDICT_FALSE(input == nullptr || output == nullptr || mod == nullptr)) {
         ExternalLogger::PrintLog(LogLevel::ERROR, "Parameter verification failed for the FloorMod Op.");
         return H_POINTER_NULL;
     }
@@ -90,7 +92,8 @@ template <> int FloorMod<double>(double *input, double *mod, double *output, con
     return H_OK;
 }
 
-template <> int FloorMod<float>(float input, float *mod, float *output, const size_t length)
+template <>
+int FloorMod<float>(float input, float* mod, float* output, const size_t length)
 {
     if (OCK_PREDICT_FALSE(output == nullptr || mod == nullptr)) {
         ExternalLogger::PrintLog(LogLevel::ERROR, "Parameter verification failed for the FloorMod Op.");
@@ -118,7 +121,8 @@ template <> int FloorMod<float>(float input, float *mod, float *output, const si
     return H_OK;
 }
 
-template <> int FloorMod<double>(double input, double *mod, double *output, const size_t length)
+template <>
+int FloorMod<double>(double input, double* mod, double* output, const size_t length)
 {
     if (OCK_PREDICT_FALSE(output == nullptr || mod == nullptr)) {
         ExternalLogger::PrintLog(LogLevel::ERROR, "Parameter verification failed for the FloorMod Op.");
@@ -146,7 +150,8 @@ template <> int FloorMod<double>(double input, double *mod, double *output, cons
     return H_OK;
 }
 
-template <> int FloorMod<float>(float *input, float mod, float *output, const size_t length)
+template <>
+int FloorMod<float>(float* input, float mod, float* output, const size_t length)
 {
     if (OCK_PREDICT_FALSE(output == nullptr || input == nullptr)) {
         ExternalLogger::PrintLog(LogLevel::ERROR, "Parameter verification failed for the FloorMod Op.");
@@ -174,7 +179,8 @@ template <> int FloorMod<float>(float *input, float mod, float *output, const si
     return H_OK;
 }
 
-template <> int FloorMod<double>(double *input, double mod, double *output, const size_t length)
+template <>
+int FloorMod<double>(double* input, double mod, double* output, const size_t length)
 {
     if (OCK_PREDICT_FALSE(output == nullptr || input == nullptr)) {
         ExternalLogger::PrintLog(LogLevel::ERROR, "Parameter verification failed for the FloorMod Op.");
@@ -201,4 +207,4 @@ template <> int FloorMod<double>(double *input, double mod, double *output, cons
 
     return H_OK;
 }
-} // namespace ock
+}  // namespace ock

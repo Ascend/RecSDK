@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,8 +15,12 @@
 # limitations under the License.
 # ==============================================================================
 
-from tensorflow.python.data.ops.dataset_ops import get_legacy_output_types, get_legacy_output_classes, \
-    get_legacy_output_shapes, UnaryDataset
+from tensorflow.python.data.ops.dataset_ops import (
+    get_legacy_output_types,
+    get_legacy_output_classes,
+    get_legacy_output_shapes,
+    UnaryDataset,
+)
 from tensorflow.python.data.util import structure
 from tensorflow.python.framework import ops
 from tensorflow.python.framework import dtypes
@@ -32,8 +36,7 @@ class EosDataset(UnaryDataset):
         input_shapes = get_legacy_output_shapes(self._input_dataset)
         output_shapes = input_shapes
 
-        self._structure = structure.convert_legacy_structure(
-            output_types, output_shapes, output_classes)
+        self._structure = structure.convert_legacy_structure(output_types, output_shapes, output_classes)
         channel_id = ops.convert_to_tensor(channel_id, dtype=dtypes.int32, name="channel_id")
         max_train_steps = ops.convert_to_tensor(max_train_steps, dtype=dtypes.int32, name="max_train_steps")
         max_eval_steps = ops.convert_to_tensor(max_eval_steps, dtype=dtypes.int32, name="max_eval_steps")
@@ -44,8 +47,9 @@ class EosDataset(UnaryDataset):
             max_train_steps=max_train_steps,
             max_eval_steps=max_eval_steps,
             output_shapes=self._flat_shapes,
-            output_types=self._flat_types)
-        super(EosDataset, self).__init__(input_dataset, variant_tensor)
+            output_types=self._flat_types,
+        )
+        super().__init__(input_dataset, variant_tensor)
 
     @property
     def element_spec(self):
