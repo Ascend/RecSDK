@@ -1,5 +1,7 @@
 # 迁移与训练<a name="ZH-CN_TOPIC_0000001630127069"></a>
 
+本文档介绍TensorFlow推荐模型迁移至昇腾AI处理器的训练方法，涵盖Estimator与sess.run场景迁移、分布式训练脚本迁移、精度看护与调优、性能优化及迁移样例，适用于需要完成模型迁移与训练的开发者。
+
 ## 训练场景介绍<a name="ZH-CN_TOPIC_0000001580012140"></a>
 
 **训练场景介绍<a name="section16627105015515"></a>**
@@ -55,7 +57,7 @@ Rec SDK TensorFlow提供使用tf.Session训练场景和NPUEstimator训练场景�
 
 ### Estimator迁移<a name="ZH-CN_TOPIC_0000001835790349"></a>
 
-若原始TensorFlow网络基于Estimator API构造，可参见本节了解手工迁移全流程。
+若原始TensorFlow网络基于Estimator API构造，请参见本节了解手工迁移全流程。
 
 建议用户直接使用Rec SDK TensorFlow提供的模型训练样例进行其他模型适配，如需使用开源推荐项目，直接进行对应API迁移可能存在兼容性问题。
 
@@ -162,7 +164,7 @@ npu_config=NPURunConfig(
 
 如果原始网络中使用了tf.device相关代码，需要增加session配置“allow\_soft\_placement=True”，允许TensorFlow自动分配设备。
 
-同时，我们在NPURunConfig新增了部分参数，从而提升训练性能与精度，例如iterations\_per\_loop、precision\_mode等，详细的参数信息可参见《TF Adapter 接口（1.x）》的“NPURunConfig构造函数”章节。
+同时，我们在NPURunConfig新增了部分参数，从而提升训练性能与精度，例如iterations\_per\_loop、precision\_mode等，详细的参数信息请参见《TF Adapter 接口（1.x）》的“NPURunConfig构造函数”章节。
 
 **创建Estimator对象<a name="section84741636528"></a>**
 
@@ -212,7 +214,7 @@ Estimator封装了对机器学习不同阶段的控制，用户无需不断地�
 本节介绍如何使用NPUEstimator进行模型训练，整体操作流程请参见[图1](#fig91589560296)。
 
 **图 1**  NPUEstimator训练流程图<a id="fig91589560296"></a>
-![](../../../figures/tf_rec_v1/NPUEstimator训练流程图.png "NPUEstimator训练流程图")
+![NPUEstimator训练流程框图，依次为初始化框架、Session配置与运行配置NPURunConfig、定义特征或自动改图、实例化、定义优化器、建立稀疏表等步骤](../../../figures/tf_rec_v1/NPUEstimator训练流程图.png "NPUEstimator训练流程图")
 
 #### 适配模型<a name="ZH-CN_TOPIC_0000001629887061"></a>
 
@@ -352,7 +354,7 @@ Estimator封装了对机器学习不同阶段的控制，用户无需不断地�
             from npu_bridge.npu_init import NPURunConfig, NPUEstimator
         else:
             from npu_device.compat.v1.npu_init import NPURunConfig, NPUEstimator
-        # 可参见Estimator迁移章节的“运行配置”和“创建Estimator对象”
+        # 请参见Estimator迁移章节的“运行配置”和“创建Estimator对象”
         run_config = NPURunConfig(...)
         est = NPUEstimator(...)
         # 通常在调用完train或train_and_evaluate之后调用export_saved_model接口
@@ -377,7 +379,7 @@ Estimator封装了对机器学习不同阶段的控制，用户无需不断地�
 
 ### sess.run迁移<a name="ZH-CN_TOPIC_0000001835670309"></a>
 
-若原始TensorFlow网络基于sess.run API构造，可参见本节了解手工迁移全流程。
+若原始TensorFlow网络基于sess.run API构造，请参见本节了解手工迁移全流程。
 
 建议用户直接使用Rec SDK TensorFlow提供的模型训练样例进行其他模型适配，如需使用开源推荐项目，直接进行对应API迁移可能存在兼容性问题。
 
@@ -578,7 +580,7 @@ with tf.Session(config=config) as sess:
 **训练流程介绍<a name="section1612572313373"></a>**
 
 **图 1**  tf.Session训练流程图<a name="fig38480567583"></a>
-![](../../../figures/tf_rec_v1/tf-Session训练流程图.png "tf-Session训练流程图")
+![tf.Session训练流程框图，从适配模型、启动训练到完成训练的具体步骤顺序](../../../figures/tf_rec_v1/tf-Session训练流程图.png "tf-Session训练流程图")
 
 #### 适配模型<a name="ZH-CN_TOPIC_0000001630127081"></a>
 
@@ -691,7 +693,7 @@ with tf.Session(config=config) as sess:
 关键步骤操作参考如下。
 
 1. 定义Saver用于训练过程中模型的保存和加载，启动Session计算并在训练过程中保存（[tf.compat.v1.train.Saver.save](../05_api/10_tensorflow_apis.md#tfcompatv1trainsaversave)）或加载（[tf.compat.v1.train.Saver.restore](../05_api/10_tensorflow_apis.md#tfcompatv1trainsaverrestore)）模型。
-2. 启动训练任务。可参见[单机单卡和单机多卡训练](../03_quick_start/quick_start.md#单机单卡和单机多卡训练)。
+2. 启动训练任务。请参见[单机单卡和单机多卡训练](../03_quick_start/quick_start.md#单机单卡和单机多卡训练)。
 
 #### 完成训练并查看结果<a name="ZH-CN_TOPIC_0000001579847260"></a>
 
@@ -714,14 +716,14 @@ Allreduce是主流的数据并行架构，各个节点按照算法协同工作�
 大规模AI训练集群中，通常采用数据并行的方式完成训练。数据并行即每个设备使用相同的模型、不同的训练样本，每个Device计算得到的梯度数据需要聚合之后进行参数更新。
 
 **图 1**  数据并行方式训练的示意图<a name="fig086734164810"></a>
-![](../../../figures/tf_rec_v1/数据并行方式训练的示意图.png "数据并行方式训练的示意图")
+![数据并行训练架构示意图，各Device使用相同模型与不同样本，梯度聚合后统一更新参数](../../../figures/tf_rec_v1/数据并行方式训练的示意图.png "数据并行方式训练的示意图")
 
 如果按照梯度聚合方式进行分类，数据并行的主流实现有**PS-workers架构**和**Allreduce架构**两种。在**Allreduce架构**中，每个参与训练的Device形成一个环，没有中心节点来聚合所有计算梯度。Allreduce算法将参与训练的Device放置在一个逻辑环路（logical ring）中。每个Device从上行的Device接收数据，并向下行的Device发送数据，可充分利用每个Device的上下行带宽。
 
 Allreduce架构是为了解决PS-workers架构无法线性扩展问题而提出的改良架构。各个节点按照算法协同工作，算法的目标是减少传输数据量，并充分利用硬件通信带宽。一般适合训练算力要求高、设备规模大的场景。Allreduce架构的实现原理如下图所示。
 
 **图 2**  Allreduce模式<a id="fig1321114115499"></a>
-![](../../../figures/tf_rec_v1/Allreduce模式.png "Allreduce模式")
+![Allreduce环形梯度同步示意图，各worker组成逻辑环，梯度分片沿环传递并聚合，无中心节点](../../../figures/tf_rec_v1/Allreduce模式.png "Allreduce模式")
 
 以Ring算法为例介绍Allreduce模式（称为Ring-Allreduce），如[图2](#fig1321114115499)所示，在Ring-Allreduce架构下，每个设备都是worker，并且形成一个环，不需要中心节点来聚合所有worker计算的梯度。在一个迭代过程中，每个worker完成一份mini-batch样本数据的前向计算、反向计算，得到梯度数据，然后使用Ring-Allreduce算法完成梯度数据的同步。Ring-Allreduce算法包括scatter-reduce和allgather两部分，梯度数据分多个步骤传递给环中的下一个worker，同时它也多次接收上一个worker的梯度数据。对于一个包含N个worker的环，每个worker需要从其它worker接收2\*（N-1）次梯度数据（每次接收1/N的数据），并向其他节点发送2\*（N-1）次梯度数据（每次发送1/N的数据）。
 
@@ -730,7 +732,7 @@ Allreduce架构是为了解决PS-workers架构无法线性扩展问题而提出�
 在TensorFlow中，一般使用tf.distribute.Strategy进行分布式训练，具体请参考[TensorFlow分布式训练指南](https://www.tensorflow.org/guide/distributed_training)。而昇腾AI处理器暂不支持上述分布式策略，TF Adapter提供了分布式接口npu\_distributed\_optimizer\_wrapper，对传入的optimizer梯度函数添加NPU的Allreduce操作，最终返回输入的优化器，从而支持单机多卡、多机多卡等组网形式下，各个Device之间计算梯度后执行梯度聚合操作。用户调用该函数后，在生成的训练图中，梯度计算和更新算子之间插入了Allreduce算子节点。
 
 **图 3**  使用的接口<a name="fig1792101713010"></a>
-![](../../../figures/tf_rec_v1/使用的接口.png "使用的接口")
+![npu_distributed_optimizer_wrapper改图效果，梯度计算与更新算子之间插入Allreduce算子节点](../../../figures/tf_rec_v1/使用的接口.png "使用的接口")
 
 因此，对于原始TensorFlow训练脚本，需要经过修改后，才可在昇腾AI处理器上支持分布式训练。
 
@@ -868,7 +870,7 @@ sess.run模式的训练脚本需要用户手写实现broadcast功能。具体方
 **PS-Worker实现原理<a name="section1464316265102"></a>**
 
 **图 1**  PS-Worker模式<a name="fig42561512148"></a>
-![](../../../figures/tf_rec_v1/PS-Worker模式.png "PS-Worker模式")
+![PS-Worker架构示意图，参数服务器负责存放模型参数，worker计算本地梯度并发送给PS，PS聚合梯度后更新参数并广播，实现参数同步](../../../figures/tf_rec_v1/PS-Worker模式.png "PS-Worker模式")
 
 在PS-Worker架构中，集群中的节点被分为两类：参数服务器（parameter server）和工作服务器（worker）。其中参数服务器存放模型的参数，而工作服务器负责计算参数的梯度。在每个迭代过程，工作服务器从参数服务器中获得参数，然后将计算的梯度返回给参数服务器，参数服务器聚合从工作服务器传回的梯度，然后更新参数，并将新的参数广播给工作服务器。
 
@@ -879,7 +881,7 @@ sess.run模式的训练脚本需要用户手写实现broadcast功能。具体方
 > [!NOTICE]
 >
 > - 在昇腾AI处理器通过PS-Worker架构进行分布式训练当前仅支持NPUEstimator模式。
-> - 当前仅支持一个worker进程对应在一个device上执行。
+> - 当前仅支持一个worker进程对应在一个Device上执行。
 > - PS-Worker集群场景下，建议用户选择高速率网卡。
 
 PS-Worker架构下通过环境变量TF\_CONFIG配置集群信息，TF\_CONFIG里包括了两个部分：cluster和task。cluster提供了关于整个集群的信息，也就是集群中的工作服务器和参数服务器。task提供了关于当前任务的信息，详细使用说明请参考[TensorFlow官网](https://www.tensorflow.org/tutorials/distribute/multi_worker_with_estimator)。
@@ -1017,7 +1019,7 @@ python resnet50_ps_strategy.py --job_name=evaluator --task_index=0
 
 Horovod是基于TensorFlow、Keras、PyTorch以及MXNet的分布式训练框架，目的是提升分布式训练的性能。不同于传统的TensorFlow分布式训练采用PS-Worker架构，Horovod使用Allreduce进行聚合梯度，能够更好地利用带宽，解决PS worker的瓶颈问题。本节介绍如何迁移基于Horovod开发的分布式训练脚本，使其在昇腾AI处理器进行分布式训练。
 
-关于Horovod的介绍，可参见[Horovod](https://horovod.readthedocs.io/en/stable/tensorflow.html)官网。
+关于Horovod的介绍，请参见[Horovod](https://horovod.readthedocs.io/en/stable/tensorflow.html)官网。
 
 Horovod原始代码：
 
@@ -1195,7 +1197,7 @@ precrec-python精度比对工具详细使用说明请参考[precrec-python使用
 2. 检查迁移后的模型配置。
     - 确保NPU下的混合精度模式和GPU下相同，使用“precision\_mode\_v2”选项，取值为“origin”。具体可参考《TF Adapter 接口（1.x）》的“[session配置参数说明](https://www.hiascend.com/document/detail/zh/TensorFlowCommercial/800/API/tfadapter1x/tfmigr1_tfadapi_0020.html)”章节。
     - 确保NPU下正确使能Loss Scale功能，如果GPU/CPU下使用了LossScaleManager进行动态LossScale计算，在NPU下需要迁移为NPULossScaleOptimizer。具体可参考《TensorFlow 1.15模型迁移指南》的“Loss Scale”章节。
-    - 确保除迁移过程中涉及到的接口修改外，GPU/CPU训练和NPU训练使用的数据集，数据预处理方式，模型超参等配置相同。
+    - 确保除迁移过程中涉及到的接口修改外，GPU/CPU训练和NPU训练使用的数据集、数据预处理方式、模型超参等配置相同。
 
 3. 使用高精度模式。
 
@@ -1267,7 +1269,7 @@ precrec-python精度比对工具详细使用说明请参考[precrec-python使用
 
 为判断随机性是否消除，可以进行以下验证：
 
-- 相同模型多次训练后，自身与自身进行loss对比，第一步loss完全相同，后续loss差异存在细微差异，但差异值明显小于未消除随机性的情况，例如loss差异小于0.001，则可认为随机性消除。
+- 相同模型多次训练后，自身与自身进行loss对比，第一步loss完全相同，后续loss存在细微差异，但差异值明显小于未消除随机性的情况，例如loss差异小于0.001，则可认为随机性消除。
 - 如果CPU训练，或者NPU开启确定性计算训练，自身多次训练的多步loss对比需要完全相同；如果loss差异较大，则网络中可能还存在随机性，需要继续排查随机性是否完全固定。
 
 #### 工具部署<a name="ZH-CN_TOPIC_0000002175060314"></a>
@@ -1306,11 +1308,11 @@ precrec-python精度比对工具详细使用说明请参考[precrec-python使用
 
 3. 执行训练。
 
-    将训练最大步数修改为1后执行训练，会在“precision\_data/tf/tf\_debug/“目录生成dump数据。
+    将训练最大步数修改为1后执行训练，会在“precision\_data/tf/tf\_debug/”目录生成dump数据。
 
 4. 解析dump数据。
 
-    执行python3 precision\_tool/cli.py tf\_dump后，会在“precision\_data/tf/dump/“目录生成解析好的dump数据。如果需要重新生成dump数据，将已生成的数据删除再重新执行训练和解析操作即可。
+    执行python3 precision\_tool/cli.py tf\_dump后，会在“precision\_data/tf/dump/”目录生成解析好的dump数据。如果需要重新生成dump数据，将已生成的数据删除再重新执行训练和解析操作即可。
 
 #### NPU数据dump<a name="ZH-CN_TOPIC_0000002210306653"></a>
 
@@ -1408,9 +1410,9 @@ CMD_ROOT_PATH = '/usr/local/Ascend'
     PrecisionTool > ac -c
     ```
 
-    根据数据量大小，比对过程需要时间不同。
+    根据数据量大小，比对过程需要的时间不同。
 
-    对比结果会以csv的格式存放在“precision\_data/temp/vector\_compare“目录中。
+    对比结果会以csv的格式存放在“precision\_data/temp/vector\_compare”目录中。
 
 **精度分析<a name="section1599411334298"></a>**
 
@@ -1560,7 +1562,7 @@ CMD_ROOT_PATH = '/usr/local/Ascend'
 
 #### 模型对比<a name="ZH-CN_TOPIC_0000002210421057"></a>
 
-修改ckpt\_compare.py文件（内容如下面代码块所示）中的checkpoint\_path1为异常的模型文件路径，checkpoint\_path2为正常的模型文件路径后，在TensorFlow  1.15环境中执行如下python ckpt\_compare.py脚本后，会按照余弦相似度从低到高输出变量名和余弦相似度。
+修改ckpt\_compare.py文件（内容如下面代码块所示）中的checkpoint\_path1为异常的模型文件路径，checkpoint\_path2为正常的模型文件路径后，在TensorFlow 1.15环境中执行如下python ckpt\_compare.py脚本后，会按照余弦相似度从低到高输出变量名和余弦相似度。
 
 ```python
 from tensorflow.python import pywrap_tensorflow
@@ -1739,7 +1741,7 @@ Rec SDK TensorFlow支持TensorFlow开源推荐模型迁移适配，迁移步骤�
 
 #### 前置操作
 
-参考[昇腾社区sess.run迁移文档](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/850/migration/tfmigr1/tfmigr1_000019.html)完成模型从gpu到npu的迁移。
+参考[昇腾社区sess.run迁移文档](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/850/migration/tfmigr1/tfmigr1_000019.html)完成模型从GPU到NPU的迁移。
 
 #### 步骤一：稀疏特征查表接口替换
 
@@ -1813,7 +1815,7 @@ from mx_rec.util.variable import get_dense_and_sparse_variable
 
 # 获取模型中密集层参数变量和稀疏层参数变量
 dense_variables, sparse_variables = get_dense_and_sparse_variable()
-rank_size = rec_sdk_common.communication.hccl.hccl_info.get_rank_size()     # # 获取分布式训练卡数
+rank_size = rec_sdk_common.communication.hccl.hccl_info.get_rank_size()     # 获取分布式训练卡数
 train_ops = []
 for loss, (dense_optimizer, sparse_optimizer) in zip([train_model.get("loss")], optimizer_list):
     # ========== 密集层梯度计算 ==========
@@ -1849,7 +1851,7 @@ for loss, (dense_optimizer, sparse_optimizer) in zip([train_model.get("loss")], 
 
 2. 开启自动改图模式
 
-    在计算梯度之后，初始化所有全局变量之前调用`modify_graph_and_start_emb_cache`接口:
+    在计算梯度之后，初始化所有全局变量之前调用`modify_graph_and_start_emb_cache`接口：
 
     ```python
     from mx_rec.graph.modifier import modify_graph_and_start_emb_cache
@@ -1865,11 +1867,11 @@ for loss, (dense_optimizer, sparse_optimizer) in zip([train_model.get("loss")], 
     sess.run(ConfigInitializer.get_instance().train_params_config.get_initializer(True))
     ```
 
-    说明：自动改图模式下，初始化所有全局变量必须用`ConfigInitializer.get_instance().train_params_config.get_initializer(True)`替换 `tf.compat.v1.global_variables_initializer()`
+    说明：自动改图模式下，初始化所有全局变量必须用`ConfigInitializer.get_instance().train_params_config.get_initializer(True)`替换 `tf.compat.v1.global_variables_initializer()`。
 
 3. 去初始化框架
 
-    在模型训练结束、`sess.close()`之后调用`terminate_config_initializer`接口:
+    在模型训练结束、`sess.close()`之后调用`terminate_config_initializer`接口：
 
     ```python
     from mx_rec.util.initialize import ConfigInitializer, init, terminate_config_initializer

@@ -6,7 +6,7 @@ Rec SDK TensorFlow的功能涉及：
 
 - 模型训练基础功能。支持单机单卡训练、单机多卡和多机多卡分布式训练，支持基于TensorFlow开发模型。
 - 推荐场景特有功能。基于Rec SDK TensorFlow的稀疏表方案，Rec SDK TensorFlow提供必备功能，如特征保存和加载、特征准入、特征淘汰、非亲和算子切分等。
-- 大规模稀疏表特有功能。支持加速卡内存、主机内存、主机磁盘的多级存储，支持存储，支持动态扩容。规模可超10TB。
+- 大规模稀疏表特有功能。支持加速卡内存、主机内存、主机磁盘的多级存储，支持动态扩容。规模可超10TB。
 - 模型训练定制功能。支持定制WarmStart选项，从多个源域模型进行参数加载，实现连续迁移学习的功能。
 - 性能、精度检测工具功能。其中，性能检测工具支持Host侧profiling数据采集，Host侧和Device侧profiling数据融合、耗时排序、可视化，支撑性能问题定位能力；精度看护工具支持端到端算子级精度比对，支撑精度看护、问题定位能力。
 
@@ -18,7 +18,7 @@ Rec SDK TensorFlow为用户提供了动态扩容、动态shape、自动改图、
 
     TensorFlow对Embedding的支持是通过变量实现的，用户需要预估每个表的大小，再通过接口创建变量。Embedding表的大小在一开始就确定，后期无法扩大或者减小，这可能会导致显存的浪费或者空间不足。在推荐场景下，多个稀疏表的大小无法预估，为更好地适配用户场景及需求，增加稀疏表动态扩容功能。片上内存支持动态扩容和非动态扩容方案，片上内存动态扩容即显存随着模型训练而增长；DDR/SSD仅支持动态扩容，即内存/磁盘随着模型训练增长，显存保持不变。
 
-    流程介绍请参见[片上内存侧动态扩容模式](../09_appendix/appendix.md#片上内存侧动态扩容模式)
+    流程介绍请参见[片上内存侧动态扩容模式](../09_appendix/appendix.md#片上内存侧动态扩容模式)。
 
     可以从[稀疏表自动扩容算子及样例说明](https://gitcode.com/Ascend/RecSDK/tree/develop/cust_op/ascendc_op/ai_core_op/cust_op_by_addr/v220)获取稀疏表的算子样例和Readme。
 
@@ -51,7 +51,7 @@ Rec SDK TensorFlow为用户提供了动态扩容、动态shape、自动改图、
     流程介绍请参见[特征准入与淘汰](../09_appendix/appendix.md#特征准入与淘汰)。
 
     >[!NOTE]
-    >当前特征准入与淘汰功能仅支持只开启准入功能以及同时开启准入和淘汰功能，不支持只开淘汰功能。
+    >当前特征准入与淘汰功能仅支持只开启准入功能以及同时开启准入和淘汰功能，不支持只开启淘汰功能。
 
 - Hot\_Embedding
 
@@ -63,8 +63,8 @@ Rec SDK TensorFlow为用户提供了动态扩容、动态shape、自动改图、
 
     定制WarmStart功能描述如下：
 
-    - 兼容原生TF的WarmStart功能，支持指定稀疏表的WarmStart。
-    - 支持多路径的WarmStart。提供支持从多个模型路径中完成部分或者全部模型参数的加载，可支撑多模型迁移学习任务的训练。
+    - 兼容原生TensorFlow的WarmStart功能，支持指定稀疏表的WarmStart。
+    - 支持多路径的WarmStart。支持从多个模型路径中完成部分或者全部模型参数的加载，可支撑多模型迁移学习任务的训练。
 
     >[!NOTE]
     >当前定制WarmStart仅支持TensorFlow 1.15.0版本下的HBM模式和DDR模式。
@@ -89,7 +89,7 @@ Rec SDK TensorFlow为用户提供了动态扩容、动态shape、自动改图、
 
 ## 软件架构<a name="ZH-CN_TOPIC_0000001601745068"></a>
 
-![mxRec架构](../../../figures/tf_rec_v1/4-mxRec架构.png)
+![Rec SDK TensorFlow软件架构分层示意图，自上向下依次为：Rec SDK（包含接口层、推荐功能层、推荐加速层、稀疏存储层）、深度学习框架（TensorFlow/MindSpore）、CANN、昇腾硬件](../../../figures/tf_rec_v1/4-mxRec架构.png)
 
 Rec SDK TensorFlow基于推荐场景主流框架、CANN和各种硬件和网络，对于搜索、推荐、广告模型训练的应用场景需求，提供极简易用、高性能API，助力昇腾AI处理器完成搜索、推荐、广告等模型的高效训练。
 
@@ -97,7 +97,7 @@ Rec SDK TensorFlow基于推荐场景主流框架、CANN和各种硬件和网络�
 
 |Rec SDK TensorFlow模块|说明|
 |--|--|
-|接口层|易用性接口，简化用户接入成本，支撑用户规模化上量。|
+|接口层|易用性接口，降低用户接入成本，支撑用户规模化上量。|
 |推荐功能层|必备核心功能，满足用户使用的要求。|
 |推荐加速层|性能竞争力核心组件，为整机系统方案提供更优性能。|
 |稀疏存储层|支持超10TB大规模稀疏表存储。|
@@ -108,6 +108,6 @@ Rec SDK TensorFlow基于推荐场景主流框架、CANN和各种硬件和网络�
 
 |产品型号|产品架构|操作系统版本|
 |--|--|--|
-|Atlas A2训练系列产品|<li>ARM</li><li>x86_64</li>|<li>CentOS版本：7.6</li><li>OpenEuler版本：22.03</li><li>Ubuntu版本：20.04</li>|
+|Atlas A2训练系列产品|<li>ARM</li><li>x86_64</li>|<li>CentOS版本：7.6</li><li>openEuler版本：22.03</li><li>Ubuntu版本：20.04</li>|
 |Atlas A3训练系列产品|ARM|OpenEuler版本：22.03|
 |Ascend 950PR系列产品|<li>x86_64</li><li>ARM</li>|<li>Debian版本：12</li><li>Ubuntu版本：22.04</li><li>openEuler版本：22.03</li>|

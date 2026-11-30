@@ -1,8 +1,10 @@
 # 安装部署<a name="ZH-CN_TOPIC_0000002336148865"></a>
 
+本文档介绍Rec SDK Torch的安装部署流程，涵盖安装依赖准备、软件包获取与源码编译安装、容器内开发环境部署、环境变量配置以及卸载与升级，适用于需要搭建Rec SDK Torch训练环境的开发人员。
+
 ## 安装说明<a name="ZH-CN_TOPIC_0000002302229632"></a>
 
-推荐Rec SDK Torch基于容器部署开发环境。如果需要查看Rec SDK Torch的历史安装记录，请参见[查看Rec SDK Torch安装与卸载记录](../06_common_operations/common_operations.md)。
+推荐基于容器部署Rec SDK Torch开发环境。如果需要查看Rec SDK Torch的历史安装记录，请参见[查看Rec SDK Torch安装与卸载记录](../06_common_operations/common_operations.md)。
 
 **注意事项<a name="section1297475493911"></a>**
 
@@ -22,8 +24,8 @@
 |CANN软件包|CANN 9.0.0|请参考[《CANN快速安装》](https://www.hiascend.com/cann/download)安装昇腾CANN软件包（包含Toolkit和ops包），并配置环境变量。|
 |PyTorch昇腾适配插件|2.7.1|单击[链接](https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/Daily/v2.7.1/20260327.4/pytorch_v2.7.1_py311.tar.gz)，根据设备架构获取torch_npu-2.7.1*-cp311-*.whl软件包并在容器内安装。|
 
-> [!NOTE]须知
-> 对于用户集成的开源和第三方软件，漏洞和问题请自行跟踪社区并及时进行修复；可以并且不限于通过[CVE（通用漏洞字典）官网](https://www.cve.org/)确认对应开源软件版本的已知漏洞，并通过版本升级、使用patch补丁包更新等方式修复。
+> [!NOTE]
+> 对于用户集成的开源和第三方软件，漏洞和问题请自行跟踪社区并及时进行修复；可以但不限于通过[CVE（通用漏洞字典）官网](https://www.cve.org/)确认对应开源软件版本的已知漏洞，并通过版本升级、使用patch补丁包更新等方式修复。
 >
 > 安装Rec SDK Torch前，建议先将pip升级到25.0.1版本，避免因pip版本过旧导致依赖安装失败。可使用如下命令升级pip：
 >
@@ -42,7 +44,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 ### 源码编译安装
 
 > [!NOTE]
-> build_wrapper.sh 脚本构建方式跟随资源下载中心同步更新，目前推荐参考training/torch_rec_v2/dynamic_emb/README.md进行单独编译安装
+> build_wrapper.sh 脚本构建方式跟随资源下载中心同步更新，目前推荐参考training/torch_rec_v2/dynamic_emb/README.md进行单独编译安装。
 
 源码编译前，请参考[CANN 软件安装指南](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta1/softwareinst/instg/instg_0000.html?Mode=PmIns&InstallType=local&OS=Ubuntu)安装CANN开发套件软件包；参考[Ascend Extension for PyTorch安装指南](https://www.hiascend.com/document/detail/zh/Pytorch/730/configandinstg/instg/docs/zh/installation_guide/installation_via_binary_package.md)安装PyTorch适配昇腾的框架插件包。
 
@@ -50,7 +52,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 
 | 名称                                       | 说明              |
 |------------------------------------------|-----------------|
-| torch_rec_v2-*.tar.gz     | RecSDK-Torch软件包（已包含TorchRec昇腾注册包） |
+| torch_rec_v2-*.tar.gz     | Rec SDK Torch软件包（已包含TorchRec昇腾注册包） |
 | rec_sdk_ops*.whl | 自定义算子包             |
 | fbgemm_ascend-*.whl                     | fbgemm自定义算子包及PyTorch框架适配层           |
 | HierarchicalKV_ascend                     | HKV算子包           |
@@ -143,7 +145,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 
 **关键步骤说明<a name="section15488921175211"></a>**
 
-1. 准备宿主机环境。请参见[安装依赖](#安装依赖)完成宿主机环境的部署。
+1. 准备宿主机环境，请参见[安装依赖](#安装依赖)完成宿主机环境的部署。
 2. 构建基础镜像，请参见[使用Debian 12制作训练镜像](../../build_torch_rec_v2_images/README.md)。
 3. 启动容器，请参见[启动容器](#section12808621121114)。
 4. 安装Rec SDK Torch，请参见[安装Rec SDK Torch](#section182972951211)。
@@ -152,7 +154,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 
 **使用Debian 12制作训练镜像<a id="section104919392501"></a>**
 
-参考[基础镜像构建](../../build_torch_rec_v2_images/README.md)里的Dockerfile和Readme制作镜像。
+参考[基础镜像构建](../../build_torch_rec_v2_images/README.md)里的Dockerfile和README制作镜像。
 
 **启动容器<a id="section12808621121114"></a>**
 
@@ -176,13 +178,13 @@ ${image_name} \
 > [!NOTE]说明
 > 部分参数说明如下：
 >
-> - -m 300g表示设置容器内可以使用的内存大小上限为300G，可根据实际情况进行配置。
+> - -m 300g表示设置容器内可以使用的内存大小上限为300GB，可根据实际情况进行配置。
 > - -e ASCEND\_VISIBLE\_DEVICES=0-7表示将服务器上编号为device0-device7的NPU设备挂载到容器内。可根据实际情况进行配置。
 
 **安装Rec SDK Torch<a id="section182972951211"></a>**
 
 1. 参考[获取Rec SDK Torch软件包](#获取rec-sdk-torch软件包)获取Rec SDK Torch软件包。
-2. 将软件包拷贝到容器中。可通过以下方法二选一：
+2. 将软件包拷贝到容器中，可通过以下方法二选一：
     - 方法一：在启动容器时，指定一个宿主机目录挂载到容器内，并将下载的软件包放在其中，使容器可以访问到下载的软件包。
 
         宿主机目录挂载到容器的docker参数示例：

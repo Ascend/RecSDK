@@ -15,7 +15,7 @@
 - 否：表示该算子存在对应的开源API，但未绑定到开源API，仅支持通过PTA层注册的mxrec模块调用。
 - NA：表示该算子无对应的开源API，仅支持通过PTA层注册的mxrec模块调用。
 
-**表 1**  自定义算子列表
+**表 1** 自定义算子列表
 <a id="table23231336143616"></a>
 
 | 算子名称                                                                                                                                                                                 | 是否有对应开源API                                                                            | 是否支持通过开源API调用 | 功能介绍                                                                                                        |
@@ -42,4 +42,4 @@
 
 >[!NOTE]
 >
->表格中仅列举[Rec SDK Torch 自定义算子](https://gitcode.com/Ascend/RecSDK/tree/develop/cust_op/ascendc_op/ai_core_op)目录下PyTorch场景的部分自定义算子。
+>表格中仅列举[Rec SDK Torch自定义算子](https://gitcode.com/Ascend/RecSDK/tree/develop/cust_op/ascendc_op/ai_core_op)目录下PyTorch场景的部分自定义算子。

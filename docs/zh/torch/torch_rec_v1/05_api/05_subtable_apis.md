@@ -32,7 +32,7 @@ class ShardingEnv:
 |--|--|--|--|
 |world_size|int|必选|使用的卡数。取值范围：[1, 8]|
 |rank|int|必选|当前的卡号。取值范围：[0, world_size - 1]|
-|pg|dist.ProcessGroup|必选|分布式通信进程组。取值范围：只支持backend为hccl和gloo的进程组。hccl在PyTorch里面的backend_name为custom。|
+|pg|dist.ProcessGroup|必选|分布式通信进程组。取值范围：只支持backend为hccl和gloo的进程组。HCCL在PyTorch里面的backend_name为custom。|
 |output_dtensor|bool|可选|仅支持默认值为False，不支持用户自定义。|
 
 **使用示例**
@@ -60,7 +60,7 @@ host_env_new = ShardingEnv.from_process_group(host_gp)
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## Topology（TorchRec）<a name="ZH-CN_TOPIC_0000002336268737"></a>
 
@@ -100,8 +100,8 @@ class Topology:
 
 |参数名|类型|可选/必选| 说明                                                |
 |--|--|--|---------------------------------------------------|
-|world_size|int|必选| 使用的卡数。取值范围：[1，8]                                  |
-|compute_device|str|必选| 设备名称。当使用NPU设备时取值为"npu"，即npu设备。                    |
+|world_size|int|必选| 使用的卡数。取值范围：[1, 8]                                  |
+|compute_device|str|必选| 设备名称。当使用NPU设备时取值为"npu"，即NPU设备。                    |
 |hbm_cap|int|可选| 当使用NPU设备时仅支持默认值为None，不支持用户自定义。                             |
 |ddr_cap|int|可选| 当使用NPU设备时仅支持默认值为None，不支持用户自定义。                             |
 |local_world_size|int|可选| 当使用NPU设备时仅支持默认值为None，不支持用户自定义。                             |
@@ -126,7 +126,7 @@ topology = Topology(world_size=8, compute_device="npu")
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## ParameterConstraints（TorchRec）<a name="ZH-CN_TOPIC_0000002336148869"></a>
 
@@ -212,11 +212,10 @@ def get_default_hybrid_sharders(host_env: ShardingEnv) -> List[ModuleSharder[nn.
 |--|--|--|--|
 |host_env|ShardingEnv|必选|传入host连接需要的通信域。host侧通信域仅支持backend为"gloo"，详细实现请参考当前API使用示例。|
 
-**返回值<a name="section06646162266"></a>**
+**返回值说明<a name="section06646162266"></a>**
 
-成功：返回支持的分表器列表。
-
-失败：抛出异常
+- 成功：返回支持的分表器列表。
+- 失败：抛出异常。
 
 **使用示例<a name="section106984023511"></a>**
 
@@ -426,7 +425,7 @@ planner = EmbeddingShardingPlanner(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ### collective\_plan<a name="ZH-CN_TOPIC_0000002508694909"></a>
 
@@ -459,7 +458,7 @@ def collective_plan(
 
 **使用示例**
 
-注：代码示例中test_model的详细定义可参考[DistributedModelParallel使用示例](#section_distributed_model_parallel_code_sample)中test_model创建实现。
+注：代码示例中test_model的详细定义可参考[DistributedModelParallel使用示例](#section_distributed_model_parallel_code_sample)中test_model的创建实现。
 
 ```python
 import os
@@ -494,7 +493,7 @@ plan = planner.collective_plan(test_model, sharders, dist.GroupMember.WORLD)
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## DistributedModelParallel（TorchRec）<a id="TOPIC_0000002338384297"></a>
 
@@ -669,7 +668,7 @@ ddp_model = DistributedModelParallel(test_model, device=npu_device, plan=plan, s
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ### fused\_optimizer<a name="ZH-CN_TOPIC_0000002476574952"></a>
 

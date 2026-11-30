@@ -30,7 +30,7 @@ class HybridTrainPipelineSparseDist(TrainPipelineSparseDist[In, Out]):
 |---------------------|-----------------------|-------|------------------------------------------------------------------|
 | model               | torch.nn.Module       | 必选    | 包含EmbeddingBagCollection/HashEmbeddingBagCollection的nn.Module类型。 |
 | optimizer           | torch.optim.Optimizer | 必选    | 优化器。优化器的创建方式请参考当前API使用示例。          |
-| device              | torch.device          | 必选    | 设备。取值为torch.device("npu")，即npu设备。                                |
+| device              | torch.device          | 必选    | 设备。取值为torch.device("npu")，即NPU设备。                                |
 | execute_all_batches | bool                  | 可选    | 默认值为True。仅支持默认值，不支持用户自定义。                                        |
 | apply_jit           | bool                  | 可选    | 默认值为False。仅支持默认值，不支持用户自定义。                                       |
 | return_loss         | bool                  | 可选    | 设置调用HybridTrainPipelineSparseDist对象的progress方法时，是否返回loss值。默认值为False，不返回loss值。                                              |
@@ -188,7 +188,7 @@ class EmbCacheTrainPipelineSparseDist(TrainPipelineSparseDist[In, Out]):
 
 **使用示例**
 
-注：样例中ddp_model为调用[DistributedModelParallel（TorchRec）](05_subtable_apis.md#TOPIC_0000002338384297)接口创建的模型对象，此处省略详细定义。且当前接口为多级缓存模式的pipeline，调用DistributedModelParallel接口时需传入多级缓存模式对应的[EmbCacheEmbeddingCollection](02_table_creation_apis.md#embcacheembeddingcollection)/[EmbCacheEmbeddingBagCollection](02_table_creation_apis.md#embcacheembeddingbagcollection)接口创建的稀疏表。
+注：样例中ddp_model为调用[DistributedModelParallel（TorchRec）](05_subtable_apis.md#TOPIC_0000002338384297)接口创建的模型对象，此处省略详细定义，且当前接口为多级缓存模式的pipeline，调用DistributedModelParallel接口时需传入多级缓存模式对应的[EmbCacheEmbeddingCollection](02_table_creation_apis.md#embcacheembeddingcollection)/[EmbCacheEmbeddingBagCollection](02_table_creation_apis.md#embcacheembeddingbagcollection)接口创建的稀疏表。
 
 ```python
 import torch

@@ -39,7 +39,7 @@ init_type = InitializerType.LINEAR
 
 **功能描述<a name="section634582619155"></a>**
 
-多级缓存稀疏表保存加载功能类，提供多级缓存稀疏表数据（稀疏表Embedding，Embedding对应的优化器参数等）的保存、加载接口。
+多级缓存稀疏表保存加载功能类，提供多级缓存稀疏表数据（稀疏表Embedding、Embedding对应的优化器参数等）的保存、加载接口。
 
 **函数原型<a name="section1483104721911"></a>**
 
@@ -54,14 +54,14 @@ class Saver:
 
 **使用约束<a name="section72467171850"></a>**
 
-1. 保存/加载接口仅支持多级缓存保存/加载稀疏表相关数据（稀疏表Embedding，Embedding对应的优化器参数等）。
+1. 保存/加载接口仅支持多级缓存保存/加载稀疏表相关数据（稀疏表Embedding、Embedding对应的优化器参数等）。
 2. 不支持保存/加载Dense数据（需自行调用Torch原生接口）。
 3. 不支持纯显存模式下稀疏表保存/加载。
 4. 保存/加载接口仅支持保存/加载本地文件系统。
 5. 增量保存/加载功能不支持准入淘汰功能，同时开启将触发配置校验错误。
 6. 增量保存/加载功能，仅适用于pipeline训练模式下生成的增量数据。
 7. 差异卡加载功能不支持准入淘汰，同时开启将触发配置校验错误。
-8. pipeline模式下，如果需要在训练过程中（即Dataset未迭代到末尾）执行保存，需要在保存前手动触发wait_pipeline_compute_swapinfo。
+8. pipeline训练模式下，如果需要在训练过程中（即Dataset未迭代到末尾）执行保存，需要在保存前手动触发wait_pipeline_compute_swapinfo。
     详细参考[保存加载用例](../../../../../training/torch_rec_v1/torchrec_embcache/tests/acc_test/test_save_and_load.py)。
 
 **参数说明**

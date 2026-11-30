@@ -30,9 +30,9 @@ class EmbeddingConfig:
 
 |参数名|类型|可选/必选|说明|
 |--|--|--|--|
-|num_embeddings|int|必选|稀疏表的行数。取值范围：[1, 10^9]。其中最小值需要满足：≥使用的卡数。|
-|embedding_dim|int|必选|稀疏表的列数。取值范围：[8, 4096]。取值需要为8的倍数。|
-|name|str|必选|稀疏表的名称。只能包含数字、字母和下划线。长度范围：[1,4096]。|
+|num_embeddings|int|必选|稀疏表的行数。取值范围：[1, 10^9]，其中最小值需要满足：≥使用的卡数。|
+|embedding_dim|int|必选|稀疏表的列数。取值范围：[8, 4096]，取值需要为8的倍数。|
+|name|str|必选|稀疏表的名称。只能包含数字、字母和下划线。长度范围：[1, 4096]。|
 |data_type|torchrec.types.DataType|可选|稀疏表的数据类型。仅支持默认值为DataType.FP32。|
 |feature_names|List[str]|必选|稀疏表查询的特征名称。只能包含数字、字母和下划线。|
 |weight_init_max|float|可选|权重初始化最大值。仅支持默认值为None，不支持用户自定义。|
@@ -51,7 +51,7 @@ ec_configs = [
     num_embeddings=num_embeddings,
     feature_names=["user_id"],
     ),
-    ···
+    ...
     ]
 ```
 
@@ -80,7 +80,7 @@ class EmbeddingCollection:
 |参数名|类型|可选/必选|说明|
 |--|--|--|--|
 |tables|List[EmbeddingConfig]|必选|稀疏表配置文件列表。<p>参数范围参考EmbeddingConfig。</p>|
-|device|Optional[torch.device]|可选|稀疏表的设备。默认为torch.device("cpu")。<br>如果为torch.device取值范围：<ul><li>torch.device("npu")：npu设备。</li><li>torch.device("meta")：meta设备。</li><li>torch.device("cpu")：cpu设备。cpu设备不支持分布式表，只支持单机表。</li></ul>|
+|device|Optional[torch.device]|可选|稀疏表的设备。默认为torch.device("cpu")。<br>如果为torch.device，取值范围：<ul><li>torch.device("npu")：NPU设备。</li><li>torch.device("meta")：meta设备。</li><li>torch.device("cpu")：CPU设备。CPU设备不支持分布式表，只支持单机表。</li></ul>|
 |need_indices|bool|可选|是否需要索引，默认值为False。|
 
 **使用示例<a name="zh-cn_topic_0000001422098394_section653575124718"></a>**

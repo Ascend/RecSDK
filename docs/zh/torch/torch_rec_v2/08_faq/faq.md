@@ -14,8 +14,8 @@ HCCL集群通信失败。
 
 **解决方案<a name="section181445017916"></a>**
 
-1. 检查多机节点的NPU device ip是否能互相ping通。以双机集群（节点A、B），每个节点8卡示例。
-    1. 查询节点A的device ip:
+1. 检查多机节点的NPU device ip是否能互相ping通，以双机集群（节点A、B），每个节点8卡示例。
+    1. 查询节点A的device ip：
 
         ```bash
         for i in {0..7}; do hccn_tool -i $i -ip -g ; done
@@ -29,7 +29,7 @@ HCCL集群通信失败。
 
         其中192.x.x.x为节点A的rank0的device ip；0为指定使用B节点rank0 device去ping对应ip。
 
-        若指令回显包含“0.00% packet loss”则说明能ping通；ping不通则需检查环境网络配置；
+        若指令回显包含“0.00% packet loss”则说明能ping通；ping不通则需检查环境网络配置。
 
         >[!NOTE] 说明
         >若device ip配置为IPv6，查询device ip指令和ping device指令有所区别，示例：
@@ -67,7 +67,7 @@ HCCL集群通信失败。
 
 **可能原因<a name="section1581817491790"></a>**
 
-自定义算子库 dynamic_emb_extensions.cpython-*.so 及其依赖的libdynamic_emb_op_*.so等动态库拷贝至Python的site-packages目录，但Linux动态链接器默认搜索路径并不包含site-packages。因此需要将site-packages路径加入LD_LIBRARY_PATH环境变量，动态链接器才能正确找到并加载所需的共享库。
+将自定义算子库`dynamic_emb_extensions.cpython-*.so`及其依赖的`libdynamic_emb_op_*.so`等动态库拷贝至Python的site-packages目录，但Linux动态链接器默认搜索路径并不包含site-packages。因此需要将site-packages路径加入LD_LIBRARY_PATH环境变量，动态链接器才能正确找到并加载所需的共享库。
 
 **解决方案<a name="section181445017916"></a>**
 

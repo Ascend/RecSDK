@@ -30,7 +30,7 @@ def apply_optimizer_in_backward(
 
 **返回值说明**
 
-- 成功：None
+- 成功：None。
 - 失败：抛出异常。
 
 **使用示例**
@@ -78,7 +78,7 @@ apply_optimizer_in_backward(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## in\_backward\_optimizer\_filter（TorchRec）<a name="ZH-CN_TOPIC_0000002336268629"></a>
 
@@ -124,7 +124,7 @@ bw_optimizer_iter = in_backward_optimizer_filter(ddp_model.named_parameters())
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## KeyedOptimizerWrapper（TorchRec）<a name="ZH-CN_TOPIC_0000002302229608"></a>
 
@@ -178,7 +178,7 @@ dense_optimizer = KeyedOptimizerWrapper(
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ## CombinedOptimizer（TorchRec）<a name="ZH-CN_TOPIC_0000002302229544"></a>
 
@@ -229,4 +229,4 @@ optimizer = CombinedOptimizer([ddp_model.fused_optimizer, dense_optimizer])
 
 **参考资源<a name="section426664933312"></a>**
 
-接口调用流程及示例可参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+接口调用流程及示例请参见[迁移与训练](../04_migration_and_training/migration_and_training.md)。

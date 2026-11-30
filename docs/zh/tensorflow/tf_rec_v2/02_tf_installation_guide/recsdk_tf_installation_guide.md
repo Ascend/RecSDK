@@ -1,5 +1,7 @@
 # 安装部署<a name="zh-cn_topic_0000001580166488"></a>
 
+本文档介绍Rec SDK TensorFlow的安装部署，涵盖安装依赖、获取软件包、物理机与容器两种开发环境部署、训练镜像制作、环境变量配置以及升级与卸载操作，适用于需要安装部署Rec SDK TensorFlow的用户。
+
 ## 安装说明<a name="zh-cn_topic_0000001579847264"></a>
 
 - Rec SDK TensorFlow支持物理机部署开发环境或通过容器部署开发环境，用户可根据实际业务情况选择其中一种进行部署。
@@ -17,13 +19,13 @@
 
 |依赖名称/操作|推荐版本|获取方式|
 |--|--|--|
-|CANN软件包和TensorFlow适配昇腾插件|CANN 9.0.0|请参考[《CANN快速安装》](https://www.hiascend.com/cann/download)安装昇腾CANN软件包（包含Toolkit和ops包），并配置环境变量。<br>TensorFlow适配昇腾插件，单击[获取链接](https://gitee.com/ascend/tensorflow/releases/tag/tfa_v0.0.44_8.3.RC1)。npu_bridge-1.15.0\*适配TensorFlow 1.15.0的版本。|
-|昇腾硬件产品驱动和固件|Ascend HDK 26.0.RC1及补丁版本|单击[获取链接](https://www.hiascend.com/developer/download/commercial/result?module=cann)，在左侧配套资源的“编辑资源选择”中进行配置，筛选配套的软件包，确认版本信息后获取所需软件包。安装驱动与固件请参见相关硬件产品配套的[《驱动和固件安装升级指南》](https://support.huawei.com/enterprise/zh/ascend-computing/ascend-hdk-pid-252764743)。|
+|CANN软件包和TensorFlow适配昇腾插件|CANN 9.0.0|请参考《[CANN快速安装](https://www.hiascend.com/cann/download)》安装昇腾CANN软件包（包含Toolkit和ops包），并配置环境变量。<br>TensorFlow适配昇腾插件，单击[获取链接](https://gitee.com/ascend/tensorflow/releases/tag/tfa_v0.0.44_8.3.RC1)。npu_bridge-1.15.0\*适配TensorFlow 1.15.0的版本。|
+|昇腾硬件产品驱动和固件|Ascend HDK 26.0.RC1及补丁版本|单击[获取链接](https://www.hiascend.com/developer/download/commercial/result?module=cann)，在左侧配套资源的“编辑资源选择”中进行配置，筛选配套的软件包，确认版本信息后获取所需软件包。安装驱动与固件请参见相关硬件产品配套的《[驱动和固件安装升级指南](https://support.huawei.com/enterprise/zh/ascend-computing/ascend-hdk-pid-252764743)》。|
 |配置Device网卡|-|请参考《Ascend Training Solution 组网指南》的参数面网络配置示例配置训练节点章节，通过HCCN_Tool配置NPU网口的Device IP。|
 |TensorFlow|TensorFlow 1.15.0|请从[TensorFlow](https://github.com/tensorflow/tensorflow)仓库获取源码。Arm环境下TensorFlow官方未提供对应的whl包，如需在Arm环境下使用，可以从[链接](https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/MindX/OpenSource/python/index.html)获取Arm的TensorFlow whl包。<br> 若whl包下载受阻，可复制其链接并在新标签页中打开，即可顺利完成下载。|
 |Python 3.7.5|Python 3.7.5|请从[Python官网](https://www.python.org/)获取依赖软件包。|
 
->[!NOTE] 须知
+>[!NOTE]
 >对于用户集成的开源和第三方软件，漏洞和问题请自行跟踪社区并及时进行修复；可以但不限于通过[CVE（通用漏洞字典）官网](https://www.cve.org/)确认对应开源软件版本的已知漏洞，并通过版本升级、使用patch补丁包更新等方式修复。
 >
 >安装Rec SDK TensorFlow前，建议先将pip升级到最新版本，避免因pip版本过旧导致依赖安装失败。可使用如下命令升级pip：
@@ -34,13 +36,13 @@
 
 ## 获取Rec SDK TensorFlow软件包<a name="zh-cn_topic_0000001630127085"></a>
 
-可参见本章节获取Rec SDK TensorFlow的软件，并进行软件数字签名验证。
+请参见本章节获取Rec SDK TensorFlow的软件，并进行软件数字签名验证。
 
 如果用户需要了解Rec SDK TensorFlow的源码，则可在[源码地址](https://gitcode.com/Ascend/RecSDK/tree/develop/training/tf_rec_v2)获取组件源码（注意当前暂未发布正式版本，仅供参考）；也支持用户自行编译源码，具体操作可参考如下：
 
 ### 源码编译安装
 
-源码编译前，请参考[CANN 软件安装指南](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta1/softwareinst/instg/instg_0000.html?Mode=PmIns&InstallType=local&OS=Ubuntu)安装CANN开发套件软件包；参考[TF Adapter安装指南](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/900beta1/migration/tfmigr1/tfmigr1_000009.html)安装TensorFlow适配昇腾的框架插件包。
+源码编译前，请参考《[CANN 软件安装指南](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/900beta1/softwareinst/instg/instg_0000.html?Mode=PmIns&InstallType=local&OS=Ubuntu)》安装CANN开发套件软件包；参考《[TF Adapter安装指南](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/900beta1/migration/tfmigr1/tfmigr1_000009.html)》安装TensorFlow适配昇腾的框架插件包。
 
 编译环境依赖：
 
@@ -53,9 +55,9 @@
 - [pybind11](https://github.com/pybind/pybind11/archive/refs/tags/v2.10.3.zip)（可选，见下）
 - [securec](https://github.com/huaweicloud/huaweicloud-sdk-c-obs/archive/refs/tags/v3.23.9.zip)（必需）
 - [openmpi 4.1.5](https://download.open-mpi.org/release/open-mpi/v4.1/openmpi-4.1.5.tar.gz)：请参考软件文档在编译环境完成安装
-- tensorflow 1.15：根据实际需求选择对应版本
+- TensorFlow 1.15：根据实际需求选择对应版本
 
-将securec的压缩包（huaweicloud-sdk-c-obs-3.23.9.zip）置于RecSDK代码同级的opensource目录下；pybind11 获取方式按以下优先级：已安装（`import pybind11` 直接可用）→ 本地 opensource 源码树（将 pybind11 >= 2.10.3 压缩包置于 opensource 目录）→ pip 安装（前两者均不可用时尝试 `pip install pybind11`，需要网络）。
+将securec的压缩包（huaweicloud-sdk-c-obs-3.23.9.zip）置于Rec SDK代码同级的opensource目录下；pybind11 获取方式按以下优先级：已安装（`import pybind11` 直接可用）→ 本地 opensource 源码树（将 pybind11 >= 2.10.3 压缩包置于 opensource 目录）→ pip 安装（前两者均不可用时尝试 `pip install pybind11`，需要网络）。
 
 **编译方法**
 
@@ -67,7 +69,7 @@
 
 >[!NOTE] 须知
 >
->- 当前支持在Ubuntu  20.04、CentOS  7系统中进行物理机开发环境部署。
+>- 当前支持在Ubuntu 20.04、CentOS  7系统中进行物理机开发环境部署。
 >- 用户请勿修改编译目录下除run.sh文件外的其他文件代码。
 
 1. 参考《CANN 软件安装指南》安装CANN软件包和TensorFlow适配昇腾插件。
@@ -122,7 +124,7 @@
 基于容器部署Rec SDK TensorFlow开发环境，可参考[图1](#fig2687191413442)步骤完成配置。
 
 **图 1**  配置容器内的开发环境及训练镜像构建<a id="fig2687191413442"></a>
-![](../../../figures/tf_rec_v1/配置容器内的开发环境及训练镜像构建.png "配置容器内的开发环境及训练镜像构建")
+![容器部署Rec SDK TensorFlow开发环境与训练镜像构建流程图，依次为宿主机环境准备、获取相关依赖、构建镜像、启动容器等关键步骤](../../../figures/tf_rec_v1/配置容器内的开发环境及训练镜像构建.png "配置容器内的开发环境及训练镜像构建")
 
 **关键步骤说明<a name="section15488921175211"></a>**
 
@@ -148,7 +150,7 @@
     - （推荐）从昇腾镜像仓库获取Rec SDK TensorFlow训练镜像。昇腾镜像仓库上的Rec SDK TensorFlow训练镜像中已经安装gcc、cmake等基础依赖，无需再次安装；只需更新其中的CANN和Rec SDK软件包即可使用。
     - 准备一个镜像作为基础镜像，建议以Ubuntu 20.04镜像为基础。
 
-4. 执行如下命令，将基础镜像加载到docker中。
+4. 执行如下命令，将基础镜像加载到Docker中。
 
     ```bash
     docker load --input xxx.tar
@@ -167,7 +169,7 @@
 1. 参考[获取Rec SDK TensorFlow软件包](#zh-cn_topic_0000001630127085)，获取Rec SDK软件包，以及配套的CANN软件包和TensorFlow适配昇腾插件。
 2. 在build\_images目录下创建Dockerfile配置文件（以Dockerfile名称为例），使用vi Dockerfile命令编辑文件，插入如下内容。
 
-    ```bash
+    ```dockerfile
     # 请根据实际情况修改基础镜像名称及镜像tag
     FROM rec_sdk-tf1:7.3.0
 
@@ -185,7 +187,7 @@
     RUN rm -rf $ASCEND_BASE/ascend-toolkit
     RUN rm -rf $ASCEND_BASE/cann*
 
-    # 请根据实际情况选择安装需要拷贝和安装的依赖，若无需执行可将指令行删除
+    # 请根据实际情况选择需要拷贝和安装的依赖，若无需执行可将指令行删除
     WORKDIR /tmp
     COPY $TOOLKIT_PKG .
     COPY $KERNEL_PKG .
@@ -242,9 +244,9 @@
 
 ## 配置环境变量<a name="zh-cn_topic_0000001580326424"></a>
 
-Rec SDK TensorFlow环境变量的说明如[表1](#table126401659163820)所示。在需要使用C/C++编译时，需要设置编译环境变量，如C++语言编写的算子编译等，具体请参见[表2](#table20242918114315)。
+Rec SDK TensorFlow环境变量的说明如[表2](#table126401659163820)所示。在需要使用C/C++编译时，需要设置编译环境变量，如C++语言编写的算子编译等，具体请参见[表3](#table20242918114315)。
 
-**表 1**  环境变量
+**表 2**  环境变量
 <a id="table126401659163820"></a>
 
 | 环境变量名                  | 含义                          | 可选/必选 | 说明                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -256,7 +258,7 @@ Rec SDK TensorFlow环境变量的说明如[表1](#table126401659163820)所示。
 >[!NOTE] 说明
 >Rec SDK TensorFlow在OpenMPI启动的分布式训练和推理场景中需要依赖OMPI_COMM_WORLD_SIZE、OMPI_COMM_WORLD_LOCAL_SIZE和OMPI_COMM_WORLD_RANK环境变量。这些环境变量由OpenMPI启动器自动注入，用户无需手动注入。
 
-**表 2**  C++编译环境变量
+**表 3**  C++编译环境变量
 <a name="table20242918114315"></a>
 
 |环境变量名|含义|可选/必选|说明|

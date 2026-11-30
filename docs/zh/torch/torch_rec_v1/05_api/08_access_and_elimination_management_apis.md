@@ -57,13 +57,13 @@ jagged_tensor_with_ts = JaggedTensorWithTimestamp(values=ids, lengths=lengths, t
 
 **功能描述<a name="section634582619155"></a>**
 
-该接口是一个扩展自KeyedJaggedTensor的类，用于表示带有时间戳信息的Keyed Jagged Tensor。该类在KeyedJaggedTensor的基础上增加了一个\_timestamps属性，存储与values对应的时间戳信息。用于特征淘汰时计算时间。
+该类是一个扩展自KeyedJaggedTensor的类，用于表示带有时间戳信息的Keyed Jagged Tensor。该类在KeyedJaggedTensor的基础上增加了一个\_timestamps属性，存储与values对应的时间戳信息，用于特征淘汰时计算时间。
 
 **函数原型<a name="section1483104721911"></a>**
 
 ```python
 @staticmethod
-def from_jt_dict(jt_dict: Dict[str, JaggedTensorWithTimestamp]) -> "KeyedJaggedTensorWithTimestamp"
+def from_jt_dict(jt_dict: Dict[str, JaggedTensorWithTimestamp]) -> "KeyedJaggedTensorWithTimestamp":
 ```
 
 **参数说明**
@@ -160,8 +160,8 @@ class ShowClickParams:
 
 |参数名|类型|可选/必选|说明|
 |--|--|--|--|
-|alpha|float|可选|展示次数的权重系数，用于计算准入和淘汰分数。默认值为1.0。准入分数计算公式：score = alpha \* showCount + beta \* clickCount。<br>showCount和clickCount为根据特征出现次数转换得到。|
-|beta|float|可选|点击次数的权重系数，用于计算准入和淘汰分数。默认值为0.0。准入分数计算公式：score = alpha \* showCount + beta \* clickCount。<br>showCount和clickCount为根据特征出现次数转换得到。|
+|alpha|float|可选|展示次数的权重系数，用于计算准入和淘汰分数。默认值为1.0。准入分数计算公式：score = alpha \* showCount + beta \* clickCount。<br>showCount和clickCount由特征出现次数转换得到。|
+|beta|float|可选|点击次数的权重系数，用于计算准入和淘汰分数。默认值为0.0。准入分数计算公式：score = alpha \* showCount + beta \* clickCount。<br>showCount和clickCount由特征出现次数转换得到。|
 |admit_threshold|float|可选|特征准入阈值。开启准入时，小于此分数的特征将被丢弃。当此值大于0时表示开启准入功能。默认值为0.0，表示特征准入功能未启用。|
 |evict_percentage|float|可选|特征淘汰比例。开启淘汰时，分数较小且在此比例中的特征将被淘汰。当此值大于0时表示开启淘汰功能。默认值为0.0，表示特征淘汰功能未启用。取值范围：[0.0, 1.0]。|
 |score_decay|float|可选|分数衰减系数，用于淘汰分数计算和更新。取值范围：[0.0, 1.0]。默认值为1.0，表示不衰减；0.0表示全衰减。淘汰分数计算公式：newScore = (oldScore + alpha \* showCount + beta \* clickCount) \* scoreDecay。|

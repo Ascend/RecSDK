@@ -10,7 +10,7 @@ Rec SDK TensorFlow为Wheel包格式，安装、卸载日志记录在系统histor
 
 **修改历史记录的保存数量<a name="section56389529527"></a>**
 
-在Linux系统中，history命令一般默认保存最新的1000条命令。如果需要修改保存的命令数量，比如只保留200条历史命令，则可以在“/etc/profile“文件中修改HISTSIZE环境变量。修改方法如下：
+在Linux系统中，history命令一般默认保存最新的1000条命令。如果需要修改保存的命令数量，比如只保留200条历史命令，则可以在“/etc/profile”文件中修改HISTSIZE环境变量。修改方法如下：
 
 - 使用编辑器（如vim编辑器）修改。
 - 使用sed直接修改，命令如下：
@@ -25,20 +25,20 @@ Rec SDK TensorFlow为Wheel包格式，安装、卸载日志记录在系统histor
 
 **修改历史命令文件时间戳<a name="section18178420544"></a>**
 
-如果需要在历史命令文件中有时间戳记录，可以在“/etc/profile“中添加如下配置：
+如果需要在历史命令文件中有时间戳记录，可以在“/etc/profile”中添加如下配置：
 
 **HISTTIMEFORMAT='%F %T '**
 
 添加完成之后需要执行**source /etc/profile**命令使环境变量生效。添加时间戳之后，history命令结果如下所示：
 
-```bash
+```output
 2023-08-18 10:01:57 pip3 install mxrec*-py3-none-linux_x86_64.whl --force-reinstall
 2023-08-18 10:01:57 pip3 install mxrec*-py3-none-linux_x86_64.whl --force-reinstall
 2023-08-18 10:04:37 history | grep "pip3 install"
 2023-08-18 10:10:17 history | grep "pip3 install"
 ```
 
-此外，如果需要将历史命令记录在自定义文件中，可以在“/etc/profile“中设置HISTFILE环境变量，设置完成之后执行**source /etc/profile**命令使环境变量生效。比如：
+此外，如果需要将历史命令记录在自定义文件中，可以在“/etc/profile”中设置HISTFILE环境变量，设置完成之后执行**source /etc/profile**命令使环境变量生效。比如：
 
 ```bash
 HISTDIR=~/log/RecSDK   # 配置历史命令记录保存文件

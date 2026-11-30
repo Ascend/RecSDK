@@ -4,7 +4,7 @@
 
 本章节提供一个little-demo用例指导用户基于动态稀疏表Rec SDK Torch搭建模型。little-demo存放路径为：[Rec SDK Torch Little Demo样例](https://gitcode.com/Ascend/RecSDK/tree/develop_examples_and_tools/torch_rec_v2_examples/little_demo)。
 
-**表 1**  little-demo文件说明
+**表 1** little-demo文件说明
 
 |文件名|说明|
 |--|--|
@@ -17,7 +17,7 @@
 
 ## 模型搭建主要步骤介绍<a name="ZH-CN_TOPIC_0000002336148917"></a>
 
-以下出现的相关接口的参数含义及约束详细可见[接口说明](../05_api/00_README.md)
+以下出现的相关接口的参数含义及约束详细可见[接口说明](../05_api/00_README.md)。
 
 以下步骤省略了具体实现，如需完整代码，请参考[Rec SDK Torch Little Demo样例](https://gitcode.com/Ascend/RecSDK/tree/develop_examples_and_tools/torch_rec_v2_examples/little_demo)。关键步骤如下：
 
@@ -77,7 +77,7 @@
     ```
 
 4. 配置DynamicEmbeddingSharder
-    创建 DynamicEmbeddingCollectionSharder，并配置融合优化器参数。
+    创建DynamicEmbeddingCollectionSharder，并配置融合优化器参数。
 
     ```python
     # model.py
@@ -97,7 +97,7 @@
 
 5. 自动化分表计划（Planner）
 
-    通过DynamicEmbeddingShardingPlanner结合网络拓扑结构和表配置，生成分布式切分计划。
+    通过DynamicEmbeddingShardingPlanner结合网络拓扑结构和表配置，生成分布式分表计划。
 
     ```python
     # model.py
@@ -114,7 +114,7 @@
 
 6. 构建分布式模型（DMP）
 
-    通过 DistributedModelParallel(DMP)包装原始模型。
+    通过DistributedModelParallel(DMP)包装原始模型。
 
     ```python
     # model.py
@@ -131,7 +131,7 @@
 
 7. 模型状态保存与加载
 
-    保存模型权重（Dense 部分）以及动态 Embedding 数据。
+    保存模型权重（Dense部分）以及动态Embedding数据。
     稀疏权重和优化器状态需使用专用接口。
 
     ```python
@@ -160,7 +160,7 @@
 
 2. 配置容器内环境
 
-    执行如下指令配置容器内环境
+    执行如下指令配置容器内环境：
 
     ```bash
     # 生效CANN环境变量（镜像内仅安装一套CANN包，无需切换版本）
@@ -178,10 +178,10 @@
     cd RecSDK/torch_rec_v2_examples/little_demo
     ```
 
-    下载 MovieLens-1M 数据集并解压到当前目录的 ml-1m 文件夹。
-    数据集链接：[MovieLens-1M](https://files.grouplens.org/datasets/movielens/ml-1m.zip) 。
+    下载MovieLens-1M数据集并解压到当前目录的 ml-1m 文件夹。
+    数据集链接：[MovieLens-1M](https://files.grouplens.org/datasets/movielens/ml-1m.zip)。
 
-    下载后的文件名为ml-1m.zip，将其解压。样例模型默认使用./ml-1m为数据路径，若需更改路径，可在run.sh脚本中通过--data_path参数指定，如`--data_path ./dataset/ml-1m`
+    下载后的文件名为ml-1m.zip，将其解压。样例模型默认使用./ml-1m为数据路径，若需更改路径，可在run.sh脚本中通过--data_path参数指定，如`--data_path ./dataset/ml-1m`。
 
     执行模型运行脚本：
 

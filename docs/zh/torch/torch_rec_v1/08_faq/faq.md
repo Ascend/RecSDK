@@ -27,7 +27,7 @@ git执行时报错：`error, cannot create async thread: Operation not permitted
 
 **问题现象**
 
-运行Rec SDK Torch用例时报错“Extension modules: numpy.core._multiarray_umath, numpy.core._multiarray_tests, numpy.linalg._umath_linalg, numpy.linalg._umath_linalg xxx”。
+运行Rec SDK Torch用例时报错`Extension modules: numpy.core._multiarray_umath, numpy.core._multiarray_tests, numpy.linalg._umath_linalg, numpy.linalg._umath_linalg xxx`。
 
 **可能原因**
 
@@ -61,7 +61,7 @@ fbgemm_gpu软件包为TorchRec框架依赖，需安装CPU版本，且需和PyTor
 
 **问题现象**
 
-模型训练时，出现告警信息“The operator 'aten::_embedding_bag_backward' is not currently supported on the NPU backend and will fall back to run on the CPU。 This may have performance implications.”。表示embedding_bag反向算子没有NPU后端实现将回退到CPU执行，并会导致训练性能下降。
+模型训练时，出现告警信息“The operator 'aten::_embedding_bag_backward' is not currently supported on the NPU backend and will fall back to run on the CPU。 This may have performance implications.”。表示embedding_bag反向算子没有NPU后端实现，将回退到CPU执行，并会导致训练性能下降。
 
 **可能原因**
 
@@ -71,7 +71,7 @@ fbgemm_gpu软件包为TorchRec框架依赖，需安装CPU版本，且需和PyTor
 
 使用torchrec.distributed import DistributedModelParallel对稀疏表进行分表，再使用pipeline进行流水线查表，此时会自动使用Rec SDK Torch的融合算子，不会走到embedding_bag反向算子。
 
-详细实现可参考：[纯显存模式查表](../04_migration_and_training/migration_and_training.md#basic_usage_device_memory)，[多级缓存模式查表](../04_migration_and_training/migration_and_training.md#basic_usage_embcache)。
+详细实现可参考：[纯显存模式查表](../04_migration_and_training/migration_and_training.md#basic_usage_device_memory)、[多级缓存模式查表](../04_migration_and_training/migration_and_training.md#basic_usage_embcache)。
 
 ### permute算子执行时报错tensor device不在NPU上
 

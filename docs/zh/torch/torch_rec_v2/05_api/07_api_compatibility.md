@@ -341,7 +341,7 @@
 | DynamicEmbTableOptions.bucket_capacity       | 是       | 取值范围为[16,1024]且向上取整到2的幂 |
 | DynamicEmbTableOptions.safe_check_mode       | 是       | -          |
 | DynamicEmbTableOptions.global_hbm_for_values | 是       | 大于或等于0 |
-| DynamicEmbTableOptions.external_storage      | 是       | 为 Storage子类且要求caching=True、training=True |
+| DynamicEmbTableOptions.external_storage      | 是       | 为Storage子类且要求caching=True、training=True |
 | DynamicEmbTableOptions.index_type            | 是       | 仅支持torch.int64类型 |
 
 #### DynamicEmbDump

@@ -1,17 +1,19 @@
 # 简介<a name="ZH-CN_TOPIC_0000002302229580"></a>
 
+本文档介绍Rec SDK Torch的软件架构、功能特性与支持的硬件和操作系统，涵盖嵌入表、多级缓存、准入淘汰策略与稀疏表保存加载等核心能力，适用于使用昇腾AI处理器开展搜索、推荐、广告模型训练的用户。
+
 ## 软件架构<a name="ZH-CN_TOPIC_0000002302229644"></a>
 
-**图 1**  软件架构图<a name="fig6490183721815"></a>
+**图 1** 软件架构图<a name="fig6490183721815"></a>
 ![](../../../figures/torch_rec_v1/软件架构图.png "软件架构图")
 
 Rec SDK Torch基于TorchRec、推荐场景主流框架、CANN和各种硬件和网络，对于搜索、推荐、广告模型训练的应用场景需求，提供极简易用、高性能API，助力昇腾AI处理器完成搜索、推荐、广告等模型的高效训练。各个模块的介绍说明如表1所示：
 
-**表 1**  结构图模块介绍
+**表 1** 结构图模块介绍
 
 |Rec SDK Torch模块|说明|
 |--|--|
-|推荐接口层|提供易用性接口、简化用户接入和迁移成本。支持用户规模化上量。|
+|推荐接口层|提供易用性接口、降低用户接入和迁移成本。支持用户规模化上量。|
 |推荐功能层|核心功能实现层，满足用户的使用要求。|
 |推荐加速层|性能竞争力核心组件，为整机系统提供更优性能。|
 |推荐存储层|支持稀疏表的分布式存储。|
@@ -37,13 +39,13 @@ Rec SDK Torch涉及功能如下：
 
 Rec SDK Torch基于TorchRec与dynamic_emb动态稀疏表方案，在推荐训练场景下提供哈希映射、Row-wise分表、稀疏表动态扩容与淘汰、高性能自定义算子等基础能力。
 
-以下介绍四类核心功能特性及其典型用法，接口细节可参见[接口说明](../05_api/00_README.md)与[迁移与训练](../04_migration_and_training/migration_and_training.md)。
+以下介绍四类核心功能特性及其典型用法，接口细节请参见[接口说明](../05_api/00_README.md)与[迁移与训练](../04_migration_and_training/migration_and_training.md)。
 
 ### EmbeddingCollection 与 EmbeddingBagCollection<a name="section_ec_ebc_intro"></a>
 
 Rec SDK Torch兼容TorchRec原生嵌入模块，通过对应分片器将静态嵌入表替换为动态稀疏表，支持Sequence Embedding与Pooled Embedding两类典型推荐场景。
 
-**表 2**  嵌入模块与分片器对应关系
+**表 2** 嵌入模块与分片器对应关系
 
 |TorchRec 模块|分片器|Sharded 模块|适用场景|
 |--|--|--|--|
@@ -118,9 +120,9 @@ table_options = DynamicEmbTableOptions(
 
 ### 基于 score_strategy 的准入淘汰策略<a name="section_score_strategy_intro"></a>
 
-动态稀疏表在容量满时需要淘汰低频或不重要的key以容纳新特征。Rec SDK Torch通过 **score_strategy** 控制每条key的score生成与更新方式；score越小，表满时越优先被淘汰。score_strategy在`DynamicEmbTableOptions`中按表配置，并自动映射到底层HKV的evict_strategy。
+动态稀疏表在容量满时需要淘汰低频或不重要的key以容纳新特征。Rec SDK Torch通过**score_strategy**控制每条key的score生成与更新方式；score越小，表满时越优先被淘汰。score_strategy在`DynamicEmbTableOptions`中按表配置，并自动映射到底层HKV的evict_strategy。
 
-**表 3**  score_strategy 策略说明
+**表 3** score_strategy 策略说明
 
 |策略|枚举值|Score 来源|用户是否需set_score|映射evict_strategy|典型场景|
 |--|--|--|--|--|--|
@@ -155,7 +157,7 @@ set_score(model, {"model.embedding": {"user_table": 200}})
 
 Rec SDK Torch提供两套互补的稀疏表持久化能力：**全量保存**用于checkpoint与断点续训，**增量保存**用于训练过程中按score阈值导出新增/更新的key-value。
 
-**表 4**  全量保存与增量保存对比
+**表 4** 全量保存与增量保存对比
 
 |维度|全量保存|增量保存|
 |--|--|--|
@@ -196,7 +198,7 @@ undump_score = ret_scores["model.embedding"]
 
 ## 支持的硬件和操作系统<a name="ZH-CN_TOPIC_0000002336268742"></a>
 
-**表 5**  支持的产品列表
+**表 5** 支持的产品列表
 
 |产品型号|产品架构|操作系统版本|
 |--|--|--|

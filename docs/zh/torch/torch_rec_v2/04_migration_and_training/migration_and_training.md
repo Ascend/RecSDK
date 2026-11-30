@@ -1,5 +1,7 @@
 # 迁移与训练<a name="ZH-CN_TOPIC_0000002302389292"></a>
 
+本文档介绍基于Rec SDK Torch的推荐模型迁移与训练，涵盖训练场景介绍、Recsys-GR与DLRM（DCNv2）模型迁移样例及性能调优实例，适用于需要将TorchRec推荐模型迁移至NPU环境完成训练的开发者。
+
 ## 训练场景介绍<a name="ZH-CN_TOPIC_0000002302229612"></a>
 
 **基于Rec SDK Torch搭建网络<a name="section16627105015515"></a>**
@@ -151,7 +153,7 @@
 
         plan = planner.collective_plan(...)
         ...
-        优化器创建
+        # 优化器创建（此处省略优化器创建代码）
         ...
         # 模型保存
         torch.save(model.state_dict(), "model_dense.pt")
@@ -166,7 +168,7 @@
 
 ### Recsys-GR模型适配
 
-Rec SDK Torch支持Torch开源推荐模型迁移适配，本章节介绍将开源模型Recsys-GR迁移至Rec SDK Torch框架的主要修改及基于Recsys-GR的性能调优实例。完整的代码修改适配及配套版本可参见以下链接：
+Rec SDK Torch支持Torch开源推荐模型迁移适配，本章节介绍将开源模型Recsys-GR迁移至Rec SDK Torch框架的主要修改及基于Recsys-GR的性能调优实例。完整的代码修改适配及配套版本请参见以下链接：
 
 [Rec SDK Torch Recsys-GR样例](https://gitcode.com/Ascend/RecSDK/tree/develop_examples_and_tools/torch_rec_v2_examples/gr)
 
@@ -177,7 +179,7 @@ Rec SDK Torch支持Torch开源推荐模型迁移适配，本章节介绍将开�
 
 ##### 1. 设备管理API修改
 
-命名空间变化，修改CUDA接口至NPU接口：`torch.cuda`->`torch_npu.npu`,如：
+命名空间变化，修改CUDA接口至NPU接口：`torch.cuda`->`torch_npu.npu`，如：
 
 | CUDA API| NPU API | 位置|
 | --- | --- | --- |
@@ -225,11 +227,11 @@ from dynamic_emb import DynamicEmbCheckMode, DynamicEmbInitializerArgs, DynamicE
 
 ##### 4. 算子适配
 
-将CUDA上Triton/Cutlass实现的算子转化为Pytorch原生实现/Rec SDK Torch推荐业务算子。算子实现位于`example/hstu/ops`文件夹下。
+将CUDA上Triton/Cutlass实现的算子转化为PyTorch原生实现/Rec SDK Torch推荐业务算子。算子实现位于`example/hstu/ops`文件夹下。
 
 - jagged_to_padded_dense / dense_to_jagged CUDA版本依赖FBGEMM算子，NPU替换为Rec SDK Torch业务算子实现
-- concat_2D_jagged / split_2D_jagged等Triton算子替换为Pytorch实现
-- Position Encoding类Triton算子替换为Pytorch实现
+- concat_2D_jagged / split_2D_jagged等Triton算子替换为PyTorch实现
+- Position Encoding类Triton算子替换为PyTorch实现
 
 ##### 5. HSTU层适配
 
@@ -285,7 +287,7 @@ class NpuFusedHSTUAttention(HSTUAttention):
 
 ##### 背景
 
-以非FSDP2模式为例，Recsys-GR模型在不同架构（x86/ARM）及主频的CPU环境下，端到端训练性能存在显著差距。对比两类硬件环境，device侧设备规格参数相同，核心区别在于CPU架构规格与主频差异，低主频ARM环境性能劣化严重，初步判定存在Host Bound瓶颈。
+以非FSDP2模式为例，Recsys-GR模型在不同架构（x86/ARM）及主频的CPU环境下，端到端训练性能存在显著差距。对比两类硬件环境，device侧设备规格参数相同，核心区别在于CPU架构规格与主频差异，低主频ARM环境性能劣化严重，据此初步判定存在Host Bound瓶颈。
 
 ##### 分析
 
@@ -434,7 +436,7 @@ export LD_PRELOAD=${ASCEND_CANN_PACKAGE_PATH}/${ARCH}-linux/lib64/libjemalloc.so
 
 原模型脚本粗粒度绑核效果差，需要针对Python主进程、acl_thread做专属绑核，并配置内存亲和性。
 
-开启算子队列优化:
+开启算子队列优化：
 
 ```bash
 export TASK_QUEUE_ENABLE=2
@@ -442,7 +444,7 @@ export TASK_QUEUE_ENABLE=2
 
 单卡NUMA内存绑定：
 
-使用NUMA绑定前需分别安装系统级依赖以及python库依赖
+使用NUMA绑定前需分别安装系统级依赖以及Python库依赖。
 
 ```bash
 # 安装系统库依赖
@@ -469,7 +471,7 @@ def bind_memory_to_numa0():
 - 编译优化，详见：[编译优化技术介绍](https://www.hiascend.com/document/detail/zh/Pytorch/730/ptmoddevg/trainingmigrguide/performance_tuning_0062.html)
 - BIOS参数调优，如开启超频、高性能模式等。
 
-### DLRM (DCNv2) 模型适配
+### DLRM（DCNv2）模型适配
 
 本章节介绍将开源DLRM（DCNv2）模型迁移到Rec SDK Torch框架时的主要迁移修改。完整的迁移修改请参见[README](https://gitcode.com/Ascend/RecSDK/blob/develop_examples_and_tools/torch_rec_v2_examples/dlrm/README.md)，查看应用patch文件后的代码。
 
@@ -489,7 +491,7 @@ cd dlrm && git checkout b631a99
 
 ##### 1. 修改分布式后端
 
-    增加HCCL分布式后端选项：
+    增加HCCL分布式后端选项。
 
     ```python
     if torch.cuda.is_available():
@@ -507,7 +509,7 @@ cd dlrm && git checkout b631a99
 
 ##### 2. 修改稀疏表配置
 
-    使用EC模式的EmbeddingConfig配置稀疏表
+    使用EC模式的EmbeddingConfig配置稀疏表。
 
     ```python
     from torchrec import EmbeddingConfig
@@ -528,7 +530,7 @@ cd dlrm && git checkout b631a99
 
 ##### 3. 配置EmbeddingCollection
 
-    新增EC版本的模型定义`DLRM_DCN_EC`对原模型进行替换，新增模型代码在:`dlrm/torchrec_dlrm/ec_dcnv2.py`下
+    新增EC版本的模型定义`DLRM_DCN_EC`对原模型进行替换，新增模型代码在：`dlrm/torchrec_dlrm/ec_dcnv2.py`下。
 
     ```python
     from torchrec.distributed.embedding import EmbeddingCollection
@@ -551,7 +553,7 @@ cd dlrm && git checkout b631a99
 
 ##### 4. 修改分表计划和创建分布式模型
 
-    使用DynamicEmb相关接口替换TorchRec原生接口
+    使用DynamicEmb相关接口替换TorchRec原生接口。
 
     ```python
     from torchrec.distributed.planner import Topology

@@ -4,7 +4,7 @@
 
 请周期性地更新用户的密码，避免长期使用同一个密码带来的风险。
 
-**表 1**  用户列表
+**表 1** 用户列表
 
 |用户名|描述|初始密码|密码修改方法|
 |--|--|--|--|
@@ -42,7 +42,7 @@
 |dbus|-|无|-|
 |HwHiAiUser|驱动run包的运行用户|无|-|
 
-**debian系统中Dockerfile示例的基础镜像用户<a name="section16139169181617"></a>**
+**Debian系统中Dockerfile示例的基础镜像用户<a name="section16139169181617"></a>**
 
 |用户|初始密码|密码修改方法|
 |--|--|--|
@@ -65,7 +65,7 @@
 |irc|无|-|
 |_apt|无|-|
 
-**debian系统中Rec SDK Torch组件容器内的用户<a name="section646063243314"></a>**
+**Debian系统中Rec SDK Torch组件容器内的用户<a name="section646063243314"></a>**
 
 |用户|描述|初始密码|密码修改方法|
 |--|--|--|--|
@@ -74,7 +74,7 @@
 |messagebus|-|无|-|
 |sshd|-|无|-|
 
-**centos系统中Dockerfile示例的基础镜像用户<a name="section378581843617"></a>**
+**CentOS系统中Dockerfile示例的基础镜像用户<a name="section378581843617"></a>**
 
 |用户|初始密码|密码修改方法|
 |--|--|--|
@@ -94,7 +94,7 @@
 |systemd-network|无|-|
 |dbus|无|-|
 
-**centos系统中Rec SDK Torch组件容器内的用户<a name="section1238015439358"></a>**
+**CentOS系统中Rec SDK Torch组件容器内的用户<a name="section1238015439358"></a>**
 
 |用户|描述|初始密码|密码修改方法|
 |--|--|--|--|

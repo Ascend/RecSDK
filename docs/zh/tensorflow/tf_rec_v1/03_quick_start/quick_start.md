@@ -1,5 +1,7 @@
 # 快速入门<a name="ZH-CN_TOPIC_0000001580166524"></a>
 
+本文档介绍基于Rec SDK TensorFlow的little_demo样例，说明使用tf.Session进行模型训练需准备的相关文件和关键接口适配，并给出单机单卡、单机多卡与多机多卡训练任务的启动方法，适用于需要快速上手Rec SDK TensorFlow模型训练的开发者。
+
 ## 使用前说明<a name="ZH-CN_TOPIC_0000001848119673"></a>
 
 本章节指导用户基于Rec SDK TensorFlow为用户提供的little_demo样例，理解使用一个tf.Session进行模型训练需要准备的相关文件和关键接口适配。little_demo仅是一个代码示例，并介绍了调用相关接口的逻辑，不包含具体的模型，没有实现具体的功能。
@@ -31,7 +33,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 
 本章所列代码片段为Python源码示例，需结合完整项目环境方可运行，单独复制无法正常运行。
 
-![](../../../figures/tf_rec_v1/6-1快速入门.png)
+![little_demo中tf.Session训练流程的接口调用顺序示意图，串联初始化、数据集、优化器、稀疏表、计算图与启停数据流各步骤](../../../figures/tf_rec_v1/6-1快速入门.png)
 
 1. 初始化框架。在main.py中调用init接口，传入初始化框架需要的相关参数。相关参数请参见[init](../05_api/02_initialization_and_deinitialization_of_the_training_framework.md#init)。
 
@@ -178,7 +180,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 
 **前提条件<a name="section16252115164"></a>**
 
-使用该方案启动训练任务，需要设置如下环境变量。详细的配置环境变量的方法可参考[little_demo的配置文件](https://gitcode.com/Ascend/RecSDK/blob/develop_examples_and_tools/tf_rec_v1_examples/demo/little_demo/run.sh)；关于环境变量的说明可参见[配置环境变量](../02_tf_installation_guide/recsdk_tf_installation_guide.md#配置环境变量)。
+使用该方案启动训练任务，需要设置如下环境变量。详细的配置环境变量的方法可参考[little_demo的配置文件](https://gitcode.com/Ascend/RecSDK/blob/develop_examples_and_tools/tf_rec_v1_examples/demo/little_demo/run.sh)；关于环境变量的说明请参见[配置环境变量](../02_tf_installation_guide/recsdk_tf_installation_guide.md#配置环境变量)。
 
     ```bash
     export CM_CHIEF_IP={host_ip}
@@ -201,7 +203,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
     >- 若是要进一步控制训练进程中可见卡的数量，可通过环境变量**ASCEND\_RT\_VISIBLE\_DEVICES**来指定当前容器中可见的卡哪些对当前进程可见。该环境变量通常可指定参与训练的Device。
     >- 若是当前进程可见卡的数量为8，支持的自定义卡数量包括1、2、4、8。
 
-    下面的示例以环境中可见8卡为例，卡逻辑ID列表为\[0,1,2,3,4,5,6,7\]
+    下面的示例以环境中可见8卡为例，卡逻辑ID列表为\[0,1,2,3,4,5,6,7\]。
 
     - local\_rank\_size = 1，则**export CM\_CHIEF\_DEVICE**可选\[0,1,2,3,4,5,6,7\]的任一卡号。
     - local\_rank\_size = 2，取值说明如下：
@@ -272,7 +274,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 
     正常开始执行，打印信息参考如下。
 
-    ```text
+    ```output
     ip: {host_ip} available.
     The ranktable solution is removed.
     CM_CHIEF_IP={host_ip}
@@ -286,7 +288,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 
     执行完成，日志信息显示参考如下。
 
-    ```text
+    ```output
     ASC manager has been destroyed.
     MPI has been destroyed.
     Demo done!
@@ -298,7 +300,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 
 **前提条件<a name="section148281112515"></a>**
 
-- 设置如下环境变量。详细的配置环境变量的方法可参考[little_demo的配置文件](https://gitcode.com/Ascend/RecSDK/blob/develop_examples_and_tools/tf_rec_v1_examples/demo/little_demo/run.sh)；关于环境变量的说明可参见[配置环境变量](../02_tf_installation_guide/recsdk_tf_installation_guide.md#配置环境变量)。
+- 设置如下环境变量。详细的配置环境变量的方法可参考[little_demo的配置文件](https://gitcode.com/Ascend/RecSDK/blob/develop_examples_and_tools/tf_rec_v1_examples/demo/little_demo/run.sh)；关于环境变量的说明请参见[配置环境变量](../02_tf_installation_guide/recsdk_tf_installation_guide.md#配置环境变量)。
 
     ```bash
     export CM_CHIEF_IP={host_ip}
@@ -312,19 +314,19 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
     >双机8卡场景下**CM\_WORKER\_SIZE**=local\_rank\_size×训练节点数=8×2=16，该值由little\_demo/run.sh根据num\_server与local\_rank\_size自动计算并export。
 
 - 双机节点little\_demo模型代码路径和配置IP的网卡名称需要保持一致。
-- 已完成集群内的组网配置。详细方法可参见《[Ascend Training Solution 组网指南](https://support.huawei.com/enterprise/zh/doc/EDOC1100525718/549e2956?idPath=23710424|251366513|22892968|252309113|258915853)》的“组网介绍”章节。
+- 已完成集群内的组网配置。详细方法请参见《[Ascend Training Solution 组网指南](https://support.huawei.com/enterprise/zh/doc/EDOC1100525718/549e2956?idPath=23710424|251366513|22892968|252309113|258915853)》的“组网介绍”章节。
 - 已经根据[制作Rec SDK TensorFlow训练镜像](../02_tf_installation_guide/recsdk_tf_installation_guide.md#制作rec-sdk-tensorflow训练镜像)，制作Rec SDK TensorFlow的训练镜像。
 - 已完成基础集群环境的网络配置检查，例如确认多机节点的NPU device IP能互相ping通，多机节点的NPU device的TLS配置相同等。如果集群通信失败，可参考[多机训练HCCL集群通信失败](../08_faq/faq.md#多机训练hccl集群通信失败)解决。
 
 **操作步骤<a name="section4206609112"></a>**
 
-多机训练的配置的主要步骤为：下载Rec SDK TensorFlow镜像并创建容器后，修改SSH配置并启动服务，然后配置物理机节点之间的免密登录，最后配置little\_demo模型，进而拉起训练进程，实现多机训练。双机时可任选一节点为主节点。
+多机训练的主要步骤为：下载Rec SDK TensorFlow镜像并创建容器后，修改SSH配置并启动服务，然后配置物理机节点之间的免密登录，最后配置little\_demo模型，进而拉起训练进程，实现多机训练。双机时可任选一节点为主节点。
 
-![](../../../figures/tf_rec_v1/8-3-5-视频解码.png)
+![多机多卡训练操作步骤流程示意：获取镜像并配置容器、修改SSH配置并启动服务、物理机配置免密登录、配置little_demo模型后拉起训练进程](../../../figures/tf_rec_v1/8-3-5-视频解码.png)
 
 1. 双机节点创建并配置容器。
 
-    i. 确定节点需要使用的端口号。所有节点都需要用同一未被占用的端口号。可在物理机上执行以下命令，查询端口是否使用。以端口12345为例。
+    i. 确定节点需要使用的端口号。所有节点都需要使用同一未被占用的端口号。可在物理机上执行以下命令，查询端口是否被使用。以端口12345为例。
 
         ```bash
         ss -tuln | grep 12345
@@ -342,7 +344,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
         vi /etc/ssh/sshd_config
         ```
 
-        1. 取消“\#Port 22”所在行的注释，并将端口号修改为未使用的端口号（如“12345”），便于mpi通过指定端口进入其他节点容器。同时，Host侧防火墙策略中需允许访问该端口。
+        1. 取消“\#Port 22”所在行的注释，并将端口号修改为未使用的端口号（如“12345”），便于MPI通过指定端口进入其他节点容器。同时，Host侧防火墙策略中需允许访问该端口。
         2. 取消“\#ListenAddress 0.0.0.0”的注释，并将“0.0.0.0”修改为当前节点IP。如果采用导出最新容器镜像并复制到其他环境的方式部署集群环境，在其他节点启动并进入容器后，需手动修改容器内SSH服务侦听IP为对应节点IP。
 
             >[!NOTE]
@@ -452,7 +454,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
             }
             ```
 
-        - no ranktable启动时，不需要配置hccl json文件，但需要在所有备节点little\_demo模型代码的main.py中手动设置环境变量，修改如下：
+        - no ranktable启动时，不需要配置HCCL JSON文件，但需要在所有备节点little\_demo模型代码的main.py中手动设置环境变量，修改如下：
 
             在main.py顶部import os的下一行添加如下代码：
 
@@ -466,7 +468,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 
         1. num\_server修改为实际节点数（比如2）。
         2. 删除mpi\_args变量值中的“-mca btl\_tcp\_if\_exclude docker0”字符串。
-        3. 将“interface”的值修改为配置当前host ip的网卡名。可通过**ip addr**进行查询。
+        3. 将“interface”的值修改为配置当前host ip的网卡名，可通过**ip addr**进行查询。
         4. 使用ranktable启动方案时，还需修改export RANK\_TABLE\_FILE变量值中的json文件名称。例如：
 
             将
@@ -566,7 +568,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
         ssh {target_host_user}@{target_host_ip} -p 12345  # 验证免密登录目标ip指定端口
         ```
 
-4. 在主节点执行以下命令，拉起模型。**只需要在主节点拉起即可，备节点不需要手动拉起训练任务**，mpi会自动跳转过去拉起训练任务。
+4. 在主节点执行以下命令，拉起模型。**只需要在主节点拉起即可，备节点不需要手动拉起训练任务**，MPI会自动跳转过去拉起训练任务。
     - rank table模式：
 
         ```bash

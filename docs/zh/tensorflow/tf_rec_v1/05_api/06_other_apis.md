@@ -50,7 +50,7 @@ def ascend_global_hashtable_collection(self, name):
 
 |参数名|类型|可选/必选|说明|
 |--|--|--|--|
-|name|string|可选|哈希集合修改后的名称。长度范围：[1, 255]。|
+|name|string|可选|哈希表集合修改后的名称，长度范围：[1, 255]。|
 
 **返回值说明<a name="section10745722145816"></a>**
 
@@ -132,7 +132,7 @@ def import_host_pipeline_ops(so_pkg_name: str = LIBASC_OPS_SO) -> ModuleType
 
 |参数名|类型|可选/必选|说明|
 |--|--|--|--|
-|so_pkg_name|string|可选|Rec SDK TensorFlow so包名。长度范围：[1, 100]。|
+|so_pkg_name|string|可选|Rec SDK TensorFlow so包名，长度范围：[1, 100]。|
 
 **返回值说明<a name="section1828451185519"></a>**
 

@@ -83,7 +83,7 @@ def restore(self, sess, save_path)
 |参数名|类型|可选/必选| 说明                                                                                                                                                                                      |
 |--|--|--|-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|
 |sess|Session|必选| 需要导入模型TensorFlow的Session。                                                                                                                                                               |
-|save_path|str|必选| <li>模型checkpoint文件的保存路径。</li><li>支持本地文件系统和HDFS文件系统，长度范围为[1, 1024]。</li><li>在使用多卡训练加载模型时，多卡save_path可以输入同一加载路径（该路径下保存了多卡训练的结果），各卡会自动加载属于本卡的参数。</li><br>当前加载文件单个大小上限为500G，并发读取可能会引发系统OOM。 |
+|save_path|str|必选| <li>模型checkpoint文件的保存路径。</li><li>支持本地文件系统和HDFS文件系统，长度范围为[1, 1024]。</li><li>在使用多卡训练加载模型时，多卡save_path可以输入同一加载路径（该路径下保存了多卡训练的结果），各卡会自动加载属于本卡的参数。</li><br>当前加载文件单个大小上限为500GB，并发读取可能会引发系统OOM。 |
 
 **返回值说明<a name="section651195312311"></a>**
 
@@ -129,7 +129,7 @@ def run(self, fetches, feed_dict=None, options=None, run_metadata=None)
 
 **参数说明<a name="section02191743124812"></a>**
 
-|参数|类型|可选/必选|说明|
+|参数名|类型|可选/必选|说明|
 |--|--|--|--|
 |fetches|<li>str</li><li>tf.Operation</li><li>tf.Variable</li><li>tf.Tensor</li><li>tf.sparse.SparseTensor</li><li>list</li><li>tuple</li><li>dict</li>|必选|运行操作或者获取其中的Tensor。|
 |feed_dict|<li>tf.Variable</li><li>tf.Tensor</li><li>tf.sparse.SparseTensor</li><li>list</li><li>tuple</li><li>dict</li>|可选|覆盖图中Tensor的值。|
@@ -153,5 +153,5 @@ from mx_rec.util.initialize import init
 # ...
 # 3、调用接口训练
 with tf.compat.v1.Session() as sess:
-     sess.run([train_ops])      #train_ops为构建计算图中构建的训练算子
+    sess.run([train_ops])      #train_ops为“2、构建计算图”中构建的训练算子
 ```

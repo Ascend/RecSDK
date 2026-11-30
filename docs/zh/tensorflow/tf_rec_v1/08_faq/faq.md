@@ -15,7 +15,7 @@ HCCL集群通信失败。
 **解决方案<a name="section181445017916"></a>**
 
 1. 检查多机节点的NPU device ip是否能互相ping通。以双机集群（节点A、B），每个节点8卡示例。
-    1. 查询节点A的device ip:
+    1. 查询节点A的device ip：
 
         ```bash
         for i in {0..7}; do hccn_tool -i $i -ip -g ; done
@@ -27,7 +27,7 @@ HCCL集群通信失败。
         hccn_tool -i 0 -ping -g address 192.x.x.x
         ```
 
-        其中192.x.x.x为节点A的rank0的device ip；0为指定使用B节点rank0 device去ping对应ip。
+        其中192.x.x.x为节点A的rank0的device ip；0为指定使用B节点rank0 device去ping对应IP。
 
         若指令回显包含“0.00% packet loss”则说明能ping通；ping不通则需检查环境网络配置。
 
@@ -119,10 +119,10 @@ export LD_LIBRARY_PATH=${so_path}:/usr/local/lib:$LD_LIBRARY_PATH
 
 **可能原因<a name="section7693101619818"></a>**
 
-glibc 2.17在处理TLS（Thread-Local Storage, 线程局部存储）时，大量dlopen、dlclose、pthread\_create并发执行可能会导致\_dl\_allocate\_tls\_init段错误。详细信息请参考[链接](https://sourceware.org/bugzilla/show_bug.cgi?id=19329)中的问题根因、测试代码、修复代码。
+glibc 2.17在处理TLS（Thread-Local Storage，线程局部存储）时，大量dlopen、dlclose、pthread\_create并发执行可能会导致\_dl\_allocate\_tls\_init段错误。详细信息请参考[glibc bug 19329](https://sourceware.org/bugzilla/show_bug.cgi?id=19329)中的问题根因、测试代码、修复代码。
 
 **解决方案<a name="section1033624316810"></a>**
 
 1. glibc 2.34版本已修复该问题。建议用户使用glibc 2.34及以上版本训练模型。
-2. 参考[链接](https://sourceware.org/bugzilla/show_bug.cgi?id=19329)中的修复代码，修复训练环境中的glibc。
+2. 参考[glibc bug 19329](https://sourceware.org/bugzilla/show_bug.cgi?id=19329)中的修复代码，修复训练环境中的glibc。
 3. 尝试执行命令：**export LD\_PRELOAD=/usr/lib64/libstdc++.so.6**。

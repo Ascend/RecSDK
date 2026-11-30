@@ -8,13 +8,13 @@
 
 **函数原型<a name="section1483104721911"></a>**
 
-```bash
+```python
 def init(toml_path: str)
 ```
 
 | 参数名     | 类型 | 可选/必选 | 说明                        |
 |---------|---|--|---------------------------|
-|toml_path|str|必选|初始化配置文件的路径。路径长度范围：[1, 1024]|
+|toml_path|str|必选|初始化配置文件的路径，路径长度范围：[1, 1024]|
 
 **返回值说明<a name="section651195312311"></a>**
 
@@ -71,6 +71,6 @@ local_rank_size = 1
 num_server = 1
 ```
 
->[!NOTE] 说明
+>[!NOTE]
 >
->- `[mxrec]`字段下的内容为必须配置项，其中`[mxrec.cm-node-info]`字段可参考：https://www.hiascend.com/document/detail/zh/canncommercial/850/commlib/hcclug/hcclug_000070.html
+>- `[mxrec]`字段下的内容为必须配置项，其中`[mxrec.cm-node-info]`字段可参考：[环境变量配置资源信息](https://www.hiascend.com/document/detail/zh/canncommercial/850/commlib/hcclug/hcclug_000070.html)。

@@ -1,12 +1,14 @@
 # 迁移与训练<a name="ZH-CN_TOPIC_0000001630127069"></a>
 
+本文档介绍Rec SDK TensorFlow的模型迁移与训练方法，涵盖sess.run迁移、Allreduce/PS-Worker/Horovod分布式训练脚本迁移及精度调优流程，适用于将TensorFlow模型迁移至昇腾AI处理器进行训练的开发者。
+
 ## 训练场景介绍<a name="ZH-CN_TOPIC_0000001580012140"></a>
 
 **训练场景介绍<a name="section16627105015515"></a>**
 
 Rec SDK TensorFlow提供使用tf.Session训练场景（当前暂不支持Estimator训练场景）。
 
-- tf.Session训练场景。通过新建的Session实例启动模型运行，返回Tensor示例，进行定制化模型训练。
+- tf.Session训练场景。通过新建的Session实例启动模型运行，返回Tensor实例，进行定制化模型训练。
 
 > [!NOTE] 说明
 >
@@ -60,7 +62,7 @@ Rec SDK TensorFlow提供使用tf.Session训练场景（当前暂不支持Estimat
 
 ### sess.run迁移<a name="ZH-CN_TOPIC_0000001835670309"></a>
 
-若原始TensorFlow网络基于sess.run API构造，可参见本节了解手工迁移全流程。
+若原始TensorFlow网络基于sess.run API构造，请参见本节了解手工迁移全流程。
 
 建议用户直接使用Rec SDK TensorFlow提供的模型训练样例进行其他模型适配，如需使用开源推荐项目，直接进行对应API迁移可能存在兼容性问题。
 
@@ -276,7 +278,7 @@ Allreduce架构是为了解决PS-workers架构无法线性扩展问题而提出�
 
 **使用的接口<a name="section291012110287"></a>**
 
-在TensorFlow中，一般使用tf.distribute.Strategy进行分布式训练，具体请参考[链接](https://www.tensorflow.org/guide/distributed_training)。而昇腾AI处理器暂不支持上述分布式策略，TF Adapter提供了分布式接口npu\_distributed\_optimizer\_wrapper，对传入的optimizer梯度函数添加NPU的Allreduce操作，最终返回输入的优化器，从而支持单机多卡、多机多卡等组网形式下，各个Device之间计算梯度后执行梯度聚合操作。用户调用该函数后，在生成的训练图中，梯度计算和更新算子之间插入了Allreduce算子节点。
+在TensorFlow中，一般使用tf.distribute.Strategy进行分布式训练，具体请参考[TensorFlow分布式训练指南](https://www.tensorflow.org/guide/distributed_training)。而昇腾AI处理器暂不支持上述分布式策略，TF Adapter提供了分布式接口npu\_distributed\_optimizer\_wrapper，对传入的optimizer梯度函数添加NPU的Allreduce操作，最终返回输入的优化器，从而支持单机多卡、多机多卡等组网形式下，各个Device之间计算梯度后执行梯度聚合操作。用户调用该函数后，在生成的训练图中，梯度计算和更新算子之间插入了Allreduce算子节点。
 
 **图 3**  使用的接口<a name="fig1792101713010"></a>
 ![](../../../figures/tf_rec_v1/使用的接口.png "使用的接口")
@@ -287,7 +289,7 @@ Allreduce架构是为了解决PS-workers架构无法线性扩展问题而提出�
 
 分布式训练时，用户可以使用TensorFlow接口进行数据集切分。如果数据集切分时需要获取处理器资源信息，用户可以通过集合通信接口`get_rank_size`获取昇腾AI处理器数量，通过`get_rank_id`获取处理器id，例如：
 
-```bash
+```python
   dataset = dataset.shard(get_rank_size(),get_rank_id())
 ```
 
@@ -343,12 +345,12 @@ sess.run模式的训练脚本需要用户手写实现broadcast功能。具体方
     distributedOptimizer=npu_distributed_optimizer_wrapper(optimizer) # 使用NPU分布式计算，更新梯度
     ```
 
-    > [!NOTE] 说明
+    > [!NOTE]
     > NPUDistributedOptimizer分布式优化器在当前版本依然兼容。
 
     如果原始脚本使用TensorFlow接口计算梯度，例如`grads = tf.gradients(loss, tvars)`，需要在计算完梯度之后，调用npu\_allreduce接口对梯度进行Allreduce：
 
-    ```bash
+    ```python
     grads = npu_allreduce(tf.gradients(a + b, [a, b], stop_gradients=[a, b]))
     ```
 
@@ -361,7 +363,7 @@ sess.run模式的训练脚本需要用户手写实现broadcast功能。具体方
 **图 1**  PS-Worker模式<a name="fig42561512148"></a>
 ![](../../../figures/tf_rec_v1/PS-Worker模式.png "PS-Worker模式")
 
-在PS-Worker架构中，集群中的节点被分为两类：参数服务器（parameter server）和工作服务器（worker）。其中参数服务器存放模型的参数，而工作服务器负责计算参数的梯度。在每个迭代过程，工作服务器从参数服务器中获得参数，然后将计算的梯度返回给参数服务器，参数服务器聚合从工作服务器传回的梯度，然后更新参数，并将新的参数广播给工作服务器。
+在PS-Worker架构中，集群中的节点被分为两类：参数服务器（parameter server）和工作服务器（worker），其中参数服务器存放模型的参数，而工作服务器负责计算参数的梯度。在每个迭代过程，工作服务器从参数服务器中获得参数，然后将计算的梯度返回给参数服务器，参数服务器聚合从工作服务器传回的梯度，然后更新参数，并将新的参数广播给工作服务器。
 
 下面介绍基于TensorFlow的Python API开发的训练脚本，如何在昇腾AI处理器通过PS-Worker架构进行分布式训练。
 
@@ -375,7 +377,7 @@ sess.run模式的训练脚本需要用户手写实现broadcast功能。具体方
 
 PS-Worker架构下通过环境变量TF\_CONFIG配置集群信息，TF\_CONFIG里包括了两个部分：cluster和task。cluster提供了关于整个集群的信息，也就是集群中的工作服务器和参数服务器。task提供了关于当前任务的信息，详细使用说明请参考[TensorFlow官网](https://www.tensorflow.org/tutorials/distribute/multi_worker_with_estimator)。
 
-下面以两台Server，每台Server上各1个ps，8个worker为例进行说明。
+下面以两台Server，每台Server上各1个ps、8个worker为例进行说明。
 
 1. 设置TF\_CONFIG信息。
 
@@ -420,7 +422,7 @@ PS-Worker架构下通过环境变量TF\_CONFIG配置集群信息，TF\_CONFIG里
 
 **定义ParameterServerStrategy实例<a name="section475154714210"></a>**
 
-为支持PS-Worker架构下的分布式训练，需要先定义tf.distribute.experimental.ParameterServerStrategy实例，该策略的更多细节请参考[链接](https://www.tensorflow.org/api_docs/python/tf/distribute/experimental/ParameterServerStrategy)。
+为支持PS-Worker架构下的分布式训练，需要先定义tf.distribute.experimental.ParameterServerStrategy实例，该策略的更多细节请参考[ParameterServerStrategy接口说明](https://www.tensorflow.org/api_docs/python/tf/distribute/experimental/ParameterServerStrategy)。
 
 ```python
 strategy = tf.distribute.experimental.ParameterServerStrategy()
@@ -428,7 +430,7 @@ strategy = tf.distribute.experimental.ParameterServerStrategy()
 
 **脚本运行<a name="section13115183161016"></a>**
 
-若按python脚本内的ps_hosts，worker_hosts等信息运行（python脚本内未定义chief）：
+若按python脚本内的ps_hosts、worker_hosts等信息运行（python脚本内未定义chief）：
 
 ```bash
 python resnet50_ps_strategy.py --job_name=ps --task_index=0
@@ -443,7 +445,7 @@ python resnet50_ps_strategy.py --job_name=worker --task_index=6
 python resnet50_ps_strategy.py --job_name=worker --task_index=7
 ```
 
-若需要重新定义ps_hosts，worker_hosts等信息（python脚本内未定义chief）：
+若需要重新定义ps_hosts、worker_hosts等信息（python脚本内未定义chief）：
 
 ```bash
 python resnet50_ps_strategy.py \
@@ -465,9 +467,9 @@ python resnet50_ps_strategy.py --job_name=evaluator --task_index=0
 
 ### Horovod脚本迁移<a name="ZH-CN_TOPIC_0000001835790373"></a>
 
-Horovod是基于TensorFlow、Keras、PyTorch以及MXNet的分布式训练框架，目的是提升分布式训练的性能。不同于传统的TensorFlow分布式训练采用PS-Worker架构，Horovod使用Allreduce进行聚合梯度，能够更好地利用带宽，解决PS worker的瓶颈问题。本节介绍如何迁移基于Horovod开发的分布式训练脚本，使其在昇腾AI处理器进行分布式训练。
+Horovod是基于TensorFlow、Keras、PyTorch以及MXNet的分布式训练框架，目的是提升分布式训练的性能。不同于传统的TensorFlow分布式训练采用PS-Worker架构，Horovod使用Allreduce进行梯度聚合，能够更好地利用带宽，解决PS worker的瓶颈问题。本节介绍如何迁移基于Horovod开发的分布式训练脚本，使其在昇腾AI处理器进行分布式训练。
 
-关于Horovod的介绍，可参见[Horovod](https://horovod.readthedocs.io/en/stable/tensorflow.html)官网。
+关于Horovod的介绍，请参见[Horovod](https://horovod.readthedocs.io/en/stable/tensorflow.html)官网。
 
 Horovod原始代码：
 
@@ -599,7 +601,7 @@ init_sess.close()
 2. 检查迁移后的模型配置。
     - 确保NPU下的混合精度模式和GPU下相同，使用“precision\_mode\_v2”选项，取值为“origin”。具体可参考《TF Adapter 接口（1.x）》的“[session配置参数说明](https://www.hiascend.com/document/detail/zh/TensorFlowCommercial/800/API/tfadapter1x/tfmigr1_tfadapi_0020.html)”章节。
     - 确保NPU下正确使能Loss Scale功能，如果GPU/CPU下使用了LossScaleManager进行动态LossScale计算，在NPU下需要迁移为NPULossScaleOptimizer。具体可参考《TensorFlow 1.15模型迁移指南》的“Loss Scale”章节。
-    - 确保除迁移过程中涉及到的接口修改外，GPU/CPU训练和NPU训练使用的数据集，数据预处理方式，模型超参等配置相同。
+    - 确保除迁移过程中涉及到的接口修改外，GPU/CPU训练和NPU训练使用的数据集、数据预处理方式、模型超参等配置相同。
 
 3. 使用高精度模式。
 
@@ -641,7 +643,7 @@ init_sess.close()
 
 ##### 去除网络结构中的随机性<a name="ZH-CN_TOPIC_0000002174900598"></a>
 
-如果网络中使用了dropout，例如`tf.nn.dropout`函数，将函数入参中的rate改为0，如果调用了`slim.dropout`函数，将函数入参中的`keep_prob`入参改为1。
+如果网络中使用了dropout，例如`tf.nn.dropout`函数，将函数入参中的rate改为0，如果调用了`slim.dropout`函数，将函数入参中的`keep_prob`改为1。
 
 如果网络中调用了tf的random随机模块，例如`tf.random_uniform`等函数，建议直接使用常数`tf.constant`等替代该随机生成值。
 
@@ -671,7 +673,7 @@ init_sess.close()
 
 为判断随机性是否消除，可以进行以下验证：
 
-- 相同模型多次训练后，自身与自身进行loss对比，第一步loss完全相同，后续loss差异存在细微差异，但差异值明显小于未消除随机性的情况，例如loss差异小于0.001，则可认为随机性消除。
+- 相同模型多次训练后，自身与自身进行loss对比，第一步loss完全相同，后续loss存在细微差异，但差异值明显小于未消除随机性的情况，例如loss差异小于0.001，则可认为随机性消除。
 - 如果CPU训练，或者NPU开启确定性计算训练，自身多次训练的多步loss对比需要完全相同；如果loss差异较大，则网络中可能还存在随机性，需要继续排查随机性是否完全固定。
 
 #### 工具部署<a name="ZH-CN_TOPIC_0000002175060314"></a>
@@ -800,19 +802,19 @@ CMD_ROOT_PATH = '/usr/local/Ascend'
     python3 ./precision_tool/cli.py
     ```
 
-2. 进入交互命令行界面（如需退出，可执行Ctrl + c）。
+2. 进入交互命令行界面（如需退出，可执行Ctrl + C）。
 
     ```bash
     PrecisionTool >
     ```
 
-3. 执行<b>ac -l \[limit\_num\] \(-c\)</b>命令进行整网精度比对，具体可参考《TensorFlow 1.15模型迁移指南》的“precision\_tool命令参考”章节。
+3. 执行<b>ac -l \[limit\_num\] \(-c\)</b>命令进行整网精度比对，具体可参考《TensorFlow 1.15模型迁移指南》的“[precision\_tool命令参考](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/920/migration/tfmigr1/docs/zh/tfadapter_1/migration/accuracy_debugging/precision_tool_ommand_ref.md)”章节。
 
     ```bash
     PrecisionTool > ac -c
     ```
 
-    根据数据量大小，比对过程需要时间不同。
+    根据数据量大小，比对过程所需时间不同。
 
     对比结果会以csv的格式存放在`precision_data/temp/vector_compare`目录中。
 
@@ -867,7 +869,7 @@ CMD_ROOT_PATH = '/usr/local/Ascend'
     python3 ./precision_tool/cli.py
     ```
 
-2. 进入交互命令行界面（如需退出，可执行ctrl + c）：
+2. 进入交互命令行界面（如需退出，可执行Ctrl + C）：
 
     ```bash
     PrecisionTool >
@@ -881,9 +883,9 @@ CMD_ROOT_PATH = '/usr/local/Ascend'
 
     在out\_dir目录生成精度比对结果，可参考《TensorFlow 1.15模型迁移指南》的“整网精度比对结果文件说明”章节进行数据分析，打开目录下的csv文件，从上向下查找第一个输出余弦相似度小于0.98的算子。
 
-4. 针对以上结果，还可以使用precision\_tool的<b>ni \(-n\) \[op\_name\] -g \[graph\] -a \[attr\] -s \[save sub graph deep\]</b>命令进行单层数据比对分析，具体可参考《TensorFlow 1.15模型迁移指南》的“precision\_tool命令参考”章节。
+4. 针对以上结果，还可以使用precision\_tool的<b>ni \(-n\) \[op\_name\] -g \[graph\] -a \[attr\] -s \[save sub graph deep\]</b>命令进行单层数据比对分析，具体可参考《TensorFlow 1.15模型迁移指南》的“[precision\_tool命令参考](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/920/migration/tfmigr1/docs/zh/tfadapter_1/migration/accuracy_debugging/precision_tool_ommand_ref.md)”章节。
 
-5. 当precision\_data/npu/目录下同时存在debug\_0和debug\_1的时候，ni命令会同时解析两个文件夹下相同算子名的dump文件，从该解析结果中，可以比较直观的看出数据差异。
+5. 当precision\_data/npu/目录下同时存在debug\_0和debug\_1的时候，ni命令会同时解析两个文件夹下相同算子名的dump文件，从该解析结果中，可以比较直观地看出数据差异。
 
     ![](../../../figures/tf_rec_v1/zh-cn_image_0000002210306725.png)
 
@@ -903,7 +905,7 @@ CMD_ROOT_PATH = '/usr/local/Ascend'
 
 1. 修改工具precision\_tool/lib/config目录下的config.py，指定需要dump数据的step。
 
-    ```bash
+    ```python
     # dump特定step的数据，一般对比分析dump首层即可，即保持默认值，如需指定特定step可以修改，例如 '0|5|10'
     TF_DUMP_STEP = '0'
     ```
@@ -939,17 +941,17 @@ CMD_ROOT_PATH = '/usr/local/Ascend'
     files = glob.glob("dump_data_npy/*")
     files.sort(key = lambda x : int(x.split(".")[4]))
     for i in files:
-          f = np.load(i)
-          if np.isnan(f).any():
-          print(i)
-          break
+        f = np.load(i)
+        if np.isnan(f).any():
+            print(i)
+            break
     ```
 
 #### 问题来源定界<a name="ZH-CN_TOPIC_0000002210421053"></a>
 
 找到最先出现NaN的算子dump数据文件后，根据情况判断问题根源：
 
-1. 如果NaN出现在某个算子的输出数据中，取对应算子的输入数据，在CPU下用相同的算子逻辑执行，得到CPU算子输出，如果CPU算子输出和NPU算子输出不匹配，那么说明NaN是该算子错误执行产生，可以定界为该算子问题；如果CPU算子输出和NPU算子输出匹配，那么说明NaN是算子正常执行产生，需要继续向上找到该算子的上游算子，判断是否上游算子存在执行问题或其他问题；
+1. 如果NaN出现在某个算子的输出数据中，取对应算子的输入数据，在CPU下用相同的算子逻辑执行，得到CPU算子输出，如果CPU算子输出和NPU算子输出不匹配，那么说明NaN是该算子错误执行产生，可以定界为该算子问题；如果CPU算子输出和NPU算子输出匹配，那么说明NaN是算子正常执行产生，需要继续向上找到该算子的上游算子，判断是否上游算子存在执行问题或其他问题。
 2. 如果NaN出现在某个算子的输入数据中，需要继续向上找该算子的上游算子，找到NaN的来源；如果上游算子的输出正常，而当前算子的输入异常，那么定界为上游算子执行到当前算子的间隔时间中出现了内存踩踏；否则继续找上游算子是否存在其他问题。
 3. 如果NaN出现在embedding variable中，那么定界为Rec SDK TensorFlow查表存在问题。
 
@@ -965,7 +967,7 @@ CMD_ROOT_PATH = '/usr/local/Ascend'
 
 #### 模型对比<a name="ZH-CN_TOPIC_0000002210421057"></a>
 
-修改ckpt_compare.py文件（内容如下面代码块所示）中的checkpoint_path1为异常的模型文件路径，checkpoint_path2为正常的模型文件路径后，在TensorFlow  1.15环境中执行如下python ckpt_compare.py脚本后，会按照余弦相似度从低到高输出变量名和余弦相似度。
+修改ckpt_compare.py文件（内容如下面代码块所示）中的checkpoint_path1为异常的模型文件路径，checkpoint_path2为正常的模型文件路径后，在TensorFlow 1.15环境中执行如下python ckpt_compare.py脚本后，会按照余弦相似度从低到高输出变量名和余弦相似度。
 
 ```python
 from tensorflow.python import pywrap_tensorflow
@@ -991,7 +993,7 @@ for key, cos in key_cos:
 #### 问题来源定界<a name="ZH-CN_TOPIC_0000002210306669"></a>
 
 1. 找到第一个变量名，如果该变量的余弦相似度较低，那么可以认为精度问题由输出为该变量的算子引入。
-2. 如果该算子为融合算子，表明是由于算子融合导致精度问题，可以关闭该融合后重新进行精度比对，确定是否还存在其他问题；
+2. 如果该算子为融合算子，表明是由于算子融合导致精度问题，可以关闭该融合后重新进行精度比对，确定是否还存在其他问题。
 3. 如果定位到该变量涉及的算子和Rec SDK TensorFlow查表组件相关，表明是Rec SDK TensorFlow查表存在精度问题。
 
 ### 相关参考<a name="ZH-CN_TOPIC_0000002175060334"></a>

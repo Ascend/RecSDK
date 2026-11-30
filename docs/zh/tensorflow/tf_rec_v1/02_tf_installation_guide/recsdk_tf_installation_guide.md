@@ -1,5 +1,7 @@
 # 安装部署<a name="ZH-CN_TOPIC_0000001580166488"></a>
 
+本文档介绍Rec SDK TensorFlow的安装部署，包括安装依赖、获取软件包、源码编译与容器部署开发环境、配置环境变量以及升级和卸载，适用于需要部署Rec SDK TensorFlow开发环境的用户。
+
 ## 安装说明<a name="ZH-CN_TOPIC_0000001579847264"></a>
 
 - Rec SDK TensorFlow支持物理机部署开发环境或通过容器部署开发环境，用户可根据实际业务情况选择其中一种进行部署。
@@ -17,9 +19,9 @@
 
 |依赖名称/操作|推荐版本|获取方式|
 |--|--|--|
-|CANN软件包和TensorFlow适配昇腾插件|CANN 9.0.0及以上|<li>请参考[《CANN快速安装》](https://www.hiascend.com/cann/download)安装昇腾CANN软件包（包含Toolkit和ops包），并配置环境变量。</li><li>TensorFlow适配昇腾插件请前往[tfa发布版本列表](https://gitcode.com/cann/tensorflow/releases)，根据实际安装的CANN版本选择名称中包含对应CANN版本号的release（如tfa_v0.0.48_9.0.0配套CANN 9.0.0），下载其中的npu_device或npu_bridge插件包。npu_device-2.6.5\*适配TensorFlow 2.6.5的版本；npu_bridge-1.15.0\*适配TensorFlow 1.15.0的版本。</li>|
-|昇腾硬件产品驱动和固件|Ascend HDK 26.0.RC1及补丁版本|单击[获取链接](https://www.hiascend.com/developer/download/commercial/result?module=cann)，在左侧配套资源的“编辑资源选择”中进行配置，筛选配套的软件包，确认版本信息后获取所需软件包。安装驱动与固件请参见相关硬件产品配套的[《驱动和固件安装升级指南》](https://support.huawei.com/enterprise/zh/ascend-computing/ascend-hdk-pid-252764743)。|
-|Ascend Docker Runtime|MindCluster 7.3.0|请参见《MindCluster 集群调度用户指南》的“安装 > 安装部署”章节进行安装。|
+|CANN软件包和TensorFlow适配昇腾插件|CANN 9.0.0及以上|<li>请参考《[CANN快速安装](https://www.hiascend.com/cann/download)》安装昇腾CANN软件包（包含Toolkit和ops包），并配置环境变量。</li><li>TensorFlow适配昇腾插件请前往[tfa发布版本列表](https://gitcode.com/cann/tensorflow/releases)，根据实际安装的CANN版本选择名称中包含对应CANN版本号的release（如tfa_v0.0.48_9.0.0配套CANN 9.0.0），下载其中的npu_device或npu_bridge插件包。npu_device-2.6.5\*适配TensorFlow 2.6.5的版本；npu_bridge-1.15.0\*适配TensorFlow 1.15.0的版本。</li>|
+|昇腾硬件产品驱动和固件|Ascend HDK 26.0.RC1及补丁版本|单击[获取链接](https://www.hiascend.com/developer/download/commercial/result?module=cann)，在左侧配套资源的“编辑资源选择”中进行配置，筛选配套的软件包，确认版本信息后获取所需软件包。安装驱动与固件请参见相关硬件产品配套的《[驱动和固件安装升级指南](https://support.huawei.com/enterprise/zh/ascend-computing/ascend-hdk-pid-252764743)》。|
+|Ascend Docker Runtime|MindCluster 7.3.0|请参见《MindCluster 集群调度用户指南》的“安装 > [安装部署](https://www.hiascend.com/document/detail/zh/mindcluster/730/clustersched/dlug/dlug_installation_017.html)”章节进行安装。|
 |TensorFlow|TensorFlow 1.15.0和TensorFlow 2.6.5|请从[TensorFlow](https://github.com/tensorflow/tensorflow)仓库获取源码。Arm环境下TensorFlow官方未提供对应的whl包，如需在Arm环境下使用，可以从[链接](https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/MindX/OpenSource/python/index.html)获取Arm的TensorFlow whl包。<br>若whl包下载受阻，可复制其链接并在新标签页中打开，即可顺利完成下载。|
 |Python 3.7.5|Python 3.7.5|请从[Python官网](https://www.python.org/)获取依赖软件包。|
 
@@ -34,7 +36,7 @@
 
 ## 获取Rec SDK TensorFlow软件包<a name="ZH-CN_TOPIC_0000001630127085"></a>
 
-可参见本章节获取Rec SDK TensorFlow的软件，并进行软件数字签名验证。
+请参见本章节获取Rec SDK TensorFlow的软件，并进行软件数字签名验证。
 
 如果用户需要了解Rec SDK TensorFlow的源码，则可在[源码地址](https://gitcode.com/Ascend/RecSDK/tree/develop)获取组件源码；也支持用户自行编译源码，具体操作可参考如下：
 
@@ -51,8 +53,8 @@
 2. 开源依赖：
    - [pybind11](https://github.com/pybind/pybind11/archive/refs/tags/v2.10.3.zip)（可选，见下）
    - [securec](https://github.com/huaweicloud/huaweicloud-sdk-c-obs/archive/refs/tags/v3.23.9.zip)（必需）
-   - [openmpi 4.1.5](https://download.open-mpi.org/release/open-mpi/v4.1/openmpi-4.1.5.tar.gz): 请参考软件文档在编译环境完成安装
-   - tensorflow 1.15/2.6.5：根据实际需求选择对应版本
+   - [openmpi 4.1.5](https://download.open-mpi.org/release/open-mpi/v4.1/openmpi-4.1.5.tar.gz)：请参考软件文档在编译环境完成安装
+   - TensorFlow 1.15/2.6.5：根据实际需求选择对应版本
 
    将securec的压缩包（huaweicloud-sdk-c-obs-3.23.9.zip）置于RecSDK代码同级的opensource目录下；pybind11 获取方式按以下优先级：已安装（`import pybind11` 直接可用）→ 本地 opensource 源码树（将 pybind11 >= 2.10.3 压缩包置于 opensource 目录）→ pip 安装（前两者均不可用时尝试 `pip install pybind11`，需要网络）。
 
@@ -71,7 +73,7 @@
 
    如需使用动态扩容功能，进入“RecSDK/cust_op/ascendc_op/ai_core_op/cust_op_by_addr”目录，Atlas A2训练系列产品、Atlas A3训练系列产品进入v220目录；Ascend 950PR&950DT系列产品进入c310目录。执行命令 `bash run.sh` 编译并安装动态扩容算子包。
 
-4. 测试用例
+4. 测试用例：
 
    **Python侧测试用例**
 
@@ -81,7 +83,7 @@
    - pytest-cov 4.1.0
    - pytest-html
 
-   如需运行python测试用例，完成上述依赖项的安装，并验证tf1环境可正常进行源码编译。然后进入RecSDK/training/tf_rec_v1/python/tests目录，参考以下命令执行python侧测试用例：
+   如需运行Python测试用例，完成上述依赖项的安装，并验证tf1环境可正常进行源码编译。然后进入RecSDK/training/tf_rec_v1/python/tests目录，参考以下命令执行python侧测试用例：
 
    ```shell
    bash run_python_dt.sh
@@ -176,7 +178,7 @@
 基于容器部署Rec SDK TensorFlow开发环境，可参考[图1](#fig2687191413442)步骤完成配置。
 
 **图 1**  配置容器内的开发环境及训练镜像构建<a id="fig2687191413442"></a>
-![](../../../figures/tf_rec_v1/配置容器内的开发环境及训练镜像构建.png "配置容器内的开发环境及训练镜像构建")
+![容器内Rec SDK TensorFlow开发环境配置与训练镜像构建流程图，从宿主机环境准备到获取训练镜像并启动容器逐步展开](../../../figures/tf_rec_v1/配置容器内的开发环境及训练镜像构建.png "配置容器内的开发环境及训练镜像构建")
 
 **关键步骤说明<a name="section15488921175211"></a>**
 
@@ -202,9 +204,9 @@
 
 ## 配置环境变量<a name="ZH-CN_TOPIC_0000001580326424"></a>
 
-Rec SDK TensorFlow环境变量的说明如[表1](#table126401659163820)所示。在需要使用C/C++编译时，需要设置编译环境变量，如C++语言编写的算子编译等，具体请参见[表2](#table20242918114315)。
+Rec SDK TensorFlow环境变量的说明如[表2](#table126401659163820)所示。在需要使用C/C++编译时，需要设置编译环境变量，如C++语言编写的算子编译等，具体请参见[表3](#table20242918114315)。
 
-**表 1**  环境变量
+**表 2**  环境变量
 <a id="table126401659163820"></a>
 
 |环境变量名|含义|可选/必选|说明|
@@ -223,20 +225,20 @@ Rec SDK TensorFlow环境变量的说明如[表1](#table126401659163820)所示。
 |CM_CHIEF_PORT|主节点侦听端口，比如60000。|可选|当使用去rank table方案时为必选。<br><li>可使用如下命令指定一组本地保留端口，这些端口将被系统保留，不会被其他应用程序使用：<br>```sysctl -w net.ipv4.ip_local_reserved_ports=60000-60015```<br>然后将CM_CHIEF_PORT设置为上述命令指定范围的端口。</li><li>检查端口是否被占用：<br>``` netstat -anp \| grep <端口号> ``` <br>其中&lt;端口号&gt;需替换为待检查的实际端口（如60000）。如果端口号被占用，会显示出占用该端口的进程ID和进程名称；命令无输出则表示端口未被占用。若端口已被占用，请更换为其他空闲端口，并通过上述sysctl命令同步调整保留端口范围，再将CM_CHIEF_PORT设置为新的端口。</li>|
 |CM_CHIEF_DEVICE|主节点Device ID。|可选|指定Master节点中统计Server端集群信息的Device逻辑ID。<br>取值范围：[0,环境可见Device数量<b>-1</b>]。当使用去rank table方案时为必选。|
 |CM_WORKER_IP|当前节点IP。|可选|当使用去rank table方案时为必选。|
-|CM_WORKER_SIZE|参与集群训练的device数量。|可选|取值范围：[0,512]。当使用去rank table方案时为必选。|
-|RANK_TABLE_FILE|用于配置昇腾芯片的通信集合文件。|可选|集合通信文件路径，默认为""。当使用rank table方案时为必选。|
+|CM_WORKER_SIZE|参与集群训练的Device数量。|可选|取值范围：[0,512]。当使用去rank table方案时为必选。|
+|RANK_TABLE_FILE|用于配置昇腾芯片的集合通信文件。|可选|集合通信文件路径，默认为""。当使用rank table方案时为必选。|
 |ASCEND_VISIBLE_DEVICES|昇腾处理器可见的设备，来指定程序只使用其中的部分设备。|必选|使用ASCEND_VISIBLE_DEVICES环境变量指定训练中的NPU设备（用户可执行ls /dev/ \| grep davinci\*命令查询宿主机的NPU设备），使用设备序号指定设备，支持单个和范围指定且支持混用。例如：<li>ASCEND_VISIBLE_DEVICES=0表示将0号设备（/dev/davinci0）挂载入容器中。</li><li>ASCEND_VISIBLE_DEVICES=1,3表示将1、3号设备挂载入容器中。</li><li>ASCEND_VISIBLE_DEVICES=0-2表示将0号至2号设备（包含0号和2号）挂载入容器中，效果同ASCEND_VISIBLE_DEVICES=0,1,2。</li><li>ASCEND_VISIBLE_DEVICES=0-2,4表示将0号至2号以及4号设备挂载入容器，效果同ASCEND_VISIBLE_DEVICES=0,1,2,4。</li>|
 |RECORD_KEY_COUNT|控制是否记录key及key出现的数量count的开关。|可选|取值范围：0或者1，默认值为0。取值范围以外的值，将产生不可预期的行为。<li>0：表示不开启记录key及count信息。</li><li>1：表示开启记录key及count信息。</li>|
 |LCAL_COMM_ID|指定LCAL元信息交换主节点|可选|基于socket通信，格式为ip:port。不指定时，则默认通信主节点为当前任务最小rank id对应的进程，默认端口为10067。|
 |LCCL_DETERMINISTIC|开启LCCL确定性计算|可选|默认值为0，表示关闭LCCL确定性计算。<br>需要确定性计算时，可配置值为1。GatherUss算子将确保计算有序。<br>取值范围以外的值，将产生不可预期的行为。|
-|USE_SHM_SWAP|PCIE through性能提升|可选|取值范围：0或者1，默认值为0。取值范围以外的值，将产生不可预期的行为。<li>0：表示关闭该特性。</li><li>1：表示开启该特性。</li>|
+|USE_SHM_SWAP|PCIe through性能提升|可选|取值范围：0或者1，默认值为0。取值范围以外的值，将产生不可预期的行为。<li>0：表示关闭该特性。</li><li>1：表示开启该特性。</li>|
 |HUGE_TLB_ENABLE|大页内存|可选|取值范围：0或者1，默认值为0。取值范围以外的值，将产生不可预期的行为。<li>0：表示关闭该特性。</li><li>1：表示开启该特性。</li>|
 |SSD_SAVE_COMPACT_LEVEL|SSD保存时的压缩等级|可选|取值范围：[0,2]，默认值为2。<li>0：表示不压缩。</li><li>1：表示仅压缩超阈值文件。</li><li>2：表示压缩所有文件。</li>|
 
 >[!NOTE]
->Rec SDK TensorFlow在OpenMPI启动的分布式训练和推理场景中需要依赖OMPI_COMM_WORLD_SIZE、OMPI_COMM_WORLD_LOCAL_SIZE、和OMPI_COMM_WORLD_RANK环境变量。这些环境变量由OpenMPI启动器自动注入，用户无需手动注入。
+>Rec SDK TensorFlow在OpenMPI启动的分布式训练和推理场景中需要依赖OMPI_COMM_WORLD_SIZE、OMPI_COMM_WORLD_LOCAL_SIZE和OMPI_COMM_WORLD_RANK环境变量。这些环境变量由OpenMPI启动器自动注入，用户无需手动注入。
 
-**表 2**  C++编译环境变量
+**表 3**  C++编译环境变量
 <a name="table20242918114315"></a>
 
 |环境变量名|含义|可选/必选|说明|
