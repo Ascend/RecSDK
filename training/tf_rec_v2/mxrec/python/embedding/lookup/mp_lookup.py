@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ class MPLookup(BaseLookup):
     """Embedding lookup for model parallel, and the hash strategy for the lookup key is modulo."""
 
     def __init__(self, emb_table: Union[StaticEmbTable], ids: tf.Tensor):
-        super(MPLookup, self).__init__(emb_table, ids)
+        super().__init__(emb_table, ids)
 
     def lookup(self) -> tf.Tensor:
         """Embedding lookup for model parallel.

@@ -74,6 +74,8 @@ Checks: |
 
 # 所有警告直接作为编译错误（严格模式，企业级门禁必备）
 WarningsAsErrors: '*'
+# Exclude vendored third-party headers from diagnostics (securec/tensorflow/Eigen)
+HeaderFilterRegex: '^(?!.*(opensource/|third_party/|tensorflow|Eigen)).*$'
 ###########################################################################
 # 规则精细配置（命名规范 + 行为控制）
 ###########################################################################

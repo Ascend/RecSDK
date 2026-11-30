@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@
 import os
 from typing import Optional, Dict
 
-from rec_sdk_common.constants.constants import MPIParams, ValidatorParams
+from rec_sdk_common.constants.constants import MPIParams
 from rec_sdk_common.communication.hccl.hccl_mgmt import _get_rank_info_with_ranktable, _get_rank_info_without_ranktable
 from rec_sdk_common.constants.constants import RankTableInfo
 from rec_sdk_common.validator.validator import StringValidator
@@ -78,7 +78,7 @@ def get_rank_to_device_dict() -> Dict[int, int]:
     rank_table_path = os.getenv(RankTableInfo.RANK_TABLE_FILE.value, "")
     if rank_table_path != "":
         return _get_rank_info_with_ranktable()
-    
+
     return _get_rank_info_without_ranktable()
 
 
@@ -96,10 +96,10 @@ def get_device_id() -> Optional[int]:
     try:
         device_id_int = int(device_id)
     except ValueError as e:
-        raise ValueError(f"Environment variable DEVICE_ID should be number, but got the type: "
-                         f"{type(device_id)}.") from e
+        raise ValueError(
+            f"Environment variable DEVICE_ID should be number, but got the type: {type(device_id)}."
+        ) from e
     return device_id_int
-
 
 
 def get_min_device_id() -> Optional[int]:

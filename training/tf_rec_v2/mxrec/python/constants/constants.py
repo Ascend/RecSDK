@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -50,9 +50,7 @@ class EmbTableConfig:
     name: str
     dim: int
     dev_vocab_size: int = 0
-    initializer: Union[
-        InitializerV1, InitializerV2
-    ] = tf.compat.v1.random_normal_initializer()
+    initializer: Union[InitializerV1, InitializerV2] = tf.compat.v1.random_normal_initializer()
     key_dtype: tf.DType = tf.int64
     value_dtype: tf.DType = tf.float32
     dist_strategy: str = EmbDistributionStrategy.MP.value
