@@ -6,6 +6,7 @@ Subject: [PATCH] patch
 ---
  examples/commons/checkpoint/checkpoint.py     |   8 +-
  examples/commons/datasets/data_loader.py      |  26 ++
+ examples/commons/datasets/hstu_sequence_dataset.py |   2 ++
  examples/commons/distributed/sharding.py      | 119 ++++++--
  examples/commons/hstu_data_preprocessor.py    |  11 +-
  examples/commons/modules/embedding.py         |  20 +-
@@ -41,7 +42,7 @@ Subject: [PATCH] patch
  examples/hstu/training/trainer/training.py    | 133 ++++++++-
  examples/hstu/training/trainer/utils.py       |  35 ++-
  examples/hstu/utils/gin_config_args.py        |   7 +-
- 37 files changed, 1331 insertions(+), 418 deletions(-)
+ 38 files changed, 1337 insertions(+), 418 deletions(-)
  create mode 100644 examples/hstu/ops/pt_ops/pt_add_position_embeddings.py
  create mode 100644 examples/hstu/ops/pt_ops/pt_concat_2d_jagged.py
  create mode 100644 examples/hstu/ops/pt_ops/pt_jagged_tensors.py
@@ -109,6 +110,51 @@ index 8635ffb..5a62a88 100644
 +    )
 +    return loader
 \ No newline at end of file
+diff --git a/examples/commons/datasets/hstu_sequence_dataset.py b/examples/commons/datasets/hstu_sequence_dataset.py
+index fe5961d..4868e33 100644
+--- a/examples/commons/datasets/hstu_sequence_dataset.py
++++ b/examples/commons/datasets/hstu_sequence_dataset.py
+@@ -199,18 +199,31 @@ class HSTUSequenceDataset(IterableDataset[HSTUBatch]):
+ 
+     # We do batching in our own
+     def __len__(self) -> int:
++        if self._num_samples % self._global_batch_size < self._world_size:
++            return math.floor(self._num_samples / self._global_batch_size)
+         return math.ceil(self._num_samples / self._global_batch_size)
+ 
+     def __iter__(self) -> Iterator[HSTUBatch]:
+         for i in range(len(self)):
+-            local_batch_start = min(
+-                i * self._global_batch_size + self._rank * self._batch_size,
+-                len(self._sample_ids),
+-            )
+-            local_batch_end = min(
+-                i * self._global_batch_size + (self._rank + 1) * self._batch_size,
+-                len(self._sample_ids),
+-            )
++            if i == len(self) - 1:
++                last_batch_size = (len(self._sample_ids) - i * self._global_batch_size) // self._world_size
++                local_batch_start = min(
++                    i * self._global_batch_size + self._rank * last_batch_size,
++                    len(self._sample_ids),
++                )
++                local_batch_end = min(
++                    i * self._global_batch_size + (self._rank + 1) * last_batch_size,
++                    len(self._sample_ids),
++                )
++            else:
++                local_batch_start = min(
++                    i * self._global_batch_size + self._rank * self._batch_size,
++                    len(self._sample_ids),
++                )
++                local_batch_end = min(
++                    i * self._global_batch_size + (self._rank + 1) * self._batch_size,
++                    len(self._sample_ids),
++                )
+             sample_ids = self._sample_ids[local_batch_start:local_batch_end]
+ 
+             actual_batch_size = local_batch_end - local_batch_start
+
 diff --git a/examples/commons/distributed/sharding.py b/examples/commons/distributed/sharding.py
 index 525db23..5fec222 100644
 --- a/examples/commons/distributed/sharding.py

@@ -23,6 +23,7 @@
         "mkdir -p ./examples/hstu/tmp_data",
         "cp -r ../../../dataset/recsys-examples/. ./examples/hstu/tmp_data",
         "bash -c 'test -d ../MindSpeed/.git || git clone https://gitcode.com/Ascend/MindSpeed.git ../MindSpeed'",
+        "git -C ../MindSpeed checkout eb0ad7e73dc8227291e44504041aa7c58136aaa3",
         "bash -c 'test -d ../Megatron-LM/.git || git clone https://github.com/NVIDIA/Megatron-LM.git ../Megatron-LM'",
         "git -C ../Megatron-LM checkout core_v0.12.1"
     ]
