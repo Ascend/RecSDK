@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import os
 from collections import defaultdict
@@ -55,7 +54,7 @@ def find_trans_dataset(graph: Graph, get_next: Operation) -> Operation:
         if not trans_dataset:
             raise RuntimeError("parent operation of 'ModelDataset' was not found.")
         if trans_dataset[0].type != AnchorDatasetOp.OPTIMIZE_DATASET.value:
-            raise TypeError(f"operation 'OptimizeDataset' was not found.")
+            raise TypeError("operation 'OptimizeDataset' was not found.")
         trans_dataset = trans_dataset[0]
     else:
         trans_dataset = upward_bfs_op(make_iter, AnchorDatasetOp.PREFETCH_DATASET.value)
@@ -75,7 +74,7 @@ def find_make_iterator_op(graph: Graph, batch_tensor: Tensor) -> Operation:
                 logger.debug("Op MakeIterator '%s' was found.", each_op.name)
                 return each_op
 
-    raise ValueError(f"operation `MakeIterator` cannot be found.")
+    raise ValueError("operation `MakeIterator` cannot be found.")
 
 
 def find_parent_op(operator: Operation) -> List[Operation]:
@@ -137,7 +136,7 @@ def check_cutting_points(cutting_point_list: List[Tensor]):
             raise TypeError(f"Collection ASCEND_CUTTING_POINT can only contain Tensors, but '{tensor}' was found.")
 
         if tensor.op.type != "Identity":
-            raise ValueError(f"Cutting point can only be the output of an Operator 'Identity'.")
+            raise ValueError("Cutting point can only be the output of an Operator 'Identity'.")
 
 
 def record_ops_to_replace(graph: Graph, src_op: Operation) -> DefaultDict[Tensor, List[Tuple[int, Operation]]]:
@@ -171,7 +170,7 @@ def replace_anchor(replacement_specs: DefaultDict[Tensor, List[Tuple[int, Operat
                     new_tensor_list,
                 )
                 raise RuntimeError(
-                    f"Cannot update edge, old tensor: {old_tensor}, " f"new tensor: {new_tensor_list[tensor_idx]}."
+                    f"Cannot update edge, old tensor: {old_tensor}, new tensor: {new_tensor_list[tensor_idx]}."
                 ) from err
 
 
@@ -189,8 +188,7 @@ def replace_anchor_control(graph: Graph, place_holder_control: tf.Operation, rea
 
     if place_holder_control is None:
         raise RuntimeError(
-            f"Node place_holder_control does not exist. Check whether the sparse lookup interface "
-            f"is correctly invoked."
+            "Node place_holder_control does not exist. Check whether the sparse lookup interface is correctly invoked."
         )
     # find the op with stub node as the input
     replacement_specs_for_anchor_vec = record_control_to_replace(graph, place_holder_control)
@@ -229,7 +227,7 @@ def replace_control_anchor(
                     new_tensor_list,
                 )
                 raise RuntimeError(
-                    f"Cannot update edge, old tensor: {old_tensor}, " f"new tensor: {new_tensor_list[tensor_idx]}."
+                    f"Cannot update edge, old tensor: {old_tensor}, new tensor: {new_tensor_list[tensor_idx]}."
                 ) from err
 
 
@@ -250,8 +248,7 @@ def replace_anchor_vec(graph: Graph, cutting_point: Tensor, attribute: ASCAnchor
     anchor_vec = BaseSparseEmbedding.get_anchor_attribute(cutting_point, attribute)
     if anchor_vec is None:
         raise RuntimeError(
-            f"Node `{attribute.value}` does not exist. Check whether the sparse lookup interface "
-            f"is correctly invoked."
+            f"Node `{attribute.value}` does not exist. Check whether the sparse lookup interface is correctly invoked."
         )
     # find the op with stub node as the input
     replacement_specs_for_anchor_vec = record_ops_to_replace(graph, anchor_vec.op)
@@ -268,7 +265,7 @@ def make_sorted_key_to_tensor_list(
     elif isinstance(element_spec, dict):
         for key, item in element_spec.items():
             if not isinstance(key, str):
-                raise TypeError(f"The key of element_spec must be a string.")
+                raise TypeError("The key of element_spec must be a string.")
 
             prefix = "{0}_{1}".format(prefix, key)
             sorted_keys = make_sorted_key_to_tensor_list(item, sorted_keys, prefix=prefix)

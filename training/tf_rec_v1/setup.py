@@ -1,28 +1,25 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import os
 import argparse
 import sys
 from setuptools import setup, find_packages
-from setuptools.command.install import install
 from packaging.version import Version
 import shutil
-import subprocess
 
 
 def parse_args():
@@ -39,6 +36,7 @@ def parse_args():
 
     sys.argv = [sys.argv[0]] + allowed_args
     return paras
+
 
 args = parse_args()
 
@@ -65,14 +63,11 @@ setup(
     description='MindSDK Recommend',
     long_description=args.description,
     # include mx_rec
-    packages=find_packages(
-        where=".",
-        include=["mx_rec*", "rec_sdk_common*"]
-    ),
+    packages=find_packages(where=".", include=["mx_rec*", "rec_sdk_common*"]),
     # other file
     package_data={'': ['tools/*', 'tools/*/*', '*.yml', '*.sh', '*.so*']},
     # dependency
-    python_requires='>=3.7.5'
+    python_requires='>=3.7.5',
 )
 shutil.rmtree("mx_rec")
 shutil.rmtree("rec_sdk_common")

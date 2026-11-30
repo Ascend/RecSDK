@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import tensorflow as tf
 
@@ -23,7 +22,6 @@ from mx_rec.constants.constants import ASCAnchorAttr, ASCEND_SPARSE_LOOKUP_ENTRA
 from mx_rec.graph.utils import check_cutting_points, replace_anchor_vec
 from mx_rec.core.emb.base_sparse_embedding import BaseSparseEmbedding
 from mx_rec.util.initialize import ConfigInitializer
-
 
 
 @para_checker_decorator(check_option_list=[("is_train", ClassValidator, {"classes": bool})])
@@ -62,8 +60,12 @@ def do_merge_lookup(is_train: bool = True):
     for cutting_point in cutting_point_list:
         is_training = BaseSparseEmbedding.get_anchor_attribute(cutting_point, ASCAnchorAttr.IS_TRAINING)
         if is_training != is_train:
-            logger.debug("Skip! The current mode(train: True, eval: False) is %s, but the mode of %s is %s.",
-                         is_train, cutting_point, is_training)
+            logger.debug(
+                "Skip! The current mode(train: True, eval: False) is %s, but the mode of %s is %s.",
+                is_train,
+                cutting_point,
+                is_training,
+            )
             continue
 
         table_instance = BaseSparseEmbedding.get_anchor_attribute(cutting_point, ASCAnchorAttr.TABLE_INSTANCE)
@@ -77,16 +79,20 @@ def do_merge_lookup(is_train: bool = True):
     # merge or restore lookup
     sub_cutting_point_list = sub_cutting_points_dict.get(is_train)
     if not sub_cutting_point_list:
-        raise RuntimeError(f"The current mode(train: True, eval: False) is {is_train}, and the sparse table does not "
-                           f"have anchor ids.")
+        raise RuntimeError(
+            f"The current mode(train: True, eval: False) is {is_train}, and the sparse table does not have anchor ids."
+        )
 
     for cutting_point in sub_cutting_point_list:
         table_instance = BaseSparseEmbedding.get_anchor_attribute(cutting_point, ASCAnchorAttr.TABLE_INSTANCE)
         feature_spec = BaseSparseEmbedding.get_anchor_attribute(cutting_point, ASCAnchorAttr.FEATURE_SPEC)
         is_grad = BaseSparseEmbedding.get_anchor_attribute(cutting_point, ASCAnchorAttr.IS_GRAD)
         if table_instance.multi_lookup_times.get(is_train) == 1:
-            logger.debug("The origin lookup result of %s for %s does not need to be replaced.",
-                         feature_spec.name, table_instance.table_name)
+            logger.debug(
+                "The origin lookup result of %s for %s does not need to be replaced.",
+                feature_spec.name,
+                table_instance.table_name,
+            )
             continue
 
         send_count = table_instance.send_count

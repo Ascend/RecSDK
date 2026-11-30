@@ -1,16 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
- ==============================================================================*/
+/*
+ * Copyright 2023-2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "cache_manager.h"
 
@@ -32,7 +34,9 @@ int EmbCacheManagerImpl::CreateCacheForTable(const EmbCacheInfo& embCacheInfo,
                                              uint64_t prefillBufferSize, uint32_t refillThreadNum)
 {
     int checkTableNameRet = CheckCreateTableName(embCacheInfo.tableName);
-    if (checkTableNameRet != H_OK) { return checkTableNameRet; }
+    if (checkTableNameRet != H_OK) {
+        return checkTableNameRet;
+    }
 
     if (embCacheInfo.extEmbeddingSize == 0 || embCacheInfo.embeddingSize == 0 || embCacheInfo.vocabSize == 0 ||
         embCacheInfo.maxCacheSize == 0) {
@@ -42,7 +46,8 @@ int EmbCacheManagerImpl::CreateCacheForTable(const EmbCacheInfo& embCacheInfo,
 
     if (embCacheInfo.vocabSize < embCacheInfo.maxCacheSize) {
         ExternalLogger::PrintLog(LogLevel::ERROR, "host vocabSize too small:" + std::to_string(embCacheInfo.vocabSize) +
-        " < " + std::to_string(embCacheInfo.maxCacheSize) + ", need increase host vocabSize in create_table interface");
+                                                      " < " + std::to_string(embCacheInfo.maxCacheSize) +
+                                                      ", need increase host vocabSize in create_table interface");
         return H_HOST_VOCAB_SIZE_TOO_SMALL;
     }
 
@@ -59,15 +64,19 @@ int EmbCacheManagerImpl::CreateCacheForTable(const EmbCacheInfo& embCacheInfo,
         return H_EXT_EMBEDDING_SIZE_INVALID;
     }
 
-    if (!CheckInitializer(embCacheInfo.extEmbeddingSize, initializerInfos)) { return H_INITIALIZER_INVALID; }
+    if (!CheckInitializer(embCacheInfo.extEmbeddingSize, initializerInfos)) {
+        return H_INITIALIZER_INVALID;
+    }
 
     if ((prefillBufferSize < 1) || (prefillBufferSize > embCacheInfo.vocabSize)) {
         ExternalLogger::PrintLog(LogLevel::ERROR, "PrefillBufferSize: " + std::to_string(prefillBufferSize) +
-                                                  " has to be between [1, hostVocabSize].");
+                                                      " has to be between [1, hostVocabSize].");
         return H_PREFILL_BUFFER_SIZE_INVALID;
     }
 
-    if (!CheckValidThreadNum(refillThreadNum)) { return H_THREAD_NUM_ERROR; }
+    if (!CheckValidThreadNum(refillThreadNum)) {
+        return H_THREAD_NUM_ERROR;
+    }
 
     uint32_t reserveDevice = embCacheInfo.maxCacheSize / VOCAB_CACHE_RATIO;
     if (!offsetMappers[embCacheInfo.tableName].Initialize(reserveDevice, embCacheInfo.maxCacheSize)) {
@@ -317,7 +326,7 @@ int EmbCacheManagerImpl::RecoverTrainStatus(const std::string& tableName)
 
     // Recover the key-offset correspondence on the device
     auto kvVecBackUp = kvVecsBackUp[tableName];
-    for (const auto& kvPair: kvVecBackUp) {
+    for (const auto& kvPair : kvVecBackUp) {
         offsetMappers[tableName].Put(kvPair.first, kvPair.second);
     }
 
@@ -432,7 +441,7 @@ uint32_t EmbCacheManagerImpl::GetUsage(const std::string& tableName)
 
 int EmbCacheManagerImpl::ResetOffsetMappers()
 {
-    for (auto it = offsetMappers.begin(); it != offsetMappers.end(); it++)  {
+    for (auto it = offsetMappers.begin(); it != offsetMappers.end(); it++) {
         auto embInfo = embCacheInfos.find(it->first);
         if (embInfo == embCacheInfos.end()) {
             return H_EMB_CACHE_INFO_LOST;

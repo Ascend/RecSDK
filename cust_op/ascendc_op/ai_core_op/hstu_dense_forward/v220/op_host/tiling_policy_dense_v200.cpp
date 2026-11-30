@@ -1,18 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
-
+/*
+ * Copyright 2025-2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include <cstdint>
 
@@ -25,22 +25,22 @@ using namespace HstuForward;
 
 namespace HstuDenseForward {
 
-bool TilingPolicyNormalv200::TilingAttribute(gert::TilingContext* context, optiling::HstuDenseForwardTilingData &tiling)
+bool TilingPolicyNormalv200::TilingAttribute(gert::TilingContext* context, optiling::HstuDenseForwardTilingData& tiling)
 {
-    const gert::RuntimeAttrs *attrs = context->GetAttrs();
+    const gert::RuntimeAttrs* attrs = context->GetAttrs();
     OPS_CHECK_PTR_NULL(attrs, return false);
 
-    const uint32_t *maskType = attrs->GetAttrPointer<uint32_t>(DENSE_ATTR_INDEX_T::MASKTYPE_INDEX);
+    const uint32_t* maskType = attrs->GetAttrPointer<uint32_t>(DENSE_ATTR_INDEX_T::MASKTYPE_INDEX);
     OPS_CHECK_PTR_NULL(maskType, return false);
     if (*maskType != static_cast<uint32_t>(MASK_TYPE::MASK_CUSTOM)) {
         OPS_LOG_E("", "maskType is only support MASK_CUSTOM\n");
         return false;
     }
 
-    const uint32_t *maxSeqLen = attrs->GetAttrPointer<uint32_t>(DENSE_ATTR_INDEX_T::MAX_SEQ_Q_INDEX);
+    const uint32_t* maxSeqLen = attrs->GetAttrPointer<uint32_t>(DENSE_ATTR_INDEX_T::MAX_SEQ_Q_INDEX);
     OPS_CHECK_PTR_NULL(maxSeqLen, return false);
 
-    const float *siluScale = attrs->GetAttrPointer<float>(DENSE_ATTR_INDEX_T::SILU_SCALE_INDEX);
+    const float* siluScale = attrs->GetAttrPointer<float>(DENSE_ATTR_INDEX_T::SILU_SCALE_INDEX);
     OPS_CHECK_PTR_NULL(siluScale, return false);
 
     auto biasTensor = context->GetOptionalInputTensor(DENSE_INPUT_INDEX_T::ATTN_BIAS_INDEX);
@@ -171,10 +171,8 @@ bool TilingPolicyNormalv200::TilingKeySet(gert::TilingContext* context, optiling
         uint32_t maskType = tiling.get_maskType();
         uint32_t maskedType = maskType & 0x3;
         // 组合tiling key：
-        const uint64_t tilingKey = GET_TPL_TILING_KEY(maskedType, enableBias, isQkUseUb,
-                                                      typeTilingKey, enableDeteministic,
-                                                      MAX_TILING_DIM, MAX_TILING_DIM,
-                                                      MAX_DIM);
+        const uint64_t tilingKey = GET_TPL_TILING_KEY(maskedType, enableBias, isQkUseUb, typeTilingKey,
+                                                      enableDeteministic, MAX_TILING_DIM, MAX_TILING_DIM, MAX_DIM);
         context->SetTilingKey(tilingKey);
     } else {
         OPS_LOG_E("", "invalid datatype, only support fp16.\n");
@@ -185,7 +183,7 @@ bool TilingPolicyNormalv200::TilingKeySet(gert::TilingContext* context, optiling
 }
 
 bool TilingPolicyNormalv200::TilingSaveToBuffer(gert::TilingContext* context,
-    optiling::HstuDenseForwardTilingData& tiling)
+                                                optiling::HstuDenseForwardTilingData& tiling)
 {
     OPS_LOG_E_IF_NULL("raw tilingData", context->GetRawTilingData(), return false);
     tiling.SaveToBuffer(context->GetRawTilingData()->GetData(), context->GetRawTilingData()->GetCapacity());
@@ -193,4 +191,4 @@ bool TilingPolicyNormalv200::TilingSaveToBuffer(gert::TilingContext* context,
     return true;
 }
 
-} // namespace HstuDenseForward
+}  // namespace HstuDenseForward

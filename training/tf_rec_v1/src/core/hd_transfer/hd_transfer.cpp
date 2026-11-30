@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024-2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "hd_transfer.h"
 
@@ -143,7 +144,7 @@ void HDTransfer::CreateChannel(const uint32_t localRankId, const string& embName
             LOG_ERROR("Create channel failed, channelName:{}.", sendName);
             throw runtime_error("Create channel failed.");
         }
-        
+
         transferChannels[sendName] = handle;
         LOG_INFO("Create channel:{}", sendName);
     }
@@ -239,10 +240,10 @@ size_t HDTransfer::RecvByShm(RmaShmHeader* queueHeader, float*& ptr, int64_t& di
         return 0;
     }
 
-    RmaShmData *dataHead = ShmDequeuePre(queueHeader);
+    RmaShmData* dataHead = ShmDequeuePre(queueHeader);
     if (dataHead != nullptr) {
-        LOG_DEBUG("Shm recv data-seq: {}, total-len: {}, dim-num: {}, dim-0: {}, dim-1: {}.",
-                  dataHead->sequence, dataHead->totalLen, dataHead->dimNum, dataHead->dims[0], dataHead->dims[1]);
+        LOG_DEBUG("Shm recv data-seq: {}, total-len: {}, dim-num: {}, dim-0: {}, dim-1: {}.", dataHead->sequence,
+                  dataHead->totalLen, dataHead->dimNum, dataHead->dims[0], dataHead->dims[1]);
 
         ptr = reinterpret_cast<float*>(GetDataAddr(dataHead));
         dim0 = dataHead->dims[0];
@@ -260,18 +261,18 @@ size_t HDTransfer::RecvMteShm(string& name, float*& ptr, int64_t& dim0, int batc
     LOG_DEBUG("Start receive, channelName:{}, batchId:{}.", recvName, batchId);
     TimeCost tc = TimeCost();
 
-    auto *shmAddr = GetHostAddr(recvName);
+    auto* shmAddr = GetHostAddr(recvName);
     if (shmAddr == nullptr) {
-        auto error = Error(ModuleName::M_HD_TRANSFER, ErrorType::INVALID_ARGUMENT,
-                           StringFormat("Failed to find valid shm for channel: %s device: %d.",
-                                        recvName.c_str(), localDeviceId));
+        auto error = Error(
+            ModuleName::M_HD_TRANSFER, ErrorType::INVALID_ARGUMENT,
+            StringFormat("Failed to find valid shm for channel: %s device: %d.", recvName.c_str(), localDeviceId));
         LOG_ERROR(error.ToString());
         throw runtime_error(error.ToString());
     }
 
     do {
         bool emptyFlag = false;
-        ret = RecvByShm(reinterpret_cast<RmaShmHeader *>(shmAddr), ptr, dim0, emptyFlag);
+        ret = RecvByShm(reinterpret_cast<RmaShmHeader*>(shmAddr), ptr, dim0, emptyFlag);
         if (!emptyFlag) {
             break;
         }
@@ -287,13 +288,13 @@ size_t HDTransfer::RecvMteShm(string& name, float*& ptr, int64_t& dim0, int batc
 
 void HDTransfer::DequeueShm(TransferChannel channel, int channelId, const string& embName) const
 {
-    string recvName = StringFormat("%s_%s_%d_%d", embName.c_str(), TransferChannel2Str(channel).c_str(),
-                                   channelId, localDeviceId);
-    RmaShmHeader *queueHeader = reinterpret_cast<RmaShmHeader *>(GetHostAddr(recvName));
+    string recvName =
+        StringFormat("%s_%s_%d_%d", embName.c_str(), TransferChannel2Str(channel).c_str(), channelId, localDeviceId);
+    RmaShmHeader* queueHeader = reinterpret_cast<RmaShmHeader*>(GetHostAddr(recvName));
     if (queueHeader == nullptr) {
-        auto error = Error(ModuleName::M_HD_TRANSFER, ErrorType::INVALID_ARGUMENT,
-                           StringFormat("Failed to find valid shm for channel: %s device: %d.",
-                                        recvName.c_str(), localDeviceId));
+        auto error = Error(
+            ModuleName::M_HD_TRANSFER, ErrorType::INVALID_ARGUMENT,
+            StringFormat("Failed to find valid shm for channel: %s device: %d.", recvName.c_str(), localDeviceId));
         LOG_ERROR(error.ToString());
         throw runtime_error(error.ToString());
     }
