@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,7 +13,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 from enum import Enum
 from typing import Union
@@ -23,7 +22,7 @@ from tensorflow.python.ops import math_ops
 from tensorflow.python.training import optimizer
 from tensorflow.python.framework import ops
 
-from rec_sdk_common.util.tf_adapter import hccl_ops, gen_npu_cpu_ops
+from rec_sdk_common.util.tf_adapter import gen_npu_cpu_ops
 from rec_sdk_common.validator.safe_checker import str_safe_check
 from mxrec.python.optimizer.utils import deduplicate_indexed_slices, check_optimizer_param_value
 from mxrec.python.embedding.utils import EmbeddingResource, get_table_ins_by_local_embedding
@@ -51,7 +50,7 @@ class AdamWOptimizer(optimizer.Optimizer):
         epsilon: Union[float, tf.Tensor] = 1e-8,
         name: str = "AdamWOptimizer",
     ):
-        super(AdamWOptimizer, self).__init__(False, name)
+        super(AdamWOptimizer, self).__init__(False, name)  # pylint: disable=super-with-arguments
 
         check_optimizer_param_value(learning_rate, "learning_rate", max_value=_AdamWOptParams.LEARNING_RATE.value)
         check_optimizer_param_value(weight_decay, "weight_decay", max_value=_AdamWOptParams.WEIGHT_DECAY.value)
@@ -133,8 +132,7 @@ class AdamWOptimizer(optimizer.Optimizer):
             deduplicate_grad = deduplicate_indexed_slices(grad)
         else:
             raise ValueError(
-                f"currently, the embedding table only support MP(model parallelism), "
-                f"but got {table_ins.dist_strategy}"
+                f"currently, the embedding table only support MP(model parallelism), but got {table_ins.dist_strategy}"
             )
         grad_dtype = deduplicate_grad.values.dtype
 

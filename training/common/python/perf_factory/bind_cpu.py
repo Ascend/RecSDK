@@ -1,11 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2023. All rights reserved.
+# Copyright 2023 Huawei Technologies Co., Ltd
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 import os
 from collections import defaultdict
 import psutil
 
-from rec_sdk_common.constants.constants import FileParams, EnvOptionCommon, LogLevel
 from rec_sdk_common.communication.hccl.hccl_info import get_local_rank_size, get_rank_id
 from rec_sdk_common.log.log import LoggingProxy
 
@@ -61,16 +72,17 @@ def bind_cpu_task():
     为每个进程绑定CPU
     """
     import math
+
     total_cpu, cpu_range_list = get_available_cpu_num_and_range()
     local_rank_size = get_local_rank_size()
     if local_rank_size <= 0:
-        LoggingProxy.error(f"local rank size 's value less than or equal 0.")
+        LoggingProxy.error("local rank size's value less than or equal 0.")
         return
 
     avg_count = math.ceil(total_cpu / local_rank_size)
     while True:
         if avg_count == 0:
-            LoggingProxy.warning(f"not enough cpu to bind. cpu num: %s, range: %s", total_cpu, cpu_range_list)
+            LoggingProxy.warning("not enough cpu to bind. cpu num: %s, range: %s", total_cpu, cpu_range_list)
             return
 
         max_split = 0

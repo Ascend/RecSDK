@@ -1,16 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
- ==============================================================================*/
+/*
+ * Copyright 2023-2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "emb_local_table.h"
 
@@ -319,9 +321,9 @@ int EmbLocalTable::Scatter(const uint64_t startAddr, const vector<uint64_t>& key
                 auto rc = memcpy_s(reinterpret_cast<void*>(embAddr), memSize,  // 按顺序把新的embedding拷贝到对应地址中
                                    reinterpret_cast<void*>(addr), memSize);
                 if (rc != 0) {
-                    ExternalLogger::PrintLog(LogLevel::ERROR, "memcpy_s failed... dstSize: " + std::to_string(memSize)
-                                                                  + ", embAddr:" + std::to_string(embAddr)
-                                                                  + ", rc:" + std::to_string(rc));
+                    ExternalLogger::PrintLog(LogLevel::ERROR, "memcpy_s failed... dstSize: " + std::to_string(memSize) +
+                                                                  ", embAddr:" + std::to_string(embAddr) +
+                                                                  ", rc:" + std::to_string(rc));
                     ret = H_COPY_ERROR;
                     return;
                 }
@@ -415,9 +417,8 @@ void EmbLocalTable::GetEmbTableInfos(std::vector<uint64_t>& keys, std::vector<st
         std::vector<float> curEmbedding;
         auto* addr = reinterpret_cast<float*>(p.second);
         if (addr == nullptr) {
-            ExternalLogger::PrintLog(
-                LogLevel::ERROR,
-                "The new key:" + std::to_string(p.first) + " is being inserted in parallel. Addr is null!");
+            ExternalLogger::PrintLog(LogLevel::ERROR, "The new key: " + std::to_string(p.first) +
+                                                          " is being inserted in parallel. Addr is null!");
             throw std::runtime_error("GetEmbTableInfos fail. Addr is null");
         }
         keys.emplace_back(p.first);
@@ -450,10 +451,9 @@ bool EmbLocalTable::LoadEmbTableInfos(const std::vector<uint64_t>& keys,
     for (uint64_t i = 0; i < keys.size(); i++) {
         uint64_t value = 0;
         if (FindAndPutIfNotFound(keys[i], value) != H_OK) {
-            ExternalLogger::PrintLog(
-                LogLevel::ERROR,
-                "FindAndPutIfNotFound failed! Table:" + name + ", Try put keys' quantity:" +
-                std::to_string(keys.size()) + ", already put quantity:" + std::to_string(i) + ".");
+            ExternalLogger::PrintLog(LogLevel::ERROR, "FindAndPutIfNotFound failed! Table:" + name +
+                                                          ", Try put keys' quantity:" + std::to_string(keys.size()) +
+                                                          ", already put quantity:" + std::to_string(i) + ".");
             return false;
         }
         if (embeddings[i].size() != embeddingSize) {

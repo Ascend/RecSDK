@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,7 +13,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import os
 from typing import Optional, Union
@@ -56,8 +55,6 @@ from mx_rec.core.util import check_and_set_vocab_size, mark_orphan_lookup_key
 from mx_rec.util.initialize import ConfigInitializer
 from mx_rec.validator.emb_validator import check_emb_multi_lookup_times, check_and_format_emb_padding_keys
 from mx_rec.util.normalization import fix_invalid_table_name
-from mx_rec.util.normalization import fix_invalid_table_name
-from mx_rec.validator.emb_validator import check_emb_multi_lookup_times
 
 
 @para_checker_decorator(
@@ -90,8 +87,11 @@ from mx_rec.validator.emb_validator import check_emb_multi_lookup_times
         (
             "ssd_data_path",
             ListValidator,
-            {"sub_checker": ClassValidator, "list_max_length": ValidatorParams.MAX_INT32.value,
-             "sub_args": {"classes": str}},
+            {
+                "sub_checker": ClassValidator,
+                "list_max_length": ValidatorParams.MAX_INT32.value,
+                "sub_args": {"classes": str},
+            },
             ["check_list_length"],
         ),
         ("is_save", ClassValidator, {"classes": (bool,)}),
@@ -113,8 +113,12 @@ from mx_rec.validator.emb_validator import check_emb_multi_lookup_times
         ("value_dtype", OptionValidator, {"options": [tf.float32]}),
         ("shard_num", IntValidator, {"min_value": 1, "max_value": 8192}, ["check_value"]),
         ("fusion_optimizer_var", ClassValidator, {"classes": (bool,)}),
-        ("hashtable_threshold", IntValidator, {"min_value": 0, "max_value": ValidatorParams.MAX_INT32.value},
-         ["check_value"]),
+        (
+            "hashtable_threshold",
+            IntValidator,
+            {"min_value": 0, "max_value": ValidatorParams.MAX_INT32.value},
+            ["check_value"],
+        ),
     ]
 )
 def create_table(
@@ -243,8 +247,12 @@ def create_table(
         ("ids", ClassValidator, {"classes": (FeatureSpec, tf.Tensor)}),
         ("is_train", ClassValidator, {"classes": (bool,)}),
         ("send_count", ClassValidator, {"classes": (int, type(None))}),
-        ("send_count", OptionalIntValidator, {"min_value": 1,
-                                              "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
+        (
+            "send_count",
+            OptionalIntValidator,
+            {"min_value": 1, "max_value": ValidatorParams.MAX_INT32.value},
+            ["check_value"],
+        ),
         ("name", ClassValidator, {"classes": (str, type(None))}),
         ("name", OptionalStringValidator, {"min_len": 1, "max_len": 255}, ["check_string_length"]),
         ("modify_graph", ClassValidator, {"classes": (bool, type(None))}),
@@ -298,9 +306,15 @@ def sparse_lookup(
     kwargs["feature_spec_name_ids_dict"] = None
     kwargs["multi_lookup"] = False
     kwargs["lookup_ids"] = None
-    logger.info("Lookup: The table name is %s, the padding keys mask is %s, the padding keys is %s, "
-                "and the value of `is_grad` in this lookup (lookup name is %s) is %s.",
-                hashtable.table_name, hashtable.padding_keys_mask, hashtable.padding_keys, name, is_grad)
+    logger.info(
+        "Lookup: The table name is %s, the padding keys mask is %s, the padding keys is %s, "
+        "and the value of `is_grad` in this lookup (lookup name is %s) is %s.",
+        hashtable.table_name,
+        hashtable.padding_keys_mask,
+        hashtable.padding_keys,
+        name,
+        is_grad,
+    )
 
     # When performing multiple queries on a single table, if any one of the queries requires gradients (grad),
     # then the entire table also needs gradients; otherwise, the whole table does not require gradients.

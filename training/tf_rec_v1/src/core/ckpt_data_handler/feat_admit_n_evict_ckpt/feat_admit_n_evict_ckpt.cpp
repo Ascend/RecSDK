@@ -1,18 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
-
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "feat_admit_n_evict_ckpt.h"
 
@@ -61,9 +61,13 @@ vector<string> FeatAdmitNEvictCkpt::GetEmbNames()
 
 CkptTransData FeatAdmitNEvictCkpt::GetDataset(CkptDataType dataType, string embName)
 {
-    map<CkptDataType, function<void()>> dataTransMap{
-        {CkptDataType::TABLE_2_THRESH, [this, embName] { SetTable2ThreshTrans(embName); }},
-        {CkptDataType::HIST_REC,       [this, embName] { SetHistRecTrans(embName); }}};
+    map<CkptDataType, function<void()>> dataTransMap{{CkptDataType::TABLE_2_THRESH,
+                                                      [this, embName] {
+                                                          SetTable2ThreshTrans(embName);
+                                                      }},
+                                                     {CkptDataType::HIST_REC, [this, embName] {
+                                                          SetHistRecTrans(embName);
+                                                      }}};
 
     CleanTransfer();
     dataTransMap.at(dataType)();
@@ -72,9 +76,13 @@ CkptTransData FeatAdmitNEvictCkpt::GetDataset(CkptDataType dataType, string embN
 
 void FeatAdmitNEvictCkpt::SetDataset(CkptDataType dataType, string embName, CkptTransData& loadedData)
 {
-    map<CkptDataType, function<void()>> dataLoadMap{
-        {CkptDataType::TABLE_2_THRESH, [this, embName] { SetTable2Thresh(embName); }},
-        {CkptDataType::HIST_REC,       [this, embName] { SetHistRec(embName); }}};
+    map<CkptDataType, function<void()>> dataLoadMap{{CkptDataType::TABLE_2_THRESH,
+                                                     [this, embName] {
+                                                         SetTable2Thresh(embName);
+                                                     }},
+                                                    {CkptDataType::HIST_REC, [this, embName] {
+                                                         SetHistRec(embName);
+                                                     }}};
 
     CleanTransfer();
     transferData = move(loadedData);
@@ -194,7 +202,7 @@ size_t FeatAdmitNEvictCkpt::GetHistRecSize(string embName)
     auto& attribSize = transferData.attributeSize;
     auto& datasetSize = transferData.datasetSize;
 
-    size_t timeStampNum = 1; // there will be only 1 timeStamp per embName
+    size_t timeStampNum = 1;  // there will be only 1 timeStamp per embName
     auto hashElmtNum = saveHistRec.historyRecords.at(embName).size();
     attribute.push_back(hashElmtNum);
     auto elmtCount = timeStampNum + featItemInfoSaveNum * static_cast<size_t>(hashElmtNum);
