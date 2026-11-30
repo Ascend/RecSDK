@@ -1,55 +1,329 @@
-# opensource-repo-layout.yaml (v2)
-# 自动生成 - 代码来源分析工具
+# opensource-repo-layout.yaml
+# 仓库: Ascend/RecSDK
+# 说明: 按仓库真实目录结构声明类型（source / test / docs / third_party / build / scripts）
+#       目录类型见 reference/开源格式.md，最长前缀优先
 #
-# 项目: Ascend/RecSDK
-# 上游社区代码: 0 | 修改的上游: 0 | 业务代码: 1429 | 总计: 1429
-#
-# 目录配置原则:
-#   - 配置 ./* 这一层目录
-#   - 全部是上游文件 → upstream
-#   - 存在业务文件 → source
-#   - 顶层配了 upstream，下层不再配置
-#   - source 目录中的上游文件单独配置
-#
-# 汇聚过程:
-#   (上游=上游社区文件, 业务=业务文件, 代码=代码文件数)
-#   根目录散落文件 → ✗ source (上游:0, 业务:5, 代码:5, 共:5)
-#   ./build/ → ✗ source (上游:0, 业务:23, 代码:23, 共:23)
-#     └─ build_wrapper/ → source (上游:0, 业务:10, 代码:10, 共:10)
-#     └─ presmoke/ → source (上游:0, 业务:6, 代码:6, 共:6)
-#   ./cust_op/ → ✗ source (上游:0, 业务:568, 代码:568, 共:568)
-#     └─ ascendc_op/ → source (上游:0, 业务:374, 代码:374, 共:374)
-#     └─ framework/ → source (上游:0, 业务:58, 代码:58, 共:58)
-#     └─ rec_cust_ops/ → source (上游:0, 业务:2, 代码:2, 共:2)
-#     └─ scripts/ → source (上游:0, 业务:1, 代码:1, 共:1)
-#     └─ test/ → source (上游:0, 业务:111, 代码:111, 共:111)
-#     └─ tf_cpu_op/ → source (上游:0, 业务:20, 代码:20, 共:20)
-#   ./docker/ → ✗ source (上游:0, 业务:1, 代码:1, 共:1)
-#     └─ scripts/ → source (上游:0, 业务:1, 代码:1, 共:1)
-#   ./inference/ → ✗ source (上游:0, 业务:34, 代码:34, 共:34)
-#     └─ kvcache_manager/ → source (上游:0, 业务:34, 代码:34, 共:34)
-#   ./third_party/ → ✗ source (上游:0, 业务:15, 代码:15, 共:15)
-#     └─ torchrec/ → source (上游:0, 业务:15, 代码:15, 共:15)
-#   ./training/ → ✗ source (上游:0, 业务:783, 代码:783, 共:783)
-#     └─ common/ → source (上游:0, 业务:66, 代码:66, 共:66)
-#     └─ tf_rec_v1/ → source (上游:0, 业务:273, 代码:273, 共:273)
-#     └─ tf_rec_v2/ → source (上游:0, 业务:77, 代码:77, 共:77)
-#     └─ torch_rec_v1/ → source (上游:0, 业务:150, 代码:150, 共:150)
-#     └─ torch_rec_v2/ → source (上游:0, 业务:217, 代码:217, 共:217)
-#
+# 结构事实:
+#   - 顶层无 test / tools / benchmark / examples 目录
+#   - docs/ 无代码文件，仅文档
+#   - third_party/ 为上游社区代码拷贝（catlass、torchrec）
+#   - build/、docker/ 为构建工程与脚本
+#   - 测试目录均嵌套在 source 子目录下
 
 project: Ascend/RecSDK
 version: '2.0'
+
 directories:
-- path: ./build/
-  type: source
-- path: ./cust_op/
-  type: source
-- path: ./docker/
-  type: source
-- path: ./inference/
-  type: source
-- path: ./third_party/
-  type: source
-- path: ./training/
-  type: source
+  # ---------- 文档 ----------
+  - path: ./docs/
+    type: docs
+  - path: ./inference/kvcache_manager/docs/
+    type: docs
+
+  # ---------- 第三方（上游社区代码拷贝） ----------
+  - path: ./third_party/
+    type: third_party
+  - path: ./training/tf_rec_v2/third_party/
+    type: third_party
+
+  # ---------- 构建工程 ----------
+  - path: ./build/
+    type: build
+  - path: ./docker/
+    type: build
+  - path: ./cust_op/ascendc_op/build/
+    type: build
+  - path: ./cust_op/tf_cpu_op/build/
+    type: build
+  - path: ./training/tf_rec_v1/src/AccCTR/build/
+    type: build
+
+  # ---------- 辅助脚本 ----------
+  - path: ./cust_op/scripts/
+    type: scripts
+  - path: ./cust_op/ascendc_op/scripts/
+    type: scripts
+  - path: ./training/torch_rec_v2/dynamic_emb/scripts/
+    type: scripts
+
+  # ---------- 测试代码 ----------
+  - path: ./cust_op/test/
+    type: test
+  - path: ./cust_op/tf_cpu_op/tests/
+    type: test
+  - path: ./inference/kvcache_manager/test/
+    type: test
+  - path: ./training/common/python/tests/
+    type: test
+  - path: ./training/common/src/tests/
+    type: test
+  - path: ./training/tf_rec_v1/python/tests/
+    type: test
+  - path: ./training/tf_rec_v1/src/tests/
+    type: test
+  - path: ./training/tf_rec_v1/src/AccCTR/tests/
+    type: test
+  - path: ./training/tf_rec_v2/mxrec/core/tests/
+    type: test
+  - path: ./training/tf_rec_v2/mxrec/python/tests/
+    type: test
+  - path: ./training/torch_rec_v1/hybrid_torchrec/test/
+    type: test
+  - path: ./training/torch_rec_v1/torchrec_embcache/tests/
+    type: test
+  - path: ./training/torch_rec_v2/dynamic_emb/tests/
+    type: test
+
+  # ---------- 业务源码 ----------
+  - path: ./cust_op/
+    type: source
+  - path: ./inference/
+    type: source
+  - path: ./training/
+    type: source
+
+files:
+  - path: ./LICENSE
+    type: license
+  - path: ./Third_Party_Open_Source_Software_Notice
+    type: notice
+  - path: ./README.md
+    type: readme
+  - path: ./contributing.md
+    type: contributing
+
+  # ---------- 上游派生 ----------
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/backward_codegen_adagrad_unweighted_exact.cpp
+    type: upstream
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/backward_codegen_adagrad_unweighted_exact_grad_aggregation.cpp
+    type: upstream
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/backward_codegen_adam_unweighted_exact.cpp
+    type: upstream
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/backward_codegen_adam_unweighted_exact_grad_aggregation.cpp
+    type: upstream
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/backward_codegen_rowwise_adagrad_unweighted_exact.cpp
+    type: upstream
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/backward_codegen_sgd_unweighted_exact.cpp
+    type: upstream
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/backward_codegen_sgd_unweighted_exact_grad_aggregation.cpp
+    type: upstream
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/backward_constant.h
+    type: upstream
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/split_embedding_codegen_common_utils.h
+    type: upstream
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/split_embedding_codegen_forward_unweighted.cpp
+    type: upstream
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/split_embedding_codegen_forward_unweighted.h
+    type: upstream
+  - path: ./inference/kvcache_manager/recsys_kvcache_manager/host_kvstorage_manager.py
+    type: upstream
+  - path: ./inference/kvcache_manager/recsys_kvcache_manager/kvcache_config.py
+    type: upstream
+  - path: ./inference/kvcache_manager/recsys_kvcache_manager/kvcache_manager.py
+    type: upstream
+  - path: ./inference/kvcache_manager/recsys_kvcache_manager/kvcache_metadata.py
+    type: upstream
+  - path: ./inference/kvcache_manager/recsys_kvcache_manager/kvcache_utils.py
+    type: upstream
+  - path: ./inference/kvcache_manager/recsys_kvcache_manager/native_host_kvcache_manager.py
+    type: upstream
+  - path: ./inference/kvcache_manager/recsys_kvcache_manager/npu_kvcache_manager.py
+    type: upstream
+  - path: ./inference/kvcache_manager/src/gather_scatter.cpp
+    type: upstream
+  - path: ./inference/kvcache_manager/src/gather_scatter.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/append_paged_kvcache/append_paged_kvcache.cpp
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/append_paged_kvcache/append_paged_kvcache_kernel.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/common/dispatch_head_dim.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/common/fastdiv.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/common/launch_geometry.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/common/vec_dtypes.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/gather_paged_kvcache/gather_paged_kvcache.cpp
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/gather_paged_kvcache/gather_paged_kvcache_kernel.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/get_paged_batch_indices_positions/get_paged_batch_indices_positions.cpp
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/get_paged_batch_indices_positions/get_paged_batch_indices_positions_kernel.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/scatter_paged_kvcache/scatter_paged_kvcache.cpp
+    type: upstream
+  - path: ./inference/kvcache_manager/src/kernels/scatter_paged_kvcache/scatter_paged_kvcache_kernel.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/native_host_kvcache_manager_impl.cpp
+    type: upstream
+  - path: ./inference/kvcache_manager/src/native_host_kvcache_manager_impl.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/npu_kvcache_manager_impl.cpp
+    type: upstream
+  - path: ./inference/kvcache_manager/src/npu_kvcache_manager_impl.h
+    type: upstream
+  - path: ./inference/kvcache_manager/src/pybind.cpp
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/__init__.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/__init__.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/batched_embedding_kernel.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/embedding_lookup.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/embedding_types.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/embeddingbag.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/hash_embeddingbag.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/hybrid_train_pipeline.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/sharding/__init__.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/sharding/hybrid_rw_sharding.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/sharding/post_input_dist.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/sharding/sequence_sharding.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/sharding_plan.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/hybrid_lookup_invoke/__init__.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/hybrid_lookup_invoke/hybrid_lookup_adagrad.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/hybrid_lookup_invoke/hybrid_lookup_adam.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/hybrid_lookup_invoke/hybrid_lookup_args.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/hybrid_lookup_invoke/hybrid_lookup_sgd.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/modules/__init__.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/modules/embedding_config.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/modules/hash_embeddingbag.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/modules/ids_process.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/sparse/extended_jagged_tensor.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/sparse/jagged_tensor_with_count.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/sparse/jagged_tensor_with_looup_helper.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/setup.py
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/src/ids_process/bucketize.cpp
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/src/ids_process/bucketize.h
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/src/ids_process/common_utils.h
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/src/ids_process/ids_mapper.h
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/src/ids_process/unique.h
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/setup.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/__init__.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/distributed/__init__.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/distributed/configs.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/distributed/embedding.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/distributed/embedding_bag.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/distributed/sharding/embedding_sharder.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/distributed/sharding/rw_sequence_sharding.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/distributed/sharding/rw_sharding.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/distributed/train_pipeline.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/distributed/utils.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/sparse/__init__.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/sparse/jagged_tensor_with_timestamp.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/acl_singleton.h
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/device_utils.h
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/dynamic_emb_op.cpp
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/dynamic_variable_base.cpp
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/dynamic_variable_base.h
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/hkv_variable.cpp
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/hkv_variable.h
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/initializer_generators.h
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/lookup_kernel.h
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/module_bind.cpp
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/torch_utils.cpp
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/torch_utils.h
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/csrc/utils.h
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/batched_dynamicemb_compute_kernel.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/batched_dynamicemb_function.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/batched_dynamicemb_table.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/construct_twin_module.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/dump_load.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/dynamicemb_config.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/embedding.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/embeddingbag.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/incremental_dump.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/initializers/dynamicemb_initializers.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/key_value_table.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/optimizers/adagrad_dynamicemb_optimizer.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/optimizers/adam_dynamicemb_optimizer.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/optimizers/base_dynamicemb_optimizer.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/optimizers/rowwise_adagrad_dynamicemb_optimizer.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/optimizers/sgd_dynamicemb_optimizer.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/planner/enumerators.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/planner/planners.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/planner/types.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/sharding/rw_sequence_sharding.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/sharding/rw_sharding.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/types.py
+    type: upstream
+  - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/utils.py
+    type: upstream

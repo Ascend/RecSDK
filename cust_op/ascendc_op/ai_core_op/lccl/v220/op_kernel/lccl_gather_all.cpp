@@ -1,5 +1,5 @@
-/**
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/*
+ * Copyright 2024-2026 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -19,12 +19,13 @@
 
 extern "C" __global__ __aicore__ void lccl_gather_all(GM_ADDR emb_table, GM_ADDR lookup, GM_ADDR send_count_matrix,
                                                       GM_ADDR shape_vec, GM_ADDR peer_mem, GM_ADDR rev_data,
-                                                      GM_ADDR workspace, GM_ADDR tiling) {
+                                                      GM_ADDR workspace, GM_ADDR tiling)
+{
     GET_TILING_DATA(tiling_data, tiling);
 
     GatherAll<float> opKernel(tiling_data.rank, tiling_data.rankSize, (1 << 2));
-    opKernel.Init(emb_table, lookup, send_count_matrix, shape_vec, peer_mem, rev_data,
-                  tiling_data.rank, tiling_data.rankSize, tiling_data.magic, tiling_data.dim);
+    opKernel.Init(emb_table, lookup, send_count_matrix, shape_vec, peer_mem, rev_data, tiling_data.rank,
+                  tiling_data.rankSize, tiling_data.magic, tiling_data.dim);
 
     opKernel.Process();
 }
