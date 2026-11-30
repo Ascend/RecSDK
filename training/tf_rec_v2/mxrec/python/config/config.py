@@ -1,28 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
-from rec_sdk_common.validator.safe_checker import class_safe_check, str_safe_check
+from rec_sdk_common.validator.safe_checker import class_safe_check
 from mxrec.python.constants.constants import (
     CommNodeInfo,
     USE_RANKTABLE,
-    USE_FUSION_OP,
-    USE_LCCL_ALL2ALL_OP,
-    FUSION_OP_TYPE,
-    ALL2ALL_OP_TYPE,
 )
 from mxrec.python.config.parser import TomlParser, parse_env_field
 from mxrec.python.config.comm_parser import parse_comm_info

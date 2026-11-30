@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #include "key_freq_map_ckpt.h"
 
 using namespace std;
@@ -52,7 +53,7 @@ vector<string> KeyFreqMapCkpt::GetDirNames()
 vector<string> KeyFreqMapCkpt::GetEmbNames()
 {
     vector<string> embNames;
-    for (const auto& item :saveDDRKeyFreqMaps) {
+    for (const auto& item : saveDDRKeyFreqMaps) {
         embNames.push_back(item.first);
     }
     return embNames;
@@ -60,9 +61,13 @@ vector<string> KeyFreqMapCkpt::GetEmbNames()
 
 CkptTransData KeyFreqMapCkpt::GetDataset(CkptDataType dataType, string embName)
 {
-    map<CkptDataType, function<void()>> dataTransMap {
-        {CkptDataType::DDR_FREQ_MAP,     [this, embName] { SetDDRFreqMapTrans(embName); }},
-        {CkptDataType::EXCLUDE_FREQ_MAP, [this, embName] { SetExcludeDDRFreqMapTrans(embName); }}};
+    map<CkptDataType, function<void()>> dataTransMap{{CkptDataType::DDR_FREQ_MAP,
+                                                      [this, embName] {
+                                                          SetDDRFreqMapTrans(embName);
+                                                      }},
+                                                     {CkptDataType::EXCLUDE_FREQ_MAP, [this, embName] {
+                                                          SetExcludeDDRFreqMapTrans(embName);
+                                                      }}};
 
     CleanTransfer();
     dataTransMap.at(dataType)();
@@ -71,9 +76,13 @@ CkptTransData KeyFreqMapCkpt::GetDataset(CkptDataType dataType, string embName)
 
 void KeyFreqMapCkpt::SetDataset(CkptDataType dataType, string embName, CkptTransData& loadedData)
 {
-    map<CkptDataType, function<void()>> dataLoadMap {
-        {CkptDataType::DDR_FREQ_MAP,     [this, embName] { SetDDRFreqMaps(embName); }},
-        {CkptDataType::EXCLUDE_FREQ_MAP, [this, embName] { SetExcludeDDRFreqMaps(embName); }}};
+    map<CkptDataType, function<void()>> dataLoadMap{{CkptDataType::DDR_FREQ_MAP,
+                                                     [this, embName] {
+                                                         SetDDRFreqMaps(embName);
+                                                     }},
+                                                    {CkptDataType::EXCLUDE_FREQ_MAP, [this, embName] {
+                                                         SetExcludeDDRFreqMaps(embName);
+                                                     }}};
 
     CleanTransfer();
     transferData = move(loadedData);

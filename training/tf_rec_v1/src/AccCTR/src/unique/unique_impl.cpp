@@ -1,16 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
- ==============================================================================*/
+/*
+ * Copyright 2022-2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include <thread>
 #include "common/util/time_cost.h"
@@ -20,7 +22,7 @@ namespace ock {
 namespace ctr {
 UniqueImpl::UniqueImpl() {}
 
-int UniqueImpl::Initialize(const UniqueConf &conf)
+int UniqueImpl::Initialize(const UniqueConf& conf)
 {
     uniqueConf = conf;
     int ret = CheckConf(uniqueConf);
@@ -29,10 +31,10 @@ int UniqueImpl::Initialize(const UniqueConf &conf)
     }
 
     if ((uniqueConf.outputType == OutputType::NORMAL) || (!uniqueConf.useSharding)) {
-        uniqueConf.shardingNum = 1; // 默认1个桶
+        uniqueConf.shardingNum = 1;  // 默认1个桶
     }
 
-    GroupMethod groupMethod {};
+    GroupMethod groupMethod{};
     groupMethod.SetGroupCount(uniqueConf.shardingNum);
     groupMethod.SetStrategyFunByConf(uniqueConf.bucketStrategy);
     try {
@@ -41,17 +43,17 @@ int UniqueImpl::Initialize(const UniqueConf &conf)
         if (unique == nullptr) {
             return H_ADDRESS_NULL;
         }
-    } catch (AllocError &) {
+    } catch (AllocError&) {
         ExternalLogger::PrintLog(LogLevel::ERROR, "memory alloc error");
         return H_MEMORY_ALLOC_ERROR;
-    } catch (NullptrError &) {
+    } catch (NullptrError&) {
         return H_ADDRESS_NULL;
     }
 
     return H_OK;
 }
 
-int UniqueImpl::DoUnique(UniqueIn &uniqueIn, UniqueOut &uniqueOut)
+int UniqueImpl::DoUnique(UniqueIn& uniqueIn, UniqueOut& uniqueOut)
 {
     TimeCost doUniqueTimeCost;
     if (!IsInitialized()) {
@@ -87,15 +89,15 @@ int UniqueImpl::DoUnique(UniqueIn &uniqueIn, UniqueOut &uniqueOut)
     uniqueOut.uniqueIdCnt = uniqueOutSelf.uniqueIdCnt;
 
     std::stringstream sm;
-    sm << "input id count " << uniqueIn.inputIdCnt << "; id count after unique " << uniqueOut.uniqueIdCnt <<
-        "; unique id time cost " << doUniqueTimeCost.ElapsedMS() << " (ms)";
+    sm << "input id count " << uniqueIn.inputIdCnt << "; id count after unique " << uniqueOut.uniqueIdCnt
+       << "; unique id time cost " << doUniqueTimeCost.ElapsedMS() << " (ms)";
     ExternalLogger::PrintLog(LogLevel::INFO, sm.str(), uniqueConf.trace);
 
     // 资源回收
     return ret;
 }
 
-int UniqueImpl::DoEnhancedUnique(UniqueIn &uniqueIn, EnhancedUniqueOut &uniqueOut)
+int UniqueImpl::DoEnhancedUnique(UniqueIn& uniqueIn, EnhancedUniqueOut& uniqueOut)
 {
     TimeCost doEnhancedUniqueTimeCost;
     if (!IsInitialized()) {
@@ -141,8 +143,8 @@ int UniqueImpl::DoEnhancedUnique(UniqueIn &uniqueIn, EnhancedUniqueOut &uniqueOu
     }
 
     std::stringstream sm;
-    sm << "input id count " << uniqueIn.inputIdCnt << "; id count after unique " << uniqueOutSelf.uniqueIdCnt <<
-        "; unique id time cost " << doEnhancedUniqueTimeCost.ElapsedMS() << " (ms)";
+    sm << "input id count " << uniqueIn.inputIdCnt << "; id count after unique " << uniqueOutSelf.uniqueIdCnt
+       << "; unique id time cost " << doEnhancedUniqueTimeCost.ElapsedMS() << " (ms)";
     ExternalLogger::PrintLog(LogLevel::INFO, sm.str(), uniqueConf.trace);
     // 资源回收
     return ret;
@@ -168,7 +170,7 @@ int UniqueImpl::SetExternalThreadFuncInner(ExternalThread threadFunc)
     return H_OK;
 }
 
-int UniqueImpl::CheckConf(const UniqueConf &conf)
+int UniqueImpl::CheckConf(const UniqueConf& conf)
 {
     int ret = CheckNormalConf(conf);
     if (ret != H_OK) {
@@ -185,7 +187,7 @@ int UniqueImpl::CheckConf(const UniqueConf &conf)
     return H_OK;
 }
 
-int UniqueImpl::CheckNormalConf(const UniqueConf &conf)
+int UniqueImpl::CheckNormalConf(const UniqueConf& conf)
 {
     if (CheckInputZero(conf.maxIdVal, "maxIdVal") || CheckInputZero(conf.desiredSize, "desiredSize")) {
         return H_NUM_SMALL;
@@ -211,11 +213,11 @@ int UniqueImpl::CheckNormalConf(const UniqueConf &conf)
     return H_OK;
 }
 
-int UniqueImpl::CheckEnhancedUniqueConf(const UniqueConf &conf)
+int UniqueImpl::CheckEnhancedUniqueConf(const UniqueConf& conf)
 {
     if (conf.usePadding) {
         if (!conf.useSharding) {
-            ExternalLogger::PrintLog(LogLevel::ERROR, "sharding is not enable."); // 使能padding时，先使能sharding
+            ExternalLogger::PrintLog(LogLevel::ERROR, "sharding is not enable.");  // 使能padding时，先使能sharding
             return H_SCENE_ERROR;
         }
 
@@ -244,7 +246,7 @@ int UniqueImpl::CheckEnhancedUniqueConf(const UniqueConf &conf)
     return H_OK;
 }
 
-int UniqueImpl::CheckInput(UniqueIn &uniqueIn, EnhancedUniqueOut &uniqueOut)
+int UniqueImpl::CheckInput(UniqueIn& uniqueIn, EnhancedUniqueOut& uniqueOut)
 {
     if (CheckInputNull(uniqueIn.inputId, "inputId") || CheckInputNull(uniqueOut.uniqueId, "uniqueId") ||
         CheckInputNull(uniqueOut.index, "index")) {
@@ -281,7 +283,7 @@ int UniqueImpl::CheckInput(UniqueIn &uniqueIn, EnhancedUniqueOut &uniqueOut)
     return H_OK;
 }
 
-int UniqueImpl::CheckInput(UniqueIn &uniqueIn, UniqueOut &uniqueOut)
+int UniqueImpl::CheckInput(UniqueIn& uniqueIn, UniqueOut& uniqueOut)
 {
     if (CheckInputNull(uniqueIn.inputId, "inputId") || CheckInputNull(uniqueOut.uniqueId, "uniqueId") ||
         CheckInputNull(uniqueOut.index, "index")) {
@@ -290,7 +292,7 @@ int UniqueImpl::CheckInput(UniqueIn &uniqueIn, UniqueOut &uniqueOut)
     return H_OK;
 }
 
-bool UniqueImpl::CheckInputNull(void *ptr, const std::string &name) const
+bool UniqueImpl::CheckInputNull(void* ptr, const std::string& name) const
 {
     if (ptr == nullptr) {
         std::stringstream sm;
@@ -301,7 +303,7 @@ bool UniqueImpl::CheckInputNull(void *ptr, const std::string &name) const
     return false;
 }
 
-bool UniqueImpl::CheckInputZero(int64_t in, const std::string &name) const
+bool UniqueImpl::CheckInputZero(int64_t in, const std::string& name) const
 {
     if (in <= 0) {
         std::stringstream sm;
@@ -320,5 +322,5 @@ bool UniqueImpl::IsInitialized() const
     }
     return true;
 }
-}
-}
+}  // namespace ctr
+}  // namespace ock

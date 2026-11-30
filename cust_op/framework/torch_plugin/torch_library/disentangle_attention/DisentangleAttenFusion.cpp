@@ -1,5 +1,17 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
+ * Copyright 2025-2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 #include <torch/csrc/autograd/custom_function.h>
@@ -116,9 +128,9 @@ std::tuple<at::Tensor, at::Tensor, at::Tensor> DisentangleAttentionPTA(
     const at::Tensor& attn_mask, const std::string pos_attr_type, const double score_scale)
 {
     // NPU设备校验
-    std::vector<at::Tensor> tensors = {query_layer, key_layer, value_layer, pos_key_layer,
+    std::vector<at::Tensor> tensors = {query_layer,     key_layer,    value_layer, pos_key_layer,
                                        pos_query_layer, relative_pos, attn_mask};
-    std::vector<std::string> names = {"query_layer", "key_layer", "value_layer", "pos_key_layer",
+    std::vector<std::string> names = {"query_layer",     "key_layer",    "value_layer", "pos_key_layer",
                                       "pos_query_layer", "relative_pos", "attn_mask"};
     check_tensor_npu_device(tensors, names);
 
