@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,12 +19,13 @@ import os
 import json
 from typing import Dict, List
 
-from rec_sdk_common.constants.constants import RankTableInfo, ChipName, CommParams, CommonEnv, FileParams
+from rec_sdk_common.constants.constants import RankTableInfo, CommParams, CommonEnv
 from rec_sdk_common.validator.safe_checker import class_safe_check, int_safe_check
 
 
 def _get_chip_name():
     import common_binding
+
     chip_name = common_binding.get_chip_name(0)
     return chip_name
 
@@ -54,6 +55,7 @@ def _parse_new_ranktable_format(ranktable_info: dict) -> Dict[int, int]:
         device_id = infos.get(RankTableInfo.DEVICE_ID.value)
 
         import common_binding
+
         logic_id = common_binding.get_logic_id(int(device_id))
         int_safe_check("logic_id", logic_id, min_value=0, max_value=CommParams.MAX_LOGIC_ID.value)
 
@@ -70,7 +72,7 @@ def _parse_new_ranktable_format(ranktable_info: dict) -> Dict[int, int]:
 def _parse_ranktable_format(ranktable_info: dict) -> Dict[int, int]:
     _validate_list_in_dict(ranktable_info, RankTableInfo.SERVER_LIST.value)
     if RankTableInfo.DEVICE.value not in ranktable_info.get(RankTableInfo.SERVER_LIST.value)[0]:
-        raise AttributeError(f"Lack of attribute device.")
+        raise AttributeError("Lack of attribute device.")
 
     rank_to_device_dict = {}
     for server in ranktable_info.get(RankTableInfo.SERVER_LIST.value):
@@ -80,13 +82,14 @@ def _parse_ranktable_format(ranktable_info: dict) -> Dict[int, int]:
 
         for device in devices:
             if RankTableInfo.RANK_ID.value not in device or not device.get(RankTableInfo.RANK_ID.value).isdigit():
-                raise ValueError(f"hccl_json rank_id wrong.")
+                raise ValueError("hccl_json rank_id wrong.")
             rank_id = int(device.get(RankTableInfo.RANK_ID.value))
             int_safe_check("rank_id", rank_id, min_value=0, max_value=CommParams.MAX_RANK_ID.value)
             if RankTableInfo.DEVICE_ID.value not in device or not device.get(RankTableInfo.DEVICE_ID.value).isdigit():
-                raise ValueError(f"hccl_json device_id wrong.")
+                raise ValueError("hccl_json device_id wrong.")
 
             import common_binding
+
             logic_id = common_binding.get_logic_id(int(device.get(RankTableInfo.DEVICE_ID.value)))
             int_safe_check("logic_id", logic_id, min_value=0, max_value=CommParams.MAX_LOGIC_ID.value)
             rank_to_device_dict[rank_id] = logic_id
@@ -146,6 +149,7 @@ def get_device_list() -> List[int]:
     :return: the logic id list of visible Ascend devices .
     """
     import common_binding
+
     device_count = common_binding.get_device_count()
-    device_list = [i for i in range(device_count)]
+    device_list = list(range(device_count))
     return device_list
