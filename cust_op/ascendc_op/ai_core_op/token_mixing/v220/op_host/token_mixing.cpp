@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -76,13 +76,14 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
     size_t systemWorkspacesSize = ascendPlatform.GetLibApiWorkSpaceSize();
     currentWorkspace[0] = systemWorkspacesSize;
     size_t coreNum = ascendPlatform.GetCoreNumAiv();
-    OPS_LOG_E_IF(coreNum == 0, context, return ge::GRAPH_FAILED, "[ERROR] TokenMixing coreNum is invaild");
+    OPS_LOG_E_IF(coreNum == 0, context, return ge::GRAPH_FAILED, "[ERROR] TokenMixing coreNum is invalid");
     // ub
     uint64_t ubCanUsed;
     ascendPlatform.GetCoreMemSize(platform_ascendc::CoreMemType::UB, ubCanUsed);
     ubCanUsed -= RESERVERD_UB_SIZE;
 
-    // 计算每行结果需要的字节数, x(H) + transpose(H) + add(H) + Mul(H) + gamma(H) + beta(H) + tmp(H) + mean(1) + rstd(1) + one(1)
+    // 计算每行结果需要的字节数, x(H) + transpose(H) + add(H) + Mul(H) + gamma(H) + beta(H) + tmp(H) + mean(1) + rstd(1)
+    // + one(1)
     // + output(H)
     uint64_t perRowMemory = (MEM_XDIM2_SIZE * xDim2WithPadding + MEM_ONE_SIZE) * sizeof(float);
     // 每个core每次可以处理的Row
@@ -106,7 +107,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
     // 校验数据是否回绕, 最大偏移地址为xShape[DIM0] * xShape[DIM1] * xDim2WithPadding, xShape[DIM1] *
     // xDim2WithPadding 不会超过uint32最大值
     OPS_LOG_E_IF((std::numeric_limits<uint64_t>::max() / xShape[DIM0] <= xShape[DIM1] * xDim2WithPadding) ||
-                 (std::numeric_limits<uint64_t>::max() / perCoreComputeRows <= xDim2WithPadding),
+                     (std::numeric_limits<uint64_t>::max() / perCoreComputeRows <= xDim2WithPadding),
                  context, return ge::GRAPH_FAILED, "[ERROR] TokenMixing shape out of range");
     // 设置分片数据
     TokenMixingTilingData tilingData;

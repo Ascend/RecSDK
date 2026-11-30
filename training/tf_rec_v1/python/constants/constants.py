@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -17,7 +17,6 @@
 from enum import Enum
 import os
 
-import numpy as np
 
 ASCEND_GLOBAL_HASHTABLE_COLLECTION = "ASCEND_GLOBAL_HASHTABLE_COLLECTION"
 ASCEND_CUTTING_POINT_INITIALIZER = "ASCEND_CUTTING_POINT_INITIALIZER"
@@ -76,7 +75,7 @@ TRAIN_CHANNEL_ID = 0
 EVAL_CHANNEL_ID = 1
 HASHTABLE_COLLECTION_NAME_LENGTH = 30
 MAX_VOCABULARY_SIZE = 10**9
-MAX_DEVICE_VOCABULARY_SIZE = 10 ** 9
+MAX_DEVICE_VOCABULARY_SIZE = 10**9
 
 # Permission for saving.
 SAVE_FILE_MODE = 0o640
@@ -90,6 +89,7 @@ class SsdCompactLevel(Enum):
     PARTIAL_COMPACT = 1
     FULL_COMPACT = 2
 
+
 # incremental checkpoint related
 BASE_MODEL = "base"
 DELTA_MODEL = "delta"
@@ -102,11 +102,7 @@ LIBREC_TF_NPU_OPS_SO = "librecsdk_tf_npu_ops.so"
 LIBREC_TF_REC_V1_CPU_SO = "librecsdk_tf_rec_v1_cpu_ops.so"
 LIBREC_EOS_OPS_SO = "librec_eos_ops.so"
 
-INVALID_CHARS = frozenset({
-    "\n", "\f", "\r", "\b", "\t", "\v",
-    "\u000D", "\u000A", "\u000C", "\u000B", "\u0009",
-    "\u0008", "\u007F"
-})
+INVALID_CHARS = frozenset({"\n", "\f", "\r", "\b", "\t", "\v", "\u007f"})
 
 
 class BaseEnum(Enum):
@@ -120,10 +116,12 @@ class BaseEnum(Enum):
             if key_value == mode.value:
                 return mode
 
-        raise KeyError(f"Cannot find a corresponding mode in current Enum "
-                       f"class {cls}, given parameter '{key}[{key.__class__}]' is illegal, "
-                       f"please choose a valid one from "
-                       f"'{list(map(lambda c: c.value, cls))}'.")
+        raise KeyError(
+            f"Cannot find a corresponding mode in current Enum "
+            f"class {cls}, given parameter '{key}[{key.__class__}]' is illegal, "
+            f"please choose a valid one from "
+            f"'{list(map(lambda c: c.value, cls))}'."
+        )
 
 
 class EnvOption(Enum):

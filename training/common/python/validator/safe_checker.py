@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -29,32 +29,32 @@ from rec_sdk_common.validator.validator import (
 
 
 def str_safe_check(
-        name: str,
-        value: str,
-        min_len: int = ValidatorParams.STR_MIN_LENGTH.value,
-        max_len: int = ValidatorParams.STR_MAX_LENGTH.value,
-        black_element: Optional[str] = None,
+    name: str,
+    value: str,
+    min_len: int = ValidatorParams.STR_MIN_LENGTH.value,
+    max_len: int = ValidatorParams.STR_MAX_LENGTH.value,
+    black_element: Optional[str] = None,
 ):
     validator = StringValidator(name, value, max_len, min_len, black_element)
     validator.check_whitelist().check_not_contain_black_element().check_string_length().check()
 
 
 def int_safe_check(
-        name: str,
-        value: int,
-        min_value: int = ValidatorParams.MIN_INT32.value,
-        max_value: int = ValidatorParams.MAX_INT32.value
+    name: str,
+    value: int,
+    min_value: int = ValidatorParams.MIN_INT32.value,
+    max_value: int = ValidatorParams.MAX_INT32.value,
 ):
     validator = IntValidator(name, value, min_value, max_value)
     validator.check_value().check()
 
 
 def float_safe_check(
-        name: str,
-        value: float,
-        min_value: float = ValidatorParams.MIN_FLOAT32.value,
-        max_value: float = ValidatorParams.MAX_FLOAT32.value,
-        method: str = NumCheckValueMethod.DEFAULT.value,
+    name: str,
+    value: float,
+    min_value: float = ValidatorParams.MIN_FLOAT32.value,
+    max_value: float = ValidatorParams.MAX_FLOAT32.value,
+    method: str = NumCheckValueMethod.DEFAULT.value,
 ):
     validator = FloatValidator(name, value, min_value, max_value)
     if method == NumCheckValueMethod.DEFAULT.value:

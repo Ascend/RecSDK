@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -18,8 +18,9 @@ See the License for the specific language governing permissions and
 
 using namespace AscendC;
 
-extern "C" __global__ __aicore__ void concat_jagged_tensor_grad(GM_ADDR values, GM_ADDR result,
-    GM_ADDR workspace, GM_ADDR tiling) {
+extern "C" __global__ __aicore__ void concat_jagged_tensor_grad(GM_ADDR values, GM_ADDR result, GM_ADDR workspace,
+                                                                GM_ADDR tiling)
+{
     GET_TILING_DATA(tiling_data, tiling);
     ConcatJaggedTensorGradKernel<DTYPE_VALUES> op;
     op.Init(values, result, workspace, &tiling_data);

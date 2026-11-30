@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -20,7 +20,7 @@ See the License for the specific language governing permissions and
 
 #include "hstu_dense_backward_tiling_common.h"
 
-ShapeRange::ShapeRange(int64_t lbound, int64_t ubound, int64_t mutiple, const char *name)
+ShapeRange::ShapeRange(int64_t lbound, int64_t ubound, int64_t mutiple, const char* name)
 {
     this->lbound = lbound;
     this->ubound = ubound;
@@ -31,22 +31,22 @@ ShapeRange::ShapeRange(int64_t lbound, int64_t ubound, int64_t mutiple, const ch
 bool ShapeRange::Check(int64_t val) const
 {
     if (val < lbound || val > ubound || val % mutiple != 0) {
-        OPS_LOG_E("Check", "%s must meet range[%lld %lld] and mutiple of [%lld]. but get value %lld",
-            name, lbound, ubound, mutiple, val);
+        OPS_LOG_E("Check", "%s must meet range[%lld %lld] and mutiple of [%lld]. but get value %lld", name, lbound,
+                  ubound, mutiple, val);
         return false;
     }
     return true;
 }
 
-ge::graphStatus GetInputLayout(const gert::RuntimeAttrs *attrs, InputLayout &layout)
+ge::graphStatus GetInputLayout(const gert::RuntimeAttrs* attrs, InputLayout& layout)
 {
     OPS_LOG_E_IF_NULL("attrs", attrs, return ge::GRAPH_FAILED);
 
-    const char *inputLayout = attrs->GetAttrPointer<char>(INDEX_T::INDEX_0);
+    const char* inputLayout = attrs->GetAttrPointer<char>(INDEX_T::INDEX_0);
     OPS_LOG_E_IF_NULL("inputLayout", inputLayout, return ge::GRAPH_FAILED);
 
     std::string inputLayoutStr = std::string(inputLayout);
-    for (auto &c : inputLayoutStr) {
+    for (auto& c : inputLayoutStr) {
         c = tolower(c);
     }
 
@@ -62,12 +62,12 @@ ge::graphStatus GetInputLayout(const gert::RuntimeAttrs *attrs, InputLayout &lay
     return ge::GRAPH_SUCCESS;
 }
 
-bool IfMask(const int32_t &maskType, MaskType maskTypeEnum)
+bool IfMask(const int32_t& maskType, MaskType maskTypeEnum)
 {
     return static_cast<int32_t>(maskTypeEnum) == maskType;
 }
 
-bool IsSameShape(const gert::Shape &shape0, const gert::Shape &shape1, int dim)
+bool IsSameShape(const gert::Shape& shape0, const gert::Shape& shape1, int dim)
 {
     if (shape0.GetDimNum() != dim || shape1.GetDimNum() != dim) {
         return false;

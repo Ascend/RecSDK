@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -17,8 +17,7 @@ See the License for the specific language governing permissions and
 #include "hstu_dense_backward_normal_tiling.h"
 
 namespace optiling {
-ge::graphStatus CheckMaskTypeAndBias(gert::TilingContext *context,
-                                     HstuDenseBackwardFuxiTilingData &tiling)
+ge::graphStatus CheckMaskTypeAndBias(gert::TilingContext* context, HstuDenseBackwardFuxiTilingData& tiling)
 {
     auto batchSize = tiling.get_batchSize();
     auto headNum = tiling.get_headNum();
@@ -38,20 +37,14 @@ ge::graphStatus CheckMaskTypeAndBias(gert::TilingContext *context,
         OPS_LOG_E_IF_NULL("mask can't be none when maskType is MASK_CUSTOM, mask", mask, return ge::GRAPH_FAILED);
 
         auto maskShape = context->GetInputShape(INDEX_T::INDEX_4)->GetStorageShape();
-        OPS_LOG_E_IF(maskShape.GetDimNum() != MASK_DIM_NUM,
-                     context,
-                     return ge::GRAPH_FAILED,
-                     "mask dim num is not %d", MASK_DIM_NUM);
+        OPS_LOG_E_IF(maskShape.GetDimNum() != MASK_DIM_NUM, context, return ge::GRAPH_FAILED, "mask dim num is not %d",
+                     MASK_DIM_NUM);
 
-        OPS_LOG_E_IF(maskShape.GetDim(INDEX_T::INDEX_0) != batchSize ||
-                     maskShape.GetDim(INDEX_T::INDEX_1) != headNum ||
-                     maskShape.GetDim(INDEX_T::INDEX_2) != maxSeqLen ||
-                     maskShape.GetDim(INDEX_T::INDEX_3) != maxSeqLen,
-                     context,
-                     return ge::GRAPH_FAILED,
-                     "mask shape must be {batchSize, headNum, seqLen, seqLen}");
-    } else if (IfMask(maskType, MaskType::MASK_TRIL) ||
-               IfMask(maskType, MaskType::MASK_NONE)) {
+        OPS_LOG_E_IF(maskShape.GetDim(INDEX_T::INDEX_0) != batchSize || maskShape.GetDim(INDEX_T::INDEX_1) != headNum ||
+                         maskShape.GetDim(INDEX_T::INDEX_2) != maxSeqLen ||
+                         maskShape.GetDim(INDEX_T::INDEX_3) != maxSeqLen,
+                     context, return ge::GRAPH_FAILED, "mask shape must be {batchSize, headNum, seqLen, seqLen}");
+    } else if (IfMask(maskType, MaskType::MASK_TRIL) || IfMask(maskType, MaskType::MASK_NONE)) {
         // do nothing
     } else if (IfMask(maskType, MaskType::MASK_TRIU)) {
         OPS_LOG_E("Check", "maskType:MASK_TRIU is not support yet");
@@ -63,4 +56,4 @@ ge::graphStatus CheckMaskTypeAndBias(gert::TilingContext *context,
 
     return ge::GRAPH_SUCCESS;
 }
-}
+}  // namespace optiling

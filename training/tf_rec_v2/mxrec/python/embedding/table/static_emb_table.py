@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -28,7 +28,7 @@ class StaticEmbTable(BaseEmbTable):
     """An embedding table with a fixed table size. Currently, the table is stored in device memory."""
 
     def __init__(self, et_config: StaticEmbTableConfig):
-        super(StaticEmbTable, self).__init__(et_config)
+        super().__init__(et_config)
 
         self._count_filter = CountFilter(et_config.name, et_config.min_used_times) if et_config.min_used_times else None
         self._time_evictor = TimeEvictor(et_config.name, et_config.max_cold_secs) if et_config.max_cold_secs else None
