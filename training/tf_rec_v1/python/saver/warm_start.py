@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 import os
 import re
 from typing import List
@@ -41,16 +40,16 @@ class WarmStartController:
         logger.info("start to build WarmStartController.")
 
     def add_element(self, path: str, table_list: List[str]):
-        if path not in self._warm_start_dict:
-            self._warm_start_dict[path] = table_list
+        if path not in self._warm_start_dict:  # pylint: disable=no-member
+            self._warm_start_dict[path] = table_list  # pylint: disable=no-member
         else:
-            self._warm_start_dict[path] += table_list
+            self._warm_start_dict[path] += table_list  # pylint: disable=no-member
 
     def add_table_to_prev_table(self, table: str, prev_table: str):
-        self.table_name_to_prev_table_name[table] = prev_table
+        self.table_name_to_prev_table_name[table] = prev_table  # pylint: disable=no-member
 
     def get_elements(self):
-        return self._warm_start_dict
+        return self._warm_start_dict  # pylint: disable=no-member
 
 
 def patch_for_warm_start():
@@ -65,6 +64,7 @@ def patch_estimator_init(func):
         if warm_start_from:
             kwargs['warm_start_from'] = warm_settings_filter(warm_start_from)
         return func(*args, **kwargs)
+
     return wrapper
 
 
@@ -76,11 +76,17 @@ def patch_for_func_warm_start(func):
             var_name_to_prev_var_name_list = args[3]
             warm_start_num = len(ckpt_to_initialize_from)
             for i in range(warm_start_num):
-                f = func(ckpt_to_initialize_from[i], vars_to_warm_start_list[i], args[2],
-                         var_name_to_prev_var_name_list[i], **kwargs)
+                f = func(
+                    ckpt_to_initialize_from[i],
+                    vars_to_warm_start_list[i],
+                    args[2],
+                    var_name_to_prev_var_name_list[i],
+                    **kwargs,
+                )
             return f
         else:
             return func(*args, **kwargs)
+
     return wrapper
 
 
@@ -90,6 +96,7 @@ def patch_for_estimator_train(func):
         if WarmStartController().get_elements():
             hooks.append(SparseRestoreHook())
         return func(*args, **kwargs)
+
     return wrapper
 
 
@@ -135,7 +142,8 @@ def recover_warm_settings(setting_list: List[tf.estimator.WarmStartSettings]) ->
     return estimator_lib.WarmStartSettings(
         ckpt_to_initialize_from=ckpt_to_initialize_from_list,
         vars_to_warm_start=vars_to_warm_start_list,
-        var_name_to_prev_var_name=var_name_to_prev_var_name_list)
+        var_name_to_prev_var_name=var_name_to_prev_var_name_list,
+    )
 
 
 def _build_warm_settings_list(warm_start_from: tf.estimator.WarmStartSettings) -> List[tf.estimator.WarmStartSettings]:
@@ -148,12 +156,16 @@ def _build_warm_settings_list(warm_start_from: tf.estimator.WarmStartSettings) -
     # 类型校验
     for params in [vars_to_warm_start, var_name_to_prev_var_name]:
         if not isinstance(params, (list, tuple)):
-            raise ValueError("If you choose to load from multiple model paths through the warm start option, "
-                             "then the parameter type in the warm settings should be a list.")
+            raise ValueError(
+                "If you choose to load from multiple model paths through the warm start option, "
+                "then the parameter type in the warm settings should be a list."
+            )
     # 长度校验
     if not (len(ckpt_to_initialize_from) == len(vars_to_warm_start) == len(var_name_to_prev_var_name)):
-        raise ValueError("If you choose to load from multiple model paths through the warm start option, "
-                         "then the parameter list list should be the same length. ")
+        raise ValueError(
+            "If you choose to load from multiple model paths through the warm start option, "
+            "then the parameter list list should be the same length. "
+        )
     warm_start_settings_count = len(ckpt_to_initialize_from)
 
     warm_start_settings_list = []
@@ -161,7 +173,8 @@ def _build_warm_settings_list(warm_start_from: tf.estimator.WarmStartSettings) -
         tmp_settings = estimator_lib.WarmStartSettings(
             ckpt_to_initialize_from=ckpt_to_initialize_from[i],
             vars_to_warm_start=vars_to_warm_start[i],
-            var_name_to_prev_var_name=var_name_to_prev_var_name[i])
+            var_name_to_prev_var_name=var_name_to_prev_var_name[i],
+        )
         warm_start_settings_list.append(tmp_settings)
     return warm_start_settings_list
 
@@ -171,7 +184,7 @@ def _warm_settings_filter(warm_start_setting: tf.estimator.WarmStartSettings) ->
     Filter the vars_to_warm_start parameter to remove sparse table parameters.
     """
     vars_to_warm_start = warm_start_setting.vars_to_warm_start
-    var_name_to_prev_var_name = warm_start_setting.var_name_to_prev_var_name
+    var_name_to_prev_var_name = warm_start_setting.var_name_to_prev_var_name  # noqa: F841
     vars_to_warm_start_res = []
     warm_start_setting_res = None
     table_name_list = get_table_name_set_by_ckpt_path(warm_start_setting.ckpt_to_initialize_from)
@@ -192,7 +205,8 @@ def _warm_settings_filter(warm_start_setting: tf.estimator.WarmStartSettings) ->
             warm_start_setting_res = estimator_lib.WarmStartSettings(
                 ckpt_to_initialize_from=warm_start_setting.ckpt_to_initialize_from,
                 vars_to_warm_start=vars_to_warm_start_res,
-                var_name_to_prev_var_name=warm_start_setting.var_name_to_prev_var_name)
+                var_name_to_prev_var_name=warm_start_setting.var_name_to_prev_var_name,
+            )
     else:
         raise ValueError("vars_to_warm_start must be list or str!")
     return warm_start_setting_res

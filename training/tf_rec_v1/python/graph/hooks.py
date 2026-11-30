@@ -1,24 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 from typing import List
 
 import tensorflow as tf
-from tensorflow import Operation, Graph
+from tensorflow import Operation, Graph  # noqa: F401
 
 from rec_sdk_common.log.log import LoggingProxy as logger
 from rec_sdk_common.validator.validator import ClassValidator, para_checker_decorator
@@ -46,7 +45,7 @@ class LookupSubgraphSlicerHook(tf.estimator.SessionRunHook):
 
 
 class OrphanLookupKeySlicerHook(tf.estimator.SessionRunHook):
-    def __init__(self) -> None:
+    def __init__(self) -> None:  # pylint: disable=useless-parent-delegation
         super().__init__()
 
     def begin(self) -> None:

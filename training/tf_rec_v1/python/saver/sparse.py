@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import os
 import json
@@ -24,8 +23,14 @@ import tensorflow as tf
 
 from rec_sdk_common.log.log import LoggingProxy as logger
 from rec_sdk_common.constants.constants import ValidatorParams
-from rec_sdk_common.validator.validator import (para_checker_decorator, ClassValidator,
-                                        ListValidator, OrValidator, AndValidator, DirectoryValidator)
+from rec_sdk_common.validator.validator import (
+    para_checker_decorator,
+    ClassValidator,
+    ListValidator,
+    OrValidator,
+    AndValidator,
+    DirectoryValidator,
+)
 from mx_rec.constants.constants import SAVE_FILE_FLAG, SAVE_FILE_MODE, HDFS_FILE_PREFIX
 from mx_rec.util.initialize import ConfigInitializer
 from mx_rec.saver.saver import validate_read_file
@@ -68,8 +73,9 @@ class SparseProcessor:
                 data = np.fromstring(data, dtype=dtype)
             data = data.reshape(data_shape)
         except Exception as err:
-            raise RuntimeError(f"error happened when get data from data file {data_dir}, "
-                               f"the error is `{err}`.") from err
+            raise RuntimeError(
+                f"error happened when get data from data file {data_dir}, the error is `{err}`."
+            ) from err
         return data
 
     @staticmethod
@@ -85,8 +91,9 @@ class SparseProcessor:
                     attributes = file.read()
                     attributes = np.fromstring(attributes, dtype=np.uint64)
         except Exception as err:
-            raise RuntimeError(f"error happened when get shape from attribute file {attribute_dir}, "
-                               f"the error is `{err}`.") from err
+            raise RuntimeError(
+                f"error happened when get shape from attribute file {attribute_dir}, the error is `{err}`."
+            ) from err
         return attributes
 
     def export_sparse_data(self):
@@ -98,6 +105,7 @@ class SparseProcessor:
             emb_data = self.get_embedding(table_dir)
             transformed_data = dict(zip(key[:], emb_data[:]))
             save_path = os.path.join(table_dir, self.export_name + ".npy")
+            # pylint: disable-next=use-a-generator,simplifiable-if-expression
             if any([True if save_path.startswith(prefix) else False for prefix in HDFS_FILE_PREFIX]):
                 with tf.io.gfile.GFile(save_path, "wb") as file:
                     np.save(file, transformed_data)
@@ -150,23 +158,37 @@ class SparseProcessor:
         return data_file, attribute_file
 
 
-@para_checker_decorator(check_option_list=[
-    ("table_list", OrValidator, {"options": [
-        (ClassValidator, {"classes": type(None)}),
-        (AndValidator, {"options": [
-            (ClassValidator, {"classes": list}),
-            (ListValidator, {
-                "sub_checker": ClassValidator,
-                "list_max_length": ValidatorParams.MAX_INT32.value,
-                "list_min_length": 1,
-                "sub_args": {
-                    "classes": str
-                }
+@para_checker_decorator(
+    check_option_list=[
+        (
+            "table_list",
+            OrValidator,
+            {
+                "options": [
+                    (ClassValidator, {"classes": type(None)}),
+                    (
+                        AndValidator,
+                        {
+                            "options": [
+                                (ClassValidator, {"classes": list}),
+                                (
+                                    ListValidator,
+                                    {
+                                        "sub_checker": ClassValidator,
+                                        "list_max_length": ValidatorParams.MAX_INT32.value,
+                                        "list_min_length": 1,
+                                        "sub_args": {"classes": str},
+                                    },
+                                    ["check_list_length"],
+                                ),
+                            ]
+                        },
+                    ),
+                ]
             },
-             ["check_list_length"])
-        ]})
-    ]})
-])
+        )
+    ]
+)
 def export(table_list=None):
     empty_value = 0
     SparseProcessor.set_instance(table_list)
