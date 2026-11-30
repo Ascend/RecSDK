@@ -1,8 +1,17 @@
-/**
- * @file relative_attn_bias_time.cpp
+/*
+ * Copyright 2025-2026 Huawei Technologies Co., Ltd
  *
- * Copyright (C) 2025. Huawei Technologies Co., Ltd. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 #include <cmath>
@@ -56,35 +65,31 @@ static ge::graphStatus TimeTilingFunc(RelativeAttnBiasTimeTilingData& tilingData
     float clampMax = exp((numBuckets - 1) * divs);
 
     OPS_CHECK(tsShape.GetDimNum() != TIMESTAMPS_DIM,
-              OPS_LOG_E("Tiling Debug",
-                        "Expected dim for timestamps is %d, but the actual dim is %d.",
-                        TIMESTAMPS_DIM, tsShape.GetDimNum()),
+              OPS_LOG_E("Tiling Debug", "Expected dim for timestamps is %d, but the actual dim is %d.", TIMESTAMPS_DIM,
+                        tsShape.GetDimNum()),
               return ge::GRAPH_FAILED);
     OPS_CHECK(tswShape.GetDimNum() != TIMESTAMPS_WEIGHTS_DIM,
-              OPS_LOG_E("Tiling Debug",
-                        "Expected dim for timestamps_weights is %d, but the actual dim is %d.",
+              OPS_LOG_E("Tiling Debug", "Expected dim for timestamps_weights is %d, but the actual dim is %d.",
                         TIMESTAMPS_WEIGHTS_DIM, tswShape.GetDimNum()),
               return ge::GRAPH_FAILED);
-    OPS_CHECK(s <= 0 || s > MAX_SEQ_LEN,
-              OPS_LOG_E("Tiling Debug",
-                        "Sequence len expects a value in the range [1, %d], but the actual value is %lld.",
-                        MAX_SEQ_LEN, s),
-              return ge::GRAPH_FAILED);
+    OPS_CHECK(
+        s <= 0 || s > MAX_SEQ_LEN,
+        OPS_LOG_E("Tiling Debug", "Sequence len expects a value in the range [1, %d], but the actual value is %lld.",
+                  MAX_SEQ_LEN, s),
+        return ge::GRAPH_FAILED);
     OPS_CHECK(batchsize <= 0 || batchsize > MAX_BATCH_SIZE,
-              OPS_LOG_E("Tiling Debug",
-                        "Batchsize expects a value in the range [1, %d], but the actual value is %lld.",
+              OPS_LOG_E("Tiling Debug", "Batchsize expects a value in the range [1, %d], but the actual value is %lld.",
                         MAX_BATCH_SIZE, batchsize),
               return ge::GRAPH_FAILED);
     OPS_CHECK(numLayer <= 0 || numLayer > MAX_NUM_LAYER,
-              OPS_LOG_E("Tiling Debug",
-                        "num_layer expects a value in the range [1, %d], but the actual value is %lld.",
+              OPS_LOG_E("Tiling Debug", "num_layer expects a value in the range [1, %d], but the actual value is %lld.",
                         MAX_NUM_LAYER, numLayer),
               return ge::GRAPH_FAILED);
-    OPS_CHECK(numBuckets <= 0 || numBuckets > MAX_NUM_BUCKET + 1,
-              OPS_LOG_E("Tiling Debug",
-                        "num_buckets expects a value in the range [1, %d], but the actual value is %lld.",
-                        MAX_NUM_BUCKET + 1, numBuckets),
-              return ge::GRAPH_FAILED);
+    OPS_CHECK(
+        numBuckets <= 0 || numBuckets > MAX_NUM_BUCKET + 1,
+        OPS_LOG_E("Tiling Debug", "num_buckets expects a value in the range [1, %d], but the actual value is %lld.",
+                  MAX_NUM_BUCKET + 1, numBuckets),
+        return ge::GRAPH_FAILED);
 
     tilingData.set_bs(batchsize);
     tilingData.set_s(s);

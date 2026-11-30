@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #include "kernel_operator.h"
 
 #include "norm_multiply_dropout_backward_tilingKey.h"
@@ -31,11 +32,11 @@ constexpr int32_t DROP_TEMP_BUF = 2048;
 template <typename T, bool isNeedDrop>
 class NormMultiplyDropoutBackward {
 public:
-    __aicore__ NormMultiplyDropoutBackward(){};
+    __aicore__ NormMultiplyDropoutBackward() {};
 
-    __aicore__ inline void init(GM_ADDR dOut, GM_ADDR x, GM_ADDR u, GM_ADDR weight, GM_ADDR bias,
-                                GM_ADDR mean, GM_ADDR var, GM_ADDR mask, GM_ADDR dU, GM_ADDR dX, GM_ADDR dWeight,
-                                GM_ADDR dBias, GM_ADDR workspace, const NormMultiplyDropoutBackwardTilingData& tiling)
+    __aicore__ inline void init(GM_ADDR dOut, GM_ADDR x, GM_ADDR u, GM_ADDR weight, GM_ADDR bias, GM_ADDR mean,
+                                GM_ADDR var, GM_ADDR mask, GM_ADDR dU, GM_ADDR dX, GM_ADDR dWeight, GM_ADDR dBias,
+                                GM_ADDR workspace, const NormMultiplyDropoutBackwardTilingData& tiling)
     {
         ASSERT(GetBlockNum() != 0 && "useful core num can not be zero!!!")
         this->tiling = tiling;
@@ -78,44 +79,44 @@ public:
         dWeightGM.SetGlobalBuffer((__gm__ float*)dWeight);
         dBiasGM.SetGlobalBuffer((__gm__ float*)dBias);
 
-        pipe.InitBuffer(dOutQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));    // n * C * 4
-        pipe.InitBuffer(xQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));       // n * C * 4
-        pipe.InitBuffer(uQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));       // n * C * 4
-        pipe.InitBuffer(weightQue, NO_DOUBLE, xColCount * sizeof(float));                     // C * 4
-        pipe.InitBuffer(biasQue, NO_DOUBLE, xColCount * sizeof(float));                       // C * 4
-        pipe.InitBuffer(meanQue, NO_DOUBLE, singleBlockRows * sizeof(float));                 // n * 4
-        pipe.InitBuffer(varQue, NO_DOUBLE, singleBlockRows * sizeof(float));                  // n * 4
+        pipe.InitBuffer(dOutQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));  // n * C * 4
+        pipe.InitBuffer(xQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));     // n * C * 4
+        pipe.InitBuffer(uQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));     // n * C * 4
+        pipe.InitBuffer(weightQue, NO_DOUBLE, xColCount * sizeof(float));                   // C * 4
+        pipe.InitBuffer(biasQue, NO_DOUBLE, xColCount * sizeof(float));                     // C * 4
+        pipe.InitBuffer(meanQue, NO_DOUBLE, singleBlockRows * sizeof(float));               // n * 4
+        pipe.InitBuffer(varQue, NO_DOUBLE, singleBlockRows * sizeof(float));                // n * 4
         if constexpr (isNeedDrop) {
             pipe.InitBuffer(maskQue, BUFFER_NUM,
                             singleBlockRows * xColCount / MASK_ELEMENTS_BITS * sizeof(uint8_t));  // n * C * 2
         }
-        pipe.InitBuffer(duQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));      // n * C * 4
-        pipe.InitBuffer(dxQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));      // n * C * 4
+        pipe.InitBuffer(duQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));  // n * C * 4
+        pipe.InitBuffer(dxQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(float));  // n * C * 4
 
         if constexpr (!std::is_same<T, float>::value) {
-            pipe.InitBuffer(dOutcastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));    // n * C * 2
-            pipe.InitBuffer(xCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));       // n * C * 2
-            pipe.InitBuffer(uCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));       // n * C * 2
-            pipe.InitBuffer(weightCastQue, NO_DOUBLE, xColCount * sizeof(T));                     // C * 2
-            pipe.InitBuffer(biasCastQue, NO_DOUBLE, xColCount * sizeof(T));                       // C * 2
-            pipe.InitBuffer(dxCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));      // n * C * 2
-            pipe.InitBuffer(duCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));      // n * C * 2
+            pipe.InitBuffer(dOutcastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));  // n * C * 2
+            pipe.InitBuffer(xCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));     // n * C * 2
+            pipe.InitBuffer(uCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));     // n * C * 2
+            pipe.InitBuffer(weightCastQue, NO_DOUBLE, xColCount * sizeof(T));                   // C * 2
+            pipe.InitBuffer(biasCastQue, NO_DOUBLE, xColCount * sizeof(T));                     // C * 2
+            pipe.InitBuffer(dxCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));    // n * C * 2
+            pipe.InitBuffer(duCastQue, BUFFER_NUM, singleBlockRows * xColCount * sizeof(T));    // n * C * 2
         }
 
-        pipe.InitBuffer(normBuf, singleBlockRows * xColCount * sizeof(float));                // n * C * 2
-        pipe.InitBuffer(stdBuf, singleBlockRows * sizeof(float));                             // n * 4
-        pipe.InitBuffer(lnOutBuf, singleBlockRows * xColCount * sizeof(float));               // n * C * 4
+        pipe.InitBuffer(normBuf, singleBlockRows * xColCount * sizeof(float));   // n * C * 2
+        pipe.InitBuffer(stdBuf, singleBlockRows * sizeof(float));                // n * 4
+        pipe.InitBuffer(lnOutBuf, singleBlockRows * xColCount * sizeof(float));  // n * C * 4
 
-        pipe.InitBuffer(dLnOutBuf, singleBlockRows * xColCount * sizeof(float));              // n * C * 4
-        pipe.InitBuffer(dWeightBuf, singleBlockRows * xColCount * sizeof(float));             // n * C * 4
-        pipe.InitBuffer(temp1Buf, singleBlockRows * xColCount * sizeof(float));               // n * C * 4
-        pipe.InitBuffer(temp2Buf, singleBlockRows * sizeof(float));                           // n * 4
-        pipe.InitBuffer(temp3Buf, singleBlockRows * xColCount * sizeof(float));               // n * C * 4
-        pipe.InitBuffer(temp4Buf, singleBlockRows * sizeof(float));                           // n * 4
-        pipe.InitBuffer(dropBuf, singleBlockRows * DROP_TEMP_BUF);                            // n * 2048
+        pipe.InitBuffer(dLnOutBuf, singleBlockRows * xColCount * sizeof(float));   // n * C * 4
+        pipe.InitBuffer(dWeightBuf, singleBlockRows * xColCount * sizeof(float));  // n * C * 4
+        pipe.InitBuffer(temp1Buf, singleBlockRows * xColCount * sizeof(float));    // n * C * 4
+        pipe.InitBuffer(temp2Buf, singleBlockRows * sizeof(float));                // n * 4
+        pipe.InitBuffer(temp3Buf, singleBlockRows * xColCount * sizeof(float));    // n * C * 4
+        pipe.InitBuffer(temp4Buf, singleBlockRows * sizeof(float));                // n * 4
+        pipe.InitBuffer(dropBuf, singleBlockRows * DROP_TEMP_BUF);                 // n * 2048
 
-        pipe.InitBuffer(dWeightBuf2, xColCount * sizeof(float));                              // C * 4
-        pipe.InitBuffer(dBiasBuf2, xColCount * sizeof(float));                                // C * 4
+        pipe.InitBuffer(dWeightBuf2, xColCount * sizeof(float));  // C * 4
+        pipe.InitBuffer(dBiasBuf2, xColCount * sizeof(float));    // C * 4
     }
 
     __aicore__ inline void process()
@@ -297,7 +298,7 @@ public:
         }
         Adds<float>(varLocal, varLocal, eps, calcRows);
 #ifdef SUPPORT_950
-        static constexpr SqrtConfig config = { SqrtAlgo::PRECISION_1ULP_FTZ_TRUE };
+        static constexpr SqrtConfig config = {SqrtAlgo::PRECISION_1ULP_FTZ_TRUE};
         Sqrt<float, config>(stdLocal, varLocal, calcRows);
 #else
         Sqrt(stdLocal, varLocal, calcRows);
@@ -536,7 +537,7 @@ private:
 };
 }  // namespace kernels
 
-template<bool isNeedDrop>
+template <bool isNeedDrop>
 __global__ __aicore__ void norm_multiply_dropout_backward(GM_ADDR dOut, GM_ADDR x, GM_ADDR u, GM_ADDR weight,
                                                           GM_ADDR bias, GM_ADDR mean, GM_ADDR var, GM_ADDR mask,
                                                           GM_ADDR dU, GM_ADDR dX, GM_ADDR dWeight, GM_ADDR dBias,
