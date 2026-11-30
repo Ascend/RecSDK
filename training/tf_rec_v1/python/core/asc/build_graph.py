@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,7 +13,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
+
 from dataclasses import dataclass, field
 from typing import Optional, List, Tuple
 
@@ -39,13 +39,13 @@ class SwapInfo:
 
 def get_restore_vector_second(table_name: str, max_lookup_vec_size: int) -> tf.Tensor:
     channel_id = 0
-    logger.debug('Channel %s_restore_second_%s was built for getnext',
-                 table_name, channel_id)
+    logger.debug('Channel %s_restore_second_%s was built for getnext', table_name, channel_id)
     with tf.compat.v1.variable_scope(table_name, reuse=tf.compat.v1.AUTO_REUSE):
         restore_vector_second = npu_ops.gen_npu_ops.get_next(
             output_types=[tf.int32],
             output_shapes=[[max_lookup_vec_size]],
-            channel_name=f'{table_name}_restore_second_{channel_id}')[0]
+            channel_name=f'{table_name}_restore_second_{channel_id}',
+        )[0]
     return restore_vector_second
 
 
@@ -57,19 +57,24 @@ def get_unique_keys(table_name: str, max_lookup_vec_size: int, is_expansion: boo
             unique_keys = npu_ops.gen_npu_ops.get_next(
                 output_types=[tf.int64],
                 output_shapes=[[max_lookup_vec_size]],
-                channel_name=f'{table_name}_uniquekeys_{channel_id}')[0]
+                channel_name=f'{table_name}_uniquekeys_{channel_id}',
+            )[0]
             return unique_keys
 
         unique_keys = npu_ops.gen_npu_ops.get_next(
             output_types=[tf.int32],
             output_shapes=[[max_lookup_vec_size]],
-            channel_name=f'{table_name}_uniquekeys_{channel_id}')[0]
+            channel_name=f'{table_name}_uniquekeys_{channel_id}',
+        )[0]
         return unique_keys
 
 
 def get_unique_shape(config):
-    logger.debug('Channel %s_recvshape_%s was built for getnext', config.get(ASCAnchorAttr.TABLE_NAME.value),
-                 config.get(ASCAnchorAttr.CHANNEL_ID.value))
+    logger.debug(
+        'Channel %s_recvshape_%s was built for getnext',
+        config.get(ASCAnchorAttr.TABLE_NAME.value),
+        config.get(ASCAnchorAttr.CHANNEL_ID.value),
+    )
     unique_size = None
     unique_shape = None
 
@@ -80,18 +85,22 @@ def get_unique_shape(config):
                 output_types=[tf.int32],
                 output_shapes=[unique_size],
                 channel_name=f'{config.get(ASCAnchorAttr.TABLE_NAME.value)}'
-                             f'_recvshape_{config.get(ASCAnchorAttr.CHANNEL_ID.value)}')[0]
+                f'_recvshape_{config.get(ASCAnchorAttr.CHANNEL_ID.value)}',
+            )[0]
     return unique_shape
 
 
 def get_restore_vector(config):
-    logger.debug('Channel %s_restore_%s was built for getnext', config.get(ASCAnchorAttr.TABLE_NAME.value),
-                 config.get(ASCAnchorAttr.CHANNEL_ID.value))
+    logger.debug(
+        'Channel %s_restore_%s was built for getnext',
+        config.get(ASCAnchorAttr.TABLE_NAME.value),
+        config.get(ASCAnchorAttr.CHANNEL_ID.value),
+    )
     if config.get("is_hbm"):
         if not isinstance(config.get("emb_size"), int) or config.get("emb_size") < 1:
-            raise TypeError(f"emb_size must be a int")
+            raise TypeError("emb_size must be a int")
         if config.get("emb_size") < 1:
-            raise ValueError(f"emb_size is less than 1")
+            raise ValueError("emb_size is less than 1")
         emb_size = config.get("emb_size")
     else:
         if not isinstance(config.get("ext_emb_size"), int) or config.get("ext_emb_size") < 1:
@@ -113,14 +122,18 @@ def get_restore_vector(config):
             output_types=[tf.int32, tf.int32],
             output_shapes=[restore_size, [hot_size]],
             channel_name=f'{config.get(ASCAnchorAttr.TABLE_NAME.value)}'
-                         f'_restore_{config.get(ASCAnchorAttr.CHANNEL_ID.value)}')
+            f'_restore_{config.get(ASCAnchorAttr.CHANNEL_ID.value)}',
+        )
 
     return restore_vector, hot_pos
 
 
 def get_id_offsets(max_lookup_vec_size: int, config: dict) -> Tuple[int, SwapInfo]:
-    logger.debug('Channel %s_lookup_%s was built for getnext', config.get(ASCAnchorAttr.TABLE_NAME.value),
-                 config.get(ASCAnchorAttr.CHANNEL_ID.value))
+    logger.debug(
+        'Channel %s_lookup_%s was built for getnext',
+        config.get(ASCAnchorAttr.TABLE_NAME.value),
+        config.get(ASCAnchorAttr.CHANNEL_ID.value),
+    )
     # 自动扩容当前只支持HBM模式，默认没有换入换出
     swap_info = SwapInfo()
 
@@ -130,13 +143,15 @@ def get_id_offsets(max_lookup_vec_size: int, config: dict) -> Tuple[int, SwapInf
                 output_types=[tf.int64],
                 output_shapes=[[max_lookup_vec_size]],
                 channel_name=f'{config.get(ASCAnchorAttr.TABLE_NAME.value)}'
-                             f'_lookup_{config.get(ASCAnchorAttr.CHANNEL_ID.value)}')
+                f'_lookup_{config.get(ASCAnchorAttr.CHANNEL_ID.value)}',
+            )
             return id_offsets, swap_info
         [id_offsets] = npu_ops.gen_npu_ops.get_next(
             output_types=[tf.int32],
             output_shapes=[[max_lookup_vec_size]],
             channel_name=f'{config.get(ASCAnchorAttr.TABLE_NAME.value)}'
-                         f'_lookup_{config.get(ASCAnchorAttr.CHANNEL_ID.value)}')
+            f'_lookup_{config.get(ASCAnchorAttr.CHANNEL_ID.value)}',
+        )
         if config.get("is_hbm"):
             return id_offsets, swap_info
 
@@ -151,8 +166,11 @@ def get_id_offsets(max_lookup_vec_size: int, config: dict) -> Tuple[int, SwapInf
             output_shapes=[[max_lookup_vec_size], [max_lookup_vec_size], [], []],
             channel_name=swap_channel,
         )
-        logger.debug('Channel %s_swap_%s was built for getnext', config.get(ASCAnchorAttr.TABLE_NAME.value),
-                     config.get(ASCAnchorAttr.CHANNEL_ID.value))
+        logger.debug(
+            'Channel %s_swap_%s was built for getnext',
+            config.get(ASCAnchorAttr.TABLE_NAME.value),
+            config.get(ASCAnchorAttr.CHANNEL_ID.value),
+        )
     return id_offsets, swap_info
 
 
@@ -169,14 +187,18 @@ def get_all2all_args(use_static: bool, config: dict) -> Optional[list]:
 
     with tf.compat.v1.variable_scope(config.get(ASCAnchorAttr.TABLE_NAME.value), reuse=tf.compat.v1.AUTO_REUSE):
         with tf.compat.v1.variable_scope("all2all"):
-            logger.debug('Channel %s_a2a_%s was built for getnext', config.get(ASCAnchorAttr.TABLE_NAME.value),
-                         config.get(ASCAnchorAttr.CHANNEL_ID.value))
+            logger.debug(
+                'Channel %s_a2a_%s was built for getnext',
+                config.get(ASCAnchorAttr.TABLE_NAME.value),
+                config.get(ASCAnchorAttr.CHANNEL_ID.value),
+            )
             all2all_args = npu_ops.gen_npu_ops.get_next(
                 output_types=[tf.int64],
                 output_shapes=[[config.get("rank_size"), config.get("rank_size")]],
                 channel_name=f'{config.get(ASCAnchorAttr.TABLE_NAME.value)}'
-                             f'_all2all_{config.get(ASCAnchorAttr.CHANNEL_ID.value)}',
-                name="a2a_get_next")[0] * config.get("emb_size")
+                f'_all2all_{config.get(ASCAnchorAttr.CHANNEL_ID.value)}',
+                name="a2a_get_next",
+            )[0] * config.get("emb_size")
 
     return all2all_args
 
@@ -200,7 +222,8 @@ def get_preprocessed_tensor_for_asc(table, config):
 
     with tf.compat.v1.variable_scope("restore_vector_second"):
         restore_vector_second = get_restore_vector_second(
-            config.get(ASCAnchorAttr.TABLE_NAME.value), max_lookup_vec_size)
+            config.get(ASCAnchorAttr.TABLE_NAME.value), max_lookup_vec_size
+        )
 
     with tf.compat.v1.variable_scope("unique_keys"):
         unique_keys = get_unique_keys(config.get(ASCAnchorAttr.TABLE_NAME.value), max_lookup_vec_size, False)
@@ -219,9 +242,13 @@ def get_preprocessed_tensor_for_asc(table, config):
             if not config.get("is_hbm"):
                 # 一表多查时，会多次进入get_preprocessed_tensor_for_asc，最后一次大查询替换map的key-value即可
                 swap_args = SwapArgs()
-                swap_args.set_data(SwapDataType.CONFIG.value, var_name=config.get(ASCAnchorAttr.TABLE_NAME.value),
-                                   var_channel=config.get(ASCAnchorAttr.CHANNEL_ID.value), config=config,
-                                   swap_info=swap_info)
+                swap_args.set_data(
+                    SwapDataType.CONFIG.value,
+                    var_name=config.get(ASCAnchorAttr.TABLE_NAME.value),
+                    var_channel=config.get(ASCAnchorAttr.CHANNEL_ID.value),
+                    config=config,
+                    swap_info=swap_info,
+                )
             all2all_args = get_all2all_args(use_static, config)
             result = {
                 'restore_vector': restore_vector,
@@ -236,8 +263,13 @@ def get_preprocessed_tensor_for_asc(table, config):
     if not config.get("is_hbm"):
         # 一表多查时，会多次进入get_preprocessed_tensor_for_asc，最后一次大查询替换map的key-value即可
         swap_args = SwapArgs()
-        swap_args.set_data(SwapDataType.CONFIG.value, var_name=config.get(ASCAnchorAttr.TABLE_NAME.value),
-                           var_channel=config.get(ASCAnchorAttr.CHANNEL_ID.value), config=config, swap_info=swap_info)
+        swap_args.set_data(
+            SwapDataType.CONFIG.value,
+            var_name=config.get(ASCAnchorAttr.TABLE_NAME.value),
+            var_channel=config.get(ASCAnchorAttr.CHANNEL_ID.value),
+            config=config,
+            swap_info=swap_info,
+        )
 
     result = {
         'restore_vector': restore_vector,

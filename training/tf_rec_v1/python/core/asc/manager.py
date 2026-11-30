@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,7 +13,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import tensorflow as tf
 
@@ -46,8 +45,10 @@ def generate_table_info_list():
     table_instance_dict = ConfigInitializer.get_instance().sparse_embed_config.table_instance_dict
     is_hbm_list = [table_instance.is_hbm for table_instance in table_instance_dict.values()]
     if len(set(is_hbm_list)) != 1:
-        raise ValueError(f"The DDR mode of all tables must be used or not used at the same time. However, is_hbm "
-                         f"of each table `{table_instance_dict.keys()}` is `{is_hbm_list}`.")
+        raise ValueError(
+            f"The DDR mode of all tables must be used or not used at the same time. However, is_hbm "
+            f"of each table `{table_instance_dict.keys()}` is `{is_hbm_list}`."
+        )
 
     check_padding_keys_global_params()
 
@@ -172,13 +173,13 @@ def matched_truncated_normal_initializer(tabel_info):
 
 def matched_emb_initializer(tabel_info):
     initializer_case_map = {
-        "tf1/tf2_constant_initializer": isinstance(tabel_info.emb_initializer, tf.keras.initializers.Constant)
+        "tf1/tf2_constant_initializer": isinstance(tabel_info.emb_initializer, tf.keras.initializers.Constant)  # pylint: disable=consider-merging-isinstance
         or isinstance(tabel_info.emb_initializer, tf.constant_initializer),
-        "tf1/tf2_random_normal_initializer": isinstance(tabel_info.emb_initializer, tf.keras.initializers.RandomNormal)
+        "tf1/tf2_random_normal_initializer": isinstance(tabel_info.emb_initializer, tf.keras.initializers.RandomNormal)  # pylint: disable=consider-merging-isinstance
         or isinstance(tabel_info.emb_initializer, tf.random_normal_initializer),
         "tf1_truncated_normal_initializer": tf.__version__.startswith("1")
         and (
-            isinstance(tabel_info.emb_initializer, tf.truncated_normal_initializer)
+            isinstance(tabel_info.emb_initializer, tf.truncated_normal_initializer)  # pylint: disable=consider-merging-isinstance
             or isinstance(tabel_info.emb_initializer, tf.keras.initializers.TruncatedNormal)
         ),
         "tf2_truncated_normal_initializer": tf.__version__.startswith("2")

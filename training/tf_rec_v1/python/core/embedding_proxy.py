@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,7 +13,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import collections
 from typing import Any, Dict, List, Optional, Union
@@ -67,7 +66,7 @@ class MergeableEmbeddingTableProxy:
     def reset(self) -> None:
         """Reset singleton after graph modification, because estimator will build graph in each evalution."""
 
-        self.__init__()
+        self.__init__()  # pylint: disable=unnecessary-dunder-call
         logger.info("'{}' singleton has been reset after graph was frozen".format(self.__class__))
 
     def create_mergeable_table(

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,9 +13,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
-import numpy as np
 import tensorflow as tf
 
 tf.app.flags.DEFINE_string('op', None, 'operator')
@@ -33,8 +31,8 @@ MAX_VAL = 32767
 
 
 class TensorflowBenchmark(tf.test.Benchmark):
-    def __init__(self):
-        super(TensorflowBenchmark, self).__init__()
+    def __init__(self):  # pylint: disable=useless-parent-delegation
+        super(TensorflowBenchmark, self).__init__()  # pylint: disable=super-with-arguments
 
     def benchmark_less(self, shape: list):
         iters = FLAGS.iters
@@ -46,11 +44,7 @@ class TensorflowBenchmark(tf.test.Benchmark):
 
             product = tf.less(matrix1, matrix2)
             _ = tf.test.Benchmark().run_op_benchmark(
-                sess=sess,
-                op_or_tensor=product,
-                burn_iters=10,
-                min_iters=iters,
-                store_trace=False
+                sess=sess, op_or_tensor=product, burn_iters=10, min_iters=iters, store_trace=False
             )
 
     def benchmark_greater(self, shape: list):
@@ -63,11 +57,7 @@ class TensorflowBenchmark(tf.test.Benchmark):
 
             product = tf.greater(matrix1, matrix2)
             _ = tf.test.Benchmark().run_op_benchmark(
-                sess=sess,
-                op_or_tensor=product,
-                burn_iters=10,
-                min_iters=iters,
-                store_trace=False
+                sess=sess, op_or_tensor=product, burn_iters=10, min_iters=iters, store_trace=False
             )
 
     def benchmark_floor_mod(self, shape: list):
@@ -80,11 +70,7 @@ class TensorflowBenchmark(tf.test.Benchmark):
 
             product = tf.math.floormod(matrix1, matrix2, name='FloorMod')
             _ = tf.test.Benchmark().run_op_benchmark(
-                sess=sess,
-                op_or_tensor=product,
-                burn_iters=10,
-                min_iters=iters,
-                store_trace=False
+                sess=sess, op_or_tensor=product, burn_iters=10, min_iters=iters, store_trace=False
             )
 
     def benchmark_select(self, shape: list):
@@ -100,18 +86,14 @@ class TensorflowBenchmark(tf.test.Benchmark):
 
             product = tf.compat.v1.where(cond, matrix1, matrix2)
             _ = tf.test.Benchmark().run_op_benchmark(
-                sess=sess,
-                op_or_tensor=product,
-                burn_iters=10,
-                min_iters=iters,
-                store_trace=False
+                sess=sess, op_or_tensor=product, burn_iters=10, min_iters=iters, store_trace=False
             )
 
 
 def run_op():
     shape = [FLAGS.row, FLAGS.col]
     if FLAGS.op == 'Less':
-        benchmark.benchmark_less(shape)
+        benchmark.benchmark_less(shape)  # pylint: disable=possibly-used-before-assignment
     elif FLAGS.op == 'Greater':
         benchmark.benchmark_greater(shape)
     elif FLAGS.op == 'FloorMod':
@@ -119,22 +101,22 @@ def run_op():
     elif FLAGS.op == 'Select':
         benchmark.benchmark_select(shape)
     else:
-        raise Exception(f"operator {FLAGS.op} is not found")
+        raise Exception(f"operator {FLAGS.op} is not found")  # pylint: disable=broad-exception-raised
 
 
 def go(_):
     if FLAGS.iters < 1 or FLAGS.iters > MAX_ITERS:
-        raise Exception(f"iters should in [1,{MAX_ITERS}],but get {FLAGS.iters}")
+        raise Exception(f"iters should in [1,{MAX_ITERS}],but get {FLAGS.iters}")  # pylint: disable=broad-exception-raised
     if FLAGS.minval < MIN_VAL or FLAGS.minval > MAX_VAL:
-        raise Exception(f"minval should in [{MIN_VAL},{MAX_VAL}],but get {FLAGS.minval}")
+        raise Exception(f"minval should in [{MIN_VAL},{MAX_VAL}],but get {FLAGS.minval}")  # pylint: disable=broad-exception-raised
     if FLAGS.maxval < MIN_VAL or FLAGS.maxval > MAX_VAL:
-        raise Exception(f"maxval should in [{MIN_VAL},{MAX_VAL}],but get {FLAGS.maxval}")
+        raise Exception(f"maxval should in [{MIN_VAL},{MAX_VAL}],but get {FLAGS.maxval}")  # pylint: disable=broad-exception-raised
     if FLAGS.maxval <= FLAGS.minval:
-        raise Exception(f"minval({FLAGS.minval}) shoud less than maxval({FLAGS.maxval})")
+        raise Exception(f"minval({FLAGS.minval}) should less than maxval({FLAGS.maxval})")  # pylint: disable=broad-exception-raised
     if FLAGS.row != 1:
-        raise Exception(f"row shold be 1,but get {FLAGS.row}")
+        raise Exception(f"row should be 1,but get {FLAGS.row}")  # pylint: disable=broad-exception-raised
     if FLAGS.col < 1 or FLAGS.col > MAX_COL:
-        raise Exception(f"col should in [1,{MAX_COL}],but get ({FLAGS.col})")
+        raise Exception(f"col should in [1,{MAX_COL}],but get ({FLAGS.col})")  # pylint: disable=broad-exception-raised
 
     run_op()
 

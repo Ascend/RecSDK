@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -13,7 +13,6 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 from typing import Dict, List
 
@@ -45,8 +44,10 @@ def check_op(table_reachable_op: Operation) -> bool:
     if table_reachable_op.type == 'ApplyAdam':
         return True
 
-    if 'gradients' in table_reachable_op.name and \
-            table_reachable_op.type in ['UnsortedSegmentSum', 'TensorScatterUpdate']:
+    if 'gradients' in table_reachable_op.name and table_reachable_op.type in [
+        'UnsortedSegmentSum',
+        'TensorScatterUpdate',
+    ]:
         return True
 
     return False
@@ -67,18 +68,20 @@ def is_train_task():
 
 
 def find_dangling_table(table_names: List[str]) -> List[str]:
-    """ Find the tables which are disconenct with the forward training graph. And
+    """Find the tables which are disconenct with the forward training graph. And
     these table will not be backward updated.
 
     :param table_names: list of all created tables' names
     :return: a list of dangling table names.
     """
 
-    def find_table_op(table_name: str,
-                      the_op: Operation,
-                      table_lookup_op: Dict[str, List[Operation]],
-                      table_reachable_tensor: Dict[str, List[Tensor]]) -> None:
-        """ find all the table lookup op.
+    def find_table_op(
+        table_name: str,
+        the_op: Operation,
+        table_lookup_op: Dict[str, List[Operation]],
+        table_reachable_tensor: Dict[str, List[Tensor]],
+    ) -> None:
+        """find all the table lookup op.
         :param table_name: tables' names
         :param the_op: the op to be
         :param table_lookup_op: list of the table lookup ops
@@ -96,9 +99,7 @@ def find_dangling_table(table_names: List[str]) -> List[str]:
                 table_lookup_op[table_name].append(the_op)
                 table_reachable_tensor[table_name].extend(the_op.outputs)
 
-    def extend(op_list: List[Operation],
-               tensor: Tensor,
-               spread_tensors: List[Tensor]) -> None:
+    def extend(op_list: List[Operation], tensor: Tensor, spread_tensors: List[Tensor]) -> None:
         """extend the tensors which table lookup op can reach
 
         :param op_list: all op in the graph
@@ -139,7 +140,7 @@ def find_dangling_table(table_names: List[str]) -> List[str]:
         logger.info("!!merge table only available in train task.")
         return []
 
-    enable_table_merge = True if global_env.tf_device == DeviceType.NPU.value else False
+    enable_table_merge = global_env.tf_device == DeviceType.NPU.value
     if not enable_table_merge:
         return []
 
@@ -174,12 +175,13 @@ def find_dangling_table(table_names: List[str]) -> List[str]:
 
 
 def should_skip(table_name) -> bool:
-    if ASCEND_TABLE_NAME_MUST_CONTAIN is not None \
-            and isinstance(ASCEND_TABLE_NAME_MUST_CONTAIN, str) \
-            and ASCEND_TABLE_NAME_MUST_CONTAIN not in table_name:
+    if (
+        ASCEND_TABLE_NAME_MUST_CONTAIN is not None
+        and isinstance(ASCEND_TABLE_NAME_MUST_CONTAIN, str)
+        and ASCEND_TABLE_NAME_MUST_CONTAIN not in table_name
+    ):
         return True
-    if ASCEND_TABLE_NAME_MUST_CONTAIN is not None \
-            and isinstance(ASCEND_TABLE_NAME_MUST_CONTAIN, list):
+    if ASCEND_TABLE_NAME_MUST_CONTAIN is not None and isinstance(ASCEND_TABLE_NAME_MUST_CONTAIN, list):
         skip = True
         for key_word in ASCEND_TABLE_NAME_MUST_CONTAIN:
             if isinstance(key_word, str) and key_word in table_name:

@@ -1,25 +1,26 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "feature_admit_and_evict.h"
 #include <chrono>
 
 using namespace MxRec;
 
-std::vector<ThresholdValue> FeatureAdmitAndEvict::m_cfgThresholds {};
-absl::flat_hash_map<std::string, SingleEmbTableStatus> FeatureAdmitAndEvict::m_embStatus {};
+std::vector<ThresholdValue> FeatureAdmitAndEvict::m_cfgThresholds{};
+absl::flat_hash_map<std::string, SingleEmbTableStatus> FeatureAdmitAndEvict::m_embStatus{};
 
 FeatureAdmitAndEvict::FeatureAdmitAndEvict(int recordsInitSize) : m_recordsInitSize(recordsInitSize) {}
 
@@ -43,13 +44,13 @@ bool FeatureAdmitAndEvict::Init(const std::vector<ThresholdValue>& thresholdValu
 }
 
 // 以下为类的公共接口
-FeatureAdmitReturnType FeatureAdmitAndEvict::FeatureAdmit(int channel,
-    const std::unique_ptr<EmbBatchT>& batch, KeysT& splitKey, std::vector<uint32_t>& keyCount)
+FeatureAdmitReturnType FeatureAdmitAndEvict::FeatureAdmit(int channel, const std::unique_ptr<EmbBatchT>& batch,
+                                                          KeysT& splitKey, std::vector<uint32_t>& keyCount)
 {
     if (splitKey.size() != keyCount.size()) {
-        auto error = Error(ModuleName::M_FEATURE_ADMIT_AND_EVICT, ErrorType::LOGIC_ERROR,
-                           StringFormat("Size of splitKey:%ld and keyCount:%ld not equal.",
-                                        splitKey.size(), keyCount.size()));
+        auto error =
+            Error(ModuleName::M_FEATURE_ADMIT_AND_EVICT, ErrorType::LOGIC_ERROR,
+                  StringFormat("Size of splitKey:%ld and keyCount:%ld not equal.", splitKey.size(), keyCount.size()));
         LOG_ERROR(error.ToString());
         return FeatureAdmitReturnType::FEATURE_ADMIT_RETURN_ERROR;
     }
@@ -65,12 +66,12 @@ FeatureAdmitReturnType FeatureAdmitAndEvict::FeatureAdmit(int channel,
     std::lock_guard<std::mutex> lock(m_syncMutexs);
     // 如果当前 tableName 不在准入范围之内，则不进行“特征准入”逻辑
     auto iter = m_recordsData.historyRecords.find(tableName);
-    if (iter == m_recordsData.historyRecords.end()) { // 之前tableName没出现过时，数据初始化
+    if (iter == m_recordsData.historyRecords.end()) {  // 之前tableName没出现过时，数据初始化
         absl::flat_hash_map<int64_t, FeatureItemInfo> records(m_recordsInitSize);
         m_recordsData.historyRecords[tableName] = records;
     }
-    LOG_DEBUG("FeatureAdmitAndEvict PrintSize, name:[{}], history key:[{}] ...",
-        tableName.c_str(), m_recordsData.historyRecords[tableName].size());
+    LOG_DEBUG("FeatureAdmitAndEvict PrintSize, name:[{}], history key:[{}] ...", tableName.c_str(),
+              m_recordsData.historyRecords[tableName].size());
 
     if (batch->timestamp > m_recordsData.timestamps[tableName]) {
         m_recordsData.timestamps[tableName] = batch->timestamp;
@@ -88,7 +89,7 @@ FeatureAdmitReturnType FeatureAdmitAndEvict::FeatureAdmit(int channel,
             if (FeatureAdmitHelper(channel, batch->name, key, mergeKeys[key]) ==
                 FeatureAdmitType::FEATURE_ADMIT_FAILED) {
                 visitedRecords[key] = false;
-                key = -1; // 被淘汰的Feature ID
+                key = -1;  // 被淘汰的Feature ID
             }
             continue;
         }
@@ -97,8 +98,8 @@ FeatureAdmitReturnType FeatureAdmitAndEvict::FeatureAdmit(int channel,
             key = -1;
         }
     }
-    LOG_TRACE("FeatureAdmit, name:[{}], channel:[{}], after admit, splitKey:[{}] ...",
-        tableName, channel, VectorToString(splitKey));
+    LOG_TRACE("FeatureAdmit, name:[{}], channel:[{}], after admit, splitKey:[{}] ...", tableName, channel,
+              VectorToString(splitKey));
     LOG_DEBUG("featureAdmitAndEvictTC(ms):{}", featureAdmitAndEvictTC.ElapsedMS());
     return FeatureAdmitReturnType::FEATURE_ADMIT_RETURN_OK;
 }
@@ -121,7 +122,7 @@ FeatureAdmitType FeatureAdmitAndEvict::FeatureAdmitHelper(const int channel, con
         if (innerIt != historyRecordInfos.end()) {
             currKeyCount = historyRecordInfos[featureId].count;
         }
-    } else if (channel == TRAIN_CHANNEL_ID) { // train 且 isEnableSum = true
+    } else if (channel == TRAIN_CHANNEL_ID) {  // train 且 isEnableSum = true
         if (innerIt == historyRecordInfos.end()) {
             // 维护 m_historyRecords
             FeatureItemInfo info(featureCnt, m_recordsData.timestamps[tableName]);
@@ -130,7 +131,7 @@ FeatureAdmitType FeatureAdmitAndEvict::FeatureAdmitHelper(const int channel, con
             currKeyCount = info.count;
         } else {
             // 维护 m_historyRecords
-            FeatureItemInfo &info = historyRecordInfos[featureId];
+            FeatureItemInfo& info = historyRecordInfos[featureId];
             info.count += m_table2Threshold[tableNameOrigin].faaeCoefficient * featureCnt;
             info.lastTime = m_recordsData.timestamps[tableName];
             currKeyCount = info.count;
@@ -150,11 +151,11 @@ void FeatureAdmitAndEvict::FeatureEvict(map<std::string, std::vector<emb_cache_k
     std::vector<std::string> tableNames = GetAllNeedEvictTableNames();
     if (tableNames.empty()) {
         LOG_INFO("EmbNames is empty, no evict function ...");
-        return ;
+        return;
     }
     if (!m_isEnableFunction) {
         LOG_WARN("m_isEnableFunction switch is false, no evict function ...");
-        return ;
+        return;
     }
     std::lock_guard<std::mutex> lock(m_syncMutexs);
     // 从 m_historyRecords 中淘汰删除
@@ -169,9 +170,12 @@ void FeatureAdmitAndEvict::FeatureEvictHelper(const std::string& embName, std::v
     // 从 m_historyRecords 中淘汰删除
     time_t currTime = m_recordsData.timestamps[embName];
     // 从 m_table2SortedLastTime 获取当前要淘汰的featureId
-    auto cmp = [](const auto& a, const auto& b) { return a.second.lastTime > b.second.lastTime; };
-    std::priority_queue<std::pair<int64_t, FeatureItemInfo>,
-            std::vector<std::pair<int64_t, FeatureItemInfo>>, decltype(cmp)> lastTimePriority(cmp);
+    auto cmp = [](const auto& a, const auto& b) {
+        return a.second.lastTime > b.second.lastTime;
+    };
+    std::priority_queue<std::pair<int64_t, FeatureItemInfo>, std::vector<std::pair<int64_t, FeatureItemInfo>>,
+                        decltype(cmp)>
+        lastTimePriority(cmp);
     for (auto& item : m_recordsData.historyRecords[embName]) {
         lastTimePriority.emplace(item);
     }
@@ -221,7 +225,7 @@ bool FeatureAdmitAndEvict::GetFunctionSwitch() const
 }
 
 void FeatureAdmitAndEvict::PreProcessKeys(const std::vector<int64_t>& splitKey, std::vector<uint32_t>& keyCount,
-    absl::flat_hash_map<int64_t, uint32_t>& mergeKeys) const
+                                          absl::flat_hash_map<int64_t, uint32_t>& mergeKeys) const
 {
     for (size_t i = 0; i < splitKey.size(); ++i) {
         if (splitKey[i] == -1) {
@@ -238,11 +242,11 @@ void FeatureAdmitAndEvict::PreProcessKeys(const std::vector<int64_t>& splitKey, 
 }
 
 bool FeatureAdmitAndEvict::IsThresholdCfgOK(const std::vector<ThresholdValue>& thresholds,
-    const std::vector<std::string>& embNames, bool isTimestamp)
+                                            const std::vector<std::string>& embNames, bool isTimestamp)
 {
     for (size_t i = 0; i < thresholds.size(); ++i) {
         auto it = std::find(embNames.begin(), embNames.end(), thresholds[i].tableName);
-        if (it == embNames.end()) { // 配置不存在于当前跑的模型，也要报错
+        if (it == embNames.end()) {  // 配置不存在于当前跑的模型，也要报错
             auto error = Error(ModuleName::M_FEATURE_ADMIT_AND_EVICT, ErrorType::INVALID_ARGUMENT,
                                StringFormat("Table:%s not exist at current model.", thresholds[i].tableName.c_str()));
             LOG_ERROR(error.ToString());
@@ -257,7 +261,8 @@ bool FeatureAdmitAndEvict::IsThresholdCfgOK(const std::vector<ThresholdValue>& t
             } else if (m_embStatus[*it] == SingleEmbTableStatus::SETS_BOTH && !isTimestamp) {
                 auto error = Error(ModuleName::M_FEATURE_ADMIT_AND_EVICT, ErrorType::INVALID_ARGUMENT,
                                    StringFormat("Table:%s try to enable admit and evict function,"
-                                                " found is_timestamp is false.", embNames[i].c_str()));
+                                                " found is_timestamp is false.",
+                                                embNames[i].c_str()));
                 return false;
             }
         }
@@ -295,8 +300,9 @@ bool FeatureAdmitAndEvict::SetTableThreshold(int threshold, string embName)
         return true;
     }
     LOG_INFO("SetTableThreshold success, embName[{}], count before [{}], count after [{}], time[{}], "
-             "coefficient[{}] ...", embName, m_table2Threshold[embName].countThreshold, threshold,
-             m_table2Threshold[embName].timeThreshold, m_table2Threshold[embName].faaeCoefficient);
+             "coefficient[{}] ...",
+             embName, m_table2Threshold[embName].countThreshold, threshold, m_table2Threshold[embName].timeThreshold,
+             m_table2Threshold[embName].faaeCoefficient);
 
     m_table2Threshold[embName].countThreshold = threshold;
     return true;
@@ -330,16 +336,16 @@ void FeatureAdmitAndEvict::LoadHistoryRecords(AdmitAndEvictData& loadData)
 bool FeatureAdmitAndEvict::ParseThresholdCfg(const std::vector<ThresholdValue>& thresholdValues)
 {
     if (thresholdValues.empty()) {
-        auto error = Error(ModuleName::M_FEATURE_ADMIT_AND_EVICT, ErrorType::INVALID_ARGUMENT,
-                           "thresholdValues is empty.");
+        auto error =
+            Error(ModuleName::M_FEATURE_ADMIT_AND_EVICT, ErrorType::INVALID_ARGUMENT, "thresholdValues is empty.");
         LOG_ERROR(error.ToString());
         return false;
     }
 
     m_cfgThresholds = thresholdValues;
     for (const auto& value : thresholdValues) {
-        LOG_INFO("embName[{}], count[{}], time[{}], coefficient[{}] ...",
-            value.tableName, value.countThreshold, value.timeThreshold, value.faaeCoefficient);
+        LOG_INFO("embName[{}], count[{}], time[{}], coefficient[{}] ...", value.tableName, value.countThreshold,
+                 value.timeThreshold, value.faaeCoefficient);
         auto it = m_table2Threshold.find(value.tableName);
         if (it != m_table2Threshold.end()) {
             // train和eval同时开启，会出现表重复配置
@@ -349,9 +355,9 @@ bool FeatureAdmitAndEvict::ParseThresholdCfg(const std::vector<ThresholdValue>& 
         m_table2Threshold[value.tableName] = value;
 
         if (value.faaeCoefficient < 1) {
-            auto error = Error(ModuleName::M_FEATURE_ADMIT_AND_EVICT, ErrorType::INVALID_ARGUMENT,
-                               StringFormat("Table:%s, faae_coefficient should equal or greater than 1.",
-                                            value.tableName.c_str()));
+            auto error = Error(
+                ModuleName::M_FEATURE_ADMIT_AND_EVICT, ErrorType::INVALID_ARGUMENT,
+                StringFormat("Table:%s, faae_coefficient should equal or greater than 1.", value.tableName.c_str()));
             LOG_ERROR(error.ToString());
             return false;
         }
@@ -360,9 +366,9 @@ bool FeatureAdmitAndEvict::ParseThresholdCfg(const std::vector<ThresholdValue>& 
         } else if (value.countThreshold != -1 && value.timeThreshold == -1) {
             m_embStatus[value.tableName] = SingleEmbTableStatus::SETS_ONLY_ADMIT;
         } else {
-            auto error = Error(ModuleName::M_FEATURE_ADMIT_AND_EVICT, ErrorType::INVALID_ARGUMENT,
-                               StringFormat("Table:%s, evict function should enable with admit function.",
-                                            value.tableName.c_str()));
+            auto error = Error(
+                ModuleName::M_FEATURE_ADMIT_AND_EVICT, ErrorType::INVALID_ARGUMENT,
+                StringFormat("Table:%s, evict function should enable with admit function.", value.tableName.c_str()));
             LOG_ERROR(error.ToString());
             m_embStatus[value.tableName] = SingleEmbTableStatus::SETS_ERROR;
             return false;
