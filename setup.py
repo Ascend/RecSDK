@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import os
 import glob
@@ -25,6 +24,7 @@ from pathlib import Path
 script_path = Path(__file__).parent.absolute()
 
 # get the absolute path of the Python 3.7 program
+# pylint: disable-next=subprocess-run-check
 res = subprocess.run(["/usr/bin/which", "python3.7"], stdout=subprocess.PIPE, text=True, shell=False)
 if res.returncode:
     raise RuntimeError("get the absolute path of the Python 3.7 program failed!")
@@ -43,16 +43,19 @@ if os.path.exists(PKG_DIR) and os.path.abspath(PKG_DIR) == os.path.realpath(PKG_
 
 
 # build tf1's wheel file
+# pylint: disable-next=subprocess-run-check
 res = subprocess.run([python37_path, os.path.join(script_path, "setup_tf1.py"), "bdist_wheel"], shell=False)
 if res.returncode:
-    raise RuntimeError(f"build tf1's wheel file failed!")
+    raise RuntimeError("build tf1's wheel file failed!")
 
 # build tf2's wheel file
+# pylint: disable-next=subprocess-run-check
 res = subprocess.run([python37_path, os.path.join(script_path, "setup_tf2.py"), "bdist_wheel"], shell=False)
 if res.returncode:
-    raise RuntimeError(f"build tf2's wheel file failed!")
+    raise RuntimeError("build tf2's wheel file failed!")
 
 # copy cust_op, examples files, etc. Then gen mxrec's tar pkg
+# pylint: disable-next=subprocess-run-check
 res = subprocess.run([os.path.join(script_path, "./build/gen_mxrec_tar_pkg.sh")], shell=False)
 if res.returncode:
-    raise RuntimeError(f"gen mxrec's tar pkg failed!")
+    raise RuntimeError("gen mxrec's tar pkg failed!")

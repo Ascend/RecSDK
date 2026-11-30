@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import os
 import abc
@@ -32,7 +31,7 @@ from mx_rec.constants.constants import (
     ASCEND_TIMESTAMP,
     MAX_WHILE_SIZE,
     ASCEND_SPARSE_LOOKUP_ENTRANCE,
-    ORPHAN_LOOKUP_KEY_PREFIX
+    ORPHAN_LOOKUP_KEY_PREFIX,
 )
 from mx_rec.graph.constants import DeprecatedOp, AnchorDatasetOp, AnchorIteratorOp
 from mx_rec.core.emb.base_sparse_embedding import BaseSparseEmbedding
@@ -146,13 +145,12 @@ class NoGradSubgraphSlicer(metaclass=abc.ABCMeta):
                     res.add(base_ops)
                     out_op_to_edge_ops[output_consumer] = res
 
-
     @staticmethod
     def _topo_sort_sliced_ops(sliced_ops: Set[Operation]) -> List[Operation]:
         topo_subgraph_list = []
         topo_subgraph_set = set()
         start_nodes = set()
-        [start_nodes.add(x) for x in sliced_ops]
+        [start_nodes.add(x) for x in sliced_ops]  # pylint: disable=expression-not-assigned
         logger.info("Got topo_subgraph start nodes: %s", start_nodes)
 
         def topo_sort_helper(curr_op, output_list, output_set):
@@ -174,7 +172,7 @@ class NoGradSubgraphSlicer(metaclass=abc.ABCMeta):
                     topo_sort_helper(node, output_list, output_set)
             output_list.append(curr_op)
 
-        [topo_sort_helper(x, topo_subgraph_list, topo_subgraph_set) for x in start_nodes]
+        [topo_sort_helper(x, topo_subgraph_list, topo_subgraph_set) for x in start_nodes]  # pylint: disable=expression-not-assigned
         if len(topo_subgraph_list) != len(topo_subgraph_set):
             raise RuntimeError(f"got duplicated topo node: {sorted(topo_subgraph_list, key=lambda x: x.name)}.")
         logger.info("Got topo_subgraph: %s", topo_subgraph_list)
@@ -204,7 +202,7 @@ class NoGradSubgraphSlicer(metaclass=abc.ABCMeta):
         node_mapping: Dict[Operation, Operation],
         tensor_mapping: Dict[Tensor, Tensor],
     ) -> None:
-        logger.debug("old operation name: %s\nold operation inputs: %s\n", old_op.name, [x for x in old_op.inputs])
+        logger.debug("old operation name: %s\nold operation inputs: %s\n", old_op.name, list(old_op.inputs))
 
         for each_tensor in old_op.inputs:
             if each_tensor not in tensor_mapping:
@@ -322,7 +320,8 @@ class NoGradSubgraphSlicer(metaclass=abc.ABCMeta):
             for t in flatten_batch:
                 if isinstance(t, NoGradSubgraphSlicer._VALID_TENSOR_CLASS):
                     continue
-                raise RuntimeError(f"expected 'tf.Tensor' or 'tf.SparseTensor' in batch, but got %s.", t)
+                # pylint: disable-next=raising-format-tuple
+                raise RuntimeError("expected 'tf.Tensor' or 'tf.SparseTensor' in batch, but got %s.", t)
 
             new_batch = self._clone_subgraph_into_funcgraph(sliced_ops, in_op_to_edge_ops, out_op_to_edge_ops, batch)
             utils.export_pb_graph(
@@ -400,9 +399,7 @@ class NoGradSubgraphSlicer(metaclass=abc.ABCMeta):
             tgt_trans_dataset = utils.find_trans_dataset(self._full_graph, get_next)
         except (ValueError, TypeError, RuntimeError) as err:
             trans_datasets = [
-                op
-                for op in self._full_graph.get_operations()
-                if AnchorDatasetOp.PREFETCH_DATASET.value in op.name
+                op for op in self._full_graph.get_operations() if AnchorDatasetOp.PREFETCH_DATASET.value in op.name
             ]
             trans_datasets = list(
                 filter(
@@ -681,7 +678,8 @@ class LookupSubgraphSlicer(NoGradSubgraphSlicer):
         result = {"Operation Type": [], "Total Num": [], "Sliceable Num": [], "Sliceable Ratio": []}
 
         for op_type in self._op_types:
-            tgt_ops = set(filter(lambda op: op.type == op_type, all_tgt_ops))
+            tgt_ops = set(filter(lambda op: op.type == op_type, all_tgt_ops))  # pylint: disable=cell-var-from-loop
+            # pylint: disable-next=cell-var-from-loop
             sliceable_tgt_ops = set(filter(lambda op: op.type == op_type, all_sliceable_tgt_ops))
 
             total_num = len(tgt_ops)
@@ -839,9 +837,7 @@ class OrphanLookupKeySlicer(NoGradSubgraphSlicer):
         in_op_to_edge_ops, out_op_to_edge_ops = self._find_subgraph_in_and_out(sliced_ops)
 
         all_get_nexts = [
-            op
-            for op in self._full_graph.get_operations()
-            if op.type == AnchorIteratorOp.ITERATOR_GET_NEXT.value
+            op for op in self._full_graph.get_operations() if op.type == AnchorIteratorOp.ITERATOR_GET_NEXT.value
         ]
         alive_get_nexts = list(
             filter(
@@ -866,7 +862,7 @@ class OrphanLookupKeySlicer(NoGradSubgraphSlicer):
         self._replace_get_next(old_get_next, new_get_next, out_op_to_edge_ops, sliced_ops)
 
     def _find_sliceable_tgt_ops(self) -> Tuple[Set[Operation], Set[Operation]]:
-        """Found orhpan keys' additional identity operation in lookup subgraph."""
+        """Found orphan keys' additional identity operation in lookup subgraph."""
 
         # WARN: Couple with mx_rec::core::embedding module.
         lookup_keys = tf.compat.v1.get_collection(ASCEND_SPARSE_LOOKUP_ENTRANCE)

@@ -1,19 +1,19 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
+# pylint: disable=too-many-lines
 import json
 import os
 import threading
@@ -102,13 +102,20 @@ class SaveModelThread(threading.Thread):
         self.saver.save_table_name_data(self.sess, self.result, self.root_dir, self.table_name)
 
 
-class Saver(object):
-    @para_checker_decorator(check_option_list=[
-        ("var_list", ClassValidator, {"classes": (list, type(None))}),
-        ("max_to_keep", IntValidator, {"min_value": 0, "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
-        ("prefix_name", ClassValidator, {"classes": (str, type(None))}),
-        ("prefix_name", OptionalStringValidator, {"min_len": 1, "max_len": 50}, ["check_string_length"]),
-    ])
+class Saver(object):  # pylint: disable=useless-object-inheritance
+    @para_checker_decorator(
+        check_option_list=[
+            ("var_list", ClassValidator, {"classes": (list, type(None))}),
+            (
+                "max_to_keep",
+                IntValidator,
+                {"min_value": 0, "max_value": ValidatorParams.MAX_INT32.value},
+                ["check_value"],
+            ),
+            ("prefix_name", ClassValidator, {"classes": (str, type(None))}),
+            ("prefix_name", OptionalStringValidator, {"min_len": 1, "max_len": 50}, ["check_string_length"]),
+        ]
+    )
     def __init__(self, var_list=None, max_to_keep=3, prefix_name="checkpoint", warm_start_tables=None):
         self.max_to_keep = max_to_keep
         self._prefix_name = prefix_name
@@ -128,8 +135,10 @@ class Saver(object):
     @staticmethod
     def _check_file_system_is_valid(save_path):
         if not check_file_system_is_valid(save_path):
-            raise ValueError("the path to save sparse embedding table data belong to invalid file system, "
-                            "only local file system and hdfs file system supported. ")
+            raise ValueError(
+                "the path to save sparse embedding table data belong to invalid file system, "
+                "only local file system and hdfs file system supported. "
+            )
 
     def build(self):
         # If the 'export_saved_model' interface is called, the graph modification is required.
@@ -137,10 +146,13 @@ class Saver(object):
 
         if self.var_list is None:
             self.var_list = []
-            logger.debug("optimizer collection name: %s",
-                         self.config_instance.train_params_config.ascend_global_hashtable_collection)
+            logger.debug(
+                "optimizer collection name: %s",
+                self.config_instance.train_params_config.ascend_global_hashtable_collection,
+            )
             temp_var_list = tf.compat.v1.get_collection(
-                self.config_instance.train_params_config.ascend_global_hashtable_collection)
+                self.config_instance.train_params_config.ascend_global_hashtable_collection
+            )
             for var in temp_var_list:
                 table_instance = self.config_instance.sparse_embed_config.get_table_instance(var)
                 if table_instance.is_save:
@@ -186,8 +198,9 @@ class Saver(object):
                 directory_validator.with_blacklist(exact_compare=False)
                 directory_validator.check()
         except ValueError as err:
-            raise ValueError(f"The saving path {saving_path} cannot be a system directory "
-                             f"and cannot be soft link.") from err
+            raise ValueError(
+                f"The saving path {saving_path} cannot be a system directory and cannot be soft link."
+            ) from err
 
         if not tf.io.gfile.exists(saving_path):
             try:
@@ -203,9 +216,12 @@ class Saver(object):
         if self.max_to_keep:
             self._last_checkpoints.append(saving_path)
             if len(self._last_checkpoints) > self.max_to_keep:
-                logger.info("checkpoints num %d > max_to_keep %d delete %s",
-                            len(self._last_checkpoints), self.max_to_keep,
-                            self._last_checkpoints[0])
+                logger.info(
+                    "checkpoints num %d > max_to_keep %d delete %s",
+                    len(self._last_checkpoints),
+                    self.max_to_keep,
+                    self._last_checkpoints[0],
+                )
                 checkpoint_path = self._last_checkpoints.pop(0)
                 file_validator = FileValidator("checkpoint_path", checkpoint_path)
                 if not check_file_system_is_hdfs(checkpoint_path):
@@ -213,10 +229,11 @@ class Saver(object):
                 file_validator.check()
                 try:
                     tf.io.gfile.rmtree(checkpoint_path)
-                except tf.errors.NotFoundError as e:
+                except tf.errors.NotFoundError:
                     logger.warning("oldest checkpoint file is not exist, maybe it has been deleted.")
 
         from mpi4py import MPI
+
         comm = MPI.COMM_WORLD
         rank = comm.Get_rank()
         comm.Barrier()
@@ -244,8 +261,10 @@ class Saver(object):
     def restore(self, sess, reading_path, warm_start_tables=None, model_type="base"):
         logger.debug("======== Start restoring ========")
         if not check_file_system_is_valid(reading_path):
-            raise ValueError("the path to save sparse embedding table data belong to invalid file system, "
-                             "only local file system and hdfs file system supported. ")
+            raise ValueError(
+                "the path to save sparse embedding table data belong to invalid file system, "
+                "only local file system and hdfs file system supported. "
+            )
 
         directory, base_name = os.path.split(reading_path)
         if model_type == BASE_MODEL:
@@ -287,7 +306,7 @@ class Saver(object):
     def _build_checkpoint_name(self, save_path_prefix, base_name, global_step, sess):
         if not global_step:
             return f"{save_path_prefix}-{base_name}"
-            
+
         if not isinstance(global_step, compat.integral_types):
             global_step = int(sess.run(global_step))
         return f"{save_path_prefix}-{base_name}-{global_step}"
@@ -364,7 +383,7 @@ class Saver(object):
             self._save_hbm(sess, root_dir, save_delta)
         else:
             self._save_ddr(sess, root_dir, save_delta)
-        logger.debug(f"Host data was saved.")
+        logger.debug("Host data was saved.")
 
     def _save_hbm(self, sess, root_dir, save_delta):
         self.config_instance.hybrid_manager_config.save_host_data(root_dir, save_delta)
@@ -411,7 +430,8 @@ class Saver(object):
             swap_out_pos, swap_out_len, sync_remain_flag = npu_ops.gen_npu_ops.get_next(
                 output_types=[tf.int32, tf.int32, tf.bool],
                 output_shapes=[[max_lookup_vec_size], [], []],
-                channel_name=f"{table_name}_save_h2d_{TRAIN_CHANNEL_ID}")
+                channel_name=f"{table_name}_save_h2d_{TRAIN_CHANNEL_ID}",
+            )
             if use_static:
                 swap_out_pos = swap_out_pos[:swap_out_len]
 
@@ -432,8 +452,12 @@ class Saver(object):
             while is_sync_remain:
                 _, is_sync_remain = sess.run([swap_out_op, sync_remain_flag])
                 sync_cnt += 1
-                logger.info("Sending embedding to host, table:%s, sync_cnt:%d, is_sync_remain:%d.",
-                            table_name, sync_cnt, is_sync_remain)
+                logger.info(
+                    "Sending embedding to host, table:%s, sync_cnt:%d, is_sync_remain:%d.",
+                    table_name,
+                    sync_cnt,
+                    is_sync_remain,
+                )
             logger.info("Finish sending embedding to host, table:%s.", table_name)
 
         self._save_host_data(root_dir, save_delta, sess)
@@ -465,10 +489,11 @@ class Saver(object):
             table_instance = self.config_instance.sparse_embed_config.get_table_instance(var)
             sub_placeholder_dict = self.placeholder_dict[table_instance.table_name]
             with tf.compat.v1.variable_scope(table_instance.table_name):
-                sub_placeholder_dict[DataName.EMBEDDING.value] = variable = \
-                    tf.compat.v1.placeholder(dtype=tf.float32, shape=[table_instance.slice_device_vocabulary_size,
-                                                                      table_instance.emb_size],
-                                             name=DataName.EMBEDDING.value)
+                sub_placeholder_dict[DataName.EMBEDDING.value] = variable = tf.compat.v1.placeholder(
+                    dtype=tf.float32,
+                    shape=[table_instance.slice_device_vocabulary_size, table_instance.emb_size],
+                    name=DataName.EMBEDDING.value,
+                )
                 assign_op = var.assign(variable)
                 self.restore_fetch_dict[table_instance.table_name] = [assign_op]
                 optimizer = get_optimizer_dict_by_table_name(table_instance.table_name)
@@ -478,12 +503,20 @@ class Saver(object):
     def _build_optimizer_restore(self, sub_placeholder_dict, table_instance, optimizer):
         sub_placeholder_dict["optimizer"] = optimizer_placeholder_dict = dict()
         for optimizer_name, optimizer_state_dict in optimizer.items():
-            optimizer_placeholder_dict[optimizer_name] = sub_optimizer_placeholder_dict = \
-                dict([(state_key, tf.compat.v1.placeholder(dtype=tf.float32,
-                                                           shape=[table_instance.slice_device_vocabulary_size,
-                                                                  table_instance.emb_size],
-                                                           name=state_key))
-                      for state_key, state in optimizer_state_dict.items()])
+            # pylint: disable-next=consider-using-dict-comprehension
+            optimizer_placeholder_dict[optimizer_name] = sub_optimizer_placeholder_dict = dict(
+                [
+                    (
+                        state_key,
+                        tf.compat.v1.placeholder(
+                            dtype=tf.float32,
+                            shape=[table_instance.slice_device_vocabulary_size, table_instance.emb_size],
+                            name=state_key,
+                        ),
+                    )
+                    for state_key, state in optimizer_state_dict.items()
+                ]
+            )
             for key_state, state in optimizer_state_dict.items():
                 if sub_optimizer_placeholder_dict.get(key_state).graph is not state.graph:
                     continue
@@ -518,13 +551,19 @@ class Saver(object):
 
         for table_name, sub_placeholder_dict in placeholder_dict.items():
             load_offset = self.config_instance.hybrid_manager_config.get_load_offset(table_name)
-            fill_placeholder(reading_path, sub_placeholder_dict, restore_feed_dict,
-                             NameDescriptor(table_name, DataName.EMBEDDING.value), load_offset)
+            fill_placeholder(
+                reading_path,
+                sub_placeholder_dict,
+                restore_feed_dict,
+                NameDescriptor(table_name, DataName.EMBEDDING.value),
+                load_offset,
+            )
 
             if "optimizer" in sub_placeholder_dict:
                 optimizer_state_placeholder_dict_group = sub_placeholder_dict.get("optimizer")
-                _fill_placeholder_for_optimizer(optimizer_state_placeholder_dict_group, reading_path,
-                                                restore_feed_dict, table_name, load_offset)
+                _fill_placeholder_for_optimizer(
+                    optimizer_state_placeholder_dict_group, reading_path, restore_feed_dict, table_name, load_offset
+                )
 
         sess.run(restore_fetch_list, feed_dict=restore_feed_dict)
 
@@ -595,16 +634,22 @@ def get_valid_dict_data_from_host_offset(dump_data_dict: dict, offset: list):
         dump_data_dict["optimizer"] = dump_optimizer_data_dict
 
 
-def fill_placeholder(reading_path: str, placeholder_dict: Dict[str, tf.Tensor],
-                     feed_dict: Dict[str, Dict[str, tf.Tensor]],
-                     name_descriptor: NameDescriptor, load_offset: List[int]):
+def fill_placeholder(
+    reading_path: str,
+    placeholder_dict: Dict[str, tf.Tensor],
+    feed_dict: Dict[str, Dict[str, tf.Tensor]],
+    name_descriptor: NameDescriptor,
+    load_offset: List[int],
+):
     if name_descriptor.optimizer_name:
-        target_path = generate_path(reading_path, name_descriptor.table_name,
-                                    name_descriptor.optimizer_name + "_" + name_descriptor.data_name)
+        target_path = generate_path(
+            reading_path, name_descriptor.table_name, name_descriptor.optimizer_name + "_" + name_descriptor.data_name
+        )
     else:
         target_path = generate_path(reading_path, name_descriptor.table_name, name_descriptor.data_name)
-    restore_data_dict = read_binary_data(target_path, name_descriptor.data_name, name_descriptor.table_name,
-                                         load_offset)
+    restore_data_dict = read_binary_data(
+        target_path, name_descriptor.data_name, name_descriptor.table_name, load_offset
+    )
 
     for key, data in restore_data_dict.items():
         embedding_placeholder = placeholder_dict.get(key)
@@ -728,7 +773,7 @@ def process_embedding_data(data_to_restore: np.ndarray, current_data_shape: list
         restore_vocab_size, restore_emb_size = current_data_shape
         vocab_size, emb_size = data_shape
     except ValueError as err:
-        raise ValueError(f"The shape dimension of a sparse table cannot exceed two dimensions. ") from err
+        raise ValueError("The shape dimension of a sparse table cannot exceed two dimensions. ") from err
 
     if restore_vocab_size > vocab_size:
         pad_count = restore_vocab_size - vocab_size
@@ -756,14 +801,21 @@ def check_file_system_is_hdfs(file_path):
 
 def get_hdfs_safemode_status():
     try:
-        result = subprocess.run(["/usr/local/hadoop-3.3.6/bin/hdfs", "dfsadmin", "-safemode", "get"],
-                                capture_output=True, text=True, check=True, shell=False)
+        result = subprocess.run(
+            ["/usr/local/hadoop-3.3.6/bin/hdfs", "dfsadmin", "-safemode", "get"],
+            capture_output=True,
+            text=True,
+            check=True,
+            shell=False,
+        )
         output = result.stdout.strip()
         logger.info(f"HDFS safemode status:{output}.")
         return output
-    except FileNotFoundError as err:
-        logger.warning(f"Command 'hdfs' not found. Ignore this exception in non-HDFS scenario. Please ensure Hadoop"
-                       f"is installed and 'hdfs' is in your PATH in HDFS scenario.")
+    except FileNotFoundError:
+        logger.warning(
+            "Command 'hdfs' not found. Ignore this exception in non-HDFS scenario. Please ensure Hadoop"
+            "is installed and 'hdfs' is in your PATH in HDFS scenario."
+        )
     except Exception as err:
         logger.warning(f"Failed to get HDFS safemode status:{err}. Ignore this exception in non-HDFS scenario.")
 
@@ -779,8 +831,13 @@ def check_hdfs_safemode_status():
         )
 
 
-def _fill_placeholder_for_optimizer(optimizer_state_placeholder_dict_group: dict, reading_path: str,
-                                    restore_feed_dict: dict, table_name: str, load_offset: list):
+def _fill_placeholder_for_optimizer(
+    optimizer_state_placeholder_dict_group: dict,
+    reading_path: str,
+    restore_feed_dict: dict,
+    table_name: str,
+    load_offset: list,
+):
     """
     给优化器填充加载的数据.
 
@@ -795,11 +852,13 @@ def _fill_placeholder_for_optimizer(optimizer_state_placeholder_dict_group: dict
     """
     for optimizer_name, optimizer_state_placeholder_dict in optimizer_state_placeholder_dict_group.items():
         for state_key in optimizer_state_placeholder_dict:
-            fill_placeholder(reading_path=reading_path,
-                             placeholder_dict=optimizer_state_placeholder_dict,
-                             feed_dict=restore_feed_dict,
-                             name_descriptor=NameDescriptor(table_name, state_key, optimizer_name=optimizer_name),
-                             load_offset=load_offset)
+            fill_placeholder(
+                reading_path=reading_path,
+                placeholder_dict=optimizer_state_placeholder_dict,
+                feed_dict=restore_feed_dict,
+                name_descriptor=NameDescriptor(table_name, state_key, optimizer_name=optimizer_name),
+                load_offset=load_offset,
+            )
 
 
 def get_merge_type_list(table_dir: str):
@@ -856,7 +915,8 @@ def merge_local_file(upper_dir: str) -> None:
         if os.path.getsize(file_dir) == 0:
             os.remove(file_dir)
             continue
-        f = open(file_dir, "rb", buffering=FILE_BUFFER_SIZE)
+        # pylint: disable-next=consider-using-with
+        f = open(file_dir, "rb", buffering=FILE_BUFFER_SIZE)  # noqa: SIM115
         while True:
             data = f.read(FILE_BUFFER_SIZE)
             if not data:
@@ -878,15 +938,9 @@ def rename_file_and_remove_others(upper_dir: str):
 
     """
 
-    data_files = [
-        file 
-        for file in tf.io.gfile.listdir(upper_dir) 
-        if file.startswith("slice_")
-    ]
+    data_files = [file for file in tf.io.gfile.listdir(upper_dir) if file.startswith("slice_")]
     if not data_files:
-        raise RuntimeError(
-            f"rename and remove file failed, slice*.data do not exist in {upper_dir}."
-        )
+        raise RuntimeError(f"rename and remove file failed, slice*.data do not exist in {upper_dir}.")
 
     # Rename: slice_0.data -> slice.data.
     data_files = sorted(data_files, key=os.path.basename)
@@ -912,6 +966,7 @@ def set_optimizer_info(optimizer: CustomizedOptimizer, table_name: str):
     Returns: None
     """
     from mxrec_pybind import OptimizerInfo
+
     optim_info = OptimizerInfo(optimizer.optimizer_type, optimizer.optim_param_list)
     ConfigInitializer.get_instance().hybrid_manager_config.set_optim_info(table_name, optim_info)
 
@@ -977,6 +1032,7 @@ def get_model_type_by_version(save_dir: str, model_version: str):
         try:
             model_version_int = int(model_version)
         except ValueError as err:
+            # pylint: disable-next=raising-format-tuple
             raise ValueError("Can not transfer %s to integer.", model_version) from err
         if model_index[GLOBAL_STEP_STR] == model_version_int:
             model_type = model_index["type"]
@@ -1023,14 +1079,15 @@ def read_base_delta_and_write(save_dir: str, base_model: str, delta_models: list
     base_table = get_base_key_embedding(save_dir, table_name_set, base_model)
 
     # read delta model and update to base model one by one
-    for delta_model in delta_models:
+    for delta_model in delta_models:  # pylint: disable=too-many-nested-blocks
         delta_model_path = os.path.join(save_dir, f"{SAVE_DELTA_SPARSE_PATH_PREFIX}-model.ckpt-{delta_model}")
         delta_optimizer_params = {}
         for table_name in table_name_set:
             delta_key_data, delta_embedding_data = get_table_key_emb(delta_model_path, table_name)
             for optimizer_param_name in optimizer_param_name_list:
-                delta_optimizer_params[optimizer_param_name] = \
-                    get_table_optimizer_param(delta_model_path, table_name, optimizer_param_name)
+                delta_optimizer_params[optimizer_param_name] = get_table_optimizer_param(
+                    delta_model_path, table_name, optimizer_param_name
+                )
             # update base table
             len_of_delta_table = len(delta_key_data)
             for i in range(len_of_delta_table):
@@ -1054,7 +1111,7 @@ def read_base_delta_and_write(save_dir: str, base_model: str, delta_models: list
                             base_optimizer[table_name][optimizer_param_name] = np.vstack([optimizer_param, tmp])
 
     # write base model data to file
-    tmp_path = f"{save_dir}/tmp-{SAVE_SPARSE_PATH_PREFIX}-model.ckpt-{delta_models[-1]}"
+    tmp_path = f"{save_dir}/tmp-{SAVE_SPARSE_PATH_PREFIX}-model.ckpt-{delta_models[-1]}"  # nosec B108
     write_base_table_to_file(tmp_path, base_table)
     if optimizer:
         write_base_table_to_file(tmp_path, base_optimizer)
@@ -1161,12 +1218,9 @@ def get_base_optimizer(save_dir: str, table_name_set: set, base_model: str):
     base_optimizer = {}
     # if optimizer's params exist, then restore them; otherwise no need to restore
     if optim_param_list:
-        optimizer_status_name_list = [
-            f"{optimizer_type}_{optim_param}" 
-            for optim_param in optim_param_list
-        ]
+        optimizer_status_name_list = [f"{optimizer_type}_{optim_param}" for optim_param in optim_param_list]
         base_optimizer = {
-            table_name: {optimizer_status_name: None} 
+            table_name: {optimizer_status_name: None}
             for table_name in table_name_set
             for optimizer_status_name in optimizer_status_name_list
         }
@@ -1237,14 +1291,16 @@ def read_base_delta_and_write_for_ssd(save_dir: str, base_model: str, delta_mode
         # Read base model's meta file and get file count list.
         file_ids = _read_table_meta_data(current_ssd_dir, table_name, base_model)
         for fid in file_ids:
-            _read_key_offset_and_embedding(os.path.join(current_ssd_dir, table_name), base_model, fid, False,
-                                           key_info_map)
+            _read_key_offset_and_embedding(
+                os.path.join(current_ssd_dir, table_name), base_model, fid, False, key_info_map
+            )
         # Read delta model's meta file and get file count list.
         for delta_model in delta_models:
             file_ids = _read_table_meta_data(current_ssd_dir, table_name, delta_model)
             for fid in file_ids:
-                _read_key_offset_and_embedding(os.path.join(current_ssd_dir, table_name), delta_model, fid, True,
-                                               key_info_map)
+                _read_key_offset_and_embedding(
+                    os.path.join(current_ssd_dir, table_name), delta_model, fid, True, key_info_map
+                )
         # Write key_info_map into new files.
         _write_ssd_meta_and_data(current_ssd_dir, table_name, file_ids[0], delta_models[-1], key_info_map)
 
@@ -1332,7 +1388,7 @@ def _read_key_offset(file_path: str) -> Generator[Tuple[int, int], None, None]:
                 raise EOFError("End of file reached before reading key_offset, meta file maybe broken.")
 
             # Unpack key and offset.
-            key = struct.unpack('q', data[:UINT64_BYTES])[0]                           # 'q':8bytes
+            key = struct.unpack('q', data[:UINT64_BYTES])[0]  # 'q':8bytes
             offset = struct.unpack('I', data[UINT64_BYTES:every_key_offset_bytes])[0]  # 'I':4bytes
             yield key, offset
 
@@ -1354,7 +1410,7 @@ def _read_embedding_data(file_path: str) -> Generator[Tuple[int, List[float]], N
             if len(emb_size_data) < UINT64_BYTES:
                 raise EOFError("End of file reached before reading embedding size, data file maybe broken.")
 
-            emb_size, = struct.unpack('Q', emb_size_data)
+            (emb_size,) = struct.unpack('Q', emb_size_data)
             embeddings_data = file.read(emb_size * FLOAT32_BYTES)
             if embeddings_data == 0:
                 break
@@ -1385,6 +1441,8 @@ def _write_ssd_meta_and_data(current_ssd_dir: str, table_name: str, fid: int, st
                 data_file.write(struct.pack('q', emb_size))
                 data_file.write(struct.pack(f'{emb_size}f', *embedding))
     else:
+        # Python 3.7 兼容：保留反斜杠多行 with 语法。
+        # fmt: off
         with os.fdopen(os.open(meta_file_path, SAVE_FILE_FLAG, SAVE_FILE_MODE), "wb") as meta_file, \
                 os.fdopen(os.open(data_file_path, SAVE_FILE_FLAG, SAVE_FILE_MODE), "wb") as data_file:
             for key, value in key_info_map.items():
@@ -1392,3 +1450,4 @@ def _write_ssd_meta_and_data(current_ssd_dir: str, table_name: str, fid: int, st
                 meta_file.write(struct.pack('qI', key, offset))
                 data_file.write(struct.pack('q', emb_size))
                 data_file.write(struct.pack(f'{emb_size}f', *embedding))
+        # fmt: on

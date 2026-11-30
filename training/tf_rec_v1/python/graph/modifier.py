@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import dataclasses
 from typing import List, Dict, Tuple, DefaultDict, Union
@@ -27,7 +26,7 @@ from tensorflow.python.data.ops.dataset_ops import DatasetV1Adapter
 from tensorflow.python.framework.errors_impl import InvalidArgumentError
 
 from rec_sdk_common.log.log import LoggingProxy as logger
-from rec_sdk_common.communication.hccl.hccl_info import get_rank_id, get_device_id
+from rec_sdk_common.communication.hccl.hccl_info import get_rank_id, get_device_id  # noqa: F401
 from rec_sdk_common.util.tf_adapter import npu_ops
 from rec_sdk_common.validator.validator import para_checker_decorator, ClassValidator
 import mxrec_pybind
@@ -57,6 +56,7 @@ from mx_rec.util.global_env_conf import global_env
 from mx_rec.util.initialize import ConfigInitializer
 from mx_rec.util.ops import import_host_pipeline_ops
 from mx_rec.util.perf import performance
+
 host_pipeline_ops = import_host_pipeline_ops()
 
 
@@ -534,7 +534,7 @@ def _get_passing_tensor_list(
             while_num += 1
             if while_num > MAX_WHILE_SIZE:
                 raise RuntimeError(
-                    f"In get_passing_tensors function, the maximum cycle depth is greater " f"than {MAX_WHILE_SIZE}."
+                    f"In get_passing_tensors function, the maximum cycle depth is greater than {MAX_WHILE_SIZE}."
                 )
             last_tensor = tensor_list.pop()
             if last_tensor.op is target_op:
@@ -599,8 +599,7 @@ def _get_timestamp_index(graph: Graph, get_next_op: Operation, is_training: bool
 
             if timestamp_feature_spec.index_key != timestamp_index:
                 raise ValueError(
-                    f"Given timestamp_index, which is {timestamp_index}, does not match index "
-                    f"key. Please double check."
+                    f"Given timestamp_index, which is {timestamp_index}, does not match index key. Please double check."
                 )
             timestamp_feature_spec.include_timestamp(is_training)
             break
@@ -621,7 +620,7 @@ def _get_variable_and_slot_list(each_var, slot_num, table_name, channel_id):
         return variable_and_slot_list
 
     # 通过apply_gradients创建optimizer
-    is_training = True if channel_id == TRAIN_CHANNEL_ID else False
+    is_training = True if channel_id == TRAIN_CHANNEL_ID else False  # pylint: disable=simplifiable-if-expression
     optimizer = ConfigInitializer.get_instance().optimizer_config.get_optimizer_by_table_name(
         table_name, is_training=is_training
     )
@@ -653,7 +652,7 @@ def _get_variable_and_slot_list(each_var, slot_num, table_name, channel_id):
 
 
 def shm_swap(tables, swap_in_index, swap_out_index, h2d_name, d2h_name) -> tf.Operation:
-    #var and clot num for table，set max num
+    # var and clot num for table，set max num
     max_table_nun = 6
     table_list = []
     table_num = len(tables)
@@ -676,17 +675,19 @@ def shm_swap(tables, swap_in_index, swap_out_index, h2d_name, d2h_name) -> tf.Op
     rma_shm_host_swap_out = mxrec_pybind.get_shm_mem(d2h_name_id, device_id, capacity)
     shm_swap_out = str(rma_shm_host_swap_out)
 
-    shm_swap_op = host_pipeline_ops.rma_swap_multi_tables(swap_in_index=swap_in_index,
-                                                          swap_out_index=swap_out_index,
-                                                          table_a=table_list[0],
-                                                          table_b=table_list[1],
-                                                          table_c=table_list[2],
-                                                          table_d=table_list[3],
-                                                          table_e=table_list[4],
-                                                          table_f=table_list[5],
-                                                          table_num=table_num,
-                                                          shm_swap_in=shm_swap_in,
-                                                          shm_swap_out=shm_swap_out)
+    shm_swap_op = host_pipeline_ops.rma_swap_multi_tables(
+        swap_in_index=swap_in_index,
+        swap_out_index=swap_out_index,
+        table_a=table_list[0],
+        table_b=table_list[1],
+        table_c=table_list[2],
+        table_d=table_list[3],
+        table_e=table_list[4],
+        table_f=table_list[5],
+        table_num=table_num,
+        shm_swap_in=shm_swap_in,
+        shm_swap_out=shm_swap_out,
+    )
     return shm_swap_op
 
 
@@ -713,26 +714,42 @@ def _get_swap_info(
     if use_static:
         max_lookup_vec_size = (
             table_instance.send_count * table_instance.rank_size
-            if not table_instance.is_dp else table_instance.send_count
+            if not table_instance.is_dp
+            else table_instance.send_count
         )
     swap_out_pos = swap_info.swap_out_pos
     swap_in_pos = swap_info.swap_in_pos
     if global_env.use_shm_swap == Flag.TRUE.value:
         if use_static:
             length_out = tf.cast(swap_info.swap_out_len, dtype=tf.int64)
-            swap_out_pos = swap_out_pos[: length_out]
+            swap_out_pos = swap_out_pos[:length_out]
             length_in = tf.cast(swap_info.swap_in_len, dtype=tf.int64)
-            swap_in_pos = swap_in_pos[: length_in]
+            swap_in_pos = swap_in_pos[:length_in]
         optimizer = ConfigInitializer.get_instance().optimizer_config.get_optimizer_by_table_name(
-            table_instance.table_name)
+            table_instance.table_name
+        )
         h2d_name = f'{table_instance.table_name}_h2d_{channel_id}'
         d2h_name = f'{table_instance.table_name}_d2h_{channel_id}'
         if optimizer is None and channel_id == EVAL_CHANNEL_ID:
-            swap_op = [shm_swap([variable_and_slot_list[0]], swap_in_index=swap_in_pos,
-                                swap_out_index=swap_out_pos, h2d_name=h2d_name, d2h_name=d2h_name)]
+            swap_op = [
+                shm_swap(
+                    [variable_and_slot_list[0]],
+                    swap_in_index=swap_in_pos,
+                    swap_out_index=swap_out_pos,
+                    h2d_name=h2d_name,
+                    d2h_name=d2h_name,
+                )
+            ]
         else:
-            swap_op = [shm_swap(variable_and_slot_list, swap_in_index=swap_in_pos, swap_out_index=swap_out_pos,
-                                h2d_name=h2d_name, d2h_name=d2h_name)]
+            swap_op = [
+                shm_swap(
+                    variable_and_slot_list,
+                    swap_in_index=swap_in_pos,
+                    swap_out_index=swap_out_pos,
+                    h2d_name=h2d_name,
+                    d2h_name=d2h_name,
+                )
+            ]
         return swap_op
     if use_static:
         swap_out_pos = swap_out_pos[: swap_info.swap_out_len]
@@ -747,7 +764,7 @@ def _get_swap_info(
 
     logger.debug("h2d_emb shape: %s", h2d_emb)
     if use_static:
-        h2d_emb = h2d_emb[:swap_info.swap_in_len, :]
+        h2d_emb = h2d_emb[: swap_info.swap_in_len, :]
     swap_outs = [tf.gather(one_table, swap_out_pos) for one_table in variable_and_slot_list]
     swap_out = tf.concat(swap_outs, axis=1)
     logger.debug("Channel %s_d2h_%s was built for op outfeed.", table_instance.table_name, channel_id)
@@ -755,20 +772,21 @@ def _get_swap_info(
         channel_name=f"{table_instance.table_name}_d2h_{channel_id}", inputs=[swap_out]
     )
     with tf.control_dependencies([swap_out_op]):
-        nd_swap_pos = tf.expand_dims(swap_in_pos, 1)
+        swap_in_indices = tf.expand_dims(swap_in_pos, 1)
         var_num = len(variable_and_slot_list)
         h2d_emb_split = tf.split(h2d_emb, var_num, axis=1)
 
-        is_training = True if channel_id == TRAIN_CHANNEL_ID else False
+        is_training = True if channel_id == TRAIN_CHANNEL_ID else False  # pylint: disable=simplifiable-if-expression
         optimizer = ConfigInitializer.get_instance().optimizer_config.get_optimizer_by_table_name(
             table_instance.table_name, is_training=is_training
         )
         if optimizer is None and channel_id == EVAL_CHANNEL_ID:
-            swap_in_op = [tf.compat.v1.scatter_nd_update(variable_and_slot_list[0], nd_swap_pos, h2d_emb_split[0])]
+            swap_in_op = [tf.compat.v1.scatter_nd_update(variable_and_slot_list[0], swap_in_indices, h2d_emb_split[0])]
         else:
             swap_in_op = [
-                tf.compat.v1.scatter_nd_update(variable_and_slot_list[i], nd_swap_pos, h2d_emb_split[i])
-                for i in range(var_num)]
+                tf.compat.v1.scatter_nd_update(variable_and_slot_list[i], swap_in_indices, h2d_emb_split[i])
+                for i in range(var_num)
+            ]
     return swap_in_op
 
 
