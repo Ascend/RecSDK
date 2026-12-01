@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+/* Copyright 2026 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -21,9 +21,9 @@ See the License for the specific language governing permissions and
 #include "../op_kernel/norm_multiply_dropout_backward_tilingKey.h"
 
 #ifdef SUPPORT_950
-    constexpr uint64_t UB_RESERVED_LENGTH = 2048 * 5;
+constexpr uint64_t UB_RESERVED_LENGTH = 2048 * 5;
 #else
-    constexpr uint64_t UB_RESERVED_LENGTH = 2048;
+constexpr uint64_t UB_RESERVED_LENGTH = 2048;
 #endif
 constexpr int32_t GRAD_TENSOR_NUM_PER_ROW = 12;
 constexpr int MASK_ELE_RATIO = 8;

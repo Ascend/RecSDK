@@ -1,10 +1,18 @@
-/**
-* @file relative_attn_bias_pos.cpp
-*
-* Copyright (C) 2025. Huawei Technologies Co., Ltd. All rights reserved.
-*
-*/
-
+/*
+ * Copyright 2025-2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #include <cmath>
 #include "relative_attn_bias_pos_tiling.h"
 #include "register/op_def_registry.h"
@@ -45,7 +53,7 @@ static ge::graphStatus PosTilingFunc(RelativeAttnBiasPosTilingData& tilingData, 
               return ge::GRAPH_FAILED);
     tilingData.set_bs(batchsize);
 
-    auto *pastValidLensData = const_cast<int64_t *>(reinterpret_cast<const int64_t *>(pastValidLensPtr->GetData()));
+    auto* pastValidLensData = const_cast<int64_t*>(reinterpret_cast<const int64_t*>(pastValidLensPtr->GetData()));
     uint32_t pastValidLens[MAX_BATCH_SIZE];
     for (auto i = 0; i < batchsize; ++i) {
         pastValidLens[i] = pastValidLensData[i];
@@ -60,18 +68,15 @@ static ge::graphStatus PosTilingFunc(RelativeAttnBiasPosTilingData& tilingData, 
     int64_t idSeqLen = identityShape.GetDim(DIM0);
     int64_t idSeqLen2 = identityShape.GetDim(DIM1);
 
-    OPS_CHECK(biasShape.GetDimNum() != REL_POS_BIAS_DIM,
-              OPS_LOG_E("Tiling Debug", "Invalid rel_pos_bias shape."),
+    OPS_CHECK(biasShape.GetDimNum() != REL_POS_BIAS_DIM, OPS_LOG_E("Tiling Debug", "Invalid rel_pos_bias shape."),
               return ge::GRAPH_FAILED);
-    OPS_CHECK(identityShape.GetDimNum() != IDENTITY_DIM,
-              OPS_LOG_E("Tiling Debug", "Invalid identity shape."),
+    OPS_CHECK(identityShape.GetDimNum() != IDENTITY_DIM, OPS_LOG_E("Tiling Debug", "Invalid identity shape."),
               return ge::GRAPH_FAILED);
     OPS_CHECK(biasSeqLen != biasSeqLen2 || biasSeqLen != idSeqLen || biasSeqLen != idSeqLen2,
               OPS_LOG_E("Tiling Debug", "Mismatch sequence len of rel_pos_bias and identity."),
               return ge::GRAPH_FAILED);
     OPS_CHECK(biasSeqLen <= 0 || biasSeqLen > DOUBLE_MAX_S,
-              OPS_LOG_E("Tiling Debug", "Invalid sequence len of rel_pos_bias."),
-              return ge::GRAPH_FAILED);
+              OPS_LOG_E("Tiling Debug", "Invalid sequence len of rel_pos_bias."), return ge::GRAPH_FAILED);
     tilingData.set_s(biasSeqLen / SEQ_EXPAND);
 
     // 获取ub
@@ -84,12 +89,9 @@ static ge::graphStatus PosTilingFunc(RelativeAttnBiasPosTilingData& tilingData, 
     auto biasType = context->GetInputTensor(REL_POS_BIAS_INDEX)->GetDataType();
 
     int biasDataSize = ge::GetSizeByDataType(biasType);
-    OPS_CHECK(identityType != biasType,
-              OPS_LOG_E("Tiling Debug", "Mismatch data type of identity and rel_pos_bias."),
+    OPS_CHECK(identityType != biasType, OPS_LOG_E("Tiling Debug", "Mismatch data type of identity and rel_pos_bias."),
               return ge::GRAPH_FAILED);
-    OPS_CHECK(biasDataSize < 1,
-              OPS_LOG_E("Tiling Debug", "Invalid data type."),
-              return ge::GRAPH_FAILED);
+    OPS_CHECK(biasDataSize < 1, OPS_LOG_E("Tiling Debug", "Invalid data type."), return ge::GRAPH_FAILED);
     tilingData.set_dataType(biasType);
 
     // 计算一次处理的窗口大小(stride)
@@ -113,9 +115,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
 
     auto ascendPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     size_t coreNum = ascendPlatform.GetCoreNumAiv();
-    OPS_CHECK(coreNum == 0,
-              OPS_LOG_E("Tiling Debug", "Core num is 0."),
-              return ge::GRAPH_FAILED);
+    OPS_CHECK(coreNum == 0, OPS_LOG_E("Tiling Debug", "Core num is 0."), return ge::GRAPH_FAILED);
     context->SetBlockDim(coreNum);
 
     RelativeAttnBiasPosTilingData tilingData;
@@ -184,9 +184,9 @@ public:
 
         OpAICoreConfig aicore_config;
         aicore_config.DynamicCompileStaticFlag(true)
-                .ExtendCfgInfo("jitCompile.flag", "static_false,dynamic_false")
-                .ExtendCfgInfo("coreType.value", "AiCore")
-                .ExtendCfgInfo("prebuildPattern.value", "Opaque");
+            .ExtendCfgInfo("jitCompile.flag", "static_false,dynamic_false")
+            .ExtendCfgInfo("coreType.value", "AiCore")
+            .ExtendCfgInfo("prebuildPattern.value", "Opaque");
 
         this->AICore().SetTiling(optiling::TilingFunc);
         this->AICore().AddConfig("ascend910b", aicore_config);

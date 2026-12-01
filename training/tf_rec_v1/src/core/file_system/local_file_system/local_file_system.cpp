@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024-2026 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -31,7 +31,7 @@ void LocalFileSystem::CreateDir(const string& dirName)
 {
     constexpr int maxDepth = 100;
     int guard = 0;
-    stringstream input(dirName);   // 读取str到字符串流中
+    stringstream input(dirName);  // 读取str到字符串流中
     stringstream ss;
     string tmp;
     // 按'/'分割，自动创建多级目录
@@ -46,9 +46,9 @@ void LocalFileSystem::CreateDir(const string& dirName)
         ss << tmp << '/';
         int ret = mkdir(ss.str().c_str(), dirMode);
         if (ret != 0 && errno != EEXIST) {
-            auto error = Error(ModuleName::M_FILE_SYSTEM, ErrorType::IO_ERROR,
-                               Logger::Format("Unable to create directory: {} ret:{} error info: {}.",
-                                              dirName, ret, strerror(errno)));
+            auto error = Error(
+                ModuleName::M_FILE_SYSTEM, ErrorType::IO_ERROR,
+                Logger::Format("Unable to create directory: {} ret:{} error info: {}.", dirName, ret, strerror(errno)));
             LOG_ERROR(error.ToString());
             throw std::runtime_error(error.ToString());
         }
@@ -58,14 +58,14 @@ void LocalFileSystem::CreateDir(const string& dirName)
 vector<string> LocalFileSystem::ListDir(const string& dirName)
 {
     vector<string> dirs;
-    DIR *dir = opendir(dirName.c_str());
+    DIR* dir = opendir(dirName.c_str());
     struct dirent* en;
     if (dir == nullptr) {
         LOG_WARN("Open directory {} failed while trying to traverse the directory.", dirName);
         return dirs;
     }
 
-    for (en = readdir(dir); en != nullptr ; en = readdir(dir)) {
+    for (en = readdir(dir); en != nullptr; en = readdir(dir)) {
         if (strncmp(en->d_name, currDir.c_str(), strlen(currDir.c_str())) != 0 &&
             strncmp(en->d_name, prevDir.c_str(), strlen(prevDir.c_str())) != 0) {
             dirs.emplace_back(en->d_name);
@@ -181,12 +181,12 @@ void LocalFileSystem::WriteEmbedding(const string& filePath, const int& embeddin
     for (size_t i = 0; i < addressArr.size(); i += keyAddrElem) {
         vector<float> row(embeddingSize);
         int64_t address = addressArr.at(i);
-        float *floatPtr = reinterpret_cast<float *>(address);
+        float* floatPtr = reinterpret_cast<float*>(address);
 
         aclError ret;
         try {
-            ret = aclrtMemcpy(row.data(), embeddingSize * sizeof(float),
-                              floatPtr, embeddingSize * sizeof(float), ACL_MEMCPY_DEVICE_TO_HOST);
+            ret = aclrtMemcpy(row.data(), embeddingSize * sizeof(float), floatPtr, embeddingSize * sizeof(float),
+                              ACL_MEMCPY_DEVICE_TO_HOST);
         } catch (std::exception& e) {
             close(fd);
             auto error = Error(ModuleName::M_FILE_SYSTEM, ErrorType::ACL_ERROR,
@@ -206,7 +206,8 @@ void LocalFileSystem::WriteEmbedding(const string& filePath, const int& embeddin
         ssize_t result = write(fd, row.data(), embeddingSize * sizeof(float));
         if (result != embeddingSize * sizeof(float)) {
             close(fd);
-            auto error = Error(ModuleName::M_FILE_SYSTEM, ErrorType::IO_ERROR, "Error writing to local file, "
+            auto error = Error(ModuleName::M_FILE_SYSTEM, ErrorType::IO_ERROR,
+                               "Error writing to local file, "
                                "please check the disk buffer or temporary folder space or file permissions!");
             LOG_ERROR(error.ToString());
             throw std::runtime_error(error.ToString());
@@ -261,7 +262,7 @@ ssize_t LocalFileSystem::Read(const string& filePath, char* fileContent, size_t 
 ssize_t LocalFileSystem::Read(const string& filePath, vector<vector<float>>& fileContent, int64_t contentOffset,
                               vector<int64_t> offsetArr, const size_t& embeddingSize)
 {
-    FILE *fp = fopen(filePath.c_str(), "rb");
+    FILE* fp = fopen(filePath.c_str(), "rb");
     CheckOpenFileRet(fp, filePath);
 
     try {
@@ -276,7 +277,7 @@ ssize_t LocalFileSystem::Read(const string& filePath, vector<vector<float>>& fil
 
     ssize_t readBytesNum = 0;
     size_t embeddingCount = 0;
-    for (const auto& offset: offsetArr) {
+    for (const auto& offset : offsetArr) {
         int res = fseek(fp, offset * embeddingSize * sizeof(float), SEEK_SET);
         if (res != 0) {
             fclose(fp);
@@ -307,7 +308,6 @@ ssize_t LocalFileSystem::Read(const string& filePath, vector<vector<float>>& fil
     return readBytesNum;
 }
 
-
 /// 用于动态扩容模式下，从本地文件中读取embedding
 /// \param filePath 文件路径
 /// \param embedSizeInfo embedding的长度
@@ -325,7 +325,7 @@ void LocalFileSystem::ReadEmbedding(const string& filePath, EmbeddingSizeInfo& e
         throw std::runtime_error(error.ToString());
     }
 
-    FILE *fp = fopen(filePath.c_str(), "rb");
+    FILE* fp = fopen(filePath.c_str(), "rb");
     CheckOpenFileRet(fp, filePath);
 
     try {
@@ -340,7 +340,7 @@ void LocalFileSystem::ReadEmbedding(const string& filePath, EmbeddingSizeInfo& e
 
     float* floatPtr = reinterpret_cast<float*>(addressArr);
     auto i = 0;
-    for (const auto& offset: offsetArr) {
+    for (const auto& offset : offsetArr) {
         vector<float> row(embedSizeInfo.embeddingSize);
         if (fseek(fp, offset * embedSizeInfo.embeddingSize * sizeof(float), SEEK_SET) != 0) {
             fclose(fp);

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2025. Huawei Technologies Co., Ltd. All rights reserved.
+ * Copyright 2025-2026 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -17,8 +17,8 @@
 
 #include "reduce_grad_kernel.h"
 
-extern "C" __global__ __aicore__ void reduce_grad_op(GM_ADDR grad, GM_ADDR inverse,
-    int len, int dim, int baseBlk, int remainBlk, GM_ADDR output)
+extern "C" __global__ __aicore__ void reduce_grad_op(GM_ADDR grad, GM_ADDR inverse, int len, int dim, int baseBlk,
+                                                     int remainBlk, GM_ADDR output)
 {
     int coreId = AscendC::GetBlockIdx();
     int blkCnt = (coreId < remainBlk) ? (baseBlk + 1) : baseBlk;
@@ -29,6 +29,6 @@ extern "C" __global__ __aicore__ void reduce_grad_op(GM_ADDR grad, GM_ADDR inver
     __gm__ float* pOutput = reinterpret_cast<__gm__ float*>(output);
 
     AscendC::Simt::VF_CALL<DynamicEmbeddingReduceGradOPSimt::ReduceGradCompute>(
-        AscendC::Simt::Dim3{DynamicEmbeddingReduceGradOPSimt::MAX_THREADS_PER_BLOCK, 1, 1},
-        pGrad, pInverse, len, dim, blkStart, blkCnt, pOutput);
+        AscendC::Simt::Dim3{DynamicEmbeddingReduceGradOPSimt::MAX_THREADS_PER_BLOCK, 1, 1}, pGrad, pInverse, len, dim,
+        blkStart, blkCnt, pOutput);
 }
