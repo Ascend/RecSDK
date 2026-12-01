@@ -1,19 +1,35 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+# Copyright 2023-2023 Huawei Technologies Co., Ltd
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 import abc
 from collections import defaultdict
 from typing import Any, Callable, Dict, Optional, Union, List, Tuple
 
-from mpi4py import MPI
 import tensorflow as tf
 from tensorflow import Tensor
 from tensorflow.python.ops import array_ops
 from tensorflow.python.framework import ops
 
 from rec_sdk_common.log.log import LoggingProxy as logger
-from rec_sdk_common.communication.hccl.hccl_info import get_device_id, get_rank_id, get_rank_size, get_rank_to_device_dict
+from rec_sdk_common.communication.hccl.hccl_info import (
+    get_device_id,
+    get_rank_id,
+    get_rank_size,
+    get_rank_to_device_dict,
+)
 from rec_sdk_common.util.tf_adapter import hccl_ops
 from mx_rec.constants.constants import ASCEND_SPARSE_LOOKUP_ENTRANCE, All2allGradientsOp, ASCAnchorAttr
 from mx_rec.core.asc.build_graph import get_preprocessed_tensor_for_asc
@@ -44,7 +60,7 @@ class BaseSparseEmbedding(metaclass=abc.ABCMeta):
         self._emb_initializer = config.get("emb_initializer")
         self._is_save = config.get("is_save")
         self._init_param = config.get("init_param")
-        self._is_hbm = True if config.get("host_vocabulary_size") <= 0 else False
+        self._is_hbm = config.get("host_vocabulary_size") <= 0
         self._ssd_data_path = list(config.get("ssd_data_path"))
         self._is_dp = config.get("is_dp")
         self._send_count = 0
@@ -225,7 +241,7 @@ class BaseSparseEmbedding(metaclass=abc.ABCMeta):
             raise KeyError(f"Given anchor '{anchor}' was not registered.")
 
         return specs.get(attr)
-    
+
     @staticmethod
     def _get_access_and_evict_threshold(table_feature_specs: List[FeatureSpec]) -> Tuple[int, int]:
         access_threshold_set = set(spec.access_threshold for spec in table_feature_specs)
@@ -418,9 +434,12 @@ class BaseSparseEmbedding(metaclass=abc.ABCMeta):
             same_table_feature_spec = sorted(same_table_feature_spec, key=lambda x: x.name)
 
         access_threshold, evict_threshold = self._get_access_and_evict_threshold(same_table_feature_spec)
-        mock_feature_spec = FeatureSpec(f"mock_feature_spec_{table_name}", table_name=table_name,
-                                        access_threshold=access_threshold,
-                                        eviction_threshold=evict_threshold)
+        mock_feature_spec = FeatureSpec(
+            f"mock_feature_spec_{table_name}",
+            table_name=table_name,
+            access_threshold=access_threshold,
+            eviction_threshold=evict_threshold,
+        )
 
         if self._use_static:
             tensor_list = []
@@ -443,7 +462,7 @@ class BaseSparseEmbedding(metaclass=abc.ABCMeta):
         if not kwargs.get("is_grad"):
             return tf.stop_gradient(self._lookup_result.get(spec_name).get(is_training), name="stop_grad_lookup_res")
         return self._lookup_result.get(spec_name).get(is_training)
-    
+
     def _init_sliced_variable(self):
         if (
             ConfigInitializer.get_instance().hybrid_manager_config.freeze

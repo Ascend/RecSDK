@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,7 +41,7 @@ const std::string LCAL_DEFAULT_SOCK_IP = "127.0.0.1";
 constexpr uint16_t LCAL_DEFAULT_SOCK_PORT = 10067;
 constexpr uint32_t LCAL_MAX_BACK_LOG = 65535;
 
-int ValidateIPv4Address(const std::string &ip)
+int ValidateIPv4Address(const std::string& ip)
 {
     struct in_addr addr4 {};
     int ret = inet_pton(AF_INET, ip.c_str(), &addr4);
@@ -87,19 +87,19 @@ int ParseIpAndPort(const char* input, std::string& ip, uint16_t& port)
     return LCAL_SUCCESS;
 }
 
-
 LcalSockExchange::~LcalSockExchange()
 {
     Cleanup();
 }
 
 LcalSockExchange::LcalSockExchange(int rank, int rankSize, std::vector<int>& rankList)
-    : rank_(rank), rankSize_(rankSize), rankList_(rankList)
+    : rank_(rank),
+      rankSize_(rankSize),
+      rankList_(rankList)
 {
 }
 
-LcalSockExchange::LcalSockExchange(int rank, int rankSize, LcalUniqueId lcalCommId)
-    : rank_(rank), rankSize_(rankSize)
+LcalSockExchange::LcalSockExchange(int rank, int rankSize, LcalUniqueId lcalCommId) : rank_(rank), rankSize_(rankSize)
 {
     lcalCommId_.uid = lcalCommId;
 }
@@ -137,7 +137,7 @@ int LcalSockExchange::GetNodeNum()
     const std::string uuid = buffer.str();
     ASD_LOG(DEBUG) << "rank:" << rank_ << " UUID " << uuid;
 
-    std::set<std::string> uuidSet {};
+    std::set<std::string> uuidSet{};
     uuidSet.insert(uuid);
     int nodeNum;
     if (IsServer()) {
@@ -226,7 +226,7 @@ int LcalSockExchange::Listen()
         return LCAL_ERROR_INTERNAL;
     }
 
-    struct sockaddr *addrPtr = &lcalCommId_.handle.addr.sa;
+    struct sockaddr* addrPtr = &lcalCommId_.handle.addr.sa;
     if (bind(fd_, addrPtr, sizeof(struct sockaddr)) < 0) {
         ASD_LOG(ERROR) << "Server side bind " << lcalCommId_.handle.addr.sin.sin_port << " failed";
         return LCAL_ERROR_INTERNAL;
@@ -240,8 +240,8 @@ int LcalSockExchange::Listen()
         ASD_LOG(ERROR) << "Server side listen " << lcalCommId_.handle.addr.sin.sin_port << " failed";
         return LCAL_ERROR_INTERNAL;
     }
-    ASD_LOG(DEBUG) << "The server is listening! ip: "<< inet_ntoa(lcalCommId_.handle.addr.sin.sin_addr)
-        << " port: " << lcalCommId_.handle.addr.sin.sin_port;
+    ASD_LOG(DEBUG) << "The server is listening! ip: " << inet_ntoa(lcalCommId_.handle.addr.sin.sin_addr)
+                   << " port: " << lcalCommId_.handle.addr.sin.sin_port;
 
     return LCAL_SUCCESS;
 }
@@ -314,7 +314,7 @@ int LcalSockExchange::Send(int fd, const void* sendBuf, size_t sendSize, int fla
     } while (true);
 }
 
-template<typename T>
+template <typename T>
 int LcalSockExchange::Recv(int fd, T* recvBuf, size_t recvSize, int flag) const
 {
     do {
@@ -331,7 +331,7 @@ int LcalSockExchange::Recv(int fd, T* recvBuf, size_t recvSize, int flag) const
     } while (true);
 }
 
-void LcalSockExchange::Close(int &fd) const
+void LcalSockExchange::Close(int& fd) const
 {
     if (fd == -1) {
         return;
@@ -359,7 +359,7 @@ int LcalSockExchange::Connect()
     int maxRetryCount = 100;
     int retryCount = 0;
     bool success = false;
-    struct sockaddr *addrPtr = &lcalCommId_.handle.addr.sa;
+    struct sockaddr* addrPtr = &lcalCommId_.handle.addr.sa;
     while (retryCount < maxRetryCount) {
         if (connect(fd_, addrPtr, sizeof(struct sockaddr)) < 0) {
             if (errno == ECONNREFUSED) {
@@ -392,7 +392,7 @@ int LcalSockExchange::Connect()
     return LCAL_SUCCESS;
 }
 
-template<typename T>
+template <typename T>
 int LcalSockExchange::ClientSendRecv(const T* sendBuf, size_t sendSize, T* recvBuf)
 {
     if (Send(fd_, sendBuf, sendSize * sizeof(T), 0) <= 0) {
@@ -409,10 +409,10 @@ int LcalSockExchange::ClientSendRecv(const T* sendBuf, size_t sendSize, T* recvB
 }
 // LCOV_EXCL_STOP
 
-template<typename T>
+template <typename T>
 int LcalSockExchange::ServerRecvSend(const T* sendBuf, size_t sendSize, T* recvBuf)
 {
-    auto ret = memcpy_s(recvBuf, sendSize * sizeof (T), sendBuf, sendSize * sizeof (T));
+    auto ret = memcpy_s(recvBuf, sendSize * sizeof(T), sendBuf, sendSize * sizeof(T));
     if (ret != 0) {
         ASD_LOG(ERROR) << "Server side memcpy_s failed, error code:" << std::to_string(ret);
         return LCAL_ERROR_INTERNAL;
@@ -472,4 +472,4 @@ int GetAddrFromString(LcalSocketAddress& ua, const char* ipPortPair)
     return LCAL_SUCCESS;
 }
 
-} // namespace Lcal
+}  // namespace Lcal

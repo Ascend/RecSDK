@@ -1,6 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2023-2023. All rights reserved.
+# Copyright 2023-2023 Huawei Technologies Co., Ltd
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
 
 import abc
 import math
@@ -19,14 +31,12 @@ class SparseEmbedding(BaseSparseEmbedding):
     稀疏表，表的大小为固定大小，不支持动态扩容
     """
 
-    def __init__(self, config: dict):
-        super(SparseEmbedding, self).__init__(config)
-
     @abc.abstractmethod
     def capacity(self) -> int:
         pass
 
     def _set_slice_vocab_size(self):
+        # pylint: disable=attribute-defined-outside-init
         # The embedding of each card in DP mode is fully stored, and it is not necessary to divide rank size.
         if self.is_dp:
             self._slice_device_vocabulary_size = self._device_vocabulary_size
@@ -71,9 +81,6 @@ class HBMSparseEmbedding(SparseEmbedding):
     稀疏表，表的大小为固定大小，HBM模式
     """
 
-    def __init__(self, config: dict):
-        super(HBMSparseEmbedding, self).__init__(config)
-
     def capacity(self) -> int:
         return self._device_vocabulary_size
 
@@ -82,9 +89,6 @@ class ExternalStorageSparseEmbedding(SparseEmbedding):
     """
     稀疏表，表的大小为固定大小，DDR/SSD模式
     """
-
-    def __init__(self, config: dict):
-        super(ExternalStorageSparseEmbedding, self).__init__(config)
 
     def capacity(self) -> int:
         # DDR
