@@ -1,9 +1,17 @@
-/**
- * Copyright (C) 2026. Huawei Technologies Co., Ltd. All rights reserved.
+/*
+ * Copyright 2026 Huawei Technologies Co., Ltd
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 #include <cmath>
 #include <iostream>
@@ -144,8 +152,8 @@ public:
     }
 };
 
-void check_params(const at::Tensor& x, const at::Tensor& u, const at::Tensor& weight,
-                  const at::Tensor& bias, double eps, double dropout_ratio)
+void check_params(const at::Tensor& x, const at::Tensor& u, const at::Tensor& weight, const at::Tensor& bias,
+                  double eps, double dropout_ratio)
 {
     check_tensor_dim(x, TWO_DIM, "norm_multiply_dropout input x");
     check_tensor_dim(u, TWO_DIM, "norm_multiply_dropout input u");
@@ -155,13 +163,11 @@ void check_params(const at::Tensor& x, const at::Tensor& u, const at::Tensor& we
     auto x_dim1 = x.size(1);
     TORCH_CHECK(x_dim0 == u.size(0), "param input x dim0: ", x_dim0, " is not equal to u dim0: ", u.size(0));
     TORCH_CHECK(x_dim1 == u.size(1), "param input x dim1: ", x_dim1, " is not equal to u dim1: ", u.size(1));
-    TORCH_CHECK(x_dim1 == weight.size(0) && weight.size(0) == bias.size(0),
-                "param input x dim1: ", x_dim1, ", weight dim0: ", weight.size(0),
-                ", bias dim0:", bias.size(0), " must be same but not equal.");
+    TORCH_CHECK(x_dim1 == weight.size(0) && weight.size(0) == bias.size(0), "param input x dim1: ", x_dim1,
+                ", weight dim0: ", weight.size(0), ", bias dim0:", bias.size(0), " must be same but not equal.");
     TORCH_CHECK(x_dim0 >= 1 && x_dim0 <= MAX_DIM0, "x dim0 must in range:[1,", MAX_DIM0, "].");
     TORCH_CHECK(x_dim1 == BASE_DIM1 || x_dim1 == MAX_DIM1, "x dim1 must equal with ", BASE_DIM1, " or ", MAX_DIM1);
-    TORCH_CHECK(eps >= EPS_MIN && eps <= EPS_MAX,
-                "eps must in range:[", EPS_MIN, ",", EPS_MAX, "].");
+    TORCH_CHECK(eps >= EPS_MIN && eps <= EPS_MAX, "eps must in range:[", EPS_MIN, ",", EPS_MAX, "].");
     TORCH_CHECK(dropout_ratio >= DROPOUT_RATIO_MIN && dropout_ratio <= DROPOUT_RATIO_MAX,
                 "dropout_ratio must in range:[", DROPOUT_RATIO_MIN, ",", DROPOUT_RATIO_MAX, "].");
 }

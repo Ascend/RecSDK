@@ -86,6 +86,8 @@ CheckOptions:
     value: true
   - key: cppcoreguidelines-macro-usage.IgnoreAssertMacros
     value: true
+  - key: cppcoreguidelines-macro-usage.AllowedRegexp
+    value: 'LOG_ERROR|LOG_WARN|LOG_INFO'
   - key: readability-identifier-naming.FileCase
     value: lowercase
   - key: readability-identifier-naming.FunctionCase
