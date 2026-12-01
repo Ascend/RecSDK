@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include <cstdint>
 
@@ -20,13 +21,13 @@ See the License for the specific language governing permissions and
 
 using namespace HstuDenseForwardFuxi;
 
-template<typename T>
-const char *GetLayoutHelpFunc(T* context)
+template <typename T>
+const char* GetLayoutHelpFunc(T* context)
 {
     const gert::RuntimeAttrs* attrs = context->GetAttrs();
     OPS_LOG_E_IF_NULL("attrs", attrs, return nullptr);
 
-    const char *layout = attrs->GetAttrPointer<char>(INDEX_T::INDEX_3);
+    const char* layout = attrs->GetAttrPointer<char>(INDEX_T::INDEX_3);
     OPS_LOG_E_IF_NULL("layout", layout, return nullptr);
 
     return layout;
@@ -59,7 +60,7 @@ namespace ge {
 static ge::graphStatus InferShape(gert::InferShapeContext* context)
 {
     OPS_LOG_E_IF_NULL("context", context, return ge::GRAPH_FAILED);
-    
+
     auto layout = GetLayoutHelpFunc<gert::InferShapeContext>(context);
     OPS_LOG_E_IF_NULL("layout", layout, return ge::GRAPH_FAILED);
 
@@ -72,7 +73,7 @@ static ge::graphStatus InferShape(gert::InferShapeContext* context)
 static ge::graphStatus InferDtype(gert::InferDataTypeContext* context)
 {
     OPS_LOG_E_IF_NULL("context", context, return ge::GRAPH_FAILED);
-    
+
     auto layout = GetLayoutHelpFunc<gert::InferDataTypeContext>(context);
     OPS_LOG_E_IF_NULL("layout", layout, return ge::GRAPH_FAILED);
 

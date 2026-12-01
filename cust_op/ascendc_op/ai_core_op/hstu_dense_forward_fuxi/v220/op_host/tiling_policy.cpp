@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include <cstdint>
 #include "register/op_def_registry.h"
@@ -47,9 +48,9 @@ ShapeRange::ShapeRange(int64_t lbound, int64_t ubound, int64_t mutiple, const ch
 bool ShapeRange::Check(int64_t val) const
 {
     OPS_LOG_E_IF((val < lbound || val > ubound || val % mutiple != 0), "[ERROR]", return false,
-        "%s must meet range[%lld %lld] and mutiple of [%lld]. but get value %lld\n",
-        name, lbound, ubound, mutiple, val);
-    
+                 "%s must meet range[%lld %lld] and mutiple of [%lld]. but get value %lld\n", name, lbound, ubound,
+                 mutiple, val);
+
     return true;
 }
 
@@ -75,7 +76,7 @@ ge::graphStatus TilingPolicy::InferDtype(gert::InferDataTypeContext* context)
     return ret;
 }
 
-ge::graphStatus TilingPolicy::TilingProcess(gert::TilingContext *context)
+ge::graphStatus TilingPolicy::TilingProcess(gert::TilingContext* context)
 {
     OPS_LOG_E_IF_NULL("context", context, return ge::GRAPH_FAILED);
 
@@ -93,7 +94,7 @@ ge::graphStatus TilingPolicy::TilingProcess(gert::TilingContext *context)
     // step3: tiling core
     OPS_LOG_E_IF(!TilingCore(context, tiling), context, return ge::GRAPH_FAILED, "TilingCore is failed.\n");
 
-    // step4: hight level api tiling
+    // step4: height level api tiling
     OPS_LOG_E_IF(!TilingHeighLevelApi(context, tiling), context, return ge::GRAPH_FAILED, "TilingHeight is failed.\n");
 
     // step5: set tiling key
@@ -101,12 +102,12 @@ ge::graphStatus TilingPolicy::TilingProcess(gert::TilingContext *context)
 
     // step6: tiling save to buffer
     OPS_LOG_E_IF(!TilingSaveToBuffer(context, tiling), context, return ge::GRAPH_FAILED,
-        "TilingSaveToBuffer is failed.\n");
+                 "TilingSaveToBuffer is failed.\n");
 
     return ge::GRAPH_SUCCESS;
 }
 
-bool TilingPolicy::TilingSaveToBuffer(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData &tiling)
+bool TilingPolicy::TilingSaveToBuffer(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     OPS_LOG_E_IF_NULL("raw tilingData", context->GetRawTilingData(), return false);
     tiling.SaveToBuffer(context->GetRawTilingData()->GetData(), context->GetRawTilingData()->GetCapacity());
@@ -119,7 +120,7 @@ bool TilingPolicy::CheckIsSupport(gert::TilingContext* context)
     return true;
 }
 
-bool TilingPolicy::TilingShape(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData &tiling)
+bool TilingPolicy::TilingShape(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     // base unrealized
     return false;
@@ -132,26 +133,26 @@ bool TilingPolicy::GeneralShapeCheck(int64_t batchSize, int64_t seqLen, int64_t 
     static const ShapeRange dimRange(16, 512, 16, "dim size");
     static const ShapeRange headRange(2, 8, 2, "head num");
 
-    if ((!seqRange.Check(seqLen)) || (!batchRange.Check(batchSize)) ||
-        (!headRange.Check(headNum)) || (!dimRange.Check(dim))) {
+    if ((!seqRange.Check(seqLen)) || (!batchRange.Check(batchSize)) || (!headRange.Check(headNum)) ||
+        (!dimRange.Check(dim))) {
         return false;
     }
 
     return true;
 }
 
-bool TilingPolicy::TilingAttribute(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData &tiling)
+bool TilingPolicy::TilingAttribute(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     const gert::RuntimeAttrs* attrs = context->GetAttrs();
     OPS_LOG_E_IF_NULL("attrs", attrs, return false);
 
-    const uint32_t *maskType = attrs->GetAttrPointer<uint32_t>(INDEX_T::INDEX_0);
+    const uint32_t* maskType = attrs->GetAttrPointer<uint32_t>(INDEX_T::INDEX_0);
     OPS_LOG_E_IF_NULL("maskType", maskType, return false);
 
-    const uint32_t *maxSeqLen = attrs->GetAttrPointer<uint32_t>(INDEX_T::INDEX_1);
+    const uint32_t* maxSeqLen = attrs->GetAttrPointer<uint32_t>(INDEX_T::INDEX_1);
     OPS_LOG_E_IF_NULL("maxSeqLen", maxSeqLen, return false);
 
-    const float *siluScale = attrs->GetAttrPointer<float>(INDEX_T::INDEX_2);
+    const float* siluScale = attrs->GetAttrPointer<float>(INDEX_T::INDEX_2);
     OPS_LOG_E_IF_NULL("siluScale", siluScale, return false);
 
     auto tsBiasTensor = context->GetOptionalInputTensor(INDEX_T::INDEX_3);
@@ -168,7 +169,7 @@ bool TilingPolicy::TilingAttribute(gert::TilingContext* context, optiling::HstuD
     return true;
 }
 
-bool TilingPolicy::TilingHeighLevelApi(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData &tiling)
+bool TilingPolicy::TilingHeighLevelApi(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     int64_t dim = tiling.get_dim();
 
@@ -250,7 +251,7 @@ bool TilingPolicy::TilingHeighLevelApi(gert::TilingContext* context, optiling::H
     return true;
 }
 
-bool TilingPolicy::TilingCore(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData &tiling)
+bool TilingPolicy::TilingCore(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     auto ascendPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
     size_t coreNum = ascendPlatform.GetCoreNumAic();
@@ -258,9 +259,9 @@ bool TilingPolicy::TilingCore(gert::TilingContext* context, optiling::HstuDenseF
     return true;
 }
 
-bool TilingPolicy::TilingKeySet(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData &tiling)
+bool TilingPolicy::TilingKeySet(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     return true;
 }
 
-}
+}  // namespace HstuDenseForwardFuxi

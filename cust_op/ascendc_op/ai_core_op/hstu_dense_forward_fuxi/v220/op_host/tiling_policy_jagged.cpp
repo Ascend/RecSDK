@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include <cstdint>
 #include <vector>
@@ -29,174 +30,155 @@ constexpr uint32_t CONST_2 = 2;
 constexpr int QKV_DIM = 3;
 
 namespace {
-    struct BlockTaskInfo {
-        uint32_t startBlockId = 0;
-        uint32_t endBlockId = 0;
+struct BlockTaskInfo {
+    uint32_t startBlockId = 0;
+    uint32_t endBlockId = 0;
 
-        friend std::ostream& operator<<(std::ostream& os, const BlockTaskInfo& blockTask)
-        {
-            return os << "startBlockId:" << blockTask.startBlockId << " " <<
-                         "endBlockId:" << blockTask.endBlockId << " ";
-        }
-    };
+    friend std::ostream& operator<<(std::ostream& os, const BlockTaskInfo& blockTask)
+    {
+        return os << "startBlockId:" << blockTask.startBlockId << " " << "endBlockId:" << blockTask.endBlockId << " ";
+    }
+};
 
-    class BlockTaskAssign {
-    public:
-        BlockTaskAssign(uint32_t *seqOffsets,
-                        uint32_t coreNum, uint32_t blockLen, uint32_t batchSize, uint32_t headNum)
-        {
-            this->seqOffsets = seqOffsets;
-            this->coreNum = coreNum;
-            this->blockLen = blockLen;
-            this->batchSize = batchSize;
-            this->headNum = headNum;
-        }
+class BlockTaskAssign {
+public:
+    BlockTaskAssign(uint32_t* seqOffsets, uint32_t coreNum, uint32_t blockLen, uint32_t batchSize, uint32_t headNum)
+    {
+        this->seqOffsets = seqOffsets;
+        this->coreNum = coreNum;
+        this->blockLen = blockLen;
+        this->batchSize = batchSize;
+        this->headNum = headNum;
+    }
 
-        void PreInit(
-            std::vector<BlockTaskInfo> &workTasks, std::vector<int> &workLoads, std::vector<int64_t> &blockNumber)
-        {
-            workTasks.resize(this->coreNum);
-            workLoads.resize(this->coreNum, 0);
+    void PreInit(std::vector<BlockTaskInfo>& workTasks, std::vector<int>& workLoads, std::vector<int64_t>& blockNumber)
+    {
+        workTasks.resize(this->coreNum);
+        workLoads.resize(this->coreNum, 0);
 
-            // 得到每个batch 和 head的block个数
-            for (auto batchId = 0; batchId < batchSize; batchId++) {
-                auto batchBlockSize = this->seqOffsets[batchId + 1] - this->seqOffsets[batchId];
+        // 得到每个batch 和 head的block个数
+        for (auto batchId = 0; batchId < batchSize; batchId++) {
+            auto batchBlockSize = this->seqOffsets[batchId + 1] - this->seqOffsets[batchId];
 
-                for (auto headId = 0; headId < headNum; headId++) {
-                    blockNumber[batchId * headNum + headId] =
-                        (batchBlockSize + blockLen - 1) / blockLen;
-                }
+            for (auto headId = 0; headId < headNum; headId++) {
+                blockNumber[batchId * headNum + headId] = (batchBlockSize + blockLen - 1) / blockLen;
             }
         }
+    }
 
-        bool BatchSwitch(
-            std::vector<int64_t> &blockNumber,
-            uint32_t &batchId,
-            uint32_t totalBatchSize,
-            uint32_t &batchTaskNum)
-        {
-            if (blockNumber[batchId] == 0) {
-                batchId++;
-                if (batchId >= totalBatchSize) {
-                    return false;
-                }
-                batchTaskNum = blockNumber[batchId];
+    bool BatchSwitch(std::vector<int64_t>& blockNumber, uint32_t& batchId, uint32_t totalBatchSize,
+                     uint32_t& batchTaskNum)
+    {
+        if (blockNumber[batchId] == 0) {
+            batchId++;
+            if (batchId >= totalBatchSize) {
+                return false;
             }
-            return true;
+            batchTaskNum = blockNumber[batchId];
         }
+        return true;
+    }
 
-        void Compute(std::vector<BlockTaskInfo> &workTasks, std::vector<int> &workLoads)
-        {
-            // 得到每个batch 和 head的block个数
-            uint32_t totalBatchSize = batchSize * headNum;
-            std::vector<int64_t> blockNumber(totalBatchSize, 0);
-            PreInit(workTasks, workLoads, blockNumber);
+    void Compute(std::vector<BlockTaskInfo>& workTasks, std::vector<int>& workLoads)
+    {
+        // 得到每个batch 和 head的block个数
+        uint32_t totalBatchSize = batchSize * headNum;
+        std::vector<int64_t> blockNumber(totalBatchSize, 0);
+        PreInit(workTasks, workLoads, blockNumber);
 
-            // 计算所有的task_num得到每个core 计算的task均值
-            int64_t totalTaskNumber = 0;
-            totalTaskNumber = std::accumulate(blockNumber.begin(),
-                                              blockNumber.end(),
-                                              totalTaskNumber,
-                                              [](int64_t val, int64_t x) {
-                                                  return val + x * x;
-                                              });
+        // 计算所有的task_num得到每个core 计算的task均值
+        int64_t totalTaskNumber = 0;
+        totalTaskNumber = std::accumulate(blockNumber.begin(), blockNumber.end(), totalTaskNumber,
+                                          [](int64_t val, int64_t x) { return val + x * x; });
 
-            int64_t eachCoreTaskNumLimit = (totalTaskNumber + this->coreNum - 1) / this->coreNum;
+        int64_t eachCoreTaskNumLimit = (totalTaskNumber + this->coreNum - 1) / this->coreNum;
 
-            // 遍历workers 计算得到每一个works的任务量
-            uint32_t batchId = 0;
-            uint32_t batchTaskNum = blockNumber[batchId];
-            uint32_t processBlockNum = 0;
-            uint32_t processTaskNum = 0;
-            for (int i = 0; i < this->coreNum && batchId < totalBatchSize; i++) {
-                BlockTaskInfo blockTask;
-                blockTask.startBlockId = processBlockNum;
+        // 遍历workers 计算得到每一个works的任务量
+        uint32_t batchId = 0;
+        uint32_t batchTaskNum = blockNumber[batchId];
+        uint32_t processBlockNum = 0;
+        uint32_t processTaskNum = 0;
+        for (int i = 0; i < this->coreNum && batchId < totalBatchSize; i++) {
+            BlockTaskInfo blockTask;
+            blockTask.startBlockId = processBlockNum;
 
-                while (workLoads[i] < eachCoreTaskNumLimit) {
-                    workLoads[i] += batchTaskNum;
-                    processTaskNum += batchTaskNum;
-                    processBlockNum++;
-                    blockNumber[batchId]--;
-                    if (!BatchSwitch(blockNumber, batchId, totalBatchSize, batchTaskNum)) {
-                        break;
-                    }
-                }
-
-                blockTask.endBlockId = processBlockNum;
-                workTasks[i] = blockTask;
-            }
-        }
-
-        bool BatchSwitchCausal(
-            std::vector<int64_t> &blockNumber,
-            uint32_t &batchId,
-            uint32_t &taskNum,
-            uint32_t totalBatchSize
-        )
-        {
-            if (blockNumber[batchId] == 0) {
-                batchId++;
-                taskNum = 1;
-                if (batchId >= totalBatchSize) {
-                    return false;
+            while (workLoads[i] < eachCoreTaskNumLimit) {
+                workLoads[i] += batchTaskNum;
+                processTaskNum += batchTaskNum;
+                processBlockNum++;
+                blockNumber[batchId]--;
+                if (!BatchSwitch(blockNumber, batchId, totalBatchSize, batchTaskNum)) {
+                    break;
                 }
             }
-            return true;
+
+            blockTask.endBlockId = processBlockNum;
+            workTasks[i] = blockTask;
         }
+    }
 
-        void ComputeCausal(std::vector<BlockTaskInfo> &workTasks, std::vector<int> &workLoads)
-        {
-            // 得到每个batch 和 head的block个数
-            uint32_t totalBatchSize = batchSize * headNum;
-            std::vector<int64_t> blockNumber(totalBatchSize, 0);
-            PreInit(workTasks, workLoads, blockNumber);
-
-            // 计算所有的task_num得到每个core 计算的task均值
-            int64_t totalTaskNumber = 0;
-            totalTaskNumber = std::accumulate(blockNumber.begin(),
-                                              blockNumber.end(),
-                                              totalTaskNumber,
-                                              [](int64_t val, int64_t x) {
-                                                  return val + x * (x + 1) / CONST_2;
-                                              });
-
-            int64_t eachCoreTaskNumLimit = (totalTaskNumber + this->coreNum - 1) / this->coreNum;
-
-            // 遍历workers 计算得到每一个works的任务量
-            uint32_t batchId = 0;
-            uint32_t taskNum = 1;
-            uint32_t processBlockNum = 0;
-            uint32_t processTaskNum = 0;
-            for (int i = 0; i < this->coreNum && batchId < totalBatchSize; i++) {
-                BlockTaskInfo blockTask;
-                blockTask.startBlockId = processBlockNum;
-
-                while (workLoads[i] < eachCoreTaskNumLimit) {
-                    workLoads[i] += taskNum;
-                    processTaskNum += taskNum;
-
-                    taskNum++;
-                    processBlockNum++;
-                    blockNumber[batchId]--;
-                    if (!BatchSwitchCausal(blockNumber, batchId, taskNum, totalBatchSize)) {
-                        break;
-                    }
-                }
-
-                blockTask.endBlockId = processBlockNum;
-                workTasks[i] = blockTask;
+    bool BatchSwitchCausal(std::vector<int64_t>& blockNumber, uint32_t& batchId, uint32_t& taskNum,
+                           uint32_t totalBatchSize)
+    {
+        if (blockNumber[batchId] == 0) {
+            batchId++;
+            taskNum = 1;
+            if (batchId >= totalBatchSize) {
+                return false;
             }
         }
+        return true;
+    }
 
-    private:
-        uint32_t *seqOffsets = nullptr;
-        uint32_t coreNum = 0;
-        uint32_t blockLen = 0;
-        uint32_t batchSize = 0;
-        uint32_t headNum = 0;
-    };
-}
-    
+    void ComputeCausal(std::vector<BlockTaskInfo>& workTasks, std::vector<int>& workLoads)
+    {
+        // 得到每个batch 和 head的block个数
+        uint32_t totalBatchSize = batchSize * headNum;
+        std::vector<int64_t> blockNumber(totalBatchSize, 0);
+        PreInit(workTasks, workLoads, blockNumber);
+
+        // 计算所有的task_num得到每个core 计算的task均值
+        int64_t totalTaskNumber = 0;
+        totalTaskNumber = std::accumulate(blockNumber.begin(), blockNumber.end(), totalTaskNumber,
+                                          [](int64_t val, int64_t x) { return val + x * (x + 1) / CONST_2; });
+
+        int64_t eachCoreTaskNumLimit = (totalTaskNumber + this->coreNum - 1) / this->coreNum;
+
+        // 遍历workers 计算得到每一个works的任务量
+        uint32_t batchId = 0;
+        uint32_t taskNum = 1;
+        uint32_t processBlockNum = 0;
+        uint32_t processTaskNum = 0;
+        for (int i = 0; i < this->coreNum && batchId < totalBatchSize; i++) {
+            BlockTaskInfo blockTask;
+            blockTask.startBlockId = processBlockNum;
+
+            while (workLoads[i] < eachCoreTaskNumLimit) {
+                workLoads[i] += taskNum;
+                processTaskNum += taskNum;
+
+                taskNum++;
+                processBlockNum++;
+                blockNumber[batchId]--;
+                if (!BatchSwitchCausal(blockNumber, batchId, taskNum, totalBatchSize)) {
+                    break;
+                }
+            }
+
+            blockTask.endBlockId = processBlockNum;
+            workTasks[i] = blockTask;
+        }
+    }
+
+private:
+    uint32_t* seqOffsets = nullptr;
+    uint32_t coreNum = 0;
+    uint32_t blockLen = 0;
+    uint32_t batchSize = 0;
+    uint32_t headNum = 0;
+};
+}  // namespace
+
 namespace HstuDenseForwardFuxi {
 
 REGISTER_POLICY(LAYOUT_TYPE::JAGGED, std::make_shared<TilingPolicyJagged>());
@@ -221,13 +203,13 @@ ge::graphStatus TilingPolicyJagged::InferShape(gert::InferShapeContext* context)
     } else {
         // 3:attnOut + tsOut + posOut
         outputShape->SetDim(INDEX_T::INDEX_1,
-            OUTPUT_DIM2_TIMES_3 * qShape->GetDim(INDEX_T::INDEX_1) * qShape->GetDim(INDEX_T::INDEX_2));
+                            OUTPUT_DIM2_TIMES_3 * qShape->GetDim(INDEX_T::INDEX_1) * qShape->GetDim(INDEX_T::INDEX_2));
     }
 
     return ge::GRAPH_SUCCESS;
 }
 
-bool TilingPolicyJagged::TilingShape(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData &tiling)
+bool TilingPolicyJagged::TilingShape(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     const gert::RuntimeAttrs* attrs = context->GetAttrs();
     OPS_LOG_E_IF_NULL("attrs", attrs, return false);
@@ -235,13 +217,12 @@ bool TilingPolicyJagged::TilingShape(gert::TilingContext* context, optiling::Hst
     const auto seqOffset = attrs->GetAttrPointer<gert::ContinuousVector>(INDEX_T::INDEX_4);
     OPS_LOG_E_IF_NULL("seqOffset", seqOffset, return false);
 
-    auto *seqOffsetData = const_cast<int64_t *>(reinterpret_cast<const int64_t *>(seqOffset->GetData()));
+    auto* seqOffsetData = const_cast<int64_t*>(reinterpret_cast<const int64_t*>(seqOffset->GetData()));
     OPS_LOG_E_IF_NULL("seqOffsetData", seqOffsetData, return false);
 
     size_t seqOffsetLens = seqOffset->GetSize();
     int64_t batchSize = static_cast<int64_t>(seqOffsetLens - 1);
-    OPS_LOG_E_IF(batchSize > MAX_BATCH_SIZE, context, return false,
-        "batch size is over limit %d", MAX_BATCH_SIZE);
+    OPS_LOG_E_IF(batchSize > MAX_BATCH_SIZE, context, return false, "batch size is over limit %d", MAX_BATCH_SIZE);
 
     if (!QKVShapeCheck(context, QKV_DIM)) {
         return false;
@@ -256,17 +237,13 @@ bool TilingPolicyJagged::TilingShape(gert::TilingContext* context, optiling::Hst
     tiling.set_dim(headDim);
     tiling.set_seqLen(seqLens);
 
-    OPS_LOG_E_IF(!GeneralShapeCheck(batchSize, seqLens, headNum, headDim),
-                 context, return false, "Jagged Shape Check failed");
+    OPS_LOG_E_IF(!GeneralShapeCheck(batchSize, seqLens, headNum, headDim), context, return false,
+                 "Jagged Shape Check failed");
     return true;
 }
 
-static void CallBlockAssign(
-    uint32_t *seqOffsets,
-    uint32_t coreNum,
-    std::vector<BlockTaskInfo> &workTasks,
-    std::vector<int> &workLoads,
-    optiling::HstuDenseForwardFuxiTilingData &tiling)
+static void CallBlockAssign(uint32_t* seqOffsets, uint32_t coreNum, std::vector<BlockTaskInfo>& workTasks,
+                            std::vector<int>& workLoads, optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     uint32_t batchSize = tiling.get_batchSize();
     uint32_t headNum = tiling.get_headNum();
@@ -280,7 +257,7 @@ static void CallBlockAssign(
     }
 }
 
-bool TilingPolicyJagged::TilingCore(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData &tiling)
+bool TilingPolicyJagged::TilingCore(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     const gert::RuntimeAttrs* attrs = context->GetAttrs();
     OPS_LOG_E_IF_NULL("attrs", attrs, return false);
@@ -288,7 +265,7 @@ bool TilingPolicyJagged::TilingCore(gert::TilingContext* context, optiling::Hstu
     const auto seqOffset = attrs->GetAttrPointer<gert::ContinuousVector>(INDEX_T::INDEX_4);
     OPS_LOG_E_IF_NULL("seqOffset", seqOffset, return false);
 
-    auto *seqOffsetData = const_cast<int64_t *>(reinterpret_cast<const int64_t *>(seqOffset->GetData()));
+    auto* seqOffsetData = const_cast<int64_t*>(reinterpret_cast<const int64_t*>(seqOffset->GetData()));
     size_t seq_offset_lens = seqOffset->GetSize();
     if (seq_offset_lens > (MAX_BATCH_SIZE + 1)) {
         OPS_LOG_E(context, "seq_offset_lens exceed limit %d\n", MAX_BATCH_SIZE + 1);
@@ -323,12 +300,12 @@ bool TilingPolicyJagged::TilingCore(gert::TilingContext* context, optiling::Hstu
 
     size_t aicCoreNum = ascendPlatform.GetCoreNumAic();
     context->SetBlockDim(aicCoreNum);
-    
+
     return true;
 }
 
-bool TilingPolicyJagged::TilingMatmul(gert::TilingContext* context,
-    optiling::HstuDenseForwardFuxiTilingData &tiling, matmul_tiling::DataType dataType)
+bool TilingPolicyJagged::TilingMatmul(gert::TilingContext* context, optiling::HstuDenseForwardFuxiTilingData& tiling,
+                                      matmul_tiling::DataType dataType)
 {
     auto ascendPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 
@@ -404,7 +381,7 @@ bool TilingPolicyJagged::TilingMatmul(gert::TilingContext* context,
 }
 
 bool TilingPolicyJagged::TilingHeighLevelApi(gert::TilingContext* context,
-    optiling::HstuDenseForwardFuxiTilingData &tiling)
+                                             optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     int64_t dim = tiling.get_dim();
 
@@ -452,4 +429,4 @@ bool TilingPolicyJagged::TilingHeighLevelApi(gert::TilingContext* context,
     return true;
 }
 
-}
+}  // namespace HstuDenseForwardFuxi
