@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
+
+# pylint: disable=super-with-arguments
 
 from __future__ import absolute_import
 from __future__ import division
@@ -27,8 +28,10 @@ from tensorflow.python.framework import ops
 from tensorflow.python.training import gradient_descent
 
 from rec_sdk_common.validator.validator import (
-    para_checker_decorator, StringValidator, ClassValidator,
-    OptionalFloatValidator
+    para_checker_decorator,
+    StringValidator,
+    ClassValidator,
+    OptionalFloatValidator,
 )
 from mx_rec.validator.validator import LearningRateValidator
 from mx_rec.optimizers.base import CustomizedOptimizer
@@ -46,8 +49,8 @@ from mx_rec.util.ops import import_host_pipeline_ops
     ]
 )
 def create_hash_optimizer(
-     learning_rate, use_locking=False, name="GradientDescent", use_fusion_optim=False, weight_decay=None
-    ):
+    learning_rate, use_locking=False, name="GradientDescent", use_fusion_optim=False, weight_decay=None
+):
     if ConfigInitializer.get_instance().use_dynamic_expansion:
         raise ValueError(
             "The dynamic expansion mode is not compatible with the optimizer, please config dynamic "
@@ -58,7 +61,7 @@ def create_hash_optimizer(
         use_locking=use_locking,
         name=name,
         use_fusion_optim=use_fusion_optim,
-        weight_decay=weight_decay
+        weight_decay=weight_decay,
     )
     ConfigInitializer.get_instance().optimizer_config.optimizer_instance = optimizer
     return optimizer
@@ -68,7 +71,7 @@ class CustomizedGradientDescent(gradient_descent.GradientDescentOptimizer, Custo
     name_counter = defaultdict(int)
 
     def __init__(
-     self, learning_rate, use_locking=False, name="GradientDescent", use_fusion_optim=False, weight_decay=None
+        self, learning_rate, use_locking=False, name="GradientDescent", use_fusion_optim=False, weight_decay=None
     ):
         self.optimizer_type = "gradient_descent"
         self.optim_param_list = []
@@ -104,12 +107,13 @@ class CustomizedGradientDescent(gradient_descent.GradientDescentOptimizer, Custo
                 grad.values, nd_indices, var, self._learning_rate_tensor, self._weight_decay
             )
             return var_update_op
-            
+
         if self._weight_decay is None:
             nd_value = grad.values * math_ops.cast(self._learning_rate_tensor, var.dtype.base_dtype)
         else:
-            nd_value = (grad.values + math_ops.cast(self._weight_decay, var.dtype.base_dtype) *
-                tf.gather(var, grad.indices)) * math_ops.cast(self._learning_rate_tensor, var.dtype.base_dtype)
+            nd_value = (
+                grad.values + math_ops.cast(self._weight_decay, var.dtype.base_dtype) * tf.gather(var, grad.indices)
+            ) * math_ops.cast(self._learning_rate_tensor, var.dtype.base_dtype)
         nd_value = self._process_grad_value_mask(var, nd_value)
         var_update_op = tf.compat.v1.scatter_nd_add(var, nd_indices, -nd_value, use_locking=self._use_locking)
         return var_update_op
