@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025-2026 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -12,7 +12,6 @@ WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 See the License for the specific language governing permissions and
         limitations under the License.
 ==============================================================================*/
-
 
 #include "register/op_def_registry.h"
 #include "check_util.h"
@@ -45,17 +44,17 @@ bool BasicNormalShapeCheck(int64_t batchSize, int64_t seqLen, int64_t headNum, i
     return true;
 }
 
-ge::graphStatus GetNormalAttrsInfo(const gert::RuntimeAttrs *attrs, HstuDenseBackwardTilingData &tiling)
+ge::graphStatus GetNormalAttrsInfo(const gert::RuntimeAttrs* attrs, HstuDenseBackwardTilingData& tiling)
 {
-    const int32_t *maskType = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MASK_TYPE_INDEX);
+    const int32_t* maskType = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MASK_TYPE_INDEX);
     OPS_CHECK_PTR_NULL(maskType, return ge::GRAPH_FAILED);
     tiling.set_maskType(*maskType);
 
-    const int32_t *maxSeqLen = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MAX_SEQLEN_Q_INDEX);
+    const int32_t* maxSeqLen = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MAX_SEQLEN_Q_INDEX);
     OPS_CHECK_PTR_NULL(maxSeqLen, return ge::GRAPH_FAILED);
     tiling.set_maxSeqLen(*maxSeqLen);
 
-    const float *siluScale = attrs->GetAttrPointer<float>(ATTR_INDEX_T::SILU_SCALE_INDEX);
+    const float* siluScale = attrs->GetAttrPointer<float>(ATTR_INDEX_T::SILU_SCALE_INDEX);
     OPS_CHECK_PTR_NULL(siluScale, return ge::GRAPH_FAILED);
     tiling.set_siluScale(*siluScale);
 
@@ -66,7 +65,7 @@ ge::graphStatus GetNormalAttrsInfo(const gert::RuntimeAttrs *attrs, HstuDenseBac
         tiling.set_targetGroupSize(0);
     }
 
-    const float *alpha = attrs->GetAttrPointer<float>(ATTR_INDEX_T::REAL_ALPHA_INDEX);
+    const float* alpha = attrs->GetAttrPointer<float>(ATTR_INDEX_T::REAL_ALPHA_INDEX);
     if (alpha != nullptr) {
         tiling.set_alpha(*alpha);
     } else {
@@ -75,14 +74,14 @@ ge::graphStatus GetNormalAttrsInfo(const gert::RuntimeAttrs *attrs, HstuDenseBac
     return ge::GRAPH_SUCCESS;
 }
 
-ge::graphStatus GetNormalBasicShapeInfo(gert::TilingContext *context, HstuDenseBackwardTilingData &tiling)
+ge::graphStatus GetNormalBasicShapeInfo(gert::TilingContext* context, HstuDenseBackwardTilingData& tiling)
 {
     int32_t maxSeqLen = tiling.get_maxSeqLen();
     auto gradShape = context->GetInputShape(INPUT_INDEX_T::GRAD_INDEX)->GetStorageShape();
     auto attnBiasGradShape = context->GetOutputShape(OUTPUT_INDEX_T::ATTN_BIAS_GRAD_INDEX)->GetStorageShape();
     OPS_CHECK(gradShape.GetDimNum() != GRAD_DIM_NUM,
-                OPS_LOG_E("", "hstu normal backward only support input with dim %d\n", GRAD_DIM_NUM),
-                return ge::GRAPH_FAILED);
+              OPS_LOG_E("", "hstu normal backward only support input with dim %d\n", GRAD_DIM_NUM),
+              return ge::GRAPH_FAILED);
 
     int64_t batchSize = gradShape.GetDim(INDEX_T::INDEX_0);
     int64_t seqLen = gradShape.GetDim(INDEX_T::INDEX_1);
@@ -90,9 +89,8 @@ ge::graphStatus GetNormalBasicShapeInfo(gert::TilingContext *context, HstuDenseB
     int64_t headDim = gradShape.GetDim(INDEX_T::INDEX_3);
     int32_t biasGradSeqLen = attnBiasGradShape.GetDim(INDEX_T::INDEX_2);
 
-    OPS_CHECK(biasGradSeqLen < maxSeqLen,
-                OPS_LOG_E("", "attnBiasGrad get seqLen less than maxSeqLen\n"),
-                return ge::GRAPH_FAILED);
+    OPS_CHECK(biasGradSeqLen < maxSeqLen, OPS_LOG_E("", "attnBiasGrad get seqLen less than maxSeqLen\n"),
+              return ge::GRAPH_FAILED);
 
     tiling.set_batchSize(batchSize);
     tiling.set_seqLen(seqLen);
@@ -101,14 +99,13 @@ ge::graphStatus GetNormalBasicShapeInfo(gert::TilingContext *context, HstuDenseB
     tiling.set_biasGradSeqLen(biasGradSeqLen);
     tiling.set_isNormal(1);
 
-    OPS_CHECK(!BasicNormalShapeCheck(batchSize, seqLen, headNum, headDim),
-        OPS_LOG_E("", "normal shape check failed\n"), return ge::GRAPH_FAILED);
+    OPS_CHECK(!BasicNormalShapeCheck(batchSize, seqLen, headNum, headDim), OPS_LOG_E("", "normal shape check failed\n"),
+              return ge::GRAPH_FAILED);
 
     return ge::GRAPH_SUCCESS;
 }
 
-
-ge::graphStatus InitNormalTilingKey(gert::TilingContext *context, HstuDenseBackwardTilingData &tiling)
+ge::graphStatus InitNormalTilingKey(gert::TilingContext* context, HstuDenseBackwardTilingData& tiling)
 {
     int64_t dataTypeLength = 0;
     ge::DataType gradType = context->GetInputTensor(INPUT_INDEX_T::GRAD_INDEX)->GetDataType();
@@ -133,41 +130,40 @@ ge::graphStatus InitNormalTilingKey(gert::TilingContext *context, HstuDenseBackw
     return ge::GRAPH_SUCCESS;
 }
 
-ge::graphStatus TilingNormalFunc(gert::TilingContext *context,
-                                 const gert::RuntimeAttrs *attrs,
-                                 HstuDenseBackwardTilingData &tiling)
+ge::graphStatus TilingNormalFunc(gert::TilingContext* context, const gert::RuntimeAttrs* attrs,
+                                 HstuDenseBackwardTilingData& tiling)
 {
     OPS_CHECK(GetNormalAttrsInfo(attrs, tiling) == ge::GRAPH_FAILED,
-                OPS_LOG_E("", "NormalTiling GetNormalAttrsInfo failed\n"), return ge::GRAPH_FAILED);
+              OPS_LOG_E("", "NormalTiling GetNormalAttrsInfo failed\n"), return ge::GRAPH_FAILED);
 
     OPS_CHECK(GetNormalBasicShapeInfo(context, tiling) == ge::GRAPH_FAILED,
-                OPS_LOG_E("", "NormalTiling GetNormalBasicShapeInfo failed\n"), return ge::GRAPH_FAILED);
+              OPS_LOG_E("", "NormalTiling GetNormalBasicShapeInfo failed\n"), return ge::GRAPH_FAILED);
 
     auto maxSeqLen = tiling.get_maxSeqLen();
     OPS_CHECK(CheckMaskTypeAndBias<HstuDenseBackwardTilingData>(context, tiling, maxSeqLen) == ge::GRAPH_FAILED,
-                OPS_LOG_E("", "NormalTiling CheckMaskTypeAndBias failed\n"), return ge::GRAPH_FAILED);
+              OPS_LOG_E("", "NormalTiling CheckMaskTypeAndBias failed\n"), return ge::GRAPH_FAILED);
 
     OPS_CHECK(InitNormalTilingKey(context, tiling) == ge::GRAPH_FAILED,
-                OPS_LOG_E("", "NormalTiling InitNormalTilingKey failed\n"), return ge::GRAPH_FAILED);
+              OPS_LOG_E("", "NormalTiling InitNormalTilingKey failed\n"), return ge::GRAPH_FAILED);
 
     return ge::GRAPH_SUCCESS;
 }
 
-ge::graphStatus NormalInferShape(gert::InferShapeContext *context)
+ge::graphStatus NormalInferShape(gert::InferShapeContext* context)
 {
-    const gert::Shape *qShape = context->GetInputShape(INPUT_INDEX_T::Q_INDEX);
+    const gert::Shape* qShape = context->GetInputShape(INPUT_INDEX_T::Q_INDEX);
     OPS_CHECK_PTR_NULL(qShape, return ge::GRAPH_FAILED);
 
     // q_grad、k_grad、v_grad的shape与q一致
-    gert::Shape *qGradShape = context->GetOutputShape(OUTPUT_INDEX_T::Q_GRAD_INDEX);
+    gert::Shape* qGradShape = context->GetOutputShape(OUTPUT_INDEX_T::Q_GRAD_INDEX);
     OPS_CHECK_PTR_NULL(qGradShape, return ge::GRAPH_FAILED);
     qGradShape->SetDimNum(qShape->GetDimNum());
 
-    gert::Shape *kGradShape = context->GetOutputShape(OUTPUT_INDEX_T::K_GRAD_INDEX);
+    gert::Shape* kGradShape = context->GetOutputShape(OUTPUT_INDEX_T::K_GRAD_INDEX);
     OPS_CHECK_PTR_NULL(kGradShape, return ge::GRAPH_FAILED);
     kGradShape->SetDimNum(qShape->GetDimNum());
 
-    gert::Shape *vGradShape = context->GetOutputShape(OUTPUT_INDEX_T::V_GRAD_INDEX);
+    gert::Shape* vGradShape = context->GetOutputShape(OUTPUT_INDEX_T::V_GRAD_INDEX);
     OPS_CHECK_PTR_NULL(vGradShape, return ge::GRAPH_FAILED);
     vGradShape->SetDimNum(qShape->GetDimNum());
 
@@ -177,7 +173,7 @@ ge::graphStatus NormalInferShape(gert::InferShapeContext *context)
         vGradShape->SetDim(i, qShape->GetDim(i));
     }
 
-    gert::Shape *attnBiasGradShape = context->GetOutputShape(OUTPUT_INDEX_T::ATTN_BIAS_GRAD_INDEX);
+    gert::Shape* attnBiasGradShape = context->GetOutputShape(OUTPUT_INDEX_T::ATTN_BIAS_GRAD_INDEX);
     OPS_CHECK_PTR_NULL(attnBiasGradShape, return ge::GRAPH_FAILED);
     attnBiasGradShape->SetDimNum(BIAS_DIM_NUM);
     attnBiasGradShape->SetDim(INDEX_T::INDEX_0, qShape->GetDim(INDEX_T::INDEX_0));
@@ -187,4 +183,4 @@ ge::graphStatus NormalInferShape(gert::InferShapeContext *context)
 
     return ge::GRAPH_SUCCESS;
 }
-}
+}  // namespace optiling

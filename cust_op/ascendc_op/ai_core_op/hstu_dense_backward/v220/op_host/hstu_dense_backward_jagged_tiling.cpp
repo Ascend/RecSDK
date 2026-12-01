@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025-2026 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -55,21 +55,21 @@ bool BasicJaggedShapeCheck(int64_t batchSize, int64_t maxSeqLen, int64_t headNum
     return true;
 }
 
-ge::graphStatus GetJaggedAttrsInfo(const gert::RuntimeAttrs *attrs, HstuJaggedBackwardTilingData &tiling)
+ge::graphStatus GetJaggedAttrsInfo(const gert::RuntimeAttrs* attrs, HstuJaggedBackwardTilingData& tiling)
 {
-    const int32_t *maskType = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MASK_TYPE_INDEX);
+    const int32_t* maskType = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MASK_TYPE_INDEX);
     OPS_CHECK_PTR_NULL(maskType, return ge::GRAPH_FAILED);
     tiling.set_maskType(*maskType);
 
-    const int32_t *maxSeqLenQ = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MAX_SEQLEN_Q_INDEX);
+    const int32_t* maxSeqLenQ = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MAX_SEQLEN_Q_INDEX);
     OPS_CHECK_PTR_NULL(maxSeqLenQ, return ge::GRAPH_FAILED);
     tiling.set_maxSeqLenQ(*maxSeqLenQ);
 
-    const int32_t *maxSeqLenK = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MAX_SEQLEN_K_INDEX);
+    const int32_t* maxSeqLenK = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MAX_SEQLEN_K_INDEX);
     OPS_CHECK_PTR_NULL(maxSeqLenK, return ge::GRAPH_FAILED);
     tiling.set_maxSeqLenK(*maxSeqLenK);
 
-    const float *siluScale = attrs->GetAttrPointer<float>(ATTR_INDEX_T::SILU_SCALE_INDEX);
+    const float* siluScale = attrs->GetAttrPointer<float>(ATTR_INDEX_T::SILU_SCALE_INDEX);
     OPS_CHECK_PTR_NULL(siluScale, return ge::GRAPH_FAILED);
     tiling.set_siluScale(*siluScale);
 
@@ -80,7 +80,7 @@ ge::graphStatus GetJaggedAttrsInfo(const gert::RuntimeAttrs *attrs, HstuJaggedBa
         tiling.set_targetGroupSize(0);
     }
 
-    const float *alpha = attrs->GetAttrPointer<float>(ATTR_INDEX_T::REAL_ALPHA_INDEX);
+    const float* alpha = attrs->GetAttrPointer<float>(ATTR_INDEX_T::REAL_ALPHA_INDEX);
     if (alpha != nullptr) {
         tiling.set_alpha(*alpha);
     } else {
@@ -89,7 +89,7 @@ ge::graphStatus GetJaggedAttrsInfo(const gert::RuntimeAttrs *attrs, HstuJaggedBa
     return ge::GRAPH_SUCCESS;
 }
 
-ge::graphStatus GetJaggedBasicShapeInfo(gert::TilingContext *context, HstuJaggedBackwardTilingData &tiling)
+ge::graphStatus GetJaggedBasicShapeInfo(gert::TilingContext* context, HstuJaggedBackwardTilingData& tiling)
 {
     int64_t maxSeqLenQ = tiling.get_maxSeqLenQ();
     int64_t maxSeqLenK = tiling.get_maxSeqLenK();
@@ -125,8 +125,8 @@ ge::graphStatus GetJaggedBasicShapeInfo(gert::TilingContext *context, HstuJagged
 
     OPS_LOG_E_IF_NULL("seqOffsetK", context->GetInputShape(INPUT_INDEX_T::SEQ_OFFSET_K_INDEX), return ge::GRAPH_FAILED);
     auto seqOffsetShapeK = context->GetInputShape(INPUT_INDEX_T::SEQ_OFFSET_K_INDEX)->GetStorageShape();
-    OPS_CHECK(seqOffsetShapeQ != seqOffsetShapeK,
-              OPS_LOG_E("", "seqOffsetQ.shape != seqOffsetK.shape\n"), return ge::GRAPH_FAILED);
+    OPS_CHECK(seqOffsetShapeQ != seqOffsetShapeK, OPS_LOG_E("", "seqOffsetQ.shape != seqOffsetK.shape\n"),
+              return ge::GRAPH_FAILED);
 
     int64_t batchSize = seqOffsetShapeQ.GetDim(INDEX_T::INDEX_0) - 1;
     OPS_CHECK((batchSize < 1 || batchSize > MAX_BATCH_SIZE),
@@ -164,7 +164,7 @@ ge::graphStatus GetJaggedBasicShapeInfo(gert::TilingContext *context, HstuJagged
     return ge::GRAPH_SUCCESS;
 }
 
-ge::graphStatus InitJaggedTilingKey(gert::TilingContext *context, HstuJaggedBackwardTilingData &tiling)
+ge::graphStatus InitJaggedTilingKey(gert::TilingContext* context, HstuJaggedBackwardTilingData& tiling)
 {
     int64_t dataTypeLength = 0;
     ge::DataType gradType = context->GetInputTensor(INPUT_INDEX_T::GRAD_INDEX)->GetDataType();
@@ -186,21 +186,19 @@ ge::graphStatus InitJaggedTilingKey(gert::TilingContext *context, HstuJaggedBack
     return ge::GRAPH_SUCCESS;
 }
 
-ge::graphStatus TilingCore(gert::TilingContext *context,
-                           HstuJaggedBackwardTilingData &tiling)
+ge::graphStatus TilingCore(gert::TilingContext* context, HstuJaggedBackwardTilingData& tiling)
 {
     return ge::GRAPH_SUCCESS;
 }
 
-ge::graphStatus TilingJaggedFunc(gert::TilingContext *context,
-                                 const gert::RuntimeAttrs *attrs,
-                                 HstuJaggedBackwardTilingData &tiling)
+ge::graphStatus TilingJaggedFunc(gert::TilingContext* context, const gert::RuntimeAttrs* attrs,
+                                 HstuJaggedBackwardTilingData& tiling)
 {
     OPS_CHECK(GetJaggedAttrsInfo(attrs, tiling) == ge::GRAPH_FAILED,
-                OPS_LOG_E("", "JaggedTiling GetJaggedAttrsInfo failed\n"), return ge::GRAPH_FAILED);
+              OPS_LOG_E("", "JaggedTiling GetJaggedAttrsInfo failed\n"), return ge::GRAPH_FAILED);
 
     OPS_CHECK(GetJaggedBasicShapeInfo(context, tiling) == ge::GRAPH_FAILED,
-                OPS_LOG_E("", "JaggedTiling GetJaggedBasicShapeInfo failed\n"), return ge::GRAPH_FAILED);
+              OPS_LOG_E("", "JaggedTiling GetJaggedBasicShapeInfo failed\n"), return ge::GRAPH_FAILED);
 
     auto maxSeqLenQ = tiling.get_maxSeqLenQ();
     auto maxSeqLenK = tiling.get_maxSeqLenK();
@@ -209,34 +207,34 @@ ge::graphStatus TilingJaggedFunc(gert::TilingContext *context,
         OPS_LOG_E("", "JaggedTiling CheckMaskTypeAndBias failed\n"), return ge::GRAPH_FAILED);
 
     OPS_CHECK(InitJaggedTilingKey(context, tiling) == ge::GRAPH_FAILED,
-                OPS_LOG_E("", "JaggedTiling InitJaggedTilingKey failed\n"), return ge::GRAPH_FAILED);
+              OPS_LOG_E("", "JaggedTiling InitJaggedTilingKey failed\n"), return ge::GRAPH_FAILED);
 
-    OPS_CHECK(TilingCore(context, tiling) == ge::GRAPH_FAILED,
-                OPS_LOG_E("", "JaggedTiling TilingCore failed\n"), return ge::GRAPH_FAILED);
+    OPS_CHECK(TilingCore(context, tiling) == ge::GRAPH_FAILED, OPS_LOG_E("", "JaggedTiling TilingCore failed\n"),
+              return ge::GRAPH_FAILED);
 
     return ge::GRAPH_SUCCESS;
 }
 
-ge::graphStatus JaggedInferShape(gert::InferShapeContext *context)
+ge::graphStatus JaggedInferShape(gert::InferShapeContext* context)
 {
-    const gert::Shape *qShape = context->GetInputShape(INPUT_INDEX_T::Q_INDEX);
+    const gert::Shape* qShape = context->GetInputShape(INPUT_INDEX_T::Q_INDEX);
     OPS_CHECK_PTR_NULL(qShape, return ge::GRAPH_FAILED);
 
-    const gert::Shape *kShape = context->GetInputShape(INPUT_INDEX_T::K_INDEX);
+    const gert::Shape* kShape = context->GetInputShape(INPUT_INDEX_T::K_INDEX);
     OPS_CHECK_PTR_NULL(kShape, return ge::GRAPH_FAILED);
 
-    const gert::Shape *vShape = context->GetInputShape(INPUT_INDEX_T::V_INDEX);
+    const gert::Shape* vShape = context->GetInputShape(INPUT_INDEX_T::V_INDEX);
     OPS_CHECK_PTR_NULL(vShape, return ge::GRAPH_FAILED);
 
-    gert::Shape *qGradShape = context->GetOutputShape(OUTPUT_INDEX_T::Q_GRAD_INDEX);
+    gert::Shape* qGradShape = context->GetOutputShape(OUTPUT_INDEX_T::Q_GRAD_INDEX);
     OPS_CHECK_PTR_NULL(qGradShape, return ge::GRAPH_FAILED);
     qGradShape->SetDimNum(qShape->GetDimNum());
 
-    gert::Shape *kGradShape = context->GetOutputShape(OUTPUT_INDEX_T::K_GRAD_INDEX);
+    gert::Shape* kGradShape = context->GetOutputShape(OUTPUT_INDEX_T::K_GRAD_INDEX);
     OPS_CHECK_PTR_NULL(kGradShape, return ge::GRAPH_FAILED);
     kGradShape->SetDimNum(kShape->GetDimNum());
 
-    gert::Shape *vGradShape = context->GetOutputShape(OUTPUT_INDEX_T::V_GRAD_INDEX);
+    gert::Shape* vGradShape = context->GetOutputShape(OUTPUT_INDEX_T::V_GRAD_INDEX);
     OPS_CHECK_PTR_NULL(vGradShape, return ge::GRAPH_FAILED);
     vGradShape->SetDimNum(vShape->GetDimNum());
 
@@ -246,18 +244,18 @@ ge::graphStatus JaggedInferShape(gert::InferShapeContext *context)
         vGradShape->SetDim(i, vShape->GetDim(i));
     }
 
-    const gert::RuntimeAttrs *attrs = context->GetAttrs();
+    const gert::RuntimeAttrs* attrs = context->GetAttrs();
     OPS_CHECK_PTR_NULL(attrs, return ge::GRAPH_FAILED);
-    const int32_t *maxSeqLenQ = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MAX_SEQLEN_Q_INDEX);
+    const int32_t* maxSeqLenQ = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MAX_SEQLEN_Q_INDEX);
     OPS_CHECK_PTR_NULL(maxSeqLenQ, return ge::GRAPH_FAILED);
-    const int32_t *maxSeqLenK = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MAX_SEQLEN_K_INDEX);
+    const int32_t* maxSeqLenK = attrs->GetAttrPointer<int32_t>(ATTR_INDEX_T::MAX_SEQLEN_K_INDEX);
     OPS_CHECK_PTR_NULL(maxSeqLenK, return ge::GRAPH_FAILED);
 
-    const gert::Shape *seqOffsetShape = context->GetInputShape(INPUT_INDEX_T::SEQ_OFFSET_Q_INDEX);
+    const gert::Shape* seqOffsetShape = context->GetInputShape(INPUT_INDEX_T::SEQ_OFFSET_Q_INDEX);
     OPS_CHECK_PTR_NULL(seqOffsetShape, return ge::GRAPH_FAILED);
     int64_t batchSize = seqOffsetShape->GetDim(INDEX_T::INDEX_0) - 1;
 
-    gert::Shape *attnBiasGradShape = context->GetOutputShape(OUTPUT_INDEX_T::ATTN_BIAS_GRAD_INDEX);
+    gert::Shape* attnBiasGradShape = context->GetOutputShape(OUTPUT_INDEX_T::ATTN_BIAS_GRAD_INDEX);
     if (attnBiasGradShape != nullptr) {
         attnBiasGradShape->SetDimNum(BIAS_DIM_NUM);
         attnBiasGradShape->SetDim(INDEX_T::INDEX_0, batchSize);
@@ -268,4 +266,4 @@ ge::graphStatus JaggedInferShape(gert::InferShapeContext *context)
 
     return ge::GRAPH_SUCCESS;
 }
-} // namespace optiling
+}  // namespace optiling

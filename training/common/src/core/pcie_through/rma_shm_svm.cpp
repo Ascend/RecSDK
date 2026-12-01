@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+ * Copyright 2024-2026 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,16 +39,16 @@ drvError_t halHostUnregister(void* srcPtr, UINT32 devid);
 drvError_t rtDeviceGetBareTgid(uint32_t* pid);
 }
 
-constexpr uint64_t RMA_SHM_TOTAL_MEM_SIZE = 1 * 1024 * 1024 * 1024 * 20L; // shared memory total size(B)
-constexpr int RMA_SHM_QUEUE_CAPACITY = 50;                           // max depth
+constexpr uint64_t RMA_SHM_TOTAL_MEM_SIZE = 1 * 1024 * 1024 * 1024 * 20L;  // shared memory total size(B)
+constexpr int RMA_SHM_QUEUE_CAPACITY = 50;                                 // max depth
 constexpr int32_t MAX_RANK_SIZE = 4095;
 constexpr uint32_t KEY_DIM = 0;
 constexpr uint32_t EMB_DIM = 1;
 
 uint32_t g_pid = 0;
 bool g_aclInit[MAX_RANK_SIZE] = {false};
-std::unordered_map<std::string, void *> g_shmSvmMap;
-std::unordered_map<std::string, void *> g_shmAddr;
+std::unordered_map<std::string, void*> g_shmSvmMap;
+std::unordered_map<std::string, void*> g_shmAddr;
 std::unordered_map<std::string, int> g_shmId;
 
 RmaDevModel g_rmaDevModel = RmaDevModel::PCIE_TH_DEV;
@@ -119,9 +119,9 @@ void* ShmMemSet(std::string& shmName, uint64_t memSize)
 {
     void* memory = nullptr;
     if (g_rmaDevModel == RmaDevModel::SVM_MAP_DEV) {
-        if (aclrtMallocHost(reinterpret_cast<void **>(&memory), memSize) != ACL_ERROR_NONE) {
-            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN,
-                               StringFormat("Malloc host memory failed."));
+        if (aclrtMallocHost(reinterpret_cast<void**>(&memory), memSize) != ACL_ERROR_NONE) {
+            auto error =
+                Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN, StringFormat("Malloc host memory failed."));
             LOG_ERROR(error.ToString());
             throw runtime_error(error.ToString());
         }
@@ -129,7 +129,7 @@ void* ShmMemSet(std::string& shmName, uint64_t memSize)
         LOG_INFO("Create memory {}, size: {} bytes successfully.", shmName.c_str(), memSize);
     } else {
         struct shmid_ds buf;
-        key_t key = IPC_PRIVATE;    // create new shared memory every time
+        key_t key = IPC_PRIVATE;  // create new shared memory every time
         int shmId = -1;
         bool hugeTlbEnable = false;
         const char* envHugeTlbEnable = getenv(HUGE_TLB_ENABLE);
@@ -142,17 +142,15 @@ void* ShmMemSet(std::string& shmName, uint64_t memSize)
             shmId = shmget(key, memSize, IPC_CREAT | SHM_WR_OWN);
         }
         if (shmId == -1) {
-            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN,
-                               StringFormat("Shmget failed."));
+            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN, StringFormat("Shmget failed."));
             LOG_ERROR(error.ToString());
             throw runtime_error(error.ToString());
         }
 
         memory = shmat(shmId, nullptr, 0);
-        if (memory == reinterpret_cast<void *>(-1)) {
+        if (memory == reinterpret_cast<void*>(-1)) {
             shmctl(shmId, IPC_RMID, nullptr);
-            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN,
-                               StringFormat("Shmat failed."));
+            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN, StringFormat("Shmat failed."));
             LOG_ERROR(error.ToString());
             throw runtime_error(error.ToString());
         }
@@ -167,7 +165,7 @@ void* ShmMemSet(std::string& shmName, uint64_t memSize)
 // LCOV_EXCL_STOP
 
 // malloc shared memory
-void *RmaCreateShm(std::string& shmName, uint64_t memSize, int deviceId, int capacity)
+void* RmaCreateShm(std::string& shmName, uint64_t memSize, int deviceId, int capacity)
 {
     string chipName = GetChipName(deviceId);
     if (IsPrefix(chipName, "910B")) {
@@ -183,7 +181,7 @@ void *RmaCreateShm(std::string& shmName, uint64_t memSize, int deviceId, int cap
 
     void* memory = ShmMemSet(shmName, memSize);
     uint32_t flag = GetRegisterFlag(g_rmaDevModel);
-    void *svmMem = nullptr;
+    void* svmMem = nullptr;
     if (halHostRegister(memory, memSize, flag, deviceId, &svmMem) != DRV_ERROR_NONE) {
         RmaFreeShm(shmName, memory);
         auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN,
@@ -192,7 +190,7 @@ void *RmaCreateShm(std::string& shmName, uint64_t memSize, int deviceId, int cap
         throw runtime_error(error.ToString());
     }
     g_shmAddr.insert(std::make_pair(shmName, memory));
-    InitShmHeader(reinterpret_cast<RmaShmHeader *>(memory), memSize, capacity);
+    InitShmHeader(reinterpret_cast<RmaShmHeader*>(memory), memSize, capacity);
 
     return svmMem;
 }
@@ -232,7 +230,7 @@ int64_t GetShmAddr(std::string& name, int deviceId, int capacity)
 }
 
 // get shm's ddr address for send and recive
-void *GetHostAddr(std::string& name)
+void* GetHostAddr(std::string& name)
 {
     std::string shmName = name + "_" + std::to_string(g_pid);
     if (g_shmAddr.find(shmName) == g_shmAddr.end()) {
@@ -246,7 +244,7 @@ void FreeShmAddr(uint32_t deviceId)
     if (!g_aclInit[deviceId]) {
         return;
     }
-    for (auto &pair : g_shmAddr) {
+    for (auto& pair : g_shmAddr) {
         halHostUnregister(pair.second, deviceId);
         RmaFreeShm(pair.first, pair.second);
         pair.second = nullptr;
@@ -270,8 +268,8 @@ uint64_t GetShmSeq(RmaShmHeader* queueHeader)
 
 void ClearShmQueue()
 {
-    for (auto &pair : g_shmAddr) {
-        ResetShmHeader(reinterpret_cast<RmaShmHeader *>(pair.second));
+    for (auto& pair : g_shmAddr) {
+        ResetShmHeader(reinterpret_cast<RmaShmHeader*>(pair.second));
         LOG_INFO("Reset queue: {}", pair.first);
     }
 }
@@ -283,7 +281,7 @@ bool FullQueue(RmaShmHeader* queHeader, uint64_t dataSize)
         return true;
     }
     if (queHeader->tailOffset + dataSize > queHeader->totalMemSize &&
-            dataSize + RMA_SHM_HEAD_LEN > queHeader->frontOffset) {
+        dataSize + RMA_SHM_HEAD_LEN > queHeader->frontOffset) {
         return true;
     } else {
         if (queHeader->tailOffset < queHeader->frontOffset &&
@@ -297,20 +295,19 @@ bool FullQueue(RmaShmHeader* queHeader, uint64_t dataSize)
     return false;
 }
 
-uint8_t *ShmEnqueueHeadRaw(RmaShmHeader* header, std::array<int64_t, RMA_DIM_MAX>& dims, uint64_t sequence)
+uint8_t* ShmEnqueueHeadRaw(RmaShmHeader* header, std::array<int64_t, RMA_DIM_MAX>& dims, uint64_t sequence)
 {
     int64_t dataSize = dims[KEY_DIM] * dims[EMB_DIM] * sizeof(float) * 1L;
-    uint8_t *lastPos = nullptr;
+    uint8_t* lastPos = nullptr;
     RmaShmData dataHead;
-    LOG_INFO("Before enqueue, capacity: {}, seq-in: {}, seq-out: {}.",
-             header->queueCapacity, header->seqIn, header->seqOut);
+    LOG_INFO("Before enqueue, capacity: {}, seq-in: {}, seq-out: {}.", header->queueCapacity, header->seqIn,
+             header->seqOut);
     int loopCnt = 0;
     while (FullQueue(header, dataSize)) {
         this_thread::sleep_for(1ms);
         ++loopCnt;
         if (loopCnt >= MAX_WAIT_LOOP) {
-            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN,
-                               StringFormat("check full loop failed"));
+            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN, StringFormat("check full loop failed"));
             LOG_ERROR(error.ToString());
             throw std::runtime_error(error.ToString());
         }
@@ -325,28 +322,26 @@ uint8_t *ShmEnqueueHeadRaw(RmaShmHeader* header, std::array<int64_t, RMA_DIM_MAX
     dataHead.readyLen = 0;
 
     if (header->tailOffset + dataSize > header->totalMemSize) {
-        lastPos = reinterpret_cast<uint8_t *>(header) + RMA_SHM_HEAD_LEN;
+        lastPos = reinterpret_cast<uint8_t*>(header) + RMA_SHM_HEAD_LEN;
         if (memcpy_s(lastPos, RMA_SHM_DATA_HEAD, &dataHead, RMA_SHM_DATA_HEAD) != EOK) {
-            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN,
-                               StringFormat("Data head memcpy failed."));
+            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN, StringFormat("Data head memcpy failed."));
             LOG_ERROR(error.ToString());
             throw runtime_error(error.ToString());
         }
         header->buffLimit = header->tailOffset;
-        header->tailOffset = RMA_SHM_HEAD_LEN + dataHead.totalLen; // Offset from the head of the queue
+        header->tailOffset = RMA_SHM_HEAD_LEN + dataHead.totalLen;  // Offset from the head of the queue
     } else {
-        lastPos = reinterpret_cast<uint8_t *>(header) + header->tailOffset;
+        lastPos = reinterpret_cast<uint8_t*>(header) + header->tailOffset;
         if (memcpy_s(lastPos, RMA_SHM_DATA_HEAD, &dataHead, RMA_SHM_DATA_HEAD) != EOK) {
-            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN,
-                               StringFormat("Data head memcpy failed."));
+            auto error = Error(ModuleName::M_RMA_SHM_SVM, ErrorType::UNKNOWN, StringFormat("Data head memcpy failed."));
             LOG_ERROR(error.ToString());
             throw runtime_error(error.ToString());
         }
         header->tailOffset += dataHead.totalLen;
     }
     header->seqIn = sequence;
-    LOG_INFO("After enqueue, capacity: {}, seq-in: {}, seq-out: {}.",
-             header->queueCapacity, header->seqIn, header->seqOut);
+    LOG_INFO("After enqueue, capacity: {}, seq-in: {}, seq-out: {}.", header->queueCapacity, header->seqIn,
+             header->seqOut);
     return lastPos;
 }
 
@@ -356,79 +351,75 @@ int64_t GetShmElemNum(RmaShmHeader* header)
     return queueNum;
 }
 
-RmaShmData *ShmDequeuePre(RmaShmHeader* queHeader)
+RmaShmData* ShmDequeuePre(RmaShmHeader* queHeader)
 {
     if (queHeader->seqIn - queHeader->seqOutPre <= 0) {
         return nullptr;
     }
 
-    LOG_DEBUG("Before pre-dequeue, seq-in: {}, seq-out: {}, front: {}, tail: {}, buff-limit: {}.",
-              queHeader->seqIn, queHeader->seqOutPre,
-              queHeader->frontOffsetPre, queHeader->tailOffset, queHeader->buffLimit);
+    LOG_DEBUG("Before pre-dequeue, seq-in: {}, seq-out: {}, front: {}, tail: {}, buff-limit: {}.", queHeader->seqIn,
+              queHeader->seqOutPre, queHeader->frontOffsetPre, queHeader->tailOffset, queHeader->buffLimit);
 
     if (queHeader->frontOffsetPre == queHeader->buffLimit) {
         queHeader->frontOffsetPre = RMA_SHM_HEAD_LEN;
     }
-    RmaShmData *dataHeader = reinterpret_cast<RmaShmData *>(
-            reinterpret_cast<uint8_t *>(queHeader) + queHeader->frontOffsetPre);
+    RmaShmData* dataHeader =
+        reinterpret_cast<RmaShmData*>(reinterpret_cast<uint8_t*>(queHeader) + queHeader->frontOffsetPre);
     uint64_t dataLen = dataHeader->totalLen;
     queHeader->frontOffsetPre += dataLen;
     queHeader->seqOutPre = dataHeader->sequence;
-    LOG_DEBUG("After pre-dequeue, data-len: {}, seq-in: {}, seq-out: {}, front: {}, tail: {}, buff-limit: {}.",
-              dataLen, queHeader->seqIn, queHeader->seqOutPre,
-              queHeader->frontOffsetPre, queHeader->tailOffset, queHeader->buffLimit);
+    LOG_DEBUG("After pre-dequeue, data-len: {}, seq-in: {}, seq-out: {}, front: {}, tail: {}, buff-limit: {}.", dataLen,
+              queHeader->seqIn, queHeader->seqOutPre, queHeader->frontOffsetPre, queHeader->tailOffset,
+              queHeader->buffLimit);
     return dataHeader;
 }
 
-RmaShmData *ShmDequeue(RmaShmHeader* queHeader)
+RmaShmData* ShmDequeue(RmaShmHeader* queHeader)
 {
     if (GetShmElemNum(queHeader) <= 0) {
         return nullptr;
     }
-    LOG_DEBUG("Before dequeue, seq-in: {}, seq-out: {}, front: {}, tail: {}, buff-limit: {}.",
-              queHeader->seqIn, queHeader->seqOut,
-              queHeader->frontOffset, queHeader->tailOffset, queHeader->buffLimit);
+    LOG_DEBUG("Before dequeue, seq-in: {}, seq-out: {}, front: {}, tail: {}, buff-limit: {}.", queHeader->seqIn,
+              queHeader->seqOut, queHeader->frontOffset, queHeader->tailOffset, queHeader->buffLimit);
 
     if (queHeader->frontOffset == queHeader->buffLimit) {
         queHeader->frontOffset = RMA_SHM_HEAD_LEN;
         queHeader->buffLimit = 0;
     }
-    RmaShmData *dataHeader = reinterpret_cast<RmaShmData *>(
-            reinterpret_cast<uint8_t *>(queHeader) + queHeader->frontOffset);
+    RmaShmData* dataHeader =
+        reinterpret_cast<RmaShmData*>(reinterpret_cast<uint8_t*>(queHeader) + queHeader->frontOffset);
 
     uint64_t dataLen = dataHeader->totalLen;
     queHeader->frontOffset += dataLen;
     queHeader->seqOut = dataHeader->sequence;
-    LOG_DEBUG("After dequeue, data-len: {}, seq-in: {}, seq-out: {}, front: {}, tail: {}, buff-limit: {}.",
-              dataLen, queHeader->seqIn, queHeader->seqOut,
-              queHeader->frontOffset, queHeader->tailOffset, queHeader->buffLimit);
+    LOG_DEBUG("After dequeue, data-len: {}, seq-in: {}, seq-out: {}, front: {}, tail: {}, buff-limit: {}.", dataLen,
+              queHeader->seqIn, queHeader->seqOut, queHeader->frontOffset, queHeader->tailOffset, queHeader->buffLimit);
     return dataHeader;
 }
 
-RmaShmData *MallocFromShm(std::string& channelName, std::array<int64_t, RMA_DIM_MAX>& dims)
+RmaShmData* MallocFromShm(std::string& channelName, std::array<int64_t, RMA_DIM_MAX>& dims)
 {
-    RmaShmHeader *queueHeader = reinterpret_cast<RmaShmHeader *>(GetHostAddr(channelName));
+    RmaShmHeader* queueHeader = reinterpret_cast<RmaShmHeader*>(GetHostAddr(channelName));
     if (queueHeader == nullptr) {
         auto error = Error(ModuleName::M_HYBRID_MGMT, ErrorType::INVALID_ARGUMENT,
-                           StringFormat("Failed to find valid shm for channel: %s.",
-                                        channelName.c_str()));
+                           StringFormat("Failed to find valid shm for channel: %s.", channelName.c_str()));
         LOG_ERROR(error.ToString());
         throw runtime_error(error.ToString());
     }
     auto seq = GetShmSeq(queueHeader);
-    RmaShmData *dataHeader = reinterpret_cast<RmaShmData *>(ShmEnqueueHeadRaw(queueHeader, dims, seq));
+    RmaShmData* dataHeader = reinterpret_cast<RmaShmData*>(ShmEnqueueHeadRaw(queueHeader, dims, seq));
     return dataHeader;
 }
 
-uint8_t *GetDataAddr(RmaShmData* dataHeader)
+uint8_t* GetDataAddr(RmaShmData* dataHeader)
 {
-    return reinterpret_cast<uint8_t *>(dataHeader) + RMA_SHM_DATA_HEAD;
+    return reinterpret_cast<uint8_t*>(dataHeader) + RMA_SHM_DATA_HEAD;
 }
 
 void SetReadyLen(RmaShmData* dataHeader, uint64_t value)
 {
-    uint64_t *readyLen = reinterpret_cast<uint64_t *>(reinterpret_cast<uint8_t *>(dataHeader) +
-            sizeof(RmaShmData) - sizeof(uint64_t));
+    uint64_t* readyLen =
+        reinterpret_cast<uint64_t*>(reinterpret_cast<uint8_t*>(dataHeader) + sizeof(RmaShmData) - sizeof(uint64_t));
     *readyLen = value;
 }
-}
+}  // namespace MxRec

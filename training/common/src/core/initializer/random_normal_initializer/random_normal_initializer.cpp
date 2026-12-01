@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024-2026 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -20,8 +20,13 @@ See the License for the specific language governing permissions and
 using namespace MxRec;
 
 RandomNormalInitializer::RandomNormalInitializer(int start, int len, NormalInitializerInfo& initInfo)
-    : start(start), len(len), mean(initInfo.mean), stddev(initInfo.stddev), seed(initInfo.seed),
-      initParam(initInfo.initK), generator(std::default_random_engine(seed)),
+    : start(start),
+      len(len),
+      mean(initInfo.mean),
+      stddev(initInfo.stddev),
+      seed(initInfo.seed),
+      initParam(initInfo.initK),
+      generator(std::default_random_engine(seed)),
       distribution(std::normal_distribution<float>(mean, stddev))
 {
 }
@@ -35,7 +40,7 @@ void RandomNormalInitializer::GenerateData(float* const emb, const int embSize)
     if (emb == nullptr) {
         throw runtime_error("Input emb address is null!. ");
     }
-    
+
     if (embSize < (start + len)) {
         LOG_WARN("InitializeInfo start {} + len {} is larger than embedding size {}.", start, len, embSize);
         return;
