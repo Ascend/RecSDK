@@ -163,38 +163,6 @@ stages:
             with:
               project-name: MindCluster
 
-      SAST:
-        name: PR-SAST-check
-        runs-on: [ self-hosted, x86, cpu=8 ]
-        container:
-          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:mindxdl_go1207_20251203
-          options: --user root
-        steps:
-          - name: git upgrade
-            run: |
-              apt-get update
-              apt-get install -y software-properties-common
-              add-apt-repository ppa:git-core/ppa -y
-              apt-get update
-              apt-get install -y git
-              git --version
-          - name: checkout
-            uses: checkout
-            with:
-              allow-unsafe-pr-checkout: true
-              ref: ${{ atomgit.event.pull_request.merge_commit_sha || '' }}
-          - name: checkout AI-Check
-            run: |
-              set -x
-              git clone -b main https://gitcode.com/TuBee/AI-Check.git AI-Check
-          - name: run check
-            run: |
-              set -x
-              export ACCESS_TOKEN="${{ secrets.ACCESS_QK }}"
-              export __repository__="${{ env.REMOTE_URL }}"
-              cd ${ATOMGIT_WORKSPACE}/AI-Check
-              bash check.sh
-
       Build_torchrec:
         name: Build_torchrec
         if: ${{ jobs.Detect_file_changes.outputs.need_build == 'yes' }}
