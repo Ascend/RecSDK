@@ -45,8 +45,6 @@ class DynamicEmbParameterConstraints(ParameterConstraints):
 
     def __post_init__(self):
         class_safe_check("use_dynamicemb", self.use_dynamicemb, (bool,))
-        if not self.use_dynamicemb:
-            raise ValueError("use_dynamicemb should be True")
         class_safe_check("dynamicemb_options", self.dynamicemb_options, (DynamicEmbTableOptions,))
 
         if self.sharding_types != [ShardingType.ROW_WISE.value]:
