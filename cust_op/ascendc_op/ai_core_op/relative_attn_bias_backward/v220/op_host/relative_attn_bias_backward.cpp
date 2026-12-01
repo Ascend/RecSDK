@@ -1,8 +1,17 @@
-/**
- * @file relative_attn_bias_backward.cpp
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd.
  *
- * Copyright (C) 2025. Huawei Technologies Co., Ltd. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 #include <cmath>
@@ -54,45 +63,40 @@ static bool CheckInputShape(gert::TilingContext* context)
     int64_t indexS2 = indexShape.GetDim(DIM2);
 
     OPS_CHECK(gradShape.GetDimNum() != RAB_TIME_GRAD_DIM,
-              OPS_LOG_E("Tiling Debug",
-                        "Expected dim for timestamps_weights_grad is %d, but the actual dim is %d.",
+              OPS_LOG_E("Tiling Debug", "Expected dim for timestamps_weights_grad is %d, but the actual dim is %d.",
                         RAB_TIME_GRAD_DIM, gradShape.GetDimNum()),
               return ge::GRAPH_FAILED);
     OPS_CHECK(indexShape.GetDimNum() != BUCKET_TIMESTAMPS_DIM,
-              OPS_LOG_E("Tiling Debug",
-                        "Expected dim for bucket_timestamps is %d, but the actual dim is %d.",
+              OPS_LOG_E("Tiling Debug", "Expected dim for bucket_timestamps is %d, but the actual dim is %d.",
                         BUCKET_TIMESTAMPS_DIM, indexShape.GetDimNum()),
               return ge::GRAPH_FAILED);
     OPS_CHECK(numLayer <= 0 || numLayer > MAX_NUM_LAYER,
-              OPS_LOG_E("Tiling Debug",
-                        "num_layer expects a value in the range [1, %d], but the actual value is %lld.",
+              OPS_LOG_E("Tiling Debug", "num_layer expects a value in the range [1, %d], but the actual value is %lld.",
                         MAX_NUM_LAYER, numLayer),
               return ge::GRAPH_FAILED);
-    OPS_CHECK(numBuckets <= 0 || numBuckets > MAX_NUM_BUCKET + 1,
-              OPS_LOG_E("Tiling Debug",
-                        "num_buckets expects a value in the range [1, %d], but the actual value is %lld.",
-                        MAX_NUM_BUCKET + 1, numBuckets),
-              return ge::GRAPH_FAILED);
+    OPS_CHECK(
+        numBuckets <= 0 || numBuckets > MAX_NUM_BUCKET + 1,
+        OPS_LOG_E("Tiling Debug", "num_buckets expects a value in the range [1, %d], but the actual value is %lld.",
+                  MAX_NUM_BUCKET + 1, numBuckets),
+        return ge::GRAPH_FAILED);
     OPS_CHECK(batchsize != indexBatchsize,
-              OPS_LOG_E("Tiling Debug",
-                        "Batchsize mismatch between grad(_, %d, _, _) and bucket_timestamps(%d, _, _).",
+              OPS_LOG_E("Tiling Debug", "Batchsize mismatch between grad(_, %d, _, _) and bucket_timestamps(%d, _, _).",
                         batchsize, indexBatchsize),
               return ge::GRAPH_FAILED);
     OPS_CHECK(batchsize <= 0 || batchsize > MAX_BATCH_SIZE,
-              OPS_LOG_E("Tiling Debug",
-                        "Batchsize expects a value in the range [1, %d], but the actual value is %lld.",
+              OPS_LOG_E("Tiling Debug", "Batchsize expects a value in the range [1, %d], but the actual value is %lld.",
                         MAX_BATCH_SIZE, batchsize),
               return ge::GRAPH_FAILED);
-    OPS_CHECK(s != s2 || s != indexS1 || s != indexS2,
-              OPS_LOG_E("Tiling Debug",
-                        "Sequence len mismatch between grad(_, _, %d, %d) and bucket_timestamps(_, %d, %d).",
-                        s, s2, indexS1, indexS2),
-              return ge::GRAPH_FAILED);
-    OPS_CHECK(s <= 0 || s > MAX_SEQ_LEN,
-              OPS_LOG_E("Tiling Debug",
-                        "Sequence len expects a value in the range [1, %d], but the actual value is %lld.",
-                        MAX_SEQ_LEN, s),
-              return ge::GRAPH_FAILED);
+    OPS_CHECK(
+        s != s2 || s != indexS1 || s != indexS2,
+        OPS_LOG_E("Tiling Debug", "Sequence len mismatch between grad(_, _, %d, %d) and bucket_timestamps(_, %d, %d).",
+                  s, s2, indexS1, indexS2),
+        return ge::GRAPH_FAILED);
+    OPS_CHECK(
+        s <= 0 || s > MAX_SEQ_LEN,
+        OPS_LOG_E("Tiling Debug", "Sequence len expects a value in the range [1, %d], but the actual value is %lld.",
+                  MAX_SEQ_LEN, s),
+        return ge::GRAPH_FAILED);
 }
 
 static ge::graphStatus TimeTilingFunc(RelativeAttnBiasBackwardTilingData& tilingData, gert::TilingContext* context)
@@ -174,7 +178,7 @@ namespace ge {
 static ge::graphStatus InferShape(gert::InferShapeContext* context)
 {
     OPS_LOG_E_IF_NULL("context", context, return ge::GRAPH_FAILED);
-    OPS_LOG_E_IF_NULL("timestampsWeightsGrad", context->GetOutputShape(TIMESTAMPS_WEIGHTS_GRAD_INDEX), \
+    OPS_LOG_E_IF_NULL("timestampsWeightsGrad", context->GetOutputShape(TIMESTAMPS_WEIGHTS_GRAD_INDEX),
                       return ge::GRAPH_FAILED);
     OPS_LOG_E_IF_NULL("rabTimeGrad", context->GetInputShape(INPUT_GRAD_INDEX), return ge::GRAPH_FAILED);
     OPS_LOG_E_IF_NULL("attrs", context->GetAttrs(), return ge::GRAPH_FAILED);

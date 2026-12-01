@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import os
 import stat
@@ -27,7 +26,7 @@ def modify_version():
     default_version = "1.15.0"
 
     init_file = "mxrec/__init__.py"
-    with open(init_file, "r") as file:
+    with open(init_file, "r", encoding="utf-8") as file:
         lines = file.readlines()
         for idx, line in enumerate(lines):
             if "__version__ = " not in line:
@@ -44,7 +43,7 @@ def modify_version():
 
 if __name__ == "__main__":
     try:
-        with open("README.md") as md_file:
+        with open("README.md", encoding="utf-8") as md_file:
             long_description = md_file.read()
     except IOError:
         long_description = ""
@@ -54,13 +53,13 @@ if __name__ == "__main__":
     # compile so files
     script_path = os.getcwd()
     tf1_script = os.path.join(script_path, "./ci/scripts/build_tf1.sh")
-    res = subprocess.run([tf1_script], shell=False)
+    res = subprocess.run([tf1_script], shell=False, check=False)
     if res.returncode:
         raise RuntimeError("compile so files failed!")
 
     # compile rec_sdk_common
     common_dir = os.path.join(script_path, "../common")
-    subprocess.run(
+    subprocess.run(  # nosec B607
         [
             "python3",
             "setup.py",
@@ -69,6 +68,7 @@ if __name__ == "__main__":
         ],
         cwd=common_dir,
         shell=False,
+        check=False,
     )
     if os.path.exists("rec_sdk_common"):
         shutil.rmtree("rec_sdk_common")
@@ -90,9 +90,7 @@ if __name__ == "__main__":
         python_requires="==3.7.5",
     )
 
-    move_whl_script = os.path.join(
-        script_path, "./ci/scripts/move_whl_file_2_pkg_dir.sh"
-    )
-    res = subprocess.run([move_whl_script, "tf1"], shell=False)
+    move_whl_script = os.path.join(script_path, "./ci/scripts/move_whl_file_2_pkg_dir.sh")
+    res = subprocess.run([move_whl_script, "tf1"], shell=False, check=False)
     if res.returncode:
         raise RuntimeError("move tf1 whl file to pkg dir failed!")

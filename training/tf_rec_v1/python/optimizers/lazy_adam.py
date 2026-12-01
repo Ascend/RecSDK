@@ -1,19 +1,20 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd.
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
+
+# pylint: disable=super-with-arguments
 
 from __future__ import absolute_import
 from __future__ import division
@@ -28,17 +29,11 @@ from tensorflow.python.ops import gen_state_ops
 from tensorflow.python.ops import math_ops
 from tensorflow.python.training import adam
 
-from rec_sdk_common.validator.validator import (
-    para_checker_decorator,
-    StringValidator,
-    FloatValidator,
-    ClassValidator
-)
+from rec_sdk_common.validator.validator import para_checker_decorator, StringValidator, FloatValidator, ClassValidator
 from mx_rec.validator.validator import LearningRateValidator
 from mx_rec.optimizers.base import CustomizedOptimizer, control_update_op_decorator
 from mx_rec.util.initialize import ConfigInitializer
 from mx_rec.util.ops import import_host_pipeline_ops
-
 
 
 @para_checker_decorator(
@@ -160,7 +155,10 @@ class CustomizedLazyAdam(adam.AdamOptimizer, CustomizedOptimizer):
     @control_update_op_decorator
     def _apply_sparse(self, grad, var):
         return self._apply_sparse_shared(
-            grad.values, var, grad.indices, lambda x, i, v: tf.compat.v1.scatter_nd_add(x, i, v)
+            grad.values,
+            var,
+            grad.indices,
+            lambda x, i, v: tf.compat.v1.scatter_nd_add(x, i, v),  # pylint: disable=unnecessary-lambda
         )
 
     def _apply_sparse_shared(self, grad, var, indices, scatter_nd_add):

@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2026 Huawei Technologies Co., Ltd.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 #include <cmath>
 
 #include "register/op_def_registry.h"
@@ -22,10 +23,10 @@ See the License for the specific language governing permissions and
 
 constexpr uint64_t UB_RESERVED_LENGTH = 2048;
 constexpr int DROP_TEMP_BYTE = 1024;
-constexpr int DROP_BUF = 20 * 1024; // 20KB
+constexpr int DROP_BUF = 20 * 1024;  // 20KB
 constexpr int X_INPUT_DIM_NUM = 2;
 constexpr int TENSOR_NUM_PER_ROW = 7;
-constexpr int MASK_ELE_RATIO = 8; // mask元素个数为实际元素个数的8分之一
+constexpr int MASK_ELE_RATIO = 8;  // mask元素个数为实际元素个数的8分之一
 constexpr int MEAN_AND_STD_NUM = 3;
 constexpr int REDUCE_ELEMENTS = 64;
 constexpr int MEAN_BUF_NUM = 1;  // 两次规约操作中，第一次规约结果使用同一个临时变量存储
@@ -97,8 +98,7 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
     tiling.set_dropTmpMem(DROP_TEMP_BYTE);
 
     OPS_LOG_E_IF_NULL("GetAttrs ret", context->GetAttrs(), return ge::GRAPH_FAILED);
-    OPS_LOG_E_IF_NULL("Attr eps ptr", context->GetAttrs()->GetAttrPointer<float>(EPS_INDEX),
-                      return ge::GRAPH_FAILED);
+    OPS_LOG_E_IF_NULL("Attr eps ptr", context->GetAttrs()->GetAttrPointer<float>(EPS_INDEX), return ge::GRAPH_FAILED);
     OPS_LOG_E_IF_NULL("Attr dropout ptr", context->GetAttrs()->GetAttrPointer<float>(DROPOUT_RATIO_INDEX),
                       return ge::GRAPH_FAILED);
     float eps = *(context->GetAttrs()->GetAttrPointer<float>(EPS_INDEX));
