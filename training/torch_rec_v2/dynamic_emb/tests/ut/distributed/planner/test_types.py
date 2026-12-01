@@ -38,6 +38,15 @@ class TestDynamicEmbParameterConstraints:
             pytest.fail(f"unexpected exception raised: {e}")
 
     @staticmethod
+    def test_use_dynamicemb_false_ok():
+        constraint = DynamicEmbParameterConstraints(
+            use_dynamicemb=False,
+            sharding_types=[ShardingType.ROW_WISE.value],
+            compute_kernels=["fused"],
+        )
+        assert constraint.use_dynamicemb is False
+
+    @staticmethod
     def test_use_dynamicemb_type_err():
         with pytest.raises(ValueError):
             DynamicEmbParameterConstraints(
