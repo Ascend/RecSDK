@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "checkpoint.h"
 
@@ -352,11 +353,11 @@ void Checkpoint::ReadStream(CkptTransData& transData, const string& dataDir, Ckp
         throw std::runtime_error(error.ToString());
     }
     if (readBytesNum != datasetSize) {
-        auto error = Error(ModuleName::M_CHECK_POINT, ErrorType::IO_ERROR,
-                           StringFormat("Error: Load data failed. data type: %s. "
-                                        "Expected to read %d bytes, but actually read %d bytes to file %s.",
-                                        CkptDataTypeName(dataType).c_str(), datasetSize, readBytesNum,
-                                        dataDir.c_str()));
+        auto error =
+            Error(ModuleName::M_CHECK_POINT, ErrorType::IO_ERROR,
+                  StringFormat("Error: Load data failed. data type: %s. "
+                               "Expected to read %d bytes, but actually read %d bytes to file %s.",
+                               CkptDataTypeName(dataType).c_str(), datasetSize, readBytesNum, dataDir.c_str()));
         LOG_ERROR(error.ToString());
         throw std::runtime_error(error.ToString());
     }
@@ -376,7 +377,8 @@ void Checkpoint::ReadStreamForEmbData(CkptTransData& transData, const string& da
     if (embDataOuterSize <= 0 || embDataOuterSize > MAX_VOCABULARY_SIZE) {
         auto error = Error(ModuleName::M_CHECK_POINT, ErrorType::INVALID_ARGUMENT,
                            Logger::Format("Invalid embDataOuterSize:{}. The embDataOuterSize does not meet"
-                               " the specified range ({}, {}).", embDataOuterSize, 0, MAX_VOCABULARY_SIZE));
+                                          " the specified range ({}, {}).",
+                                          embDataOuterSize, 0, MAX_VOCABULARY_SIZE));
         LOG_ERROR(error.ToString());
         throw std::runtime_error(error.ToString());
     }

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -51,25 +51,17 @@ enum TopologyType : int {
     TOPOLOGY_HCCS_SW
 };
 
-constexpr int HCCL_IPC_PID_ARRAY_SIZE = 1; // 固定每次只传一个PID数据
+constexpr int HCCL_IPC_PID_ARRAY_SIZE = 1;  // 固定每次只传一个PID数据
 constexpr int LCAL_INIT_TIMEOUT = 600;
 
-
 static const std::unordered_map<std::string, ChipName> chipMap = {
-    {"Ascend310P", ChipName::CHIP_310P3},
-    {"Ascend910B1", ChipName::CHIP_910B1},
-    {"Ascend910B2", ChipName::CHIP_910B2},
-    {"Ascend910B2C", ChipName::CHIP_910B2C},
-    {"Ascend910B3", ChipName::CHIP_910B3},
-    {"Ascend910B4", ChipName::CHIP_910B4},
-    {"Ascend910B4-1", ChipName::CHIP_910B41},
-    {"Ascend910_9391", ChipName::CHIP_910_9391},
-    {"Ascend910_9381", ChipName::CHIP_910_9381},
-    {"Ascend910_9392", ChipName::CHIP_910_9392},
-    {"Ascend910_9382", ChipName::CHIP_910_9382},
-    {"Ascend910_9372", ChipName::CHIP_910_9372},
-    {"Ascend910_9362", ChipName::CHIP_910_9362},
-    {"Ascend910_9361", ChipName::CHIP_910_9361},
+    {"Ascend310P", ChipName::CHIP_310P3},        {"Ascend910B1", ChipName::CHIP_910B1},
+    {"Ascend910B2", ChipName::CHIP_910B2},       {"Ascend910B2C", ChipName::CHIP_910B2C},
+    {"Ascend910B3", ChipName::CHIP_910B3},       {"Ascend910B4", ChipName::CHIP_910B4},
+    {"Ascend910B4-1", ChipName::CHIP_910B41},    {"Ascend910_9391", ChipName::CHIP_910_9391},
+    {"Ascend910_9381", ChipName::CHIP_910_9381}, {"Ascend910_9392", ChipName::CHIP_910_9392},
+    {"Ascend910_9382", ChipName::CHIP_910_9382}, {"Ascend910_9372", ChipName::CHIP_910_9372},
+    {"Ascend910_9362", ChipName::CHIP_910_9362}, {"Ascend910_9361", ChipName::CHIP_910_9361},
 };
 
 /**
@@ -82,7 +74,7 @@ ChipName& GetChipName()
     if (curChipName != ChipName::RESERVED) {
         return curChipName;
     }
-    constexpr int socVerLength = 100; // asd没有相应的宏和常量，这里和asd测试代码中的长度保持一致
+    constexpr int socVerLength = 100;  // asd没有相应的宏和常量，这里和asd测试代码中的长度保持一致
     char ver[socVerLength];
     auto ret = rtGetSocVersion(ver, socVerLength);
     if (ret != 0) {
@@ -148,7 +140,7 @@ int LcalComm::SyncCommArgs()
     commArgs_.rankSize = rankSize_;
     commArgs_.localRankSize = (localRankSize_ == -1) ? rankSize_ : localRankSize_;
     commArgs_.SetBuff(peerMem_);
-    int ret = aclrtMalloc(reinterpret_cast<void **>(&commArgsPtr_), sizeof(commArgs_), ACL_MEM_MALLOC_HUGE_FIRST);
+    int ret = aclrtMalloc(reinterpret_cast<void**>(&commArgsPtr_), sizeof(commArgs_), ACL_MEM_MALLOC_HUGE_FIRST);
     if (ret != ACL_SUCCESS) {
         ASD_LOG(ERROR) << "aclrtMalloc err " << __LINE__ << " " << ret;
         return LCAL_ERROR_INTERNAL;
@@ -230,13 +222,14 @@ int LcalComm::Init()
         ASD_LOG(ERROR) << "InitCommMem failed!";
         return LCAL_ERROR_INTERNAL;
     }
-    ASD_LOG(DEBUG) << "InitCommMem " << rank_ << "/" << rankSize_ << ", localRank_ : " << localRank_ <<
-            ", localRankSize_ : " << localRankSize_ << " success";
+    ASD_LOG(DEBUG) << "InitCommMem " << rank_ << "/" << rankSize_ << ", localRank_ : " << localRank_
+                   << ", localRankSize_ : " << localRankSize_ << " success";
 
     // set comm args in device.
     SyncCommArgs();
-    ASD_LOG(INFO) << "LcalCommInit " << rank_ << "/" << rankSize_ << " success and extraFlag:" << commArgs_.extraFlag <<
-        " commArgs_.localRank : " << commArgs_.localRank << " commArgs_.localRankSize : " << commArgs_.localRankSize;
+    ASD_LOG(INFO) << "LcalCommInit " << rank_ << "/" << rankSize_ << " success and extraFlag:" << commArgs_.extraFlag
+                  << " commArgs_.localRank : " << commArgs_.localRank
+                  << " commArgs_.localRankSize : " << commArgs_.localRankSize;
     inited_ = true;
     delete socketExchange_;
     socketExchange_ = nullptr;
@@ -263,9 +256,9 @@ int LcalComm::InitThread()
         ASD_LOG(ERROR) << "init common failed!";
         return LCAL_ERROR_INTERNAL;
     }
-    static int8_t *localPeerMem[LCAL_MAX_RANK_SIZE] = {};
+    static int8_t* localPeerMem[LCAL_MAX_RANK_SIZE] = {};
     aclError aclRet = aclrtMalloc(
-        reinterpret_cast<void **>(&localPeerMem[rank_]), LCAL_BUFF_BYTES,
+        reinterpret_cast<void**>(&localPeerMem[rank_]), LCAL_BUFF_BYTES,
         (GetChipName() == ChipName::CHIP_310P3) ? ACL_MEM_MALLOC_HUGE_FIRST_P2P : ACL_MEM_MALLOC_HUGE_FIRST);
     if (aclRet != ACL_SUCCESS) {
         ASD_LOG(ERROR) << "InitCommMem failed! ret: " << aclRet;
@@ -298,7 +291,7 @@ int LcalComm::InitThread()
 int LcalComm::EnablePeerAccess()
 {
     physicalInfo_.chipName = GetChipName();
-    for (auto &dev : devList_) {
+    for (auto& dev : devList_) {
         if (devId_ == dev) {
             continue;
         }
@@ -413,7 +406,7 @@ int LcalComm::InitMem()
     ASD_LOG(DEBUG) << "maxBuffSize " << LCAL_BUFF_BYTES;
     int memRank = (GetChipName() < ChipName::CHIP_910_9391) ? localRank_ : rank_;
     aclError ret = aclrtMalloc(
-        reinterpret_cast<void **>(&peerMem_[memRank]), LCAL_BUFF_BYTES,
+        reinterpret_cast<void**>(&peerMem_[memRank]), LCAL_BUFF_BYTES,
         (GetChipName() == ChipName::CHIP_310P3) ? ACL_MEM_MALLOC_HUGE_FIRST_P2P : ACL_MEM_MALLOC_HUGE_FIRST);
     if (ret != ACL_SUCCESS) {
         ASD_LOG(ERROR) << "allocate device mem error " << __FILE__ << ":" << __LINE__ << " " << ret;
@@ -467,7 +460,7 @@ int LcalComm::GetSidId(int64_t sdids[LCAL_MAX_RANK_SIZE])
     return LCAL_SUCCESS;
 }
 
-int LcalComm::GetName(string &name, char names[LCAL_MAX_RANK_SIZE][IPC_NAME_SIZE])
+int LcalComm::GetName(string& name, char names[LCAL_MAX_RANK_SIZE][IPC_NAME_SIZE])
 {
     int ret = socketExchange_->AllGather(name.c_str(), IPC_NAME_SIZE, names);
     if (ret != LCAL_SUCCESS) {
@@ -547,10 +540,10 @@ int LcalComm::OpenIpcMem(const char names[LCAL_MAX_RANK_SIZE][IPC_NAME_SIZE])
             if (SkipUnusedChannel910B2C(rank_, i, GetChipName())) {
                 continue;
             }
-            int ret = rtIpcOpenMemory(reinterpret_cast<void **>(&peerMem_[i % localRankSize_]), names[i]);
+            int ret = rtIpcOpenMemory(reinterpret_cast<void**>(&peerMem_[i % localRankSize_]), names[i]);
             if (ret != 0) {
-                ASD_LOG(ERROR) << "rank : " << rank_ << " localRank : " << localRank_ << " peerMem: " << i <<
-                    " IpcOpenMemory err " << ret;
+                ASD_LOG(ERROR) << "rank : " << rank_ << " localRank : " << localRank_ << " peerMem: " << i
+                               << " IpcOpenMemory err " << ret;
                 return LCAL_ERROR_INTERNAL;
             }
         }
@@ -561,10 +554,10 @@ int LcalComm::OpenIpcMem(const char names[LCAL_MAX_RANK_SIZE][IPC_NAME_SIZE])
             if (i == rank_) {
                 continue;
             }
-            int ret = rtIpcOpenMemory(reinterpret_cast<void **>(&peerMem_[i]), names[i]);
+            int ret = rtIpcOpenMemory(reinterpret_cast<void**>(&peerMem_[i]), names[i]);
             if (ret != 0) {
-                ASD_LOG(ERROR) << "rank : " << rank_ << " localRank : " << localRank_ << " peerMem: " << i <<
-                    " IpcOpenMemory err " << ret;
+                ASD_LOG(ERROR) << "rank : " << rank_ << " localRank : " << localRank_ << " peerMem: " << i
+                               << " IpcOpenMemory err " << ret;
                 return LCAL_ERROR_INTERNAL;
             }
         }
@@ -584,13 +577,13 @@ int LcalComm::SetMemoryName(string& name)
     return LCAL_SUCCESS;
 }
 
-int LcalComm::SetIpcPidSdid(string &name, const uint32_t *pids, const int64_t *sdids) const
+int LcalComm::SetIpcPidSdid(string& name, const uint32_t* pids, const int64_t* sdids) const
 {
     for (int i = 0; i < rankSize_; ++i) {
         if (i == rank_) {
             continue;
         }
-        
+
         if (regularChip.find(physicalInfo_.chipName) != regularChip.end()) {
             // 910B
             int32_t pidInt32 = pids[i];
@@ -623,19 +616,16 @@ LcalComm::~LcalComm()
     FreePeerMem(commArgsPtr_);
 }
 
-LcalComm::LcalComm(int rank, int rankSize) : rank_(rank), rankSize_(rankSize)
+LcalComm::LcalComm(int rank, int rankSize) : rank_(rank), rankSize_(rankSize) {}
+
+LcalComm::LcalComm(int rank, int rankSize, std::vector<int>& rankList)
+    : rank_(rank),
+      rankSize_(rankSize),
+      rankList_(rankList)
 {
 }
 
-LcalComm::LcalComm(int rank, int rankSize, std::vector<int> &rankList)
-    : rank_(rank), rankSize_(rankSize), rankList_(rankList)
-{
-}
-
-LcalComm::LcalComm(int rank, int rankSize, LcalUniqueId commId)
-    : rank_(rank), rankSize_(rankSize), commId_(commId)
-{
-}
+LcalComm::LcalComm(int rank, int rankSize, LcalUniqueId commId) : rank_(rank), rankSize_(rankSize), commId_(commId) {}
 
 int LcalComm::GetRank() const
 {
@@ -652,7 +642,7 @@ int LcalComm::GetCommSize() const
     return commSize_;
 }
 
-const PhysicalInfo &LcalComm::GetPhysicalInfo() const
+const PhysicalInfo& LcalComm::GetPhysicalInfo() const
 {
     return physicalInfo_;
 }
@@ -662,4 +652,4 @@ int8_t* LcalComm::GetCommArgsPtr()
     return commArgsPtr_;
 }
 
-}  // Lcal
+}  // namespace Lcal

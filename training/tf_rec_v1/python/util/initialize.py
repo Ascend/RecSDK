@@ -1,24 +1,22 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import atexit
 import dataclasses
 import json
-import os
 
 from rec_sdk_common.log.log import LoggingProxy as logger
 from rec_sdk_common.constants.constants import ValidatorParams
@@ -39,16 +37,35 @@ from mx_rec.util.framework_npu_env.tfa_env import set_ascend_env
 from mx_rec.util.global_env_conf import global_env
 
 
-
 class ConfigInitializer:
     _single_instance = None
 
     @para_checker_decorator(
         check_option_list=[
-            ("max_steps", IntValidator, {"min_value": -1, "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
-            ("train_steps", IntValidator, {"min_value": -1, "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
-            ("eval_steps", IntValidator, {"min_value": -1, "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
-            ("save_steps", IntValidator, {"min_value": -1, "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
+            (
+                "max_steps",
+                IntValidator,
+                {"min_value": -1, "max_value": ValidatorParams.MAX_INT32.value},
+                ["check_value"],
+            ),
+            (
+                "train_steps",
+                IntValidator,
+                {"min_value": -1, "max_value": ValidatorParams.MAX_INT32.value},
+                ["check_value"],
+            ),
+            (
+                "eval_steps",
+                IntValidator,
+                {"min_value": -1, "max_value": ValidatorParams.MAX_INT32.value},
+                ["check_value"],
+            ),
+            (
+                "save_steps",
+                IntValidator,
+                {"min_value": -1, "max_value": ValidatorParams.MAX_INT32.value},
+                ["check_value"],
+            ),
             (
                 ["max_steps", "train_steps", "eval_steps"],
                 ValueCompareValidator,
@@ -60,11 +77,31 @@ class ConfigInitializer:
             ("use_dynamic_expansion", ClassValidator, {"classes": (bool,)}),
             ("use_lccl", ClassValidator, {"classes": (bool,)}),
             ("bind_cpu", ClassValidator, {"classes": (bool,)}),
-            ("save_checkpoint_due_time", IntValidator, {"min_value": 1, "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
-            ("save_delta_checkpoints_secs", IntValidator, {"min_value": 1, "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
+            (
+                "save_checkpoint_due_time",
+                IntValidator,
+                {"min_value": 1, "max_value": ValidatorParams.MAX_INT32.value},
+                ["check_value"],
+            ),
+            (
+                "save_delta_checkpoints_secs",
+                IntValidator,
+                {"min_value": 1, "max_value": ValidatorParams.MAX_INT32.value},
+                ["check_value"],
+            ),
             ("is_incremental_checkpoint", ClassValidator, {"classes": (bool,)}),
-            ("restore_model_version", IntValidator, {"min_value": 0, "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
-            ("recent_key_count_threshold", IntValidator, {"min_value": 0, "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
+            (
+                "restore_model_version",
+                IntValidator,
+                {"min_value": 0, "max_value": ValidatorParams.MAX_INT32.value},
+                ["check_value"],
+            ),
+            (
+                "recent_key_count_threshold",
+                IntValidator,
+                {"min_value": 0, "max_value": ValidatorParams.MAX_INT32.value},
+                ["check_value"],
+            ),
         ]
     )
     @bind_cpu
@@ -83,8 +120,10 @@ class ConfigInitializer:
         self._use_lccl = kwargs.get("use_lccl", False)
 
         if "use_shm_swap" in kwargs:
-            logger.warning("The parameter 'use_shm_swap' has been deprecated and ignored. \
-                            Please use the environment variable 'USE_SHM_SWAP' instead.")
+            logger.warning(
+                "The parameter 'use_shm_swap' has been deprecated and ignored. \
+                            Please use the environment variable 'USE_SHM_SWAP' instead."
+            )
 
         self._is_terminated = False
 
@@ -253,7 +292,6 @@ def init(**kwargs):
         "The environment variables set for mxRec is: %s.",
         json.dumps(dataclasses.asdict(global_env), ensure_ascii=False),
     )
-    from mpi4py import MPI
 
     set_ascend_env()
     ConfigInitializer.set_instance(**kwargs)

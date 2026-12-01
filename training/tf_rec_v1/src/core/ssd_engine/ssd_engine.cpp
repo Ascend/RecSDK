@@ -1,31 +1,32 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "ssd_engine.h"
 
 using namespace MxRec;
 using namespace std;
 
-bool SSDEngine::IsTableExist(const string &tableName)
+bool SSDEngine::IsTableExist(const string& tableName)
 {
     CheckSSDEngineIsRunning();
     auto it = as_const(tableMap).find(tableName);
     return !(it == tableMap.end());
 }
 
-bool SSDEngine::IsKeyExist(const string &tableName, emb_cache_key_t key)
+bool SSDEngine::IsKeyExist(const string& tableName, emb_cache_key_t key)
 {
     CheckSSDEngineIsRunning();
     auto it = as_const(tableMap).find(tableName);
@@ -33,7 +34,7 @@ bool SSDEngine::IsKeyExist(const string &tableName, emb_cache_key_t key)
     return it->second->IsKeyExist(key);
 }
 
-void SSDEngine::CreateTable(const string &tableName, vector<string> savePaths, uint64_t maxTableSize)
+void SSDEngine::CreateTable(const string& tableName, vector<string> savePaths, uint64_t maxTableSize)
 {
     CheckSSDEngineIsRunning();
     if (savePaths.empty()) {
@@ -60,7 +61,7 @@ void SSDEngine::InsertEmbeddings(const string& tableName, vector<emb_cache_key_t
     it->second->InsertEmbeddings(keys, embeddings);
 }
 
-void SSDEngine::DeleteEmbeddings(const string &tableName, vector<emb_cache_key_t> &keys)
+void SSDEngine::DeleteEmbeddings(const string& tableName, vector<emb_cache_key_t>& keys)
 {
     CheckSSDEngineIsRunning();
     auto it = as_const(tableMap).find(tableName);
@@ -69,7 +70,7 @@ void SSDEngine::DeleteEmbeddings(const string &tableName, vector<emb_cache_key_t
     it->second->DeleteEmbeddings(keys);
 }
 
-int64_t SSDEngine::GetTableAvailableSpace(const string &tableName)
+int64_t SSDEngine::GetTableAvailableSpace(const string& tableName)
 {
     CheckSSDEngineIsRunning();
     auto it = as_const(tableMap).find(tableName);
@@ -87,7 +88,7 @@ void SSDEngine::Save(int step, const map<string, map<emb_key_t, KeyInfo>>& keyIn
         return;
     }
 
-    for (auto item: as_const(tableMap)) {
+    for (auto item : as_const(tableMap)) {
         item.second->Save(step, keyInfoMap.at(item.first));
     }
     saveStep = step;
@@ -102,13 +103,13 @@ void SSDEngine::Save(int step)
         return;
     }
 
-    for (auto item: as_const(tableMap)) {
+    for (auto item : as_const(tableMap)) {
         item.second->Save(step);
     }
     saveStep = step;
 }
 
-void SSDEngine::Load(const string &tableName, vector<string> savePaths, uint64_t maxTableSize, int step)
+void SSDEngine::Load(const string& tableName, vector<string> savePaths, uint64_t maxTableSize, int step)
 {
     CheckSSDEngineIsRunning();
 
@@ -148,7 +149,7 @@ void SSDEngine::CompactMonitor()
         duration = chrono::duration_cast<std::chrono::seconds>(end - start);
         if (duration >= compactPeriod) {
             LOG_DEBUG("SSDEngine CompactMonitor start compact");
-            for (const auto &item: as_const(tableMap)) {
+            for (const auto& item : as_const(tableMap)) {
                 item.second->Compact(false);
             }
             LOG_DEBUG("SSDEngine CompactMonitor end compact");
@@ -160,7 +161,7 @@ void SSDEngine::CompactMonitor()
     LOG_DEBUG("SSDEngine end CompactMonitor");
 }
 
-vector<vector<float>> SSDEngine::FetchEmbeddings(const string &tableName, vector<emb_cache_key_t> &keys)
+vector<vector<float>> SSDEngine::FetchEmbeddings(const string& tableName, vector<emb_cache_key_t>& keys)
 {
     CheckSSDEngineIsRunning();
     auto it = as_const(tableMap).find(tableName);
@@ -198,7 +199,7 @@ void SSDEngine::SetCompactThreshold(double threshold)
     Table::ThrowInvalidArgError("Compact threshold should in range [0, 1].");
 }
 
-int64_t SSDEngine::GetTableUsage(const string &tableName)
+int64_t SSDEngine::GetTableUsage(const string& tableName)
 {
     CheckSSDEngineIsRunning();
     auto it = as_const(tableMap).find(tableName);

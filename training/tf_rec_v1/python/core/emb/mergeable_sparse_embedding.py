@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 from typing import Dict, Any, List
 
@@ -46,6 +45,7 @@ class MergeableSparseEmbedding(DynamicSparseEmbedding):
         return self._merged_small_tables
 
     def merge_in(self, small_table_name: str, config: Dict[str, Any]) -> None:
+        # pylint: disable=no-member,access-member-before-definition,attribute-defined-outside-init
         if small_table_name in self._merged_small_tables:
             raise ValueError(
                 "given table => '{}' already exists in mergeable table => '{}'".format(
@@ -62,6 +62,7 @@ class MergeableSparseEmbedding(DynamicSparseEmbedding):
             self._padding_keys_len += config.get("padding_keys_len")
 
     def _set_slice_vocab_size(self):
+        # pylint: disable=attribute-defined-outside-init
         """Device vocabulary size will be forced set to 1 in dynamic expansion mode."""
 
         self._slice_device_vocabulary_size = 1
