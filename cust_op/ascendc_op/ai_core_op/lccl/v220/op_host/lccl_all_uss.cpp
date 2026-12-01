@@ -1,5 +1,5 @@
-/**
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -42,19 +42,20 @@ static ge::graphStatus TilingFunc(gert::TilingContext* context)
     int rankSize = static_cast<int>(*rank_Size_);
 
     const gert::StorageShape* rev_shape = context->GetInputShape(4);  // Get embedding row num.
-    
+
     OPS_CHECK(rankSize <= 0 || rankSize > LCAL_MAX_RANK_SIZE,
-        OPS_LOG_E("[ERROR]", "Invalid rankSize: %d\n"
-        "Valid range: must be at least 1 and not exceed %d (maximum supported rank size).",
-        rankSize, LCAL_MAX_RANK_SIZE),
-        return ge::GRAPH_FAILED);
+              OPS_LOG_E("[ERROR]",
+                        "Invalid rankSize: %d\n"
+                        "Valid range: must be at least 1 and not exceed %d (maximum supported rank size).",
+                        rankSize, LCAL_MAX_RANK_SIZE),
+              return ge::GRAPH_FAILED);
 
     OPS_CHECK(rank < 0 || rank >= rankSize,
-        OPS_LOG_E("[ERROR]", "Invalid rank: %d\n"
-        "Valid range: must be at least 0 and not exceed rank size %d.",
-        rank, rankSize),
-        return ge::GRAPH_FAILED
-    )
+              OPS_LOG_E("[ERROR]",
+                        "Invalid rank: %d\n"
+                        "Valid range: must be at least 0 and not exceed rank size %d.",
+                        rank, rankSize),
+              return ge::GRAPH_FAILED)
     OPS_LOG_E_IF(dim == 0, context, return ge::GRAPH_FAILED, "dim cannot be zero");
 
     tiling.set_rank(rank);

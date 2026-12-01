@@ -1,24 +1,24 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include <cstdint>
 
 #include "register/op_def_registry.h"
 #include "tiling_policy_factory.h"
 #include "tiling_policy_normal_v200_fuxi.h"
-
 
 namespace HstuDenseForwardFuxi {
 REGISTER_POLICY(LAYOUT_TYPE::NORMALV200, std::make_shared<TilingPolicyNormalv200Fuxi>());
@@ -38,8 +38,8 @@ bool TilingPolicyNormalv200Fuxi::GeneralShapeCheck(int64_t batchSize, int64_t se
     static const ShapeRange headRange(2, 8, 2, "head num");
     static const ShapeRange dimRange(16, 128, 16, "dim size");
 
-    if ((!seqRange.Check(seqLen)) || (!batchRange.Check(batchSize)) ||
-        (!headRange.Check(headNum)) || (!dimRange.Check(dim))) {
+    if ((!seqRange.Check(seqLen)) || (!batchRange.Check(batchSize)) || (!headRange.Check(headNum)) ||
+        (!dimRange.Check(dim))) {
         return false;
     }
 
@@ -73,7 +73,7 @@ ge::graphStatus TilingPolicyNormalv200Fuxi::InferShape(gert::InferShapeContext* 
 }
 
 bool TilingPolicyNormalv200Fuxi::TilingShape(gert::TilingContext* context,
-    optiling::HstuDenseForwardFuxiTilingData &tiling)
+                                             optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     OPS_LOG_E_IF_NULL("QShape", context->GetInputShape(INDEX_T::INDEX_0), return false);
     OPS_LOG_E_IF_NULL("KShape", context->GetInputShape(INDEX_T::INDEX_1), return false);
@@ -98,7 +98,8 @@ bool TilingPolicyNormalv200Fuxi::TilingShape(gert::TilingContext* context,
 }
 
 bool TilingPolicyNormalv200Fuxi::TilingMatmul(gert::TilingContext* context,
-    optiling::HstuDenseForwardFuxiTilingData &tiling, matmul_tiling::DataType dataType)
+                                              optiling::HstuDenseForwardFuxiTilingData& tiling,
+                                              matmul_tiling::DataType dataType)
 {
     auto ascendPlatform = platform_ascendc::PlatformAscendC(context->GetPlatformInfo());
 
@@ -176,7 +177,7 @@ bool TilingPolicyNormalv200Fuxi::TilingMatmul(gert::TilingContext* context,
 }
 
 bool TilingPolicyNormalv200Fuxi::TilingHeighLevelApi(gert::TilingContext* context,
-    optiling::HstuDenseForwardFuxiTilingData &tiling)
+                                                     optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     int64_t dim = tiling.get_dim();
 
@@ -224,7 +225,7 @@ bool TilingPolicyNormalv200Fuxi::TilingHeighLevelApi(gert::TilingContext* contex
 }
 
 bool TilingPolicyNormalv200Fuxi::TilingKeySet(gert::TilingContext* context,
-    optiling::HstuDenseForwardFuxiTilingData &tiling)
+                                              optiling::HstuDenseForwardFuxiTilingData& tiling)
 {
     OPS_LOG_E_IF_NULL("query", context->GetInputTensor(0), return false);
     ge::DataType qTypeGe = context->GetInputTensor(0)->GetDataType();
@@ -237,4 +238,4 @@ bool TilingPolicyNormalv200Fuxi::TilingKeySet(gert::TilingContext* context,
 
     return true;
 }
-}
+}  // namespace HstuDenseForwardFuxi

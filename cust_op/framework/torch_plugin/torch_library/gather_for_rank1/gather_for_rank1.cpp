@@ -1,11 +1,17 @@
-/**
- * @file gather_for_rank1.cpp
+/*
+ * Copyright 2024-2025 Huawei Technologies Co., Ltd
  *
- * Copyright (C) 2024-2025. Huawei Technologies Co., Ltd. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 #include <torch/csrc/autograd/custom_function.h>
 #include <torch/library.h>
@@ -23,7 +29,7 @@ at::Tensor gather_for_rank1_impl_npu(const at::Tensor& x, const at::Tensor& inde
 {
     check_tensor_non_empty(x, "x");
     check_tensor_non_empty(index, "index");
-    
+
     // 检查NPU设备且设备ID一致
     std::vector<at::Tensor> tensors = {x, index};
     std::vector<std::string> names = {"x", "index"};
@@ -39,15 +45,12 @@ at::Tensor gather_for_rank1_impl_npu(const at::Tensor& x, const at::Tensor& inde
 }
 
 // 为NPU设备注册反向实现
-tensor_list gather_for_rank1_backward_impl_npu(
-    const at::Tensor& grady,
-    const at::Tensor& x,
-    const at::Tensor& index)
+tensor_list gather_for_rank1_backward_impl_npu(const at::Tensor& grady, const at::Tensor& x, const at::Tensor& index)
 {
     check_tensor_non_empty(grady, "grady");
     check_tensor_non_empty(x, "x");
     check_tensor_non_empty(index, "index");
-    
+
     // 检查NPU设备且设备ID一致
     std::vector<at::Tensor> tensors = {grady, x, index};
     std::vector<std::string> names = {"grady", "x", "index"};
