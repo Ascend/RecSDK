@@ -1,0 +1,267 @@
+# RecSDK Nightly: legacy build commands adapted to reusable workflow inputs.
+name: RecSDK_nightly_build
+on:
+  workflow_call:
+    inputs:
+      job_id:
+        required: true
+        type: string
+      build_kind:
+        required: true
+        type: string
+      runs_on_arch:
+        required: true
+        type: string
+      runs_on_cpu:
+        required: false
+        type: string
+        default: '16'
+      image:
+        required: true
+        type: string
+      remote_url:
+        required: true
+        type: string
+      service_branch:
+        required: true
+        type: string
+      source_commit:
+        required: true
+        type: string
+        description: Product source commit resolved once by Prepare
+      obs_bucket:
+        required: true
+        type: string
+      obs_prefix:
+        required: true
+        type: string
+jobs:
+  Build:
+    name: Build
+    runs-on:
+      - self-hosted
+      - default
+      - ${{ inputs.runs_on_arch }}
+      - cpu=${{ inputs.runs_on_cpu }}
+    container:
+      image: ${{ inputs.image }}
+      options: --user root
+    env:
+      WORKSPACE: /workspace
+      BUILD_KIND: ${{ inputs.build_kind }}
+      BUILD_ARCH: ${{ inputs.runs_on_arch }}
+      SERVICE_BRANCH: ${{ inputs.service_branch }}
+      SOURCE_COMMIT: ${{ inputs.source_commit }}
+      BUILD_JOB: ${{ inputs.job_id }}
+      OBS_PREFIX: ${{ inputs.obs_prefix }}
+    steps:
+      - name: 初始化构建目录
+        id: build_env
+        shell: bash
+        run: |
+          set -eo pipefail
+          git clone --no-checkout --single-branch -b "$ATOMGIT_REF_NAME" "https://gitcode.com/$ATOMGIT_REPOSITORY.git" .nightly-workflow
+          (cd .nightly-workflow && git checkout "$ATOMGIT_SHA" -- .gitcode/workflows/scripts)
+          bash ".nightly-workflow/.gitcode/workflows/scripts/nightly_init_build.sh"
+      - name: 检出本轮固定产品源码
+        id: source_checkout
+        shell: bash
+        env:
+          REMOTE_URL: ${{ inputs.remote_url }}
+        run: |
+          set -eo pipefail
+          git clone -b "$SERVICE_BRANCH" "$REMOTE_URL" recsdk-source
+          cd recsdk-source
+          git checkout "$SOURCE_COMMIT"
+          if [ "$BUILD_KIND" = ops_A5 ] || [ "$BUILD_KIND" = ops_A2 ]; then
+            git submodule update --init --recursive
+          fi
+          echo "path=$PWD" >> "$ATOMGIT_OUTPUT"
+      - name: 读取指定子模块基线
+        id: submodule_ref
+        if: ${{ inputs.build_kind == 'torchrec_v2' || inputs.build_kind == 'ops_A3' }}
+        shell: bash
+        env:
+          SOURCE_PATH: ${{ steps.source_checkout.outputs.path }}
+        run: |
+          set -eo pipefail
+          cd "$SOURCE_PATH"
+          module=third_party/catlass
+          [ "$BUILD_KIND" != torchrec_v2 ] || module=cust_op/hkv
+          repository=$(git config -f .gitmodules --get "submodule.$module.url")
+          commit=$(git ls-tree HEAD "$module" | awk '$1 == "160000" {print $3}')
+          [[ "$commit" =~ ^[0-9a-f]{40}$ ]] || { echo "Invalid submodule commit: $module" >&2; exit 1; }
+          printf 'repository=%s\ncommit=%s\npath=%s\n' "$repository" "$commit" "$module" >> "$ATOMGIT_OUTPUT"
+      - name: 检出指定子模块
+        if: ${{ inputs.build_kind == 'torchrec_v2' || inputs.build_kind == 'ops_A3' }}
+        shell: bash
+        env:
+          SUBMODULE_REPOSITORY: ${{ steps.submodule_ref.outputs.repository }}
+          SUBMODULE_COMMIT: ${{ steps.submodule_ref.outputs.commit }}
+          SUBMODULE_PATH: ${{ steps.submodule_ref.outputs.path }}
+        run: |
+          set -eo pipefail
+          git clone "$SUBMODULE_REPOSITORY" "recsdk-source/$SUBMODULE_PATH"
+          cd "recsdk-source/$SUBMODULE_PATH"
+          git checkout "$SUBMODULE_COMMIT"
+      - name: 检出 googletest v1.15.0
+        if: ${{ inputs.build_kind == 'torchrec_v2' }}
+        shell: bash
+        run: |
+          set -eo pipefail
+          git clone -b v1.15.0 https://gitcode.com/GitHub_Trending/go/googletest.git recsdk-source/cust_op/hkv/3rdparty/gtest
+      - name: 检出 catlass
+        id: catlass_checkout
+        if: ${{ inputs.build_kind == 'ops_A2' || inputs.build_kind == 'ops_A3' }}
+        shell: bash
+        run: |
+          set -eo pipefail
+          git clone -b master https://gitcode.com/cann/catlass.git nightly-catlass
+          echo "path=$PWD/nightly-catlass" >> "$ATOMGIT_OUTPUT"
+      - name: 放置源码并核对本轮基线
+        env:
+          SOURCE_PATH: ${{ steps.source_checkout.outputs.path }}
+          CATLASS_PATH: ${{ steps.catlass_checkout.outputs.path }}
+        shell: bash
+        run: |
+          set -eo pipefail
+          if [ "$SOURCE_PATH" != /workspace/RecSDK ]; then
+            test ! -e /workspace/RecSDK || { echo '/workspace/RecSDK already exists' >&2; exit 1; }
+            mv -- "$SOURCE_PATH" /workspace/RecSDK
+          fi
+          cd /workspace/RecSDK
+          test "$(git rev-parse HEAD)" = "$SOURCE_COMMIT"
+          # SHA checkout may detach HEAD; retain the legacy branch name for build metadata.
+          git check-ref-format "refs/heads/$SERVICE_BRANCH"
+          git update-ref "refs/heads/$SERVICE_BRANCH" "$SOURCE_COMMIT"
+          git symbolic-ref HEAD "refs/heads/$SERVICE_BRANCH"
+          if [ "$BUILD_KIND" = ops_A2 ] || [ "$BUILD_KIND" = ops_A3 ]; then
+            test ! -e /workspace/catlass || { echo '/workspace/catlass already exists' >&2; exit 1; }
+            mv -- "$CATLASS_PATH" /workspace/catlass
+          fi
+      - name: 准备构建工具
+        shell: bash
+        run: |
+          set -eo pipefail
+          source /workspace/nightly/build-env.sh
+          if ! command -v curl >/dev/null; then
+            if command -v apt-get >/dev/null; then
+              apt-get update
+              apt-get install -y curl ca-certificates
+            elif command -v dnf >/dev/null; then
+              dnf install -y curl ca-certificates
+            elif command -v yum >/dev/null; then
+              yum install -y curl ca-certificates
+            else
+              echo 'curl is required; no supported package manager (apt-get, dnf, yum) found' >&2
+              exit 1
+            fi
+          fi
+          command -v curl >/dev/null || { echo 'curl installation failed' >&2; exit 1; }
+          case "$BUILD_KIND" in
+            ops_A5)
+              if ! command -v ccache >/dev/null; then apt-get update && apt-get install -y ccache; fi ;;
+          esac
+      - name: 下载公共 OBS 构建依赖
+        if: ${{ steps.build_env.outputs.obs_keys != '' }}
+        uses: obs-download
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: mindcluster
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          key: ${{ steps.build_env.outputs.obs_keys }}
+          path: /workspace/nightly/dependencies/common/
+          enable-checkpoint: false
+          fail-on-error: true
+      - name: 下载 KVCache 的 OBS 依赖
+        if: ${{ inputs.build_kind == 'kvcache' }}
+        uses: obs-download
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: pytorch-package
+          key: pta/Daily/v2.10.0-26.2.0/20261015.5/pytorch_v2.10.0-26.2.0_py311.tar.gz
+          path: /workspace/nightly/dependencies/kvcache/
+          enable-checkpoint: false
+          fail-on-error: true
+      - name: 下载其余依赖并解压
+        shell: bash
+        env:
+          OBS_DEP_PATH: ${{ steps.build_env.outputs.obs_path }}
+        run: bash ".nightly-workflow/.gitcode/workflows/scripts/nightly_prepare_dependencies.sh"
+      - name: 编译并打包产品
+        shell: bash
+        run: bash ".nightly-workflow/.gitcode/workflows/scripts/nightly_build_package.sh"
+      - name: 生成制品信息和源码基线
+        shell: bash
+        run: |
+          set -eo pipefail
+          source /workspace/nightly/build-env.sh
+          cd "$PACKAGE_DIR"
+          shopt -s nullglob
+          packages=( $PACKAGE_GLOB )
+          if [ "${#packages[@]}" -eq 0 ]; then echo "No packages found: $PACKAGE_GLOB" >&2; exit 1; fi
+          branch=$(cd /workspace/RecSDK && git rev-parse --abbrev-ref HEAD)
+          commit=$(cd /workspace/RecSDK && git rev-parse HEAD)
+          for package in "${packages[@]}"; do
+            checksum=$(sha256sum "$package")
+            checksum=${checksum%% *}
+            printf '%s  %s\n' "$checksum" "$package" > "$package.sha256sum"
+            python3 - "$package" "$checksum" "$branch" "$commit" <<'PY'
+          import datetime, json, sys
+          package, checksum, branch, commit = sys.argv[1:]
+          metadata = dict(sha256Sum=checksum,
+                          repoInfo=[dict(repoUrl='http://gitcode.com/Ascend/RecSDK.git',repoBranch=branch,commitId=commit)],
+                          buildTime=datetime.datetime.now().strftime('%Y%m%d%H%M%S'))
+          with open(package+'.json','w',encoding='utf-8') as output:
+              json.dump(metadata,output,ensure_ascii=False,indent=2)
+              output.write('\n')
+          PY
+          done
+          if [ -n "$BASELINE_NAME" ]; then
+            printf 'servicename:%s\nbranch:%s\ncommiteid:%s\n' "$BASELINE_SERVICE" "$branch" "$commit" > "$PACKAGE_DIR/$BASELINE_NAME"
+            if [ "$BUILD_KIND" = mxrec ] || [[ "$BUILD_KIND" = ops_* ]]; then
+              cp "$PACKAGE_DIR/$BASELINE_NAME" "/workspace/RecSDK/$BASELINE_NAME"
+            fi
+          fi
+      - name: 整理待上传制品及元数据
+        shell: bash
+        run: |
+          set -eo pipefail
+          source /workspace/nightly/build-env.sh
+          cd "$PACKAGE_DIR"
+          shopt -s nullglob
+          packages=( $PACKAGE_GLOB )
+          if [ "${#packages[@]}" -eq 0 ]; then echo "No packages found: $PACKAGE_GLOB" >&2; exit 1; fi
+          # Upload only the legacy package set, keeping OBS keys flat.
+          rm -rf -- /workspace/nightly/upload
+          mkdir -p /workspace/nightly/upload
+          for package in "${packages[@]}"; do
+            cp -- "$package" "$package.json" "$package.sha256sum" /workspace/nightly/upload/
+          done
+          if [ -n "$BASELINE_NAME" ]; then
+            cp -- "$BASELINE_NAME" "/workspace/nightly/upload/${BASELINE_NAME%.txt}_$BUILD_JOB.txt"
+          fi
+          for artifact in /workspace/nightly/upload/*; do
+            printf '%s/%s\n' "${OBS_PREFIX%/}" "${artifact##*/}"
+          done > "/workspace/nightly/$BUILD_JOB.txt"
+      - name: 上传制品及元数据
+        uses: obs-upload
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: ${{ inputs.obs_bucket }}
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          artifact-path: /workspace/nightly/upload/
+          object-prefix: ${{ inputs.obs_prefix }}/
+          if-no-files-found: error
+          overwrite: true
+          fail-on-error: true
+      - name: 保存归档所需文件列表
+        uses: upload-artifact
+        with:
+          name: recsdk-obs-keys-${{ inputs.job_id }}
+          path: /workspace/nightly/${{ inputs.job_id }}.txt
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7

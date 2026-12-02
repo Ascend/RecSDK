@@ -1,0 +1,128 @@
+# The Nightly entry workflow runs this archive only after all six smoke jobs pass.
+
+name: RecSDK_nightly_archive
+on:
+  workflow_call:
+    inputs:
+      IMAGE_FLAG:
+        required: true
+        type: string
+        description: Full SWR image URL for the ARM archive environment
+      servicename:
+        required: false
+        type: string
+        default: RecSDK
+      Version:
+        required: false
+        type: string
+        default: 26.3.0
+      obs_bucket:
+        required: false
+        type: string
+        default: mindcluster
+      obs_prefix:
+        required: true
+        type: string
+        description: OBS prefix of this run's flat artifact directory
+      run_id:
+        required: true
+        type: string
+        description: Run date and number, e.g. 20261123.3
+jobs:
+  Archive:
+    name: 冒烟产物归档
+    select: selected_by_default
+    runs-on:
+      - self-hosted
+      - arm
+      - cpu=16
+    container:
+      image: ${{ inputs.IMAGE_FLAG }}
+      options: --user root
+    steps:
+      - name: 初始化归档目录
+        shell: bash
+        run: |
+          set -euo pipefail
+          rm -rf -- /workspace/nightly/archive
+          mkdir -p /workspace/nightly/archive/{filelists,download,upload}
+      - name: 下载本轮构建文件列表
+        uses: download-artifact
+        with:
+          pattern: recsdk-obs-keys-*
+          path: /workspace/nightly/archive/filelists/
+          merge-multiple: true
+      - name: 汇总本轮归档文件
+        id: archive_files
+        shell: bash
+        env:
+          OBS_PREFIX: ${{ inputs.obs_prefix }}
+        run: |
+          set -euo pipefail
+          shopt -s nullglob
+          lists=( /workspace/nightly/archive/filelists/*.txt )
+          # Every successful build publishes one list; do not archive a partial download.
+          if [ "${#lists[@]}" -ne 22 ]; then echo "Expected 22 build file lists, found ${#lists[@]}" >&2; exit 1; fi
+          prefix="${OBS_PREFIX%/}/"
+          for list in "${lists[@]}"; do
+            test -s "$list" || { echo "Empty build file list: $list" >&2; exit 1; }
+            while IFS= read -r key; do
+              [[ "$key" == "$prefix"* && "${key#"$prefix"}" != */* && "$key" != "$prefix" ]] || {
+                echo "Unexpected archive key: $key" >&2; exit 1;
+              }
+            done < "$list"
+          done
+          {
+            echo 'keys<<OBS_ARCHIVE_KEYS'
+            cat -- "${lists[@]}" | sort -u
+            echo OBS_ARCHIVE_KEYS
+          } >> "$ATOMGIT_OUTPUT"
+      - name: 下载本次归档制品
+        uses: obs-download
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: ${{ inputs.obs_bucket }}
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          key: ${{ steps.archive_files.outputs.keys }}
+          path: /workspace/nightly/archive/download/
+          enable-checkpoint: false
+          fail-on-error: true
+      - name: 整理归档目录
+        shell: bash
+        run: |
+          set -euo pipefail
+          # Preserve the old --flat layout even if the download retains key directories.
+          shopt -s globstar nullglob dotglob
+          for file in /workspace/nightly/archive/download/**/*; do
+            [ ! -f "$file" ] || mv -- "$file" /workspace/nightly/archive/upload/
+          done
+      - name: 上传独立归档快照
+        uses: obs-upload
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: ${{ inputs.obs_bucket }}
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          artifact-path: /workspace/nightly/archive/upload/
+          object-prefix: RecSDK/daily/actions_migration/version_snapshot/${{ inputs.Version }}/${{ inputs.run_id }}/
+          if-no-files-found: error
+          overwrite: true
+          fail-on-error: true
+      - name: 更新 latest 归档
+        uses: obs-upload
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: ${{ inputs.obs_bucket }}
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          artifact-path: /workspace/nightly/archive/upload/
+          object-prefix: RecSDK/daily/actions_migration/version_snapshot/latest/${{ inputs.servicename }}/
+          if-no-files-found: error
+          overwrite: true
+          fail-on-error: true
+      - name: 清理本地归档制品
+        if: ${{ always() }}
+        continue-on-error: true
+        shell: bash
+        run: rm -rf -- /workspace/nightly/archive
