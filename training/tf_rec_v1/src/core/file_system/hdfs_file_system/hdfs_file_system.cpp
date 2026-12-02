@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include "hdfs_file_system.h"
 
@@ -107,8 +108,8 @@ ssize_t HdfsFileSystem::Write(const string& filePath, vector<vector<float>>& fil
 /// \param addressArr 存放embedding的地址vector
 /// \param deviceId 运行的卡的id
 /// \return
-void HdfsFileSystem::WriteEmbedding(const string& filePath, const int& embeddingSize,
-                                    const vector<int64_t>& addressArr, int deviceId)
+void HdfsFileSystem::WriteEmbedding(const string& filePath, const int& embeddingSize, const vector<int64_t>& addressArr,
+                                    int deviceId)
 {
     hdfsFile file = hdfs->OpenFile(fs, filePath.c_str(), O_WRONLY | O_CREAT, 0, 0, 0);
     CheckOpenHdfsFileRet(file, filePath);
@@ -126,10 +127,9 @@ void HdfsFileSystem::WriteEmbedding(const string& filePath, const int& embedding
     for (size_t i = 0; i < addressArr.size(); i += embHashNum) {
         vector<float> row(embeddingSize);
         int64_t address = addressArr.at(i);
-        float *floatPtr = reinterpret_cast<float *>(address);
+        float* floatPtr = reinterpret_cast<float*>(address);
 
-        aclError ret = aclrtMemcpy(row.data(), embeddingSize * sizeof(float),
-                                   floatPtr, embeddingSize * sizeof(float),
+        aclError ret = aclrtMemcpy(row.data(), embeddingSize * sizeof(float), floatPtr, embeddingSize * sizeof(float),
                                    ACL_MEMCPY_DEVICE_TO_HOST);
         if (ret != ACL_SUCCESS) {
             hdfs->CloseFile(fs, file);
@@ -187,7 +187,7 @@ ssize_t HdfsFileSystem::Read(const string& filePath, vector<vector<float>>& file
 
     ssize_t readBytesNum = 0;
     size_t embeddingCount = 0;
-    for (const auto& offset: offsetArr) {
+    for (const auto& offset : offsetArr) {
         int seekRes = hdfs->Seek(fs, file, offset * embeddingSize * sizeof(float));
         if (seekRes == -1) {
             hdfs->CloseFile(fs, file);
@@ -232,14 +232,14 @@ void HdfsFileSystem::ReadEmbedding(const string& filePath, EmbeddingSizeInfo& em
 
     float* floatPtr = reinterpret_cast<float*>(firstAddress);
     auto i = 0;
-    for (const auto& offset: offsetArr) {
+    for (const auto& offset : offsetArr) {
         vector<float> row(embedSizeInfo.embeddingSize);
         int seekRes = hdfs->Seek(fs, file, offset * embedSizeInfo.embeddingSize * sizeof(float));
         if (seekRes == -1) {
             hdfs->CloseFile(fs, file);
             auto error = Error(ModuleName::M_FILE_SYSTEM, ErrorType::HDFS_ERROR,
                                StringFormat("Error: hdfsSeek failed with error. file offset: %d.",
-                                   offset * embedSizeInfo.embeddingSize * sizeof(float)));
+                                            offset * embedSizeInfo.embeddingSize * sizeof(float)));
             LOG_ERROR(error.ToString());
             throw std::runtime_error(error.ToString());
         }
@@ -247,9 +247,9 @@ void HdfsFileSystem::ReadEmbedding(const string& filePath, EmbeddingSizeInfo& em
         tSize readResult = hdfs->Read(fs, file, row.data(), embedSizeInfo.embeddingSize * sizeof(float));
         CheckHdfsReadRet(file, readResult, embedSizeInfo.embeddingSize * sizeof(float), filePath);
 
-        aclError ret = aclrtMemcpy(floatPtr + i * embedSizeInfo.extendEmbSize,
-                                   embedSizeInfo.embeddingSize * sizeof(float),
-                                   row.data(), embedSizeInfo.embeddingSize * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
+        aclError ret =
+            aclrtMemcpy(floatPtr + i * embedSizeInfo.extendEmbSize, embedSizeInfo.embeddingSize * sizeof(float),
+                        row.data(), embedSizeInfo.embeddingSize * sizeof(float), ACL_MEMCPY_HOST_TO_DEVICE);
         if (ret != ACL_SUCCESS) {
             hdfs->CloseFile(fs, file);
             auto error = Error(ModuleName::M_FILE_SYSTEM, ErrorType::ACL_ERROR,
@@ -267,8 +267,7 @@ hdfsFS HdfsFileSystem::ConnectHdfs()
 {
     hdfsFS hdfsClient = hdfs->Connect("default", 0);
     if (!hdfsClient) {
-        auto error = Error(ModuleName::M_FILE_SYSTEM, ErrorType::HDFS_ERROR,
-                           "Connect hdfs file system failed.");
+        auto error = Error(ModuleName::M_FILE_SYSTEM, ErrorType::HDFS_ERROR, "Connect hdfs file system failed.");
         LOG_ERROR(error.ToString());
         throw std::runtime_error(error.ToString());
     }
@@ -298,8 +297,8 @@ void HdfsFileSystem::CheckHdfsReadRet(hdfsFile file, tSize res, size_t expectRea
         hdfs->CloseFile(fs, file);
         auto error = Error(ModuleName::M_FILE_SYSTEM, ErrorType::LOGIC_ERROR,
                            StringFormat("Error: Expected to read %d bytes, "
-                               "but actually read %d bytes from file %s.",
-                               expectReadBytes, res, filePath.c_str()));
+                                        "but actually read %d bytes from file %s.",
+                                        expectReadBytes, res, filePath.c_str()));
         LOG_ERROR(error.ToString());
         throw std::runtime_error(error.ToString());
     }

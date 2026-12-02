@@ -1,10 +1,12 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
+# pylint: disable=no-name-in-module
+
 from dataclasses import dataclass
 from enum import Enum
 import re

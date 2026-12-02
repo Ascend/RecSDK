@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -8,9 +8,8 @@
 
 
 import os
-import logging
 from typing import List
-from dataclasses import dataclass, asdict
+from dataclasses import dataclass
 
 import torch
 from torch.autograd.profiler import record_function
@@ -59,21 +58,17 @@ class IdsMapper(HashMapBase):
         self.ids_mapper = torch.classes.hybrid.IdsMapper(embedding_num, only_device_memory)
         self.embedding_num = embedding_num
         self._cache_mgr = None
-    
+
     def set_cache_mgr(self, cache_mgr):
         self._cache_mgr = cache_mgr
 
     def statistic_key_count(self, ids: torch.Tensor, offset: torch.Tensor, counts: torch.Tensor, table_i: int):
         # cache manager内会判断表是否开启准入，开启时才记录count数据
-        self._cache_mgr.statistics_key_count(
-            ids, offset, counts, table_i
-        )
+        self._cache_mgr.statistics_key_count(ids, offset, counts, table_i)
 
     def forward(self, ids: torch.Tensor):
         with record_function("## ids2indices ##"):
-            result, unique, unique_inverse = self.ids_mapper.ids2indices_unique(
-                ids
-            )
+            result, unique, unique_inverse = self.ids_mapper.ids2indices_unique(ids)
             return result, unique, unique_inverse
 
     def ids2indices_unique_out(
@@ -93,19 +88,21 @@ class IdsMapper(HashMapBase):
 
 
 def block_bucketize_sparse_features_cpu(bucket_params: BucketParams):
-    return torch.ops.hybrid.block_bucketize_sparse_features_cpu(bucket_params.lengths,
-                                                                bucket_params.indices,
-                                                                bucket_params.bucketize_pos,
-                                                                bucket_params.sequence,
-                                                                bucket_params.block_sizes,
-                                                                bucket_params.bucket_size,
-                                                                bucket_params.total_num_blocks,
-                                                                bucket_params.weights,
-                                                                bucket_params.batch_size_per_feature,
-                                                                bucket_params.max_b,
-                                                                bucket_params.block_bucketize_pos,
-                                                                bucket_params.return_bucket_mapping,
-                                                                bucket_params.keep_orig_idx,
-                                                                bucket_params.do_unique,
-                                                                bucket_params.return_count,
-                                                                bucket_params.labels)
+    return torch.ops.hybrid.block_bucketize_sparse_features_cpu(
+        bucket_params.lengths,
+        bucket_params.indices,
+        bucket_params.bucketize_pos,
+        bucket_params.sequence,
+        bucket_params.block_sizes,
+        bucket_params.bucket_size,
+        bucket_params.total_num_blocks,
+        bucket_params.weights,
+        bucket_params.batch_size_per_feature,
+        bucket_params.max_b,
+        bucket_params.block_bucketize_pos,
+        bucket_params.return_bucket_mapping,
+        bucket_params.keep_orig_idx,
+        bucket_params.do_unique,
+        bucket_params.return_count,
+        bucket_params.labels,
+    )
