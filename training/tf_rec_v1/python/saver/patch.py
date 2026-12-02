@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-# Some code is derived from Tensorflow, which is subject to the following copyright notice:
 # Copyright 2015 The TensorFlow Authors. All Rights Reserved.
-# We pick up the code of Tensorflow to make the api of Rec SDK compatible with Tensorflow for model saving and loading.
-#
+# Copyright 2026 Huawei Technologies Co., Ltd
+
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -17,7 +15,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# ==============================================================================
 
 import os
 import time
@@ -45,20 +42,37 @@ from tensorflow.python.util import compat
 from tensorflow.python.training.tracking import base as trackable
 from tensorflow.python.training.saving import saveable_object
 from tensorflow.python.training.saving import saveable_object_util
+
+# pylint: disable-next=ungrouped-imports
 from tensorflow_estimator.python.estimator.hooks.basic_session_run_hooks import SecondOrStepTimer
-from tensorflow.core.util.event_pb2 import SessionLog
+from tensorflow.core.util.event_pb2 import SessionLog  # pylint: disable=ungrouped-imports
 import numpy as np
 from mpi4py import MPI
 
 from rec_sdk_common.log.log import LoggingProxy as logger
 from rec_sdk_common.communication.hccl.hccl_info import get_rank_id
 from rec_sdk_common.constants.constants import ValidatorParams
-from rec_sdk_common.validator.validator import para_checker_decorator, ClassValidator, StringValidator, OptionalIntValidator, \
-    OptionalStringValidator, DirectoryValidator
+from rec_sdk_common.validator.validator import (
+    para_checker_decorator,
+    ClassValidator,
+    StringValidator,
+    OptionalIntValidator,
+    OptionalStringValidator,
+    DirectoryValidator,
+)
 from mx_rec.saver.saver import Saver as SparseSaver
-from mx_rec.saver.saver import check_file_system_is_valid, should_write_data, update_model_index, \
-    write_delta_export_time_ms, get_model_type_by_version, get_base_and_delta_models, read_base_delta_and_write, \
-    clear_delta_models, read_base_delta_and_write_for_ssd, check_file_system_is_hdfs
+from mx_rec.saver.saver import (
+    check_file_system_is_valid,
+    should_write_data,
+    update_model_index,
+    write_delta_export_time_ms,
+    get_model_type_by_version,
+    get_base_and_delta_models,
+    read_base_delta_and_write,
+    clear_delta_models,
+    read_base_delta_and_write_for_ssd,
+    check_file_system_is_hdfs,
+)
 
 from mx_rec.util.initialize import ConfigInitializer
 from mx_rec.constants.constants import INVALID_CHARS, BASE_MODEL, DELTA_MODEL
@@ -75,31 +89,51 @@ def get_sparse_vars(var_list):
         if not isinstance(var_list, (list, tuple)):
             raise TypeError("A non-None var_list must be a list or tuple.")
         ascend_variables = tf.compat.v1.get_collection(
-            ConfigInitializer.get_instance().train_params_config.ascend_global_hashtable_collection)
+            ConfigInitializer.get_instance().train_params_config.ascend_global_hashtable_collection
+        )
         for var in var_list:
             if var in ascend_variables:
                 sparse_var_list.append(var)
     else:
         sparse_var_list = tf.compat.v1.get_collection(
-            ConfigInitializer.get_instance().train_params_config.ascend_global_hashtable_collection)
+            ConfigInitializer.get_instance().train_params_config.ascend_global_hashtable_collection
+        )
     return sparse_var_list
 
 
 def init_check(defer_build, var_list):
     if defer_build and var_list:
         raise ValueError(
-            "If `var_list` is provided then build cannot be deferred. Either set defer_build=False or var_list=None.")
+            "If `var_list` is provided then build cannot be deferred. Either set defer_build=False or var_list=None."
+        )
     if context.executing_eagerly():
-        tf_logging.warning("When executing eagerly variables do not necessarily have unique names, "
-                           "and so the variable.name-based lookups Saver performs are error-prone.")
+        tf_logging.warning(
+            "When executing eagerly variables do not necessarily have unique names, "
+            "and so the variable.name-based lookups Saver performs are error-prone."
+        )
         if var_list is None:
             raise RuntimeError("eager execution, `var_list` must specify a list or dict of variables to save")
 
 
-def saver_init(self, var_list=None, reshape=False, sharded=False, max_to_keep=5, keep_checkpoint_every_n_hours=10000.0,
-               name=None, restore_sequentially=False, saver_def=None, builder=None, defer_build=False,
-               allow_empty=False, write_version=saver_pb2.SaverDef.V2, pad_step_number=False, save_relative_paths=False,
-               filename=None, fid_version=0):
+def saver_init(
+    self,
+    var_list=None,
+    reshape=False,
+    sharded=False,
+    max_to_keep=5,
+    keep_checkpoint_every_n_hours=10000.0,
+    name=None,
+    restore_sequentially=False,
+    saver_def=None,
+    builder=None,
+    defer_build=False,
+    allow_empty=False,
+    write_version=saver_pb2.SaverDef.V2,
+    pad_step_number=False,
+    save_relative_paths=False,
+    filename=None,
+    fid_version=0,
+):
     self._var_list = var_list
     self._last_checkpoints = []
     self._checkpoints_to_be_deleted = []
@@ -135,7 +169,7 @@ def saver_init(self, var_list=None, reshape=False, sharded=False, max_to_keep=5,
 
     if context.executing_eagerly():
         keep_time = self._keep_checkpoint_every_n_hours * 3600
-        self._next_checkpoint_time = (time.time() + keep_time)
+        self._next_checkpoint_time = time.time() + keep_time
     elif not defer_build:
         self.build()
     self._object_restllore_saver = None
@@ -150,8 +184,9 @@ def save_check(latest_filename, sess):
 
 def get_model_checkpoint_path(self, checkpoint_file, sess):
     if not context.executing_eagerly():
-        model_checkpoint_path = sess.run(self.saver_def.save_tensor_name,
-                                         {self.saver_def.filename_tensor_name: checkpoint_file})
+        model_checkpoint_path = sess.run(
+            self.saver_def.save_tensor_name, {self.saver_def.filename_tensor_name: checkpoint_file}
+        )
         logger.info("Save dense model into dir %s", checkpoint_file)
     else:
         self._build_eager(checkpoint_file, build_save=True, build_restore=False)
@@ -160,19 +195,22 @@ def get_model_checkpoint_path(self, checkpoint_file, sess):
     return model_checkpoint_path
 
 
-def update_checkpoint_state(self, model_checkpoint_path, parent_save_path, latest_file_name, suffix_meta_graph,
-                            save_path):
+def update_checkpoint_state(
+    self, model_checkpoint_path, parent_save_path, latest_file_name, suffix_meta_graph, save_path
+):
     self._RecordLastCheckpoint(model_checkpoint_path)
     try:
-        checkpoint_management.update_checkpoint_state_internal(save_dir=parent_save_path,
-                                                               model_checkpoint_path=model_checkpoint_path,
-                                                               all_model_checkpoint_paths=self.last_checkpoints,
-                                                               latest_filename=latest_file_name,
-                                                               save_relative_paths=self._save_relative_paths)
-    except errors.NotFoundError as err:
+        checkpoint_management.update_checkpoint_state_internal(
+            save_dir=parent_save_path,
+            model_checkpoint_path=model_checkpoint_path,
+            all_model_checkpoint_paths=self.last_checkpoints,
+            latest_filename=latest_file_name,
+            save_relative_paths=self._save_relative_paths,
+        )
+    except errors.NotFoundError:
         if not gfile.IsDirectory(parent_save_path):
-            err = ValueError(f"Parent directory of {save_path} doesn't exist, can't save.")
-        raise err
+            raise ValueError(f"Parent directory of {save_path} doesn't exist, can't save.")
+        raise
     self._MaybeDeleteOldCheckpoints(meta_graph_suffix=suffix_meta_graph)
 
 
@@ -186,8 +224,9 @@ def write_meta_graph_task(self, **kwargs):
     meta_graph_name = checkpoint_management.meta_graph_filename(checkpoint_file, meta_graph_suffix=meta_graph_suffix)
     if not context.executing_eagerly():
         with sess.graph.as_default():
-            self.export_meta_graph(meta_graph_name, strip_default_attrs=strip_default_attrs,
-                                   save_debug_info=save_debug_info)
+            self.export_meta_graph(
+                meta_graph_name, strip_default_attrs=strip_default_attrs, save_debug_info=save_debug_info
+            )
 
 
 def get_checkpoint_file(self, global_step, sess, save_path):
@@ -215,8 +254,10 @@ def check_characters_is_valid(characters: str) -> bool:
 
 def validate_and_configure_save_params(self, save_path, latest_filename):
     if not check_characters_is_valid(save_path):
-        raise ValueError("save_path contains invalid characters such as newline, formfeed,"
-                         " carriage return, backspace, tab, vertical tab, and delete.")
+        raise ValueError(
+            "save_path contains invalid characters such as newline, formfeed,"
+            " carriage return, backspace, tab, vertical tab, and delete."
+        )
 
     if not check_file_system_is_valid(save_path):
         raise ValueError("the path to save belong to invalid file system, only local file system supported. ")
@@ -235,11 +276,13 @@ def validate_and_configure_save_params(self, save_path, latest_filename):
 
 def validate_restore_path(save_path):
     if not check_characters_is_valid(save_path):
-        raise ValueError("save_path contains invalid characters such as newline, "
-                         "formfeed, carriage return, backspace, tab, vertical tab, and delete.")
+        raise ValueError(
+            "save_path contains invalid characters such as newline, "
+            "formfeed, carriage return, backspace, tab, vertical tab, and delete."
+        )
 
     if not check_file_system_is_valid(save_path):
-        raise ValueError(f"the path to restore belong to invalid file system, only local file system supported. ")
+        raise ValueError("the path to restore belong to invalid file system, only local file system supported. ")
 
     if save_path.find("://") == -1:
         directory_validator = DirectoryValidator("reading_path", save_path)
@@ -248,32 +291,50 @@ def validate_restore_path(save_path):
         directory_validator.check()
 
 
-@para_checker_decorator(check_option_list=[
-    ("sess", ClassValidator, {"classes": (tf.compat.v1.Session, tf.compat.v1.train.MonitoredSession)}),
-    ("save_path", StringValidator, {"min_len": 1, "max_len": _MAX_SAVE_PATH_LEN}, ["check_string_length"]),
-    ("global_step", ClassValidator, {"classes": (int, np.int64, type(None))}),
-    ("global_step", OptionalIntValidator, {"min_value": 0, "max_value": ValidatorParams.MAX_INT32.value}, ["check_value"]),
-    ("latest_filename", ClassValidator, {"classes": (str, type(None))}),
-    ("latest_filename", OptionalStringValidator, {"min_len": 1, "max_len": 50}, ["check_string_length"]),
-    ("meta_graph_suffix", ClassValidator, {"classes": (str, type(None))}),
-    ("meta_graph_suffix", OptionalStringValidator, {"min_len": 1, "max_len": 50}, ["check_string_length"]),
-    ("write_meta_graph", ClassValidator, {"classes": (bool, type(None))}),
-    ("write_state", ClassValidator, {"classes": (bool, type(None))}),
-    ("strip_default_attrs", ClassValidator, {"classes": (bool, type(None))}),
-    ("save_debug_info", ClassValidator, {"classes": (bool, type(None))}),
-    ("is_incremental_checkpoint", ClassValidator, {"classes": (bool, type(None))}),
-    ("save_delta", ClassValidator, {"classes": (bool, type(None))})
-])
-def save(self, sess, save_path, global_step=None, latest_filename=None, meta_graph_suffix="meta", write_meta_graph=True,
-         write_state=True, strip_default_attrs=False, save_debug_info=False, is_incremental_checkpoint=False,
-         save_delta=False):
+@para_checker_decorator(
+    check_option_list=[
+        ("sess", ClassValidator, {"classes": (tf.compat.v1.Session, tf.compat.v1.train.MonitoredSession)}),
+        ("save_path", StringValidator, {"min_len": 1, "max_len": _MAX_SAVE_PATH_LEN}, ["check_string_length"]),
+        ("global_step", ClassValidator, {"classes": (int, np.int64, type(None))}),
+        (
+            "global_step",
+            OptionalIntValidator,
+            {"min_value": 0, "max_value": ValidatorParams.MAX_INT32.value},
+            ["check_value"],
+        ),
+        ("latest_filename", ClassValidator, {"classes": (str, type(None))}),
+        ("latest_filename", OptionalStringValidator, {"min_len": 1, "max_len": 50}, ["check_string_length"]),
+        ("meta_graph_suffix", ClassValidator, {"classes": (str, type(None))}),
+        ("meta_graph_suffix", OptionalStringValidator, {"min_len": 1, "max_len": 50}, ["check_string_length"]),
+        ("write_meta_graph", ClassValidator, {"classes": (bool, type(None))}),
+        ("write_state", ClassValidator, {"classes": (bool, type(None))}),
+        ("strip_default_attrs", ClassValidator, {"classes": (bool, type(None))}),
+        ("save_debug_info", ClassValidator, {"classes": (bool, type(None))}),
+        ("is_incremental_checkpoint", ClassValidator, {"classes": (bool, type(None))}),
+        ("save_delta", ClassValidator, {"classes": (bool, type(None))}),
+    ]
+)
+def save(
+    self,
+    sess,
+    save_path,
+    global_step=None,
+    latest_filename=None,
+    meta_graph_suffix="meta",
+    write_meta_graph=True,
+    write_state=True,
+    strip_default_attrs=False,
+    save_debug_info=False,
+    is_incremental_checkpoint=False,
+    save_delta=False,
+):
     msg = "Saving model by normal pattern."
     if is_incremental_checkpoint:
         start_save_time = time.time()
         saved_model_type = DELTA_MODEL if save_delta else BASE_MODEL
         msg = f"Saving {saved_model_type} model by incremental checkpoint pattern."
     tf_logging.info(msg)
-    
+
     latest_filename = validate_and_configure_save_params(self, save_path, latest_filename)
 
     save_check(latest_filename, sess)
@@ -294,7 +355,7 @@ def save(self, sess, save_path, global_step=None, latest_filename=None, meta_gra
     # Rec SDK Patch
     # validate save_path first, not allow soft link in path for safety reason
     validate_save_path(save_path)
-    
+
     # save sparse model, only run when self.sparse_saver is not None
     if not context.executing_eagerly() and self.sparse_saver:
         self.sparse_saver.save(sess, save_path=checkpoint_file, save_delta=save_delta)
@@ -306,18 +367,28 @@ def save(self, sess, save_path, global_step=None, latest_filename=None, meta_gra
     if should_write_data(rank, save_path):
         model_checkpoint_path = compat.as_str(get_model_checkpoint_path(self, checkpoint_file, sess))
         if write_state:
-            update_checkpoint_state(self, model_checkpoint_path, save_path_parent, latest_filename, meta_graph_suffix,
-                                    save_path)
+            update_checkpoint_state(
+                self, model_checkpoint_path, save_path_parent, latest_filename, meta_graph_suffix, save_path
+            )
         if write_meta_graph:
-            write_meta_graph_task(self, checkpoint_file=checkpoint_file, meta_graph_suffix=meta_graph_suffix, sess=sess,
-                                  strip_default_attrs=strip_default_attrs, save_debug_info=save_debug_info)
+            write_meta_graph_task(
+                self,
+                checkpoint_file=checkpoint_file,
+                meta_graph_suffix=meta_graph_suffix,
+                sess=sess,
+                strip_default_attrs=strip_default_attrs,
+                save_debug_info=save_debug_info,
+            )
         if is_incremental_checkpoint:
             save_cost_time = time.time() - start_save_time
             save_dir, _ = os.path.split(save_path)
             export_tag = "Seconds" if save_delta else "DueTime"
             model_index_info = {
-                "timestamp": str(int(start_save_time)), "export_tag": export_tag,
-                "type": saved_model_type, "global_step": int(global_step), "cost_ms": int(save_cost_time * 1000)
+                "timestamp": str(int(start_save_time)),
+                "export_tag": export_tag,
+                "type": saved_model_type,
+                "global_step": int(global_step),
+                "cost_ms": int(save_cost_time * 1000),
             }
             if save_delta:
                 delta_model_version = "delta_" + str(int(global_step))
@@ -343,10 +414,12 @@ def validate_save_path(save_path):
         raise ValueError(f"save_path:{save_path} can't contain soft link for safety reason") from err
 
 
-@para_checker_decorator(check_option_list=[
-    ("sess", ClassValidator, {"classes": (tf.compat.v1.Session, tf.compat.v1.train.MonitoredSession)}),
-    ("save_path", StringValidator, {"min_len": 1, "max_len": _MAX_SAVE_PATH_LEN}, ["check_string_length"]),
-])
+@para_checker_decorator(
+    check_option_list=[
+        ("sess", ClassValidator, {"classes": (tf.compat.v1.Session, tf.compat.v1.train.MonitoredSession)}),
+        ("save_path", StringValidator, {"min_len": 1, "max_len": _MAX_SAVE_PATH_LEN}, ["check_string_length"]),
+    ]
+)
 def restore(self, sess, save_path):
     if save_path is None:
         raise ValueError("Can't load save_path when it is None.")
@@ -354,6 +427,7 @@ def restore(self, sess, save_path):
     is_incremental_checkpoint = ConfigInitializer.get_instance().is_incremental_checkpoint
     restore_model_version = ConfigInitializer.get_instance().restore_model_version
     for _, table_instance in ConfigInitializer.get_instance().sparse_embed_config.table_instance_dict.items():
+        # pylint: disable-next=simplifiable-if-expression
         is_ssd = True if table_instance.slice_ssd_vocabulary_size else False
         break
 
@@ -381,8 +455,12 @@ def restore(self, sess, save_path):
                 # get the newest base model and then restore delta models one by one
                 base_model, delta_models = get_base_and_delta_models(directory, str(restore_model_version))
                 delta_models_str = " ".join(delta_models)
-                logger.info(f"Restore %s model from base model: %s and delta models: %s.", model_type, base_model,
-                            delta_models_str)
+                logger.info(
+                    "Restore %s model from base model: %s and delta models: %s.",
+                    model_type,
+                    base_model,
+                    delta_models_str,
+                )
                 read_base_delta_and_write(directory, base_model, delta_models)
         comm.Barrier()
 
@@ -394,8 +472,7 @@ def restore(self, sess, save_path):
     if self._is_empty:
         return
     if not checkpoint_management.checkpoint_exists_internal(checkpoint_prefix):
-        raise ValueError("the passed save_path is not a valid checkpoint: " +
-                         checkpoint_prefix)
+        raise ValueError("the passed save_path is not a valid checkpoint: " + checkpoint_prefix)
 
     tf_logging.info("Restoring parameters from %s", checkpoint_prefix)
     try:
@@ -405,8 +482,7 @@ def restore(self, sess, save_path):
             if self.sparse_saver:
                 self.sparse_saver.restore(sess, save_path, model_type=model_type)
 
-            sess.run(self.saver_def.restore_op_name,
-                     {self.saver_def.filename_tensor_name: save_path})
+            sess.run(self.saver_def.restore_op_name, {self.saver_def.filename_tensor_name: save_path})
             logger.info("Restore from dir %s", save_path)
         else:
             self._build_eager(save_path, build_save=False, build_restore=True)
@@ -415,19 +491,22 @@ def restore(self, sess, save_path):
         try:
             names_to_keys = object_graph_key_mapping(save_path)
         except errors.NotFoundError:
-            raise _wrap_restore_error_with_msg(
-                err, "a Variable name or other graph key that is missing") from err
+            raise _wrap_restore_error_with_msg(err, "a Variable name or other graph key that is missing") from err
 
         # This is an object-based checkpoint. We'll print a warning and then do
         # the restore.
         tf_logging.warning(
             "Restoring an object-based checkpoint using a name-based saver. This "
             "may be somewhat fragile, and will re-build the Saver. Instead, "
-            "consider loading object-based checkpoints using tf.train.Checkpoint().")
-        self._object_restore_saver = saver_from_object_based_checkpoint(checkpoint_path=save_path,
-                                                                        var_list=self._var_list, builder=self._builder,
-                                                                        names_to_keys=names_to_keys,
-                                                                        cached_saver=self._object_restore_saver)
+            "consider loading object-based checkpoints using tf.train.Checkpoint()."
+        )
+        self._object_restore_saver = saver_from_object_based_checkpoint(
+            checkpoint_path=save_path,
+            var_list=self._var_list,
+            builder=self._builder,
+            names_to_keys=names_to_keys,
+            cached_saver=self._object_restore_saver,
+        )
 
     except errors.InvalidArgumentError as err:
         raise _wrap_restore_error_with_msg(err, "a mismatch between the current graph and the graph") from err
@@ -436,7 +515,7 @@ def restore(self, sess, save_path):
 def object_graph_key_mapping(file_path):  # pragma: no cover
     reader = pywrap_tensorflow.NewCheckpointReader(file_path)
     obj_graph_str = reader.get_tensor(trackable.OBJECT_GRAPH_PROTO_KEY)
-    obj_graph_proto = (trackable_object_graph_pb2.TrackableObjectGraph())
+    obj_graph_proto = trackable_object_graph_pb2.TrackableObjectGraph()
     obj_graph_proto.ParseFromString(obj_graph_str)
     node_name_to_key = {}
     for each_node in obj_graph_proto.nodes:
@@ -446,15 +525,18 @@ def object_graph_key_mapping(file_path):  # pragma: no cover
 
 
 def _wrap_restore_error_with_msg(err, extra_verbiage):
-    err_msg = ("Restoring from checkpoint failed."
-               "This is most likely due to {} from the checkpoint."
-               "Please ensure that you have not altered the graph expected based on the checkpoint. "
-               "Original error: {}").format(extra_verbiage, err.message)
+    err_msg = (
+        "Restoring from checkpoint failed."
+        "This is most likely due to {} from the checkpoint."
+        "Please ensure that you have not altered the graph expected based on the checkpoint. "
+        "Original error: {}"
+    ).format(extra_verbiage, err.message)
     return err.__class__(err.node_def, err.op, err_msg)
 
 
-def saver_from_object_based_checkpoint(checkpoint_path, var_list=None, builder=None, names_to_keys=None,
-                                       cached_saver=None):  # pragma: no cover
+def saver_from_object_based_checkpoint(
+    checkpoint_path, var_list=None, builder=None, names_to_keys=None, cached_saver=None
+):  # pragma: no cover
     if names_to_keys is None:
         try:
             names_to_keys = object_graph_key_mapping(checkpoint_path)
@@ -478,22 +560,26 @@ def saver_from_object_based_checkpoint(checkpoint_path, var_list=None, builder=N
         extra_node_names = previous_node_names - current_node_names
         intersecting_names = previous_node_names.intersection(current_node_names)
         raise errors.NotFoundError(
-            None, None,
-            message=("Existing variables not in the checkpoint: %s\n"
-                     "Variables names when this checkpoint was written which don't exist now: %s\n\n"
-                     "(%d variable name(s) did match)\n\n"
-                     "Could not find some variables in the checkpoint (see names above). "
-                     "Saver was attempting to load an object-based checkpoint (saved using tf.train.Checkpoint "
-                     "or tf.keras.Model.save_weights) using variable names. "
-                     "If the checkpoint was written with eager execution enabled, "
-                     "it's possible that variable names have changed (for example missing a '_1' suffix). "
-                     "It's also possible that there are new variables which did not exist "
-                     "when the checkpoint was written. "
-                     "You can construct a Saver(var_list=...) with only the variables which previously existed, "
-                     "and if variable names have changed you may need to make this a dictionary "
-                     "with the old names as keys. If you're using an Estimator, "
-                     "you'll need to return a tf.train.Saver inside a tf.train.Scaffold from your model_fn.") % (
-                        ", ".join(sorted(missing_names)), ", ".join(sorted(extra_node_names)), len(intersecting_names)))
+            None,
+            None,
+            message=(
+                "Existing variables not in the checkpoint: %s\n"
+                "Variables names when this checkpoint was written which don't exist now: %s\n\n"
+                "(%d variable name(s) did match)\n\n"
+                "Could not find some variables in the checkpoint (see names above). "
+                "Saver was attempting to load an object-based checkpoint (saved using tf.train.Checkpoint "
+                "or tf.keras.Model.save_weights) using variable names. "
+                "If the checkpoint was written with eager execution enabled, "
+                "it's possible that variable names have changed (for example missing a '_1' suffix). "
+                "It's also possible that there are new variables which did not exist "
+                "when the checkpoint was written. "
+                "You can construct a Saver(var_list=...) with only the variables which previously existed, "
+                "and if variable names have changed you may need to make this a dictionary "
+                "with the old names as keys. If you're using an Estimator, "
+                "you'll need to return a tf.train.Saver inside a tf.train.Scaffold from your model_fn."
+            )
+            % (", ".join(sorted(missing_names)), ", ".join(sorted(extra_node_names)), len(intersecting_names)),
+        )
     for obj_saveable in obj_saveable_list:
         for spec in obj_saveable.specs:
             spec.name = names_to_keys.get(spec.name)
@@ -512,7 +598,7 @@ def build_var_list():
     return save_var_list
 
 
-class BaseSaverBuilder(object):  # pragma: no cover
+class BaseSaverBuilder(object):  # pragma: no cover  # pylint: disable=useless-object-inheritance
     VariableSaveable = saveable_object_util.ReferenceVariableSaveable
     SaveSpec = saveable_object.SaveSpec
     ResourceVariableSaveable = saveable_object_util.ResourceVariableSaveable
@@ -529,11 +615,11 @@ class BaseSaverBuilder(object):  # pragma: no cover
                 tensor_names.append(spec.name)
                 tensor_slices.append(spec.slice_spec)
         if self._write_version == saver_pb2.SaverDef.V2:
-            return io_ops.save_v2(file_name, tensor_names, tensor_slices,
-                                  tensors)
+            return io_ops.save_v2(file_name, tensor_names, tensor_slices, tensors)
         elif self._write_version == saver_pb2.SaverDef.V1:
-            return io_ops._save(filename=file_name, tensor_names=tensor_names, tensors=tensors,
-                                tensor_slices=tensor_slices)
+            return io_ops._save(
+                filename=file_name, tensor_names=tensor_names, tensors=tensors, tensor_slices=tensor_slices
+            )
         else:
             raise RuntimeError("Unexpected write_version: " + self._write_version)
 
@@ -544,9 +630,7 @@ class BulkSaverBuilder(BaseSaverBuilder):  # pragma: no cover
         del restore_sequentially
         for obj_saveable in saveables:
             for spec in obj_saveable.specs:
-                restore_specs.append((spec.name,
-                                      spec.slice_spec,
-                                      spec.dtype))
+                restore_specs.append((spec.name, spec.slice_spec, spec.dtype))
         tensor_names, tensor_slices, tensor_dtypes = zip(*restore_specs)
         with ops.device("cpu:0"):
             return io_ops.restore_v2(filename_tensor, tensor_names, tensor_slices, tensor_dtypes)
@@ -596,8 +680,9 @@ def patch_for_summary_writer():
     logger.debug("Method `tf.summary.FileWriter.__init__` has been patched.")
 
 
-def second_or_step_timer_init(self, every_secs: int = None, every_steps: int = None,
-                              is_incremental_checkpoint: bool = False):
+def second_or_step_timer_init(
+    self, every_secs: int = None, every_steps: int = None, is_incremental_checkpoint: bool = False
+):
     """
     Timer for save model.
     :param self:
@@ -697,8 +782,17 @@ def patch_for_second_or_step_timer():
     logger.info("Class 'tf.compat.v1.train.SecondOrStepTimer' has been patched.")
 
 
-def checkpoint_saver_hook_init(self, checkpoint_dir, save_secs=None, save_steps=None, saver=None,
-                               checkpoint_basename="model.ckpt", scaffold=None, listeners=None, save_graph_def=True):
+def checkpoint_saver_hook_init(
+    self,
+    checkpoint_dir,
+    save_secs=None,
+    save_steps=None,
+    saver=None,
+    checkpoint_basename="model.ckpt",
+    scaffold=None,
+    listeners=None,
+    save_graph_def=True,
+):
     logging.info("Create CheckpointSaverHook.")
     if saver is not None and scaffold is not None:
         raise ValueError("You cannot provide both saver and scaffold.")
@@ -706,12 +800,12 @@ def checkpoint_saver_hook_init(self, checkpoint_dir, save_secs=None, save_steps=
     self._checkpoint_dir = checkpoint_dir
     self._save_path = os.path.join(checkpoint_dir, checkpoint_basename)
     self._scaffold = scaffold
-    self._timer = SecondOrStepTimer(
-        every_secs=save_secs, every_steps=save_steps)
+    self._timer = SecondOrStepTimer(every_secs=save_secs, every_steps=save_steps)
     self._is_incremental_checkpoint = ConfigInitializer.get_instance().is_incremental_checkpoint
     if self._is_incremental_checkpoint:
-        self._timer = SecondOrStepTimer(every_secs=save_secs, every_steps=save_steps,
-                                        is_incremental_checkpoint=self._is_incremental_checkpoint)
+        self._timer = SecondOrStepTimer(
+            every_secs=save_secs, every_steps=save_steps, is_incremental_checkpoint=self._is_incremental_checkpoint
+        )
     self._listeners = listeners or []
     self._steps_per_run = 1
     self._save_graph_def = save_graph_def
@@ -719,8 +813,7 @@ def checkpoint_saver_hook_init(self, checkpoint_dir, save_secs=None, save_steps=
 
 def after_run_checkpoint_saver_hook(self, run_context, run_values):  # pragma: no cover
     stale_global_step = run_values.results
-    if not self._timer.should_trigger_for_step(stale_global_step +
-                                           self._steps_per_run):
+    if not self._timer.should_trigger_for_step(stale_global_step + self._steps_per_run):
         return
     # get the real value after train op.
     global_step = run_context.session.run(self._global_step_tensor)
@@ -736,20 +829,21 @@ def save_checkpoint_saver_hook(self, cur_session, step, save_delta=False):  # pr
 
     for listener in self._listeners:
         listener.before_save(cur_session, step)
-    self._get_saver().save(cur_session, self._save_path, global_step=step,
-                           is_incremental_checkpoint=self._timer._is_incremental_checkpoint,
-                           save_delta=save_delta)
+    self._get_saver().save(
+        cur_session,
+        self._save_path,
+        global_step=step,
+        is_incremental_checkpoint=self._timer._is_incremental_checkpoint,
+        save_delta=save_delta,
+    )
     self._summary_writer.add_session_log(
-        SessionLog(
-            status=SessionLog.CHECKPOINT, checkpoint_path=self._save_path),
-        step)
+        SessionLog(status=SessionLog.CHECKPOINT, checkpoint_path=self._save_path), step
+    )
 
     should_stop = False
     for listener in self._listeners:
         if listener.after_save(cur_session, step):
-            logging.info(
-                "A CheckpointSaverListener requested that training be stopped. "
-                "listener: %s", listener)
+            logging.info("A CheckpointSaverListener requested that training be stopped. listener: %s", listener)
             should_stop = True
     return should_stop
 
