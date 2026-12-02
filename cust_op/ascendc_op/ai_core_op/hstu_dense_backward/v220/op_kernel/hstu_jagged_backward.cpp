@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include <cstdint>
 
@@ -29,8 +30,8 @@ constexpr static int64_t BLOCK_HEIGHT_256 = 256;
 constexpr static int64_t BLOCK_HEIGHT_128 = 128;
 constexpr static int64_t MASK_TYPE_TRIL = 0;
 
-template <typename qType, typename seqOffsetType,  typename numContextType, uint32_t blockHeightQ,
-          uint32_t blockHeightK, uint32_t headDimPadding, class MatmulMgmtType, class VectorScoreType>
+template <typename qType, typename seqOffsetType, typename numContextType, uint32_t blockHeightQ, uint32_t blockHeightK,
+          uint32_t headDimPadding, class MatmulMgmtType, class VectorScoreType>
 __aicore__ inline void InvokeKernelWithRegistMM(HstuDenseBackward::Args& args)
 {
     MatmulMgmtType mmMgmtCommon;
@@ -51,8 +52,8 @@ __aicore__ inline void InvokeKernelWithRegistMM(HstuDenseBackward::Args& args)
     kernel.Compute(args, &mmMgmtCommon, &vectorScoreKernel);
 }
 
-template <typename qType, typename seqOffsetType, typename numContextType, uint32_t blockHeightQ,
-          uint32_t blockHeightK, uint32_t headDimPadding, class MatmulMgmtType, class VectorScoreType>
+template <typename qType, typename seqOffsetType, typename numContextType, uint32_t blockHeightQ, uint32_t blockHeightK,
+          uint32_t headDimPadding, class MatmulMgmtType, class VectorScoreType>
 __aicore__ inline void InvokeKernelConstMM(HstuDenseBackward::Args& args)
 {
     MatmulMgmtType mmMgmtCommon;
