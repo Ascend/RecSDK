@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright 2025 Huawei Technologies Co., Ltd.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
+# pylint: disable=no-name-in-module
 
 from typing import (
     Any,
@@ -37,6 +38,7 @@ from torchrec.distributed.embedding import EmbeddingCollectionSharder
 
 class SharderParams(NamedTuple):
     """Sharder参数封装"""
+
     cpu_device: torch.device
     cpu_env: ShardingEnv
     npu_device: torch.device
@@ -56,15 +58,9 @@ def _validate_sharder_params(params: SharderParams) -> None:
     if not isinstance(params.npu_env, ShardingEnv):
         raise TypeError(f"npu_env must be ShardingEnv, but got {type(params.npu_env)}")
     if params.fused_params is not None and not isinstance(params.fused_params, dict):
-        raise TypeError(
-            f"fused_params must be dict or None, but got {type(params.fused_params)}"
-        )
-    if params.qcomm_codecs_registry is not None and not isinstance(
-        params.qcomm_codecs_registry, dict
-    ):
-        raise TypeError(
-            f"qcomm_codecs_registry must be dict or None, but got {type(params.qcomm_codecs_registry)}"
-        )
+        raise TypeError(f"fused_params must be dict or None, but got {type(params.fused_params)}")
+    if params.qcomm_codecs_registry is not None and not isinstance(params.qcomm_codecs_registry, dict):
+        raise TypeError(f"qcomm_codecs_registry must be dict or None, but got {type(params.qcomm_codecs_registry)}")
 
 
 class EmbCacheEmbeddingBagCollectionSharder(EmbeddingBagCollectionSharder):
