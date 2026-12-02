@@ -1,15 +1,13 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-# Some code is derived from Tensorflow, which is subject to the following copyright notice:
 # Copyright 2015 The TensorFlow Authors. All Rights Reserved.
-# We pick up the code of Tensorflow to make the api of Rec SDK compatible with Tensorflow for model executing.
+# Copyright 2026 Huawei Technologies Co., Ltd
 
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
@@ -17,19 +15,17 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 
-# ==============================================================================
 
 import weakref
 from typing import Any
 
 import tensorflow as tf
 import tensorflow_estimator as tensorflow_estimator_lib
-from tensorflow.python.training import basic_session_run_hooks
 from tensorflow.python.data.ops.dataset_ops import DatasetV2
 from tensorflow.python.data.ops.dataset_ops import _VariantTracker
 from tensorflow.python.framework import ops
 from tensorflow_estimator.python.estimator.training import EvalSpec
-from tensorflow.python.eager.monitoring import BoolGauge, BoolGaugeCell
+from tensorflow.python.eager.monitoring import BoolGauge, BoolGaugeCell  # pylint: disable=ungrouped-imports
 from tensorflow.python.distribute import distribute_lib
 from tensorflow.python.distribute import distribution_strategy_context as distribute_ctx
 from tensorflow.python.distribute import reduce_util as ds_reduce_util
@@ -53,19 +49,31 @@ def init_dataset(self, input_data):
     self._variant_tensor_attr = input_data
     # get obj
     dataset_obj = weakref.proxy(self)
+    # pylint: disable=unnecessary-lambda
     self._variant_tracker = self._track_trackable(
-        _VariantTracker(self._variant_tensor, lambda: dataset_obj._trace_variant_creation()()), name="_variant_tracker")
+        _VariantTracker(self._variant_tensor, lambda: dataset_obj._trace_variant_creation()()), name="_variant_tracker"
+    )
+    # pylint: enable=unnecessary-lambda
     self._graph_attr = ops.get_default_graph()
 
 
-@para_checker_decorator(check_option_list=[
-    ("fetches", ClassValidator, {"classes": (str, tf.Operation, tf.Variable, tf.Tensor,
-                                             tf.sparse.SparseTensor, list, tuple, dict)}),
-    ("feed_dict", ClassValidator, {"classes": (tf.Variable, tf.Tensor, tf.sparse.SparseTensor,
-                                               list, tuple, dict, type(None))}),
-    ("options", ClassValidator, {"classes": (tf.compat.v1.RunOptions, type(None))}),
-    ("run_metadata", ClassValidator, {"classes": (tf.compat.v1.RunMetadata, type(None))}),
-], output_log=False)
+@para_checker_decorator(
+    check_option_list=[
+        (
+            "fetches",
+            ClassValidator,
+            {"classes": (str, tf.Operation, tf.Variable, tf.Tensor, tf.sparse.SparseTensor, list, tuple, dict)},
+        ),
+        (
+            "feed_dict",
+            ClassValidator,
+            {"classes": (tf.Variable, tf.Tensor, tf.sparse.SparseTensor, list, tuple, dict, type(None))},
+        ),
+        ("options", ClassValidator, {"classes": (tf.compat.v1.RunOptions, type(None))}),
+        ("run_metadata", ClassValidator, {"classes": (tf.compat.v1.RunMetadata, type(None))}),
+    ],
+    output_log=False,
+)
 def run(self, fetches, feed_dict=None, options=None, run_metadata=None):
     """
     Replace tensorflow's session run method with this method, this method will
@@ -111,7 +119,7 @@ def run(self, fetches, feed_dict=None, options=None, run_metadata=None):
         elif isinstance(tensor_or_tensorlist, (tf.Tensor, tf.Operation, tf.sparse.SparseTensor)):
             name = tensor_or_tensorlist.name
             if ":" in name:
-                name = name[:name.find(":")]
+                name = name[: name.find(":")]
             all_op.append(name)
 
     def get_channel_id_by_sub_graph(input_tensors, name2channel_cache):
@@ -170,7 +178,6 @@ def patch_for_dataset():
 
 
 def patch_for_session():
-
     def get_mxrec_steps(self):
         try:
             # 不能在未调用非__init__函数之前调用非__init__中定义的实例化属性
@@ -178,8 +185,10 @@ def patch_for_session():
         except AttributeError:
             self.mxrec_steps = 1
             for custom_optimizer in self.get_config().graph_options.rewrite_options.custom_optimizers:
-                if custom_optimizer.name == "NpuOptimizer" \
-                        and custom_optimizer.parameter_map["iterations_per_loop"].i != 0:
+                if (
+                    custom_optimizer.name == "NpuOptimizer"
+                    and custom_optimizer.parameter_map["iterations_per_loop"].i != 0
+                ):
                     self.mxrec_steps = custom_optimizer.parameter_map["iterations_per_loop"].i
                     break
             return self.mxrec_steps
@@ -202,8 +211,9 @@ def patch_for_session():
     BaseSession.get_config = get_config
 
 
-def chief_session_creator_init(self, scaffold=None, master='', config=None, checkpoint_dir=None,
-                               checkpoint_filename_with_path=None):
+def chief_session_creator_init(
+    self, scaffold=None, master='', config=None, checkpoint_dir=None, checkpoint_filename_with_path=None
+):
     """
     Initializes a chief session creator and check if 'GraphModifierHook' is configured.
 
@@ -218,12 +228,15 @@ def chief_session_creator_init(self, scaffold=None, master='', config=None, chec
     Returns:None
     """
     logger.debug("Enter the mxrec init function of Class 'monitored_session.ChiefSessionCreator'.")
-    if ConfigInitializer.get_instance().modify_graph and \
-            not ConfigInitializer.get_instance().train_params_config.is_graph_modify_hook_running:
+    if (
+        ConfigInitializer.get_instance().modify_graph
+        and not ConfigInitializer.get_instance().train_params_config.is_graph_modify_hook_running
+    ):
         raise RuntimeError(
-            f"When 'modify_graph' is True, 'GraphModifierHook' must be configured. Example: \n"
-            f"\t from mx_rec.graph.modifier import GraphModifierHook \n"
-            f"\t estimator.train(..., hooks=[GraphModifierHook()])")
+            "When 'modify_graph' is True, 'GraphModifierHook' must be configured. Example: \n"
+            "\t from mx_rec.graph.modifier import GraphModifierHook \n"
+            "\t estimator.train(..., hooks=[GraphModifierHook()])"
+        )
 
     self._checkpoint_dir = checkpoint_dir
     self._checkpoint_filename_with_path = checkpoint_filename_with_path
@@ -327,7 +340,7 @@ def scale_loss(self: Optimizer, loss_value: tf.Tensor) -> tf.Tensor:
         # origin name is num_replicas
         loss_num_replicas = distribute_ctx.get_strategy().num_replicas_in_sync
         if loss_num_replicas > 1:
-            loss_value *= (1. / loss_num_replicas)
+            loss_value *= 1.0 / loss_num_replicas
             ops.get_default_graph()._is_loss_scaled_by_optimizer = True
     return loss_value
 
