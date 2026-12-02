@@ -1,0 +1,188 @@
+# Use the original smoke flow with this run's product package location.
+
+name: RecSDK_nightly_smoke
+on:
+  workflow_call:
+    inputs:
+      testcase_config_file:
+        required: true
+        type: string
+        description: RecSDK INI path in the testcase repository
+      image_label:
+        required: false
+        type: string
+        default: ""
+        description: Optional scheduler image label; old smoke runs omit it
+      obs_bucket:
+        required: true
+        type: string
+        description: OBS bucket containing this run's builds
+      obs_prefix:
+        required: true
+        type: string
+        description: This run's builds prefix, without bucket or job suffix
+      task_id:
+        required: true
+        type: string
+        description: Smoke task identifier, e.g. smoke_1
+      executor_branch:
+        required: false
+        type: string
+        default: master
+        description: Executor branch or tag
+      testcase_branch:
+        required: false
+        type: string
+        default: main
+        description: Testcase repository branch or tag
+      env_deploy_model:
+        required: false
+        type: string
+        default: Dislocated
+        description: Co-located or Dislocated
+      env_device_resource:
+        required: false
+        type: string
+        default: ""
+        description: Optional device resource JSON string
+      log_conf:
+        required: false
+        type: string
+        default: ""
+        description: Optional log configuration
+jobs:
+  Smoke:
+    permissions:
+      repository: read
+      id-token: write
+    name: 冒烟测试
+    select: selected_by_default
+    runs-on:
+      - self-hosted
+      - arch=x86
+      - k8s=public
+    steps:
+      # The Action supports using the current directory as the testcase repository.
+      # Check out here so only the local download script copy needs to be patched.
+      - name: 检出测试用例仓库
+        uses: checkout
+        with:
+          repository: https://gitcode.com/Ascend/pytest-infra.git
+          ref: ${{ inputs.testcase_branch }}
+          persist-credentials: false
+      - name: 准备改写工具
+        uses: setup-node
+        with:
+          node-version: '20'
+      - name: 将副本取包路径改为本轮产物
+        shell: bash
+        env:
+          OBS_BUCKET: ${{ inputs.obs_bucket }}
+          OBS_PREFIX: ${{ inputs.obs_prefix }}
+        run: |
+          set -euo pipefail
+          git log -1 --format='Testcase commit: %H'
+          node <<'JS'
+          const fs = require('fs');
+          const { OBS_BUCKET: bucket, OBS_PREFIX: prefix } = process.env;
+          const location = (prefix || '').match(/^([A-Za-z0-9_-]+(?:\/[A-Za-z0-9_.-]+)*)\/([0-9]{8}\.[0-9]+)$/);
+          if (!/^[a-z0-9][a-z0-9-]{1,61}[a-z0-9]$/.test(bucket || '') ||
+              !location || location[1].split('/').some(part => part === '.' || part === '..')) {
+            throw new Error('Invalid current-run OBS location');
+          }
+          const file = 'testcase/mindsdk/rec/Deployment/download_rec_code.sh';
+          const source = fs.readFileSync(file, 'utf8').replace(/\r\n/g, '\n');
+          const marker = '# 从obs拉取fbgemm_ascend';
+          const sections = source.split(marker);
+          if (sections.length !== 2) throw new Error('Test source changed; review download section');
+          function replaceOnce(text, oldText, newText) {
+            if (text.split(oldText).length !== 2) throw new Error('Test source changed; review patch anchors');
+            return text.replace(oldText, () => newText);
+          }
+          // shortcut: patch the local copy until the test script accepts a product OBS location.
+          let product = replaceOnce(sections[0],
+            'OBS_PATH="obs://mindcluster/RecSDK/daily/version/26.3.0"',
+            `OBS_PATH="obs://${bucket}/${location[1]}"`);
+          product = replaceOnce(product,
+            'latest_folder=$(obsutil ls "${OBS_PATH}" -d | grep -oE \'[0-9]{8}\\.[0-9]+\' | sort -r | head -n 1)',
+            `latest_folder="${location[2]}"`);
+          fs.writeFileSync(file, product + marker + sections[1]);
+          console.log(`Prepared RecSDK package source: obs://${bucket}/${prefix}/`);
+          JS
+      - name: 执行 RecSDK 夜间冒烟测试
+        id: smoke
+        uses: openlibing/test-action/pytest-orch@v1.0.13
+        with:
+          testcase-config-file: ${{ inputs.testcase_config_file }}
+          scheduler-secret: ${{ secrets.SCHEDULER_SECRET }}
+          executor-branch: ${{ inputs.executor_branch }}
+          image-label: ${{ inputs.image_label }}
+          archive-log-dir: /tmp/pytest-orch/workspace/nightly-artifacts
+          env-deploy-model: ${{ inputs.env_deploy_model }}
+          env-device-resource: ${{ inputs.env_device_resource }}
+          log-conf: ${{ inputs.log_conf }}
+          max-workers: "1"
+      - name: 上传所有用例执行日志
+        id: upload-case-logs
+        identifier: upload-case-logs
+        if: ${{ always() && steps.smoke.outputs.case-logs != '' }}
+        uses: upload-artifact
+        continue-on-error: true
+        with:
+          name: ${{ inputs.task_id }}-所有用例执行日志
+          path: ${{ steps.smoke.outputs.case-logs }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: 上传所有用例环境日志
+        id: upload-case-env-log
+        identifier: upload-case-env-log
+        if: ${{ always() && steps.smoke.outputs.case-env-log != '' }}
+        uses: upload-artifact
+        continue-on-error: true
+        with:
+          name: ${{ inputs.task_id }}-所有用例环境日志
+          path: ${{ steps.smoke.outputs.case-env-log }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: 上传所有失败用例执行日志
+        id: upload-case-logs-fail
+        identifier: upload-case-logs-fail
+        if: ${{ always() && steps.smoke.outputs.case-logs-fail != '' }}
+        uses: upload-artifact
+        continue-on-error: true
+        with:
+          name: ${{ inputs.task_id }}-所有失败用例执行日志
+          path: ${{ steps.smoke.outputs.case-logs-fail }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: 上传所有失败用例环境日志
+        id: upload-case-env-log-fail
+        identifier: upload-case-env-log-fail
+        if: ${{ always() && steps.smoke.outputs.case-env-log-fail != '' }}
+        uses: upload-artifact
+        continue-on-error: true
+        with:
+          name: ${{ inputs.task_id }}-所有失败用例环境日志
+          path: ${{ steps.smoke.outputs.case-env-log-fail }}
+          overwrite: true
+          if-no-files-found: error
+          retention-days: 7
+      - name: cleanup case-logs dirs
+        if: ${{ always() }}
+        continue-on-error: true
+        env:
+          CASE_LOGS: ${{ steps.smoke.outputs.case-logs }}
+          CASE_ENV_LOG: ${{ steps.smoke.outputs.case-env-log }}
+          CASE_LOGS_FAIL: ${{ steps.smoke.outputs.case-logs-fail }}
+          CASE_ENV_LOG_FAIL: ${{ steps.smoke.outputs.case-env-log-fail }}
+        shell: bash
+        run: |
+          for d in "$CASE_LOGS" "$CASE_ENV_LOG" "$CASE_LOGS_FAIL" "$CASE_ENV_LOG_FAIL"; do
+            if [ -n "$d" ]; then
+              echo "removing: $d"
+              rm -rf -- "$d" || true
+            fi
+          done

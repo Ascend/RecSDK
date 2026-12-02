@@ -1,0 +1,478 @@
+# RecSDK Nightly: legacy business logic adapted to the new platform.
+# Archive runs only after all six smoke jobs pass.
+
+name: Test-Nightly-CI-Component-pipeline_RecSDK
+on:
+  workflow_dispatch: {}
+  schedule:
+    - cron: '0 19 * * *'
+env:
+  RELEASE_VERSION: 26.3.0
+  OBS_BUCKET: mindcluster
+  REMOTE_URL: https://gitcode.com/Ascend/RecSDK.git
+  SERVICE_BRANCH: develop
+  TESTCASE_BRANCH: main
+  ARCHIVE_IMAGE: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:SDK_20251230_1
+# Stages are sequential barriers; needs only links jobs within the same stage.
+# A failed stage blocks later stages even when fail_fast is false.
+# Prepare outputs remain available through jobs.Prepare.outputs across stages.
+stages:
+  stage_0:
+    select: selected_by_default
+    name: 运行准备
+    jobs:
+      Prepare:
+        name: 准备运行路径和源码基线
+        runs-on:
+          - self-hosted
+          - default
+          - arm
+          - cpu=16
+        outputs:
+          run_id: ${{ steps.prepare.outputs.run_id }}
+          obs_prefix: ${{ steps.prepare.outputs.obs_prefix }}
+          source_commit: ${{ steps.prepare.outputs.source_commit }}
+        steps:
+          - name: 检出产品源码分支
+            id: source_checkout
+            uses: checkout
+            with:
+              repository: ${{ env.REMOTE_URL }}
+              ref: refs/heads/${{ env.SERVICE_BRANCH }}
+              path: recsdk-baseline
+              fetch-depth: 1
+          - name: 生成运行路径并确定源码提交
+            id: prepare
+            shell: bash
+            run: |
+              set -eo pipefail
+              source_commit="$(git -C recsdk-baseline rev-parse HEAD)"
+              [[ "$source_commit" =~ ^[0-9a-f]{40}$ ]] || { echo 'Invalid source commit SHA' >&2; exit 1; }
+              echo "source_commit=$source_commit" >> "$ATOMGIT_OUTPUT"
+              echo "Source baseline: $SERVICE_BRANCH@$source_commit"
+              run_id="$(TZ=Asia/Shanghai date +%Y%m%d).${ATOMGIT_RUN_NUMBER:?ATOMGIT_RUN_NUMBER is required}"
+              echo "run_id=$run_id" >> "$ATOMGIT_OUTPUT"
+              echo "obs_prefix=RecSDK/daily/actions_migration/version/$RELEASE_VERSION/$run_id" >> "$ATOMGIT_OUTPUT"
+  stage_1:
+    select: selected_by_default
+    name: 编译构建
+    fail_fast: false
+    jobs:
+      ops_A5_Arm:
+        name: ops_A5_Arm
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: ops_A5_Arm
+          build_kind: ops_A5
+          runs_on_arch: arm
+          runs_on_cpu: '32'
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:RecSDK_Driver_PT_Ubuntu22_20260507
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      ops_A5_X86:
+        name: ops_A5_X86
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: ops_A5_X86
+          build_kind: ops_A5
+          runs_on_arch: x86
+          runs_on_cpu: '32'
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:RecSDK_PT_Driver_Ubuntu22_20260507
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      mxrec_X86:
+        name: mxrec_X86
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: mxrec_X86
+          build_kind: mxrec
+          runs_on_arch: x86
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindxrec_x86:recsdk_tf_v1_A5_ci_driver_util
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      mxrec_Arm:
+        name: mxrec_Arm
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: mxrec_Arm
+          build_kind: mxrec
+          runs_on_arch: arm
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindxrec_arm:recsdk_tf_v1_A5_ci_driver_util
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      ops_A2_Arm:
+        name: ops_A2_Arm
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: ops_A2_Arm
+          build_kind: ops_A2
+          runs_on_arch: arm
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindxrec_arm:recsdk_torch_ci_openeuler_change_chip_v1
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      ops_A2_X86:
+        name: ops_A2_X86
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: ops_A2_X86
+          build_kind: ops_A2
+          runs_on_arch: x86
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindxrec_x86:recsdk_torch_ci_x86_centos_change_chip_v1
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      hybrid_torchrec_Arm:
+        name: hybrid_torchrec_Arm
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: hybrid_torchrec_Arm
+          build_kind: hybrid_torchrec
+          runs_on_arch: arm
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:RecSDK_TorchRec_v1_20260818_02
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      hybrid_torchrec_X86:
+        name: hybrid_torchrec_X86
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: hybrid_torchrec_X86
+          build_kind: hybrid_torchrec
+          runs_on_arch: x86
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:RecSDK_TorchRec_v1_20260818_02
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      ops_A3_Arm:
+        name: ops_A3_Arm
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: ops_A3_Arm
+          build_kind: ops_A3
+          runs_on_arch: arm
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindxrec_arm:recsdk_torch_ci_openeuler_change_chip_v1
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      ops_A3_X86:
+        name: ops_A3_X86
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: ops_A3_X86
+          build_kind: ops_A3
+          runs_on_arch: x86
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindxrec_x86:recsdk_torch_ci_x86_centos_change_chip_v1
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      torchrec_Arm:
+        name: torchrec_Arm
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: torchrec_Arm
+          build_kind: torchrec
+          runs_on_arch: arm
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:RecSDK_TorchRec_v1_20260818_02
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      torchrec_X86:
+        name: torchrec_X86
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: torchrec_X86
+          build_kind: torchrec
+          runs_on_arch: x86
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:RecSDK_TorchRec_v1_20260818_02
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      build_kvcache_Arm:
+        name: build_kvcache_Arm
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: build_kvcache_Arm
+          build_kind: kvcache
+          runs_on_arch: arm
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:fbgemm_1.5.0_cann920_20261109
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      build_kvcache_X86:
+        name: build_kvcache_X86
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: build_kvcache_X86
+          build_kind: kvcache
+          runs_on_arch: x86
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:fbgemm_1.5.0_cann920_20261109
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      mxrec_X86_v2:
+        name: mxrec_X86_v2
+        needs: [mxrec_X86]
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: mxrec_X86_v2
+          build_kind: mxrec_v2
+          runs_on_arch: x86
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/recsdk_x86:ubuntu20_tf_v2_A5_20260313
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      mxrec_Arm_v2:
+        name: mxrec_Arm_v2
+        needs: [mxrec_Arm]
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: mxrec_Arm_v2
+          build_kind: mxrec_v2
+          runs_on_arch: arm
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/recsdk_arm:ubuntu20_tf_v2_A5_20260314
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      ops_A2_TF_Arm:
+        name: ops_A2_TF_Arm
+        needs: [hybrid_torchrec_Arm]
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: ops_A2_TF_Arm
+          build_kind: ops_A2_TF
+          runs_on_arch: arm
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindxrec_arm:recsdk_tf_change_chip_v1
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      ops_A2_TF_X86:
+        name: ops_A2_TF_X86
+        needs: [hybrid_torchrec_X86]
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: ops_A2_TF_X86
+          build_kind: ops_A2_TF
+          runs_on_arch: x86
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindxrec_x86:recsdk_tf_change_chip_v1
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      torchrec_v2_Arm:
+        name: torchrec_v2_Arm
+        needs: [torchrec_Arm]
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: torchrec_v2_Arm
+          build_kind: torchrec_v2
+          runs_on_arch: arm
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:recsdk_torchrec_v2_openeuler_20261010
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      torchrec_v2_X86:
+        name: torchrec_v2_X86
+        needs: [torchrec_X86]
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: torchrec_v2_X86
+          build_kind: torchrec_v2
+          runs_on_arch: x86
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:recsdk_torchrec_v2_ubuntu20_20261010
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      ops_310P_Arm:
+        name: ops_310P_Arm
+        needs: [ops_A2_TF_Arm]
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: ops_310P_Arm
+          build_kind: ops_310P
+          runs_on_arch: arm
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindxrec_arm:recsdk_torch_ci_openeuler_change_chip_v1
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+      ops_310P_X86:
+        name: ops_310P_X86
+        needs: [ops_A2_TF_X86]
+        uses: .gitcode/workflows/.nightly_build.yml
+        with:
+          job_id: ops_310P_X86
+          build_kind: ops_310P
+          runs_on_arch: x86
+          image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindxrec_x86:recsdk_torch_ci_x86_centos_change_chip_v1
+          remote_url: ${{ env.REMOTE_URL }}
+          service_branch: ${{ env.SERVICE_BRANCH }}
+          source_commit: ${{ jobs.Prepare.outputs.source_commit }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+  stage_2:
+    select: selected_by_default
+    name: 冒烟测试
+    fail_fast: false
+    # Keep testing after a failure, but block stage_3 unless all six smoke jobs pass.
+    # Run one smoke environment at a time; continue after a failed task.
+    # Legacy display names use the INI number; internal IDs preserve the existing serial order.
+    jobs:
+      Smoke_1:
+        permissions:
+          repository: read
+          id-token: write
+        name: Test_nightlySmoke_step6
+        uses: .gitcode/workflows/.nightly_smoke.yml
+        with:
+          task_id: smoke_1
+          testcase_config_file: resources/pytest_mindsdk_rec_6.ini
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+          env_deploy_model: Dislocated
+          env_device_resource: ""
+          log_conf: ""
+          testcase_branch: ${{ env.TESTCASE_BRANCH }}
+      Smoke_2:
+        permissions:
+          repository: read
+          id-token: write
+        name: Test_nightlySmoke_step5
+        needs: [Smoke_1]
+        if: ${{ always() }}
+        uses: .gitcode/workflows/.nightly_smoke.yml
+        with:
+          task_id: smoke_2
+          testcase_config_file: resources/pytest_mindsdk_rec_5.ini
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+          env_deploy_model: Dislocated
+          env_device_resource: ""
+          log_conf: ""
+          testcase_branch: ${{ env.TESTCASE_BRANCH }}
+      Smoke_3:
+        permissions:
+          repository: read
+          id-token: write
+        name: Test_nightlySmoke_step4
+        needs: [Smoke_2]
+        if: ${{ always() }}
+        uses: .gitcode/workflows/.nightly_smoke.yml
+        with:
+          task_id: smoke_3
+          testcase_config_file: resources/pytest_mindsdk_rec_4.ini
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+          env_deploy_model: Dislocated
+          env_device_resource: ""
+          log_conf: ""
+          testcase_branch: ${{ env.TESTCASE_BRANCH }}
+      Smoke_4:
+        permissions:
+          repository: read
+          id-token: write
+        name: Test_nightlySmoke_step3
+        needs: [Smoke_3]
+        if: ${{ always() }}
+        uses: .gitcode/workflows/.nightly_smoke.yml
+        with:
+          task_id: smoke_4
+          testcase_config_file: resources/pytest_mindsdk_rec_3.ini
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+          env_deploy_model: Dislocated
+          env_device_resource: ""
+          log_conf: ""
+          testcase_branch: ${{ env.TESTCASE_BRANCH }}
+      Smoke_5:
+        permissions:
+          repository: read
+          id-token: write
+        name: Test_nightlySmoke_step2
+        needs: [Smoke_4]
+        if: ${{ always() }}
+        uses: .gitcode/workflows/.nightly_smoke.yml
+        with:
+          task_id: smoke_5
+          testcase_config_file: resources/pytest_mindsdk_rec_2.ini
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+          env_deploy_model: Dislocated
+          env_device_resource: ""
+          log_conf: ""
+          testcase_branch: ${{ env.TESTCASE_BRANCH }}
+      Smoke_6:
+        permissions:
+          repository: read
+          id-token: write
+        name: Test_nightlySmoke_step1
+        needs: [Smoke_5]
+        if: ${{ always() }}
+        uses: .gitcode/workflows/.nightly_smoke.yml
+        with:
+          task_id: smoke_6
+          testcase_config_file: resources/pytest_mindsdk_rec_1.ini
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+          env_deploy_model: Dislocated
+          env_device_resource: ""
+          log_conf: ""
+          testcase_branch: ${{ env.TESTCASE_BRANCH }}
+  stage_3:
+    select: selected_by_default
+    name: 冒烟产物归档
+    jobs:
+      Archive:
+        name: 冒烟产物归档
+        uses: .gitcode/workflows/.nightly_archive.yml
+        with:
+          IMAGE_FLAG: ${{ env.ARCHIVE_IMAGE }}
+          servicename: RecSDK
+          Version: ${{ env.RELEASE_VERSION }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
+          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
+          run_id: ${{ jobs.Prepare.outputs.run_id }}
