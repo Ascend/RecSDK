@@ -1,19 +1,18 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
 #
-#    http://www.apache.org/licenses/LICENSE-2.0
+# http://www.apache.org/licenses/LICENSE-2.0
 #
 # Unless required by applicable law or agreed to in writing, software
 # distributed under the License is distributed on an "AS IS" BASIS,
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-# ==============================================================================
 
 import os
 from typing import List
@@ -211,9 +210,7 @@ def _run_export_subgraph(
     sess.run(export_op)
 
 
-def _run_import_graph(
-    emb_tables: List[StaticEmbTable], file_path: str, sess: tf.compat.v1.Session, global_step: int
-):
+def _run_import_graph(emb_tables: List[StaticEmbTable], file_path: str, sess: tf.compat.v1.Session, global_step: int):
     table_ids: List[int] = []
     table_names: List[str] = []
     embedding_dims: List[int] = []
