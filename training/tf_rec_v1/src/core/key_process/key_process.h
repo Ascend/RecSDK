@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef MX_REC_KEY_PROCESS_H
 #define MX_REC_KEY_PROCESS_H
@@ -75,8 +76,8 @@ class WrongListTop : public std::exception {};
 class KeyProcess {
 public:
     bool Initialize(const RankInfo& rInfo, const vector<EmbInfo>& eInfos,
-                    const vector<ThresholdValue>& thresholdValues = {},
-                    bool isIncrementalCkpt = false, bool useLccl = false);
+                    const vector<ThresholdValue>& thresholdValues = {}, bool isIncrementalCkpt = false,
+                    bool useLccl = false);
 
     unique_ptr<vector<Tensor>> GetInfoVec(const EmbBaseInfo& info, ProcessedInfo type, bool& isEos);
 
@@ -197,8 +198,7 @@ public:
         return embInfos.find(embName) != embInfos.end();
     };
 
-GTEST_PRIVATE :
-    int Start();
+    GTEST_PRIVATE : int Start();
 
     template <class T>
     T GetInfo(info_list_t<T>& list, const EmbBaseInfo& info);
@@ -240,9 +240,8 @@ GTEST_PRIVATE :
 
     void KeyProcessTaskWithFastUnique(int channel, int threadId);
 
-    void PushResultBasedOnMemoryMode(unique_ptr <EmbBatchT>& batch, unique_ptr<vector<Tensor>> tensors,
-                                     int channel, unique_ptr<vector<Tensor>> keyCountTensors,
-                                     std::vector<emb_key_t>& lookupKeys);
+    void PushResultBasedOnMemoryMode(unique_ptr<EmbBatchT>& batch, unique_ptr<vector<Tensor>> tensors, int channel,
+                                     unique_ptr<vector<Tensor>> keyCountTensors, std::vector<emb_key_t>& lookupKeys);
 
     bool KeyProcessTaskHelper(unique_ptr<EmbBatchT>& batch, int channel, int threadId);
 
@@ -276,8 +275,8 @@ GTEST_PRIVATE :
 
     auto HashSplit(const unique_ptr<EmbBatchT>& batch) const -> tuple<vector<KeysT>, vector<int32_t>>;
 
-    auto HotHashSplit(const unique_ptr<EmbBatchT>& batch) -> tuple<vector<KeysT>, vector<int32_t>, vector<int>,
-            vector<vector<uint32_t>>>;
+    auto HotHashSplit(const unique_ptr<EmbBatchT>& batch)
+        -> tuple<vector<KeysT>, vector<int32_t>, vector<int>, vector<vector<uint32_t>>>;
 
     void PaddingAlltoallVC(vector<KeysT>& splitKeys) const;
 
@@ -330,8 +329,8 @@ GTEST_PRIVATE :
     vector<uint32_t> GetCountRecv(const unique_ptr<EmbBatchT>& batch, int id, vector<vector<uint32_t>>& keyCount,
                                   vector<int> scAll, vector<int> ss);
 
-    void HashSplitHelper(const unique_ptr <EmbBatchT>& batch, vector <KeysT>& splitKeys,
-                         vector <int32_t>& restore, vector <int32_t>& hotPos, vector <vector<uint32_t>>& keyCount);
+    void HashSplitHelper(const unique_ptr<EmbBatchT>& batch, vector<KeysT>& splitKeys, vector<int32_t>& restore,
+                         vector<int32_t>& hotPos, vector<vector<uint32_t>>& keyCount);
 
     vector<uint32_t> GetCountRecvForDp(const unique_ptr<EmbBatchT>& batch, const int id, vector<uint32_t>& keyCount,
                                        vector<int> scAll);
