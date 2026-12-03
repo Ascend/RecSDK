@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef HSTU_DENSE_KERNEL_PATTEN_COMMON_H
 #define HSTU_DENSE_KERNEL_PATTEN_COMMON_H
@@ -67,15 +68,15 @@ struct Args {
 };
 
 enum class CausalMaskT {
-    MASK_TRIL = 0,          // 下三角
-    MASK_TRIU,              // 上三角
-    MASK_NONE,              // 不使能mask
-    MASK_CUSTOME,           // 用户自定义mask
+    MASK_TRIL = 0,  // 下三角
+    MASK_TRIU,      // 上三角
+    MASK_NONE,      // 不使能mask
+    MASK_CUSTOME,   // 用户自定义mask
 };
 
-template<typename qType, CausalMaskT maskType>
+template <typename qType, CausalMaskT maskType>
 __aicore__ inline void DoCausalMask(LocalTensor<qType>& inMaskLt, int64_t maskOffset, int64_t maskLens,
-    int64_t maskStride, int64_t repeatTimes, qType value)
+                                    int64_t maskStride, int64_t repeatTimes, qType value)
 {
     if constexpr (maskType == CausalMaskT::MASK_TRIL) {
         Duplicate<qType>(inMaskLt, 0, maskLens);
@@ -93,7 +94,6 @@ __aicore__ inline void DoCausalMask(LocalTensor<qType>& inMaskLt, int64_t maskOf
     }
 }
 
-
 template <typename qType>
 __aicore__ inline void CopyQKA1(const LocalTensor<int8_t>& aMatrix, const __gm__ void* gm, int row, int col, int useM,
                                 int useK, const uint64_t tilingPtr, const uint64_t dataPtr)
@@ -109,10 +109,14 @@ __aicore__ inline void CopyQKA1(const LocalTensor<int8_t>& aMatrix, const __gm__
     int32_t baseK = tilingP->qkMatmul.baseK;
 
     auto alignOfM = AlignUp(useM, ALIGN_16);
-    Nd2NzParams param = {
-        1, static_cast<uint16_t>(useM), static_cast<uint16_t>(useK), 0,
-        static_cast<uint16_t>(dim * headNum), static_cast<uint16_t>(alignOfM), 1, 0
-    };
+    Nd2NzParams param = {1,
+                         static_cast<uint16_t>(useM),
+                         static_cast<uint16_t>(useK),
+                         0,
+                         static_cast<uint16_t>(dim * headNum),
+                         static_cast<uint16_t>(alignOfM),
+                         1,
+                         0};
 
     int64_t offsetOfGt = static_cast<int64_t>(row) * dim * headNum * static_cast<int64_t>(baseM) +
                          static_cast<int64_t>(col) * static_cast<int64_t>(baseK);
@@ -133,10 +137,14 @@ __aicore__ inline void CopyQKB1(const LocalTensor<int8_t>& bMatrix, const __gm__
     int32_t baseK = tilingP->qkMatmul.baseK;
 
     auto alignOfN = AlignUp(useN, ALIGN_16);
-    Nd2NzParams param = {
-        1, static_cast<uint16_t>(useN), static_cast<uint16_t>(useK), 0,
-        static_cast<uint16_t>(dim * headNum), static_cast<uint16_t>(alignOfN), 1, 0
-    };
+    Nd2NzParams param = {1,
+                         static_cast<uint16_t>(useN),
+                         static_cast<uint16_t>(useK),
+                         0,
+                         static_cast<uint16_t>(dim * headNum),
+                         static_cast<uint16_t>(alignOfN),
+                         1,
+                         0};
 
     int64_t offsetOfGt = static_cast<int64_t>(col) * dim * headNum * static_cast<int64_t>(baseN) +
                          static_cast<int64_t>(row) * static_cast<int64_t>(baseK);
@@ -157,16 +165,20 @@ __aicore__ inline void CopySVB1(const LocalTensor<int8_t>& bMatrix, const __gm__
     int32_t baseK = tilingP->svMatmul.baseK;
     auto alignOfK = AlignUp(useK, ALIGN_16);
 
-    Nd2NzParams param = {
-        1, static_cast<uint16_t>(useK), static_cast<uint16_t>(useN), 0,
-        static_cast<uint16_t>(dim * headNum), static_cast<uint16_t>(alignOfK), 1, 0
-    };
+    Nd2NzParams param = {1,
+                         static_cast<uint16_t>(useK),
+                         static_cast<uint16_t>(useN),
+                         0,
+                         static_cast<uint16_t>(dim * headNum),
+                         static_cast<uint16_t>(alignOfK),
+                         1,
+                         0};
 
     int64_t offsetOfGt = static_cast<int64_t>(row) * dim * headNum * static_cast<int64_t>(baseK) +
                          static_cast<int64_t>(col) * static_cast<int64_t>(baseN);
     DataCopy(bMatrix.ReinterpretCast<qType>(), globalGt[offsetOfGt], param);
 };
 
-} // namespace HstuDenseForwardFuxi
+}  // namespace HstuDenseForwardFuxi
 
 #endif

@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef HSTU_DENSE_FORWARD_KERNEL_PATTEN_BSND_V200_FUXI_H
 #define HSTU_DENSE_FORWARD_KERNEL_PATTEN_BSND_V200_FUXI_H
@@ -32,7 +33,7 @@ constexpr int USE_QUEUE_NUM = 1;
 constexpr int DATA_ALIGN_BYTES = 32;
 constexpr int UB_SIZE = 248 * 1024;  // 248KB
 constexpr int SPLIT_CORE = 1;
-constexpr int VECTOR_ELEM = 5; // half: queIn queMaskIn queTransOut float: quetransIn
+constexpr int VECTOR_ELEM = 5;  // half: queIn queMaskIn queTransOut float: quetransIn
 constexpr int MATMUL_NUM = 2;
 
 constexpr int VCORE_NUM_IN_ONE_AIC = 1;
@@ -82,19 +83,21 @@ public:
 
         attnOutputGt.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(attnOutput));
 
-        svResultGt.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(workspace) +
-            GetBlockIdx() * oneBlockMidElem + SV_WORKSPACE_IDX * oneBlockSize, oneBlockSize);
+        svResultGt.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(workspace) + GetBlockIdx() * oneBlockMidElem +
+                                       SV_WORKSPACE_IDX * oneBlockSize,
+                                   oneBlockSize);
         if (enableBias) {
-            tvResultGt.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(workspace) +
-                GetBlockIdx() * oneBlockMidElem + TV_WORKSPACE_IDX * oneBlockSize, oneBlockSize);
-            pvResultGt.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(workspace) +
-                GetBlockIdx() * oneBlockMidElem + PV_WORKSPACE_IDX * oneBlockSize, oneBlockSize);
+            tvResultGt.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(workspace) + GetBlockIdx() * oneBlockMidElem +
+                                           TV_WORKSPACE_IDX * oneBlockSize,
+                                       oneBlockSize);
+            pvResultGt.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(workspace) + GetBlockIdx() * oneBlockMidElem +
+                                           PV_WORKSPACE_IDX * oneBlockSize,
+                                       oneBlockSize);
         }
     }
 
-    __aicore__ inline void Init(const Args &args,
-                                const HstuDenseForwardFuxiTilingData *__restrict tilingDataPtr,
-                                TPipe *pipePtr)
+    __aicore__ inline void Init(const Args& args, const HstuDenseForwardFuxiTilingData* __restrict tilingDataPtr,
+                                TPipe* pipePtr)
     {
         pipe = pipePtr;
         q = args.q;
@@ -129,15 +132,15 @@ public:
 
         // Ub
         tmpUbSize = tilingDataPtr->tmpUbSize;
-        int usedUb = blockHeight * dim * MATMUL_NUM * sizeof(qType) +     // queInputQ + queInputKV
-                     blockHeight * blockHeight * sizeof(float) +          // queAttnScore
-                     blockHeight * blockHeight * sizeof(qType) * 2 +      // 2: queTimeBiasIn + quePosBiasIn
+        int usedUb = blockHeight * dim * MATMUL_NUM * sizeof(qType) +  // queInputQ + queInputKV
+                     blockHeight * blockHeight * sizeof(float) +       // queAttnScore
+                     blockHeight * blockHeight * sizeof(qType) * 2 +   // 2: queTimeBiasIn + quePosBiasIn
                      tmpUbSize;
-        
+
         int blockElem = (UB_SIZE - usedUb) / sizeof(qType) / VECTOR_ELEM / USE_QUEUE_NUM / blockHeight * blockHeight;
         vectorScoreUbBlockElem = blockElem;
         accuBlockElem = blockElem;
-        
+
         // attr
         siluScale = tilingDataPtr->siluScale;
 
@@ -151,17 +154,16 @@ public:
         pipe->InitBuffer(queTransOut, USE_QUEUE_NUM, accuBlockElem * sizeof(qType));
 
         pipe->InitBuffer(queInputQ, USE_QUEUE_NUM, blockHeight * dim * sizeof(qType));
-        pipe->InitBuffer(queInputKV, USE_QUEUE_NUM,  blockHeight * dim * sizeof(qType));
+        pipe->InitBuffer(queInputKV, USE_QUEUE_NUM, blockHeight * dim * sizeof(qType));
 
-        pipe->InitBuffer(queTimeBiasIn, USE_QUEUE_NUM, blockHeight * blockHeight *sizeof(qType));
-        pipe->InitBuffer(quePosBiasIn, USE_QUEUE_NUM, blockHeight * blockHeight *sizeof(qType));
+        pipe->InitBuffer(queTimeBiasIn, USE_QUEUE_NUM, blockHeight * blockHeight * sizeof(qType));
+        pipe->InitBuffer(quePosBiasIn, USE_QUEUE_NUM, blockHeight * blockHeight * sizeof(qType));
 
-        pipe->InitBuffer(queTmp, USE_QUEUE_NUM,  tmpUbSize);
-        pipe->InitBuffer(queAttnScore, USE_QUEUE_NUM, blockHeight * blockHeight *sizeof(float));
+        pipe->InitBuffer(queTmp, USE_QUEUE_NUM, tmpUbSize);
+        pipe->InitBuffer(queAttnScore, USE_QUEUE_NUM, blockHeight * blockHeight * sizeof(float));
     }
 
-    __aicore__ inline void CalcuScoreWithQType(LocalTensor<qType>& newAttnScore,
-                                               LocalTensor<qType>& newInMaskLt,
+    __aicore__ inline void CalcuScoreWithQType(LocalTensor<qType>& newAttnScore, LocalTensor<qType>& newInMaskLt,
                                                int64_t thisLen, int64_t thisOffset)
     {
         LocalTensor<qType> tempTensor = queIn.AllocTensor<qType>();
@@ -171,13 +173,12 @@ public:
         queIn.FreeTensor(tempTensor);
     }
 
-    __aicore__ inline void CopyInputGm2Ub(LocalTensor<qType>& inTensor,
-                                          const GlobalTensor<qType>& inGlobalTensor,
+    __aicore__ inline void CopyInputGm2Ub(LocalTensor<qType>& inTensor, const GlobalTensor<qType>& inGlobalTensor,
                                           int64_t height, int64_t width)
     {
         uint16_t blockLen = width / dataTypeAlign;
         uint16_t srcStride = static_cast<uint16_t>((numHead - 1) * dim / dataTypeAlign);
-        DataCopyParams params {static_cast<uint16_t>(height), blockLen, srcStride, 0};
+        DataCopyParams params{static_cast<uint16_t>(height), blockLen, srcStride, 0};
         DataCopy(inTensor, inGlobalTensor, params);
     }
 
@@ -254,7 +255,7 @@ public:
 
         qkMatmul.SetTensorA(inQTensor);
         qkMatmul.SetTensorB(inKTensor, true);
-        
+
         LocalTensor<float> attnScoreTensor = queAttnScore.AllocTensor<float>();
 
         qkMatmul.IterateAll(attnScoreTensor);
@@ -332,7 +333,7 @@ public:
     }
 
     __aicore__ inline void DoTransImpl(const GlobalTensor<float>& dstGt, int64_t kThisOffset, int64_t thisLen,
-        int64_t outOffset)
+                                       int64_t outOffset)
     {
         uint16_t copyLen = dim * sizeof(qType) / DATA_ALIGN_BYTES;
         uint16_t strideLen = enableBias ? (OUTPUT_DIM3_TIMES_3 * numHead * dim) : (numHead * dim);
@@ -363,7 +364,7 @@ public:
     {
         int64_t total = blockHeight * dim;
         int64_t remain = total;
-        
+
         while (remain > 0) {
             int64_t thisLen = accuBlockElem;
             if (remain < thisLen) {
@@ -484,7 +485,7 @@ public:
     int dataTypeAlign;
 
     // Tpipe
-    TPipe *pipe;
+    TPipe* pipe;
     TQue<TPosition::VECIN, USE_QUEUE_NUM> queIn;
     TQue<TPosition::VECIN, USE_QUEUE_NUM> queMaskIn;
 
