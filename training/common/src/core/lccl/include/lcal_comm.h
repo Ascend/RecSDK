@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #ifndef LCAL_COMM_H
 #define LCAL_COMM_H
 
@@ -43,7 +44,7 @@ public:
     LcalComm(int rank, int rankSize, LcalUniqueId commId);
     ~LcalComm();
     LcalComm(const LcalComm&) = delete;
-    LcalComm &operator=(const LcalComm&) = delete;
+    LcalComm& operator=(const LcalComm&) = delete;
     int Init();
     int InitThread();
     int GetRank() const;
@@ -54,7 +55,7 @@ public:
     friend class Lccl;
     friend class Lcoc;
 
-    int rank_ = 0;  // global rank id
+    int rank_ = 0;      // global rank id
     int rankSize_ = 0;  // global rank size
     int commSize_ = 0;  // local LcalComm size
     int localRank_ = -1;
@@ -67,13 +68,12 @@ public:
     // Shared ping pong buff，allocate on HBM, host can access but not allow to modify directly.
     int8_t* peerMem_[LCAL_MAX_RANK_SIZE] = {};
     PhysicalInfo physicalInfo_ = {};
-    CommArgs commArgs_ = {};  // host
+    CommArgs commArgs_ = {};         // host
     int8_t* commArgsPtr_ = nullptr;  // device
     LcalUniqueId commId_ = {};
     LcalSockExchange* socketExchange_ = nullptr;
 
-GTEST_PRIVATE:
-    virtual int SetMemoryName(std::string& name);
+    GTEST_PRIVATE : virtual int SetMemoryName(std::string& name);
     virtual int SetIpcPidSdid(std::string& name, const uint32_t* pids, const int64_t* sdids) const;
     virtual int OpenIpcMem(const char names[LCAL_MAX_RANK_SIZE][IPC_NAME_SIZE]);
     virtual int GatherDevId();
@@ -96,6 +96,6 @@ ChipName& GetChipName();
 
 bool SkipUnusedChannel910B2C(int curRank, int peerRank, ChipName chipName);
 
-} // namespace Lcal
+}  // namespace Lcal
 
-#endif // LCAL_COMM_H
+#endif  // LCAL_COMM_H

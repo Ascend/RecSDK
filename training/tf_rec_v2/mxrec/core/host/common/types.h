@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -72,4 +72,4 @@ inline tensorflow::DataType GetTFDataType<u64>()
 }  // namespace common
 }  // namespace rec_sdk
 
-#endif // REC_SDK_TYPES_H
+#endif  // REC_SDK_TYPES_H

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -39,8 +39,7 @@ bool ValidateReadFile(const std::string& filePath);
 bool SaveBinaryFileWithTensorKV(const absl::flat_hash_map<common::emb_key_t, common::i32>& map,
                                 const std::string& filePath);
 
-bool LoadBinaryFileWithTensorKV(absl::flat_hash_map<common::emb_key_t, common::i32>& map,
-                                const std::string& filePath);
+bool LoadBinaryFileWithTensorKV(absl::flat_hash_map<common::emb_key_t, common::i32>& map, const std::string& filePath);
 
 bool SaveFlatHashMapToBinaryFile(
     const absl::flat_hash_map<common::emb_key_t, std::chrono::time_point<std::chrono::system_clock>>& map,
@@ -53,4 +52,4 @@ bool LoadFlatHashMapFromBinaryFile(
 }  // namespace feature
 }  // namespace rec_sdk
 
-#endif // REC_SDK_IO_UTIL_H
+#endif  // REC_SDK_IO_UTIL_H
