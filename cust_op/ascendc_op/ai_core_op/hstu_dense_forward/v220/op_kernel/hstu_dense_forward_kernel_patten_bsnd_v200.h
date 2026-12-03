@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef HSTU_DENSE_FORWARD_KERNEL_PATTEN_BSND_V200_H
 #define HSTU_DENSE_FORWARD_KERNEL_PATTEN_BSND_V200_H
@@ -36,7 +37,7 @@ constexpr int UB_SIZE = 248 * 1024;  // 248KB
 constexpr int ACCU_BLOCK_SINGLE_ELEMENTS = 24;
 constexpr int QUEUE_IN_NUM = 1;
 constexpr int SPLIT_CORE = 1;
-constexpr int VECTOR_ELEM = 5; // half: queIn queMaskIn queTransOut float: quetransIn
+constexpr int VECTOR_ELEM = 5;  // half: queIn queMaskIn queTransOut float: quetransIn
 constexpr int MATMUL_NUM = 2;
 
 constexpr int VCORE_NUM_IN_ONE_AIC = 1;
@@ -60,8 +61,7 @@ template <typename qType, typename TilingDataType>
 class HstuDenseForwardKernelPattenBsnd {
 public:
     __aicore__ inline HstuDenseForwardKernelPattenBsnd() {}
-    __aicore__ inline void Init(const DenseArgs& args,
-                                const HstuDenseForwardTilingData* __restrict tilingDataPtr,
+    __aicore__ inline void Init(const DenseArgs& args, const HstuDenseForwardTilingData* __restrict tilingDataPtr,
                                 TPipe* pipePtr)
     {
         pipe = pipePtr;
@@ -95,13 +95,13 @@ public:
 
         // Ub
         tmpUbSize = tilingDataPtr->tmpUbSize;
-        int usedUb = blockHeight * dim * MATMUL_NUM * sizeof(qType) +
-                     blockHeight * blockHeight * sizeof(float) + tmpUbSize;
-        
+        int usedUb =
+            blockHeight * dim * MATMUL_NUM * sizeof(qType) + blockHeight * blockHeight * sizeof(float) + tmpUbSize;
+
         int blockElem = (UB_SIZE - usedUb) / sizeof(qType) / VECTOR_ELEM / USE_QUEUE_NUM / blockHeight * blockHeight;
         vectorScoreUbBlockElem = blockElem;
         accuBlockElem = blockElem;
-        
+
         // attr
         siluScale = tilingDataPtr->siluScale;
 
@@ -132,16 +132,14 @@ public:
         pipe->InitBuffer(queTransOut, USE_QUEUE_NUM, accuBlockElem * sizeof(qType));
 
         pipe->InitBuffer(queInputQ, 1, blockHeight * dim * sizeof(qType));
-        pipe->InitBuffer(queInputKV, 1,  blockHeight * dim * sizeof(qType));
+        pipe->InitBuffer(queInputKV, 1, blockHeight * dim * sizeof(qType));
 
-        pipe->InitBuffer(queTmp, 1,  tmpUbSize);
-        pipe->InitBuffer(queAttnScore, 1, blockHeight * blockHeight *sizeof(float));
+        pipe->InitBuffer(queTmp, 1, tmpUbSize);
+        pipe->InitBuffer(queAttnScore, 1, blockHeight * blockHeight * sizeof(float));
     }
 
-    __aicore__ inline void CalcuScoreWithQType(LocalTensor<qType>& newInLt,
-                                               LocalTensor<qType>& newAttnScore,
-                                               LocalTensor<qType>& newInMaskLt,
-                                               int64_t thisLen, int64_t thisOffset)
+    __aicore__ inline void CalcuScoreWithQType(LocalTensor<qType>& newInLt, LocalTensor<qType>& newAttnScore,
+                                               LocalTensor<qType>& newInMaskLt, int64_t thisLen, int64_t thisOffset)
     {
         Add<qType>(newAttnScore[thisOffset], newInLt, newAttnScore[thisOffset], thisLen);
         Silu<qType>(newInLt, newAttnScore[thisOffset], thisLen);
@@ -149,18 +147,17 @@ public:
         Mul<qType>(newAttnScore[thisOffset], newInLt, newInMaskLt, thisLen);
     }
 
-    __aicore__ inline void CopyInputGm2Ub(LocalTensor<qType>& inTensor,
-                                          const GlobalTensor<qType>& inGlobalTensor,
+    __aicore__ inline void CopyInputGm2Ub(LocalTensor<qType>& inTensor, const GlobalTensor<qType>& inGlobalTensor,
                                           int64_t height, int64_t width)
     {
         uint16_t blockLen = width / dataTypeAlign;
         uint16_t srcStride = static_cast<uint16_t>((headNum - 1) * dim / dataTypeAlign);
-        DataCopyParams params {static_cast<uint16_t>(height), blockLen, srcStride, 0};
+        DataCopyParams params{static_cast<uint16_t>(height), blockLen, srcStride, 0};
         DataCopy(inTensor, inGlobalTensor, params);
     }
 
-    __aicore__ inline void VecScoreImpl(int64_t taskId, int64_t attnBiasOffset,
-        int64_t maskOffset, float scale, uint32_t causalMask, uint32_t m, uint32_t n)
+    __aicore__ inline void VecScoreImpl(int64_t taskId, int64_t attnBiasOffset, int64_t maskOffset, float scale,
+                                        uint32_t causalMask, uint32_t m, uint32_t n)
     {
         if (taskId == INVALID_TASK_ID) {
             return;
@@ -247,7 +244,7 @@ public:
 
         qkMatmul.SetTensorA(inQTensor);
         qkMatmul.SetTensorB(inKTensor, true);
-        
+
         LocalTensor<float> attnScoreTensor = queAttnScore.AllocTensor<float>();
 
         qkMatmul.IterateAll(attnScoreTensor);
@@ -322,7 +319,7 @@ public:
             }
 
             queTransOut.EnQue(outLt);
-            
+
             LocalTensor<qType> newOutLt = queTransOut.DeQue<qType>();
 
             DataCopyParams copyParms = {(uint16_t)(thisLen / dim), copyLen, 0, distStride};
@@ -377,19 +374,19 @@ public:
     int dataTypeAlign;
 
     // Tpipe
-    TPipe *pipe;
+    TPipe* pipe;
     TQue<TPosition::VECIN, USE_QUEUE_NUM> queIn;
     TQue<TPosition::VECIN, USE_QUEUE_NUM> queMaskIn;
 
     TQue<TPosition::VECIN, USE_QUEUE_NUM> queTransIn;
     TQue<TPosition::VECOUT, USE_QUEUE_NUM> queTransOut;
 
-    TQueBind<TPosition::VECIN, TPosition::VECOUT, 1>queInputQ;
-    TQueBind<TPosition::VECIN, TPosition::VECOUT, 1>queInputKV;
+    TQueBind<TPosition::VECIN, TPosition::VECOUT, 1> queInputQ;
+    TQueBind<TPosition::VECIN, TPosition::VECOUT, 1> queInputKV;
 
     TQue<TPosition::VECCALC, 1> queTmp;
 
-    TQueBind<TPosition::VECIN, TPosition::VECOUT, 1>queAttnScore;
+    TQueBind<TPosition::VECIN, TPosition::VECOUT, 1> queAttnScore;
     // Gt
     GlobalTensor<qType> qGt;
     GlobalTensor<qType> kGt;
