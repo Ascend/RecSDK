@@ -1,5 +1,5 @@
-/* *
- * Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+/*
+ * Copyright 2026 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,13 +25,8 @@ using namespace AscendC;
 constexpr uint32_t BLOCK_THREAD_NUM_1024 = 1024;
 
 template <typename T, typename EmbeddingGenerator>
-__simt_vf__ __aicore__
-LAUNCH_BOUND(BLOCK_THREAD_NUM_1024) inline void load_or_initialize_embeddings_kernel_vf(
-    const uint64_t n,
-    const int emb_dim,
-    __gm__ T* outputs,
-    __gm__ T* __gm__* inputs_ptr,
-    __gm__ bool* masks,
+__simt_vf__ __aicore__ LAUNCH_BOUND(BLOCK_THREAD_NUM_1024) inline void load_or_initialize_embeddings_kernel_vf(
+    const uint64_t n, const int emb_dim, __gm__ T* outputs, __gm__ T* __gm__* inputs_ptr, __gm__ bool* masks,
     typename EmbeddingGenerator::Args generator_args)
 {
     EmbeddingGenerator emb_gen(generator_args);
@@ -56,13 +51,9 @@ LAUNCH_BOUND(BLOCK_THREAD_NUM_1024) inline void load_or_initialize_embeddings_ke
 }
 
 template <typename T, typename EmbeddingGenerator>
-__global__ __vector__ void load_or_initialize_embeddings_kernel(
-    const uint64_t n,
-    const int emb_dim,
-    __gm__ T* outputs,
-    __gm__ T* __gm__* inputs_ptr,
-    __gm__ bool* masks,
-    typename EmbeddingGenerator::Args generator_args)
+__global__ __vector__ void load_or_initialize_embeddings_kernel(const uint64_t n, const int emb_dim, __gm__ T* outputs,
+                                                                __gm__ T* __gm__* inputs_ptr, __gm__ bool* masks,
+                                                                typename EmbeddingGenerator::Args generator_args)
 {
     asc_vf_call<load_or_initialize_embeddings_kernel_vf<T, EmbeddingGenerator>>(
         dim3{BLOCK_THREAD_NUM_1024}, n, emb_dim, outputs, inputs_ptr, masks, generator_args);

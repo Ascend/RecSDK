@@ -1,11 +1,11 @@
 /*
- * Copyright (C) 2025. Huawei Technologies Co., Ltd. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
  * You may obtain a copy of the License at
  *
- *     http://www.apache.org/licenses/LICENSE-2.0
+ * http://www.apache.org/licenses/LICENSE-2.0
  *
  * Unless required by applicable law or agreed to in writing, software
  * distributed under the License is distributed on an "AS IS" BASIS,
@@ -47,7 +47,7 @@ constexpr int32_t MAX_TABLE_NUM_USE_QUICK_DIVIDE = 200;
  * 5. r = t >> (shift - 1)
  */
 __simt_callee__ inline uint64_t QuickRem(const uint64_t& x, const uint64_t& divisorMagic, const uint64_t& divisorShift,
-                                    const uint64_t& y)
+                                         const uint64_t& y)
 {
     uint64_t divTmp = __umul64hi(x, divisorMagic);
     divTmp = ((x - divTmp) >> 1) + divTmp;
@@ -111,8 +111,9 @@ struct TableCache {
 };
 
 __simt_callee__ inline void UpdateTableCache(int64_t tableId, int localBatchSize,
-    __ubuf__ int64_t* dTableOffsetsInFeature, __ubuf__ uint64_t* dUniqueOffsets,
-    __ubuf__ uint64_t* blkSizeMagicShifts, bool isQuickDivide, TableCache& cache)
+                                             __ubuf__ int64_t* dTableOffsetsInFeature,
+                                             __ubuf__ uint64_t* dUniqueOffsets, __ubuf__ uint64_t* blkSizeMagicShifts,
+                                             bool isQuickDivide, TableCache& cache)
 {
     cache.tableStartFeature = dTableOffsetsInFeature[tableId];
     cache.tableEndFeature = dTableOffsetsInFeature[tableId + 1];
@@ -170,13 +171,13 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void GetNewLen
     endIdx = AscendC::Simt::Min(endIdx, newLengthsSize);
 
     // 由于 i 在循环中单调递增，可通过“边界推进”方式避免每次进行二分查找
-    int64_t tableId = BinarySearchLastLeIdxUB(
-        dTableOffsetsInFeature, static_cast<int64_t>(tableNum + 1), static_cast<int64_t>(startIdx / localBatchSize));
+    int64_t tableId = BinarySearchLastLeIdxUB(dTableOffsetsInFeature, static_cast<int64_t>(tableNum + 1),
+                                              static_cast<int64_t>(startIdx / localBatchSize));
 
     // 预分配缓存，减少循环里重复计算
     TableCache cache;
-    UpdateTableCache(tableId, localBatchSize, dTableOffsetsInFeature,
-                     dUniqueOffsets, blkSizeMagicShifts, isQuickDivide, cache);
+    UpdateTableCache(tableId, localBatchSize, dTableOffsetsInFeature, dUniqueOffsets, blkSizeMagicShifts, isQuickDivide,
+                     cache);
 
     for (int64_t i = startIdx; i < endIdx; ++i) {
         // 计算对应的tableId（i单调增，每次最多跨越一个table边界）
@@ -197,8 +198,8 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void GetNewLen
             tmpLength += 1;
         }
 
-        tmpOffset += (bucketId * cache.bucketBase) +
-                     (bucketId < cache.bucketRemainder ? bucketId : cache.bucketRemainder);
+        tmpOffset +=
+            (bucketId * cache.bucketBase) + (bucketId < cache.bucketRemainder ? bucketId : cache.bucketRemainder);
         newLenghths[i] = static_cast<T>(tmpLength);
         newOffsets[i] = static_cast<T>(tmpOffset);
 
