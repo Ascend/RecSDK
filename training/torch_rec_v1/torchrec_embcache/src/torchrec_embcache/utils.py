@@ -1,9 +1,18 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
-# All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
-# This source code is licensed under the BSD-style license found in the
-# LICENSE file in the root directory of this source tree.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 import os
 from pathlib import Path
 from typing import List
@@ -27,8 +36,10 @@ def check_str_type(string_value: str) -> None:
 def check_str_type_and_len(string_value: str, min_length: int, max_length: int) -> None:
     check_str_type(string_value)
     if len(string_value) < min_length or len(string_value) > max_length:
-        raise ValueError(f"string param length is invalid, got param length:{len(string_value)},"
-                         f" length limit:[{min_length}, {max_length}]")
+        raise ValueError(
+            f"string param length is invalid, got param length:{len(string_value)},"
+            f" length limit:[{min_length}, {max_length}]"
+        )
 
 
 def check_path_deep(value: str) -> None:
@@ -61,29 +72,29 @@ def check_path(value: str, need_exist: bool = False, is_dir: bool = False, **kwa
 
     check_str_type(value)
     if os.path.abspath(value) != os.path.realpath(value):
-        raise ValueError(f"soft link or relative path can't be a path param")
+        raise ValueError("soft link or relative path can't be a path param")
     if not Path(value).is_absolute():
         check_str_type_and_len(value, 0, _FILE_NAME_MAX_LEN)
     check_str_type_and_len(os.path.abspath(value), _ABS_PATH_MIN_LEN, _ABS_PATH_MAX_LEN)
     check_path_deep(value)
     if need_exist and not os.path.exists(os.path.realpath(value)):
-        raise ValueError(f"expected path exist")
+        raise ValueError("expected path exist")
 
     black_dirs = black_dirs or _DEFAULT_BLACK_DIRS
-    is_start_with_black_dirs = any([os.path.realpath(value).startswith(item) for item in black_dirs])
+    is_start_with_black_dirs = any(os.path.realpath(value).startswith(item) for item in black_dirs)
     if is_start_with_black_dirs:
-        raise ValueError(f"path can't start with black dirs")
+        raise ValueError("path can't start with black dirs")
 
     sensitive_words = sensitive_words or _DEFAULT_SENSITIVE_WORDS
-    contains_sensitive_word = any([item in value for item in sensitive_words])
+    contains_sensitive_word = any(item in value for item in sensitive_words)
     if contains_sensitive_word:
-        raise ValueError(f"path can't contains sensitive words")
+        raise ValueError("path can't contains sensitive words")
 
     _check_path_permission(value)
     file_exist = os.path.exists(os.path.realpath(value))
     current_is_dir = file_exist and os.path.isdir(value)
     if is_dir and not current_is_dir:
-        raise ValueError(f"expected path param is a directory, but file not exist or not a directory")
+        raise ValueError("expected path param is a directory, but file not exist or not a directory")
 
     if file_exist and not os.path.isdir(value):
         file_bytes = Path(value).stat().st_size
@@ -103,12 +114,10 @@ def _check_path_permission(file_path: str):
     path = Path(original_path)
     last_exist_parent = ""
     # check if any ancestor directories are symlinks and find the last existing parent
-    for ancestor in sorted(path.parents, key=lambda x: len(x.parts)): 
+    for ancestor in sorted(path.parents, key=lambda x: len(x.parts)):
         if ancestor.exists():
             if ancestor.is_symlink():
-                raise ValueError(
-                    "Path contains a symbolic link in ancestor directories, not allowed"
-                )
+                raise ValueError("Path contains a symbolic link in ancestor directories, not allowed")
             last_exist_parent = ancestor.absolute()
 
     if not last_exist_parent:
@@ -122,7 +131,6 @@ def _check_path_permission(file_path: str):
 
     file_mode = stat_info.st_mode & 0o777
 
-    owner_perm = (file_mode >> 6) & 0o7
     group_perm = (file_mode >> 3) & 0o7
     other_perm = file_mode & 0o7
 
@@ -140,8 +148,8 @@ def _check_path_permission(file_path: str):
     file_uid = stat_info.st_uid
     file_gid = stat_info.st_gid
     if not (process_uid == file_uid or process_gid == file_gid):
-        raise ValueError(f"current user don't have access permission for the path")
-    
+        raise ValueError("current user don't have access permission for the path")
+
 
 def safe_makedirs(path: str):
     path = Path(path).expanduser().resolve()

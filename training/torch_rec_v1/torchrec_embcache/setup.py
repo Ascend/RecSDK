@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Technologies Co., Ltd.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -24,7 +24,7 @@ def _get_version():
     if "BUILD_VERSION" in os.environ:
         version = os.environ["BUILD_VERSION"]
     else:
-        with open(os.path.join(ROOT_DIR, "version.txt"), "r") as f:
+        with open(os.path.join(ROOT_DIR, "version.txt"), "r", encoding="utf-8") as f:
             version = f.readline().strip()
 
     if sha is None:
@@ -34,10 +34,10 @@ def _get_version():
 
 def _export_version(version, sha):
     version_path = ROOT_DIR / "src" / "torchrec_embcache" / "version.py"
-    with open(version_path, "w") as fileobj:
+    with open(version_path, "w", encoding="utf-8") as fileobj:
         fileobj.write("__version__ = '{}'\n".format(repr(version)))
         fileobj.write("git_version = {}\n".format(repr(sha)))
-    
+
 
 def main() -> None:
     version, sha = _get_version()
@@ -52,9 +52,7 @@ def main() -> None:
         url="",
         license="BSD-3",
         keywords=["pytorch", "embedding cache"],
-        package_data={
-            'torchrec_embcache': ['*.so*']
-        },
+        package_data={'torchrec_embcache': ['*.so*']},
         package_dir={"": "src"},
         packages=find_packages("src"),
         python_requires=">=3.11",

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Technologies Co., Ltd.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -16,16 +16,9 @@ from torchrec.streamable import Pipelineable
 In = TypeVar("In", bound=Pipelineable)
 
 
-def kjt_list_to_device(
-    batch: KJTList, device: torch.device, non_blocking: bool = False
-) -> In:
+def kjt_list_to_device(batch: KJTList, device: torch.device, non_blocking: bool = False) -> In:
     if not isinstance(batch, (KJTList)):
         raise ValueError(f"{type(batch)} must be KJTList")
 
-    result = KJTList(
-        [
-            f.pin_memory().to(device=device, non_blocking=non_blocking)
-            for f in batch.features
-        ]
-    )
+    result = KJTList([f.pin_memory().to(device=device, non_blocking=non_blocking) for f in batch.features])
     return result

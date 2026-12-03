@@ -1,10 +1,19 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
- * All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
+
 #ifndef EMBEDDING_CACHE_EMBEDDING_MANAGER_H
 #define EMBEDDING_CACHE_EMBEDDING_MANAGER_H
 
@@ -105,12 +114,17 @@ struct SwapInfo {
 struct SwapinTensor {
     at::Tensor swapinEmbs;
     std::vector<at::Tensor> swapinOptims;
-    at::Tensor jaggedOffs;                 // 区分每个表
+    at::Tensor jaggedOffs;  // 区分每个表
 };
 
 struct TableRankParam {
     TableRankParam(const std::string& tableName, int32_t tableIndex, int32_t embDim, int rank)
-        : tableName(tableName), tableIndex(tableIndex), embDim(embDim), rank(rank) {}
+        : tableName(tableName),
+          tableIndex(tableIndex),
+          embDim(embDim),
+          rank(rank)
+    {
+    }
     std::string tableName;
     int32_t tableIndex;
     int32_t embDim;
@@ -157,7 +171,7 @@ public:
                                              const std::vector<int32_t>& tableIndices);
 
     AsyncTask<void> RecordBatchKeysAsync(const at::Tensor& batchKeys, const std::vector<int64_t>& offsetPerKey,
-                                             const std::vector<int32_t>& tableIndices);
+                                         const std::vector<int32_t>& tableIndices);
 
     AsyncTask<SwapinTensor> EmbeddingLookupAsync(const SwapInfo& swapInfo, const std::vector<int32_t>& tableIndices);
 
@@ -179,8 +193,8 @@ public:
 
     void MergeFiles(const std::string& path, int worldSize);
 
-    void MergeSingleFile(const std::shared_ptr<FileSystem>& fileSystemPtr, const std::string& srcFilePath,
-                         int srcFd, int dstFd, const std::string& dstFilePath);
+    void MergeSingleFile(const std::shared_ptr<FileSystem>& fileSystemPtr, const std::string& srcFilePath, int srcFd,
+                         int dstFd, const std::string& dstFilePath);
 
     void Embedding2Host(const at::Tensor& weightsDev, const std::vector<at::Tensor>& momentumDev);
 
@@ -188,7 +202,7 @@ public:
 
     struct KeyWithOffset {
         int64_t key;
-        int64_t offset; // global file row index
+        int64_t offset;  // global file row index
     };
 
     struct EmbeddingTableWriteContext {
@@ -243,8 +257,8 @@ private:
     static std::shared_ptr<FileSystem> GetFileSystem(const std::string& path);
 
     template <class T>
-    void ReadKeysData(const std::shared_ptr<FileSystem>& fileSystemPtr, std::vector<T>& keys,
-                      const string& keyAttrFile, const string& keyDataFile);
+    void ReadKeysData(const std::shared_ptr<FileSystem>& fileSystemPtr, std::vector<T>& keys, const string& keyAttrFile,
+                      const string& keyDataFile);
     void ReadAttributeData(const std::shared_ptr<FileSystem>& fileSystemPtr, const string& filePath,
                            std::vector<int64_t>& dataVec, int dataCount);
     void CheckEmbeddingDim(const std::shared_ptr<FileSystem>& fileSystemPtr, const string& dataFilePath,
@@ -257,16 +271,12 @@ private:
     static std::string GetDevWeightsShape(const at::Tensor& weightsDev);
 
     void SaveFeatureAdmitAndEvictInfo(int32_t tableIndex, const std::string& pathPrefix,
-                                      const std::vector<int64_t>& saveKeys,
-                                      const EmbeddingTableWriteContext& ctx);
-    void SaveFeatureCount(int32_t tableIndex, const std::string& filePrefix,
-                          const std::vector<int64_t>& saveKeys,
+                                      const std::vector<int64_t>& saveKeys, const EmbeddingTableWriteContext& ctx);
+    void SaveFeatureCount(int32_t tableIndex, const std::string& filePrefix, const std::vector<int64_t>& saveKeys,
                           const EmbeddingTableWriteContext& ctx);
-    void SaveFeatureTimestamp(int32_t tableIndex, const std::string& filePrefix,
-                              const EmbeddingTableWriteContext& ctx);
-    void LoadFeatureAdmitAndEvictInfo(const std::shared_ptr<FileSystem>& fileSystemPtr,
-                                      int32_t tableIndex, const std::string& filePrefix,
-                                      const std::vector<KeyWithOffset>& keysWithOffsets,
+    void SaveFeatureTimestamp(int32_t tableIndex, const std::string& filePrefix, const EmbeddingTableWriteContext& ctx);
+    void LoadFeatureAdmitAndEvictInfo(const std::shared_ptr<FileSystem>& fileSystemPtr, int32_t tableIndex,
+                                      const std::string& filePrefix, const std::vector<KeyWithOffset>& keysWithOffsets,
                                       bool incremental);
     void RecordBatchKeys(const at::Tensor& batchKeys, const std::vector<int64_t>& offsetPerKey,
                          const std::vector<int32_t>& tableIndices);

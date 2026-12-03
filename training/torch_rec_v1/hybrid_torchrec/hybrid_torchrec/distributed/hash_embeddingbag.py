@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Technologies Co., Ltd.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -72,9 +72,7 @@ class HybridShardedHashEmbeddingBagCollection(HybridShardedEmbeddingBagCollectio
         host_env: ShardingEnv,
         device: Optional[torch.device] = None,
         qcomm_codecs_registry: Optional[Dict[str, QuantizedCommCodecs]] = None,
-    ) -> EmbeddingSharding[
-        EmbeddingShardingContext, KeyedJaggedTensor, torch.Tensor, torch.Tensor
-    ]:
+    ) -> EmbeddingSharding[EmbeddingShardingContext, KeyedJaggedTensor, torch.Tensor, torch.Tensor]:
         sharding_type = sharding_infos[0].param_sharding.sharding_type
         if device is not None and device.type == "meta":
             replace_placement_with_meta_device(sharding_infos)
@@ -92,9 +90,7 @@ class HybridShardedHashEmbeddingBagCollection(HybridShardedEmbeddingBagCollectio
         elif sharding_type == ShardingType.DATA_PARALLEL.value:
             return DpPooledEmbeddingSharding(sharding_infos, env, device)
         else:
-            raise ValueError(
-                f"Sharding type not supported {sharding_type} for hybrid mode"
-            )
+            raise ValueError(f"Sharding type not supported {sharding_type} for hybrid mode")
 
     def create_table2hashmap(self, module):
         table2hashmap = {}
@@ -104,9 +100,7 @@ class HybridShardedHashEmbeddingBagCollection(HybridShardedEmbeddingBagCollectio
         return table2hashmap
 
 
-class HybridHashEmbeddingBagCollectionSharder(
-    BaseEmbeddingSharder[EmbeddingBagCollection]
-):
+class HybridHashEmbeddingBagCollectionSharder(BaseEmbeddingSharder[EmbeddingBagCollection]):
     """
     This implementation uses non-fused `EmbeddingBagCollection`
     """
@@ -117,9 +111,7 @@ class HybridHashEmbeddingBagCollectionSharder(
         fused_params: Optional[Dict[str, Any]] = None,
         qcomm_codecs_registry: Optional[Dict[str, QuantizedCommCodecs]] = None,
     ) -> None:
-        super().__init__(
-            fused_params=fused_params, qcomm_codecs_registry=qcomm_codecs_registry
-        )
+        super().__init__(fused_params=fused_params, qcomm_codecs_registry=qcomm_codecs_registry)
         self._host_env = host_env
 
     @property
@@ -154,10 +146,5 @@ class HybridHashEmbeddingBagCollectionSharder(
             ]
         return types
 
-    def shardable_parameters(
-        self, module: EmbeddingBagCollection
-    ) -> Dict[str, nn.Parameter]:
-        return {
-            name.split(".")[0]: param
-            for name, param in module.embedding_bags.named_parameters()
-        }
+    def shardable_parameters(self, module: EmbeddingBagCollection) -> Dict[str, nn.Parameter]:
+        return {name.split(".")[0]: param for name, param in module.embedding_bags.named_parameters()}

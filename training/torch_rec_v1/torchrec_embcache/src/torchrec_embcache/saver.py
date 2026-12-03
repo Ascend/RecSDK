@@ -1,12 +1,20 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
-# All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
-# This source code is licensed under the BSD-style license found in the
-# LICENSE file in the root directory of this source tree.
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 import logging
 import os
-import time
 from datetime import datetime, timezone
 from pathlib import Path
 import shutil
@@ -35,8 +43,11 @@ class Saver:
             if dist.is_initialized():
                 rank = dist.get_rank()
                 world_size = torch.distributed.get_world_size()
-                logging.warning("Param rank id is None and distributed model has been initialized,"
-                                " get rank by dist.get_rank() is:%d", rank)
+                logging.warning(
+                    "Param rank id is None and distributed model has been initialized,"
+                    " get rank by dist.get_rank() is:%d",
+                    rank,
+                )
             else:
                 raise ValueError("param `rank` must not be None when torch.distributed.is_initialized() is False.")
         else:
@@ -45,8 +56,9 @@ class Saver:
             if dist.is_initialized():
                 world_size = torch.distributed.get_world_size()
                 if rank >= world_size:
-                    raise ValueError(f"param `rank` must less than torch distribution world_size:{world_size},"
-                                     f" but got rank {rank}")
+                    raise ValueError(
+                        f"param `rank` must less than torch distribution world_size:{world_size}, but got rank {rank}"
+                    )
         self.rank: int = rank
         self.world_size: Optional[int] = world_size
         self.cache_module = []
@@ -64,23 +76,23 @@ class Saver:
         path = Path(path)
         dirs = [d for d in path.iterdir() if d.is_dir() and Saver.is_timestamp_format(d.name)]
         if not dirs:
-            raise ValueError(f"expect a timestamp directory but empty in path")
+            raise ValueError("expect a timestamp directory but empty in path")
         latest_dir = max(d.name for d in dirs)
         return os.path.join(os.path.realpath(path), latest_dir)
 
     @staticmethod
     def _get_format_path():
         return datetime.now(tz=timezone.utc).strftime(TIMESTAMP_FORMAT)
-    
+
     @staticmethod
     def _read_meta_file(meta_path: str) -> dict:
         meta_info = {}
-        with open(meta_path, "r") as f:
+        with open(meta_path, "r", encoding="utf-8") as f:
             for line in f:
                 key, value = line.strip().split("=")
                 meta_info[key] = value
         return meta_info
-    
+
     def _check_module_config(self, mode: str, metadata: Optional[dict] = None):
         if mode not in ["save", "load"]:
             raise ValueError(f"param `mode` must be 'save' or 'load', but got {mode}")
@@ -88,23 +100,26 @@ class Saver:
             raise ValueError("param `metadata` must not be None when mode is 'load'.")
         if len(self.cache_module) == 0:
             raise RuntimeError(
-                "cache_module list is empty, " \
-                "there should be at least one module which type is " \
+                "cache_module list is empty, "
+                "there should be at least one module which type is "
                 "EmbCacheShardedEmbeddingCollection or EmbCacheShardedEmbeddingBagCollection."
             )
         for mod in self.cache_module:
             for config in mod.config_list:
                 if config.is_incremental and config.admit_and_evict_config.is_feature_filter_enabled():
-                    raise ValueError("When incremental is True, admit and evict feature filter must be False, " \
-                                     "but got True. ")
+                    raise ValueError(
+                        "When incremental is True, admit and evict feature filter must be False, but got True. "
+                    )
                 if mode == "save":
                     continue
                 save_world_size = int(metadata.get("save_world_size", -1))
                 if save_world_size != self.world_size and config.admit_and_evict_config.is_feature_filter_enabled():
-                    raise ValueError("When load model with admit and evict feature filter enabled, " \
-                                     "the world size used in saving model must be same with loading world size, " \
-                                     f"but got save_world_size {save_world_size} " \
-                                     "and load_world_size {self.world_size}.")
+                    raise ValueError(
+                        "When load model with admit and evict feature filter enabled, "
+                        "the world size used in saving model must be same with loading world size, "
+                        f"but got save_world_size {save_world_size} "
+                        "and load_world_size {self.world_size}."
+                    )
 
     def save(self, module: torch.nn.Module, path: str, incremental: bool = False) -> None:
         check_path(path)
@@ -130,7 +145,7 @@ class Saver:
         for mod in self.cache_module:
             logging.info("In save scene, embcache_mgr info:%s", mod.embcache_mgr)
             codegen = mod.get_batched_embedding_kernels()[0][0]
-            momentum_list = [momentum.detach().to("cpu") for momentum in codegen.get_momentum()] 
+            momentum_list = [momentum.detach().to("cpu") for momentum in codegen.get_momentum()]
             mod.embcache_mgr.embedding_to_host(codegen.weights_dev.detach().to("cpu"), momentum_list)
             mod.embcache_mgr.save(path, self.rank, incremental=incremental)
             dist.barrier()
@@ -160,12 +175,13 @@ class Saver:
         for ind, (_, child) in enumerate(module.named_children()):
             if ind >= _MAX_LOOP_TIMES:
                 raise RuntimeError(f"Len of module children should not be greater than {_MAX_LOOP_TIMES}")
-            if (isinstance(child, EmbCacheShardedEmbeddingBagCollection)
-                    or isinstance(child, EmbCacheShardedEmbeddingCollection)):
+            if isinstance(child, (EmbCacheShardedEmbeddingBagCollection, EmbCacheShardedEmbeddingCollection)):
                 self.cache_module.append(child)
             self._find_all_embed_cache_instance(child, this_recur_step + 1)
 
     def _check_emb_cache_instance_len(self):
         if len(self.cache_module) == 0:
-            raise ValueError("param `module` must has at least one child module which "
-                             "type is EmbCacheShardedEmbeddingBagCollection or EmbCacheShardedEmbeddingBagCollection.")
+            raise ValueError(
+                "param `module` must has at least one child module which "
+                "type is EmbCacheShardedEmbeddingBagCollection or EmbCacheShardedEmbeddingBagCollection."
+            )
