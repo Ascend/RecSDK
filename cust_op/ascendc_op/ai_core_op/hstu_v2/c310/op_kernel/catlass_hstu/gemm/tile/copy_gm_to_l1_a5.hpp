@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
+/* Copyright 2026 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -57,10 +57,10 @@ struct TileCopyTNDTla<Arch::Ascend950,
     // Mehtods
 
     CATLASS_DEVICE
-    TileCopyTNDTla(){};
+    TileCopyTNDTla() {};
 
     template <class TensorDst, class TensorSrc>
-    CATLASS_DEVICE void operator()(TensorDst const &dstTensor, TensorSrc const &srcTensor, int64_t rows, int64_t cols,
+    CATLASS_DEVICE void operator()(TensorDst const& dstTensor, TensorSrc const& srcTensor, int64_t rows, int64_t cols,
                                    int64_t stride)
     {
         static_assert(
@@ -84,4 +84,4 @@ struct TileCopyTNDTla<Arch::Ascend950,
     }
 };
 
-}
+}  // namespace Catlass::Gemm::Tile

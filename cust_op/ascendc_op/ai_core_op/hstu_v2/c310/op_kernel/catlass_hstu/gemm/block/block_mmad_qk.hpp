@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -62,12 +62,11 @@ namespace Catlass::Gemm::Block {
  •              支持多阶段流水线，包含 L1/L0 拷贝和 Cube/Vector 混合计算
 
  */
-template <class ArchTag_, bool PAGED_CACHE_FLAG_, bool ENABLE_UNIT_FLAG_, bool ENABLE_SCALAR_QUANT_,
-          class L1TileShape_, class L0TileShape_, class ElementA_, class ElementB_, class ElementC_,
-          class TileBuffer_, class TileCopy_, class TileMmad_>
-struct BlockMmadTla<MmadHSTUQK<ArchTag_, PAGED_CACHE_FLAG_, ENABLE_UNIT_FLAG_, ENABLE_SCALAR_QUANT_>,
-                    L1TileShape_, L0TileShape_, ElementA_, ElementB_, ElementC_,
-                    TileBuffer_, TileCopy_, TileMmad_> {
+template <class ArchTag_, bool PAGED_CACHE_FLAG_, bool ENABLE_UNIT_FLAG_, bool ENABLE_SCALAR_QUANT_, class L1TileShape_,
+          class L0TileShape_, class ElementA_, class ElementB_, class ElementC_, class TileBuffer_, class TileCopy_,
+          class TileMmad_>
+struct BlockMmadTla<MmadHSTUQK<ArchTag_, PAGED_CACHE_FLAG_, ENABLE_UNIT_FLAG_, ENABLE_SCALAR_QUANT_>, L1TileShape_,
+                    L0TileShape_, ElementA_, ElementB_, ElementC_, TileBuffer_, TileCopy_, TileMmad_> {
 public:
     using DispatchPolicy = MmadHSTUQK<ArchTag_, PAGED_CACHE_FLAG_, ENABLE_UNIT_FLAG_, ENABLE_SCALAR_QUANT_>;
     using ArchTag = typename DispatchPolicy::ArchTag;
@@ -108,7 +107,7 @@ public:
     // 提取 CopyGmToL1A 和 CopyL0CToDst 的通用模板
     template <class TensorSrc>
     using CopyGmToL1A_T = Gemm::Tile::TileCopyTNDTla<ArchTag, TensorSrc, typename TileCopy_::TensorL1A>;
-    
+
     template <class TensorDst>
     using CopyL0CToDst_T = typename TileCopy_::template CopyL0CToDst<TensorDst>;
 
@@ -122,7 +121,8 @@ public:
      ◦ @description 根据给定的形状返回 CopyL0CToDst 实例
 
      */
-    CATLASS_DEVICE auto GetCopyL0CToDst() {
+    CATLASS_DEVICE auto GetCopyL0CToDst()
+    {
         auto dstLayout = tla::MakeLayout<ElementA, LayoutTagDST>(0, 0);
         auto tensorC = tla::MakeTensor(dstTensor, dstLayout, Arch::PositionUB{});
         return CopyL0CToDst_T<decltype(tensorC)>{};
@@ -137,7 +137,8 @@ public:
 
      */
     template <class TensorA>
-    CATLASS_DEVICE auto GetCopyGmToL1A() {
+    CATLASS_DEVICE auto GetCopyGmToL1A()
+    {
         return CopyGmToL1A_T<TensorA>{};
     }
 
@@ -150,7 +151,7 @@ public:
 
      */
     CATLASS_DEVICE
-    void InitBuffer(Arch::Resource<ArchTag> &resource)
+    void InitBuffer(Arch::Resource<ArchTag>& resource)
     {
         l1BTensor = resource.l1Buf.template GetBufferByByte<ElementB>(TileBuffer::L1B);
         for (auto i = 0; i < STAGES; i++) {
@@ -181,7 +182,7 @@ public:
 
      */
     CATLASS_DEVICE
-    BlockMmadTla(Arch::Resource<ArchTag> &resource, uint32_t headNum, uint32_t headDim, uint32_t cubeFlag,
+    BlockMmadTla(Arch::Resource<ArchTag>& resource, uint32_t headNum, uint32_t headDim, uint32_t cubeFlag,
                  uint32_t L1B_EVENT_ID_, uint32_t const (&L1A_EVENT_ID_)[2])
     {
         InitBuffer(resource);
@@ -215,7 +216,7 @@ public:
 
      */
     template <class TensorSrc>
-    CATLASS_DEVICE void AcquireTensor(TensorSrc &src)
+    CATLASS_DEVICE void AcquireTensor(TensorSrc& src)
     {
         using TileCopy = Gemm::Tile::TileCopyTNDTla<ArchTag, TensorSrc, typename TileCopy_::TensorL1B>;
         TileCopy tileCopy;
@@ -282,7 +283,7 @@ public:
 
      */
     template <class TensorA, class TensorB>
-    CATLASS_DEVICE void operator()(TensorA &tensorA, TensorB &tensorB, uint32_t &pingPongFlag, uint32_t &l0bFlag,
+    CATLASS_DEVICE void operator()(TensorA& tensorA, TensorB& tensorB, uint32_t& pingPongFlag, uint32_t& l0bFlag,
                                    bool triggerSwizzle)
     {
         uint32_t mReal = tla::get<0>(tensorA.shape());
@@ -315,7 +316,9 @@ public:
             AscendC::WaitFlag<AscendC::HardEvent::MTE1_MTE2>(L1A_EVENT_ID[m % STAGES]);
             auto l1aLayout = tla::MakeLayout<ElementA, LayoutTagL1A>(mSize, kReal);
             auto tensorL1a = tla::MakeTensor(l1ATensor[m % STAGES], l1aLayout, coord, Arch::PositionL1{});
-            if (!triggerSwizzle) {copyGmToL1A(tensorL1a, tensorATile, mSize, kReal, stride);}
+            if (!triggerSwizzle) {
+                copyGmToL1A(tensorL1a, tensorATile, mSize, kReal, stride);
+            }
             AscendC::SetFlag<AscendC::HardEvent::MTE2_MTE1>(pingPongFlag);
 
             // copy l1a -> l0a
@@ -376,4 +379,4 @@ protected:
 
     ElementAccumulator deqScalar{0.0f};
 };
-}
+}  // namespace Catlass::Gemm::Block
