@@ -1,17 +1,19 @@
-/* Copyright 2026. Huawei Technologies Co.,Ltd. All rights reserved.
+/*
+ * Copyright 2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
 #pragma once
 #include <cstdint>
 #include <type_traits>
@@ -60,7 +62,7 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtSmall
 
         float2 tmpGrad = grads[globalVecIdx];
         optimizer.updatefloat2(valuesRowBasePtr, colVecIdx, gradDimVec, tmpGrad, beta1, beta2, oneMinusBeta1,
-                         oneMinusBeta2, stepSize, invVHatDenom, decayFactor, eps);
+                               oneMinusBeta2, stepSize, invVHatDenom, decayFactor, eps);
     }
 }
 
@@ -68,8 +70,8 @@ template <int32_t kMaxElementsPerThread, bool isPowerOfTwo, typename OptimizerFu
 __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtLargeDataCompute(
     __gm__ float2* grads, __gm__ float2* valuesPtr, __gm__ bool* founds, uint32_t gradDimVec, uint32_t valDim,
     int32_t inVecLength, float beta1, float beta2, float oneMinusBeta1, float oneMinusBeta2, float stepSize,
-    float invVHatDenom, float decayFactor, float eps, int32_t totalBlocks,
-    int32_t blockStartIdx, int32_t curBlocksCount, int32_t gradDimVecShift, OptimizerFunc optimizer)
+    float invVHatDenom, float decayFactor, float eps, int32_t totalBlocks, int32_t blockStartIdx,
+    int32_t curBlocksCount, int32_t gradDimVecShift, OptimizerFunc optimizer)
 {
     int32_t threadIdx = AscendC::Simt::GetThreadIdx<0>();
     int32_t blockThreadNum = AscendC::Simt::GetThreadNum<0>();
@@ -106,9 +108,9 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtLarge
 
             float2 tmpGrad = grads[globalVecIdx];
             optimizer.updatefloat2(valuesRowBasePtr, colVecIdx, gradDimVec, tmpGrad, beta1, beta2, oneMinusBeta1,
-                                 oneMinusBeta2, stepSize, invVHatDenom, decayFactor, eps);
+                                   oneMinusBeta2, stepSize, invVHatDenom, decayFactor, eps);
         }
     }
 }
 
-} // namespace UpdateFloat2FusedSimt
+}  // namespace UpdateFloat2FusedSimt

@@ -1,17 +1,19 @@
-/* Copyright 2026. Huawei Technologies Co.,Ltd. All rights reserved.
+/*
+ * Copyright 2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
 #pragma once
 #include <cstdint>
 #include <type_traits>
@@ -25,9 +27,9 @@ constexpr int32_t MAX_THREADS_PER_BLOCK = 1024;
 
 template <int32_t kMaxElementsPerThread, bool isPowerOfTwo, typename grad_t, typename weight_t, typename OptimizerFunc>
 __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtSmallInBlockDataCompute(
-    __gm__ grad_t* grads, __gm__ weight_t* valuesPtr, __gm__ bool* founds, uint32_t gradDim,
-    uint32_t valDim, int32_t inLength, float beta1, float beta2, float oneMinusBeta1, float oneMinusBeta2,
-    float stepSize, float invVHatDenom, float decayFactor, float eps, int32_t gradDimShift, OptimizerFunc optimizer)
+    __gm__ grad_t* grads, __gm__ weight_t* valuesPtr, __gm__ bool* founds, uint32_t gradDim, uint32_t valDim,
+    int32_t inLength, float beta1, float beta2, float oneMinusBeta1, float oneMinusBeta2, float stepSize,
+    float invVHatDenom, float decayFactor, float eps, int32_t gradDimShift, OptimizerFunc optimizer)
 {
     int32_t threadIdx = AscendC::Simt::GetThreadIdx<0>();
     int32_t blockIdx = AscendC::Simt::GetBlockIdx();
@@ -57,17 +59,16 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtSmall
 
         grad_t tmpGrad = grads[globalIdx];
         optimizer.update(reinterpret_cast<__gm__ weight_t*>(valuesRowBasePtr), colIdx, gradDim, tmpGrad, beta1, beta2,
-                          oneMinusBeta1, oneMinusBeta2,
-                          stepSize, invVHatDenom, decayFactor, eps);
+                         oneMinusBeta1, oneMinusBeta2, stepSize, invVHatDenom, decayFactor, eps);
     }
 }
 
 template <int32_t kMaxElementsPerThread, bool isPowerOfTwo, typename grad_t, typename weight_t, typename OptimizerFunc>
 __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtLargeDataCompute(
-    __gm__ grad_t* grads, __gm__ weight_t* valuesPtr, __gm__ bool* founds, uint32_t gradDim,
-    uint32_t valDim, int32_t inLength, float beta1, float beta2, float oneMinusBeta1, float oneMinusBeta2,
-    float stepSize, float invVHatDenom, float decayFactor, float eps, int32_t totalBlocks,
-    int32_t blockStartIdx, int32_t curBlocksCount, int32_t gradDimShift, OptimizerFunc optimizer)
+    __gm__ grad_t* grads, __gm__ weight_t* valuesPtr, __gm__ bool* founds, uint32_t gradDim, uint32_t valDim,
+    int32_t inLength, float beta1, float beta2, float oneMinusBeta1, float oneMinusBeta2, float stepSize,
+    float invVHatDenom, float decayFactor, float eps, int32_t totalBlocks, int32_t blockStartIdx,
+    int32_t curBlocksCount, int32_t gradDimShift, OptimizerFunc optimizer)
 {
     int32_t threadIdx = AscendC::Simt::GetThreadIdx<0>();
     int32_t blockThreadNum = AscendC::Simt::GetThreadNum<0>();
@@ -101,11 +102,10 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtLarge
             }
 
             grad_t tmpGrad = grads[globalIdx];
-            optimizer.update(reinterpret_cast<__gm__ weight_t*>(valuesRowBasePtr), colIdx, gradDim, tmpGrad, beta1, beta2,
-                             oneMinusBeta1, oneMinusBeta2,
-                             stepSize, invVHatDenom, decayFactor, eps);
+            optimizer.update(reinterpret_cast<__gm__ weight_t*>(valuesRowBasePtr), colIdx, gradDim, tmpGrad, beta1,
+                             beta2, oneMinusBeta1, oneMinusBeta2, stepSize, invVHatDenom, decayFactor, eps);
         }
     }
 }
 
-} // namespace UpdateFusedSimt
+}  // namespace UpdateFusedSimt

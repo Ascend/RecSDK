@@ -1,17 +1,19 @@
-/* Copyright 2026. Huawei Technologies Co.,Ltd. All rights reserved.
+/*
+ * Copyright 2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
 #pragma once
 #include <cstdint>
 #include <type_traits>
@@ -21,7 +23,8 @@ using namespace AscendC;
 
 struct AdaGradOptimizer {
     __simt_callee__ inline void updatefloat2(__gm__ float2* valuesRowBasePtr, int32_t colVecIdx, uint32_t gradDim,
-        float2 grad, float, float, float, float, float stepSize, float, float, float eps) const
+                                             float2 grad, float, float, float, float, float stepSize, float, float,
+                                             float eps) const
     {
         const int32_t weightIdx = colVecIdx;
         const int32_t gIdx = weightIdx + static_cast<int32_t>(gradDim);
@@ -46,7 +49,7 @@ struct AdaGradOptimizer {
 
     template <typename grad_t, typename weight_t>
     __simt_callee__ inline void update(__gm__ weight_t* valuesRowBasePtr, int32_t colIdx, uint32_t gradDim, grad_t grad,
-        float, float, float, float, float stepSize, float, float, float eps) const
+                                       float, float, float, float, float stepSize, float, float, float eps) const
     {
         const int32_t weightIdx = colIdx;
         const int32_t gIdx = weightIdx + static_cast<int32_t>(gradDim);

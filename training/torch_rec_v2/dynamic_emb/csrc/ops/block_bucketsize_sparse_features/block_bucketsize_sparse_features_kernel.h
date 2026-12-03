@@ -1,17 +1,18 @@
-/* Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef BLOCK_BUCKETSIZE_SPARSE_FEATURES_KERNEL_H
 #define BLOCK_BUCKETSIZE_SPARSE_FEATURES_KERNEL_H
@@ -112,11 +113,8 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtSmall
 }
 
 template <typename T>
-__simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtSmallDataUpdate(__gm__ T* output,
-                                                                                           __gm__ T* blockSums,
-                                                                                           const int32_t totalLength,
-                                                                                           int32_t coreNum,
-                                                                                           int32_t stride)
+__simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtSmallDataUpdate(
+    __gm__ T* output, __gm__ T* blockSums, const int32_t totalLength, int32_t coreNum, int32_t stride)
 {
     int32_t coreId = AscendC::Simt::GetBlockIdx();
     int32_t tid = AscendC::Simt::GetThreadIdx<0>();
@@ -276,7 +274,7 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtLarge
         if (elementsForThread <= 0)
             continue;
 
-        // 更新
+            // 更新
 #pragma unroll
         for (int32_t i = 0; i < MAX_ELEMENTS_PER_THREAD; ++i) {
             if (i < elementsForThread) {
@@ -304,8 +302,8 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtLarge
  * 4. t = ((x - q) >> 1) + q
  * 5. r = t >> (shift - 1)
  */
-__simt_callee__ inline uint64_t QuickRem(
-    const uint64_t& x, const uint64_t& divisorMagic, const uint64_t& divisorShift, const uint64_t& y)
+__simt_callee__ inline uint64_t QuickRem(const uint64_t& x, const uint64_t& divisorMagic, const uint64_t& divisorShift,
+                                         const uint64_t& y)
 {
     uint64_t divTmp = __umul64hi(x, divisorMagic);
     divTmp = ((x - divTmp) >> 1) + divTmp;
@@ -313,8 +311,7 @@ __simt_callee__ inline uint64_t QuickRem(
     return x - divResult * y;
 }
 
-__simt_callee__ inline uint64_t QuickDiv(
-    const uint64_t& x, const uint64_t& divisorMagic, const uint64_t& divisorShift)
+__simt_callee__ inline uint64_t QuickDiv(const uint64_t& x, const uint64_t& divisorMagic, const uint64_t& divisorShift)
 {
     uint64_t divTmp = __umul64hi(x, divisorMagic);
     divTmp = ((x - divTmp) >> 1) + divTmp;
@@ -463,18 +460,26 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtCompu
                 const uindex_t idx2 = static_cast<uindex_t>(indices[i + 2]);
                 const uindex_t idx3 = static_cast<uindex_t>(indices[i + 3]);
 
-                const uindex_t p0 = (idx0 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx0), blkSizeMagic, blkSizeShift)) :
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx0), mySizeMagic, mySizeShift, mySize));
-                const uindex_t p1 = (idx1 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx1), blkSizeMagic, blkSizeShift)) :
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx1), mySizeMagic, mySizeShift, mySize));
-                const uindex_t p2 = (idx2 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx2), blkSizeMagic, blkSizeShift)) :
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx2), mySizeMagic, mySizeShift, mySize));
-                const uindex_t p3 = (idx3 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx3), blkSizeMagic, blkSizeShift)) :
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx3), mySizeMagic, mySizeShift, mySize));
+                const uindex_t p0 =
+                    (idx0 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx0), blkSizeMagic, blkSizeShift))
+                        : static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx0), mySizeMagic, mySizeShift, mySize));
+                const uindex_t p1 =
+                    (idx1 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx1), blkSizeMagic, blkSizeShift))
+                        : static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx1), mySizeMagic, mySizeShift, mySize));
+                const uindex_t p2 =
+                    (idx2 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx2), blkSizeMagic, blkSizeShift))
+                        : static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx2), mySizeMagic, mySizeShift, mySize));
+                const uindex_t p3 =
+                    (idx3 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx3), blkSizeMagic, blkSizeShift))
+                        : static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx3), mySizeMagic, mySizeShift, mySize));
 
                 newLengths[p0 * lengthSize + feature] += 1;
                 newLengths[p1 * lengthSize + feature] += 1;
@@ -484,9 +489,10 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtCompu
 
             for (; i < rowend; i++) {
                 const uindex_t idx = static_cast<uindex_t>(indices[i]);
-                const uindex_t p = (idx < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx), blkSizeMagic, blkSizeShift)) :
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx), mySizeMagic, mySizeShift, mySize));
+                const uindex_t p =
+                    (idx < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx), blkSizeMagic, blkSizeShift))
+                        : static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx), mySizeMagic, mySizeShift, mySize));
                 newLengths[p * lengthSize + feature] += 1;
             }
         }
@@ -797,31 +803,47 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtRearr
                 const uindex_t idx2 = static_cast<uindex_t>(indices[i + 2]);
                 const uindex_t idx3 = static_cast<uindex_t>(indices[i + 3]);
 
-                const uindex_t p0 = (idx0 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx0), blkSizeMagic, blkSizeShift)) :
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx0), mySizeMagic, mySizeShift, mySize));
-                const uindex_t p1 = (idx1 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx1), blkSizeMagic, blkSizeShift)) :
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx1), mySizeMagic, mySizeShift, mySize));
-                const uindex_t p2 = (idx2 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx2), blkSizeMagic, blkSizeShift)) :
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx2), mySizeMagic, mySizeShift, mySize));
-                const uindex_t p3 = (idx3 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx3), blkSizeMagic, blkSizeShift)) :
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx3), mySizeMagic, mySizeShift, mySize));
+                const uindex_t p0 =
+                    (idx0 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx0), blkSizeMagic, blkSizeShift))
+                        : static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx0), mySizeMagic, mySizeShift, mySize));
+                const uindex_t p1 =
+                    (idx1 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx1), blkSizeMagic, blkSizeShift))
+                        : static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx1), mySizeMagic, mySizeShift, mySize));
+                const uindex_t p2 =
+                    (idx2 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx2), blkSizeMagic, blkSizeShift))
+                        : static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx2), mySizeMagic, mySizeShift, mySize));
+                const uindex_t p3 =
+                    (idx3 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx3), blkSizeMagic, blkSizeShift))
+                        : static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx3), mySizeMagic, mySizeShift, mySize));
 
-                const uindex_t newIdx0 = (idx0 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx0), blkSizeMagic, blkSizeShift, blkSize)) :
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx0), mySizeMagic, mySizeShift));
-                const uindex_t newIdx1 = (idx1 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx1), blkSizeMagic, blkSizeShift, blkSize)) :
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx1), mySizeMagic, mySizeShift));
-                const uindex_t newIdx2 = (idx2 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx2), blkSizeMagic, blkSizeShift, blkSize)) :
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx2), mySizeMagic, mySizeShift));
-                const uindex_t newIdx3 = (idx3 < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx3), blkSizeMagic, blkSizeShift, blkSize)) :
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx3), mySizeMagic, mySizeShift));
+                const uindex_t newIdx0 =
+                    (idx0 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx0), blkSizeMagic, blkSizeShift, blkSize))
+                        : static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx0), mySizeMagic, mySizeShift));
+                const uindex_t newIdx1 =
+                    (idx1 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx1), blkSizeMagic, blkSizeShift, blkSize))
+                        : static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx1), mySizeMagic, mySizeShift));
+                const uindex_t newIdx2 =
+                    (idx2 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx2), blkSizeMagic, blkSizeShift, blkSize))
+                        : static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx2), mySizeMagic, mySizeShift));
+                const uindex_t newIdx3 =
+                    (idx3 < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx3), blkSizeMagic, blkSizeShift, blkSize))
+                        : static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx3), mySizeMagic, mySizeShift));
 
                 const uindex_t offset0 = p0 * lengthSize + feature;
                 const uindex_t offset1 = p1 * lengthSize + feature;
@@ -866,12 +888,15 @@ __simt_vf__ __aicore__ LAUNCH_BOUND(MAX_THREADS_PER_BLOCK) inline void SimtRearr
 
             for (; i < rowend; ++i) {
                 const uindex_t idx = static_cast<uindex_t>(indices[i]);
-                const uindex_t p = (idx < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx), blkSizeMagic, blkSizeShift)) :
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx), mySizeMagic, mySizeShift, mySize));
-                const uindex_t newIdx = (idx < blkSizeMulMySize) ?
-                    static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx), blkSizeMagic, blkSizeShift, blkSize)) :
-                    static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx), mySizeMagic, mySizeShift));
+                const uindex_t p =
+                    (idx < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx), blkSizeMagic, blkSizeShift))
+                        : static_cast<uindex_t>(QuickRem(static_cast<uint64_t>(idx), mySizeMagic, mySizeShift, mySize));
+                const uindex_t newIdx =
+                    (idx < blkSizeMulMySize)
+                        ? static_cast<uindex_t>(
+                              QuickRem(static_cast<uint64_t>(idx), blkSizeMagic, blkSizeShift, blkSize))
+                        : static_cast<uindex_t>(QuickDiv(static_cast<uint64_t>(idx), mySizeMagic, mySizeShift));
 
                 const uindex_t offset = p * lengthSize + feature;
                 const uindex_t pos = newOffsets[offset];
