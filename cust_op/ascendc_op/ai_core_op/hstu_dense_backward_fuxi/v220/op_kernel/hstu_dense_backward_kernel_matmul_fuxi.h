@@ -1,17 +1,19 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
 #ifndef HSTU_DENSE_BACKWARD_KERNEL_MATMUL_H
 #define HSTU_DENSE_BACKWARD_KERNEL_MATMUL_H
 
@@ -19,7 +21,8 @@ See the License for the specific language governing permissions and
 
 namespace HstuDenseBackwardFuxi {
 
-template <typename qType> class HstuDenseBackwardKernelMatmulFuxi: public HstuDenseBackwardKernelFuxi<qType> {
+template <typename qType>
+class HstuDenseBackwardKernelMatmulFuxi : public HstuDenseBackwardKernelFuxi<qType> {
 public:
     __aicore__ inline HstuDenseBackwardKernelMatmulFuxi() {}
 
@@ -111,12 +114,11 @@ public:
     }
 
     // Matmul
-    matmul::Matmul<
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, false>,
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, true>,
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, false>,
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType>, CFG_NORM,
-        matmul::MatmulCallBackFunc<nullptr, CopyQKA1<qType>, CopyQKB1<qType>>>
+    matmul::Matmul<matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, false>,
+                   matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, true>,
+                   matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, false>,
+                   matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType>, CFG_NORM,
+                   matmul::MatmulCallBackFunc<nullptr, CopyQKA1<qType>, CopyQKB1<qType>>>
         qkMatmul;
 
     matmul::Matmul<
@@ -127,12 +129,11 @@ public:
         matmul::MatmulCallBackFunc<nullptr, CopyQGradA1<qType>, CopyVGradB1<qType>>>
         qGradMatmul;
 
-    matmul::Matmul<
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, true>,
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, false>,
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, float, false>,
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType>, CFG_NORM,
-        matmul::MatmulCallBackFunc<nullptr, CopyKGradA1<qType>, CopyVGradB1<qType>>>
+    matmul::Matmul<matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, true>,
+                   matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, false>,
+                   matmul::MatmulType<TPosition::GM, CubeFormat::ND, float, false>,
+                   matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType>, CFG_NORM,
+                   matmul::MatmulCallBackFunc<nullptr, CopyKGradA1<qType>, CopyVGradB1<qType>>>
         kGradMatmul;
 
     matmul::Matmul<
@@ -143,14 +144,13 @@ public:
         matmul::MatmulCallBackFunc<nullptr, nullptr, CopyVGradB1<qType>>>
         vGradMatmul;
 
-    matmul::Matmul<
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, true>,
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, false>,
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, float, false>,
-        matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType>, CFG_NORM,
-        matmul::MatmulCallBackFunc<nullptr, nullptr, CopyVGradB1<qType>>>
+    matmul::Matmul<matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, true>,
+                   matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType, false>,
+                   matmul::MatmulType<TPosition::GM, CubeFormat::ND, float, false>,
+                   matmul::MatmulType<TPosition::GM, CubeFormat::ND, qType>, CFG_NORM,
+                   matmul::MatmulCallBackFunc<nullptr, nullptr, CopyVGradB1<qType>>>
         biasMaskMatmul;
 };
-}
+}  // namespace HstuDenseBackwardFuxi
 
-#endif // HSTU_DENSE_BACKWARD_KERNEL_MATMUL_H
+#endif  // HSTU_DENSE_BACKWARD_KERNEL_MATMUL_H
