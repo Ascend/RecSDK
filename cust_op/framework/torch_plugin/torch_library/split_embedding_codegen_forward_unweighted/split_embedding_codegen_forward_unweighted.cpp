@@ -1,11 +1,12 @@
 /**
  * @file split_embedding_codegen_forward_unweighted.cpp
  *
- * Copyright (C) 2024-2025. Huawei Technologies Co., Ltd. All rights reserved.
  * Copyright (c) Meta Platforms, Inc. and affiliates.
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * Copyright (c) Huawei Technologies Co., Ltd.
+ * All rights reserved.
+ *
+ * This source code is licensed under the BSD-style license found in the
+ * LICENSE file in the root directory of this source tree.
  */
 #include <torch/csrc/autograd/custom_function.h>
 #include <torch/library.h>

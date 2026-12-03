@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
+/* Copyright 2026 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -63,7 +63,7 @@ public:
     static constexpr uint32_t PING_PONG_ROW = L0_TILE_M / 2;
 
     CATLASS_DEVICE
-    BlockEpilogueRabGrad(uint32_t cubeFlag, uint32_t vecFlag, Arch::Resource<ArchTag> &resource)
+    BlockEpilogueRabGrad(uint32_t cubeFlag, uint32_t vecFlag, Arch::Resource<ArchTag>& resource)
     {
         ubGsTensor = resource.ubBuf.template GetBufferByByte<ElementAccumulator>(TileBuffer::GS);
         ubGRabPartTensor = resource.ubBuf.template GetBufferByByte<Element>(TileBuffer::GRABPART);
@@ -75,7 +75,7 @@ public:
     }
 
     template <class TensorDst, class Coord, class Shape>
-    CATLASS_DEVICE void operator()(TensorDst &tensorGrab, Coord const &coord, Shape const &shape)
+    CATLASS_DEVICE void operator()(TensorDst& tensorGrab, Coord const& coord, Shape const& shape)
     {
         auto mReal = tla::get<0>(shape);
         auto nReal = tla::get<1>(shape);
@@ -105,16 +105,16 @@ public:
     {
         auto repeatTimes = CeilDiv(count, AscendC::GetVecLen() / sizeof(ElementAccumulator));
 
-        auto ubGSPtr = (__ubuf__ ElementAccumulator *)ubGsTensor[offset].GetPhyAddr();
-        auto ubGRadPartPtr = (__ubuf__ Element *)ubGRabPartTensor[offset].GetPhyAddr();
-        auto ubGRabPtr = (__ubuf__ Element *)ubGRabTensor[offset].GetPhyAddr();
+        auto ubGSPtr = (__ubuf__ ElementAccumulator*)ubGsTensor[offset].GetPhyAddr();
+        auto ubGRadPartPtr = (__ubuf__ Element*)ubGRabPartTensor[offset].GetPhyAddr();
+        auto ubGRabPtr = (__ubuf__ Element*)ubGRabTensor[offset].GetPhyAddr();
 
         AscendC::VF_CALL<catlass::Epilogue::RegBase::FastRabGradVf<Element, ElementAccumulator, Element>>(
             ubGSPtr, ubGRadPartPtr, ubGRabPtr, count, repeatTimes);
     }
 
     template <class Shape>
-    CATLASS_DEVICE void Compute(Shape const &shape)
+    CATLASS_DEVICE void Compute(Shape const& shape)
     {
         auto rows = RoundUp<ELEM_PER_BLOCK>(tla::get<0>(shape));
         auto cols = RoundUp<ELEM_PER_BLOCK>(tla::get<1>(shape));
@@ -148,7 +148,7 @@ public:
             intriParams.dstStride = 0;
             for (auto i = 0; i < colBlk; i++) {
                 AscendC::DataCopy(dstTensor[(i * rows + rowOffset) * ELEM_PER_BLOCK],
-                    ubGRabTensor[offset + i * ELEM_PER_BLOCK], intriParams);
+                                  ubGRabTensor[offset + i * ELEM_PER_BLOCK], intriParams);
             }
         } else {
             AscendC::DataCopy(dstTensor[offset], ubGRabTensor[offset], count);
@@ -156,7 +156,7 @@ public:
     }
 
     template <class TensorDst, class Coord, class Shape>
-    CATLASS_DEVICE void CopyOutGrab(TensorDst &tensorGrab, Coord const &coord, Shape const &shape)
+    CATLASS_DEVICE void CopyOutGrab(TensorDst& tensorGrab, Coord const& coord, Shape const& shape)
     {
         auto dstOffset = tensorGrab.layout()(coord);
 
@@ -179,4 +179,4 @@ private:
     AscendC::LocalTensor<Element> dstTensor;
 };
 
-}
+}  // namespace Catlass::Epilogue::Block
