@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,21 +23,24 @@
 #include "datacopy_gm2gm.h"
 using namespace AscendC;
 
-
 class Collectives {
 public:
     FORCE_INLINE_AICORE Collectives(int rank, int rankSize, uint32_t extraFlag)
-        : rank(rank), rankSize(rankSize), extraFlag(extraFlag) {}
+        : rank(rank),
+          rankSize(rankSize),
+          extraFlag(extraFlag)
+    {
+    }
 
-    FORCE_INLINE_AICORE void Init(GM_ADDR input, GM_ADDR output, GM_ADDR commArgs,
-                                  int64_t len, int64_t magic, int op, int root, int cycleCount)
+    FORCE_INLINE_AICORE void Init(GM_ADDR input, GM_ADDR output, GM_ADDR commArgs, int64_t len, int64_t magic, int op,
+                                  int root, int cycleCount)
     {
         GlobalTensor<GM_ADDR> peerMemsAddrGm;
-        peerMemsAddrGm.SetGlobalBuffer(&(reinterpret_cast<__gm__ CommArgs *>(commArgs))->peerMems[0],
-                LCAL_MAX_RANK_SIZE);
+        peerMemsAddrGm.SetGlobalBuffer(&(reinterpret_cast<__gm__ CommArgs*>(commArgs))->peerMems[0],
+                                       LCAL_MAX_RANK_SIZE);
         for (int i = 0; i < rankSize; ++i) {
-            shareAddrs[i] = peerMemsAddrGm.GetValue(i) +
-                            (magic % PING_PONG_SIZE) * (IPC_BUFF_MAX_SIZE + IPC_DATA_OFFSET);
+            shareAddrs[i] =
+                peerMemsAddrGm.GetValue(i) + (magic % PING_PONG_SIZE) * (IPC_BUFF_MAX_SIZE + IPC_DATA_OFFSET);
         }
 
         this->root = root;
@@ -66,8 +69,8 @@ public:
         if (dataSizeRemain <= 0) {
             return;
         }
-        __gm__ T *input = const_cast<__gm__ T *>(inputGT.GetPhyAddr());
-        __gm__ T *output = const_cast<__gm__ T *>(outputGT.GetPhyAddr());
+        __gm__ T* input = const_cast<__gm__ T*>(inputGT.GetPhyAddr());
+        __gm__ T* output = const_cast<__gm__ T*>(outputGT.GetPhyAddr());
         // each UB's size is 95 KB
         const int64_t firstUBStart = 96;
         const int64_t secondUBStart = 97440;
@@ -84,11 +87,11 @@ public:
         }
         pipe_barrier(PIPE_ALL);
 
-        set_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0); // MTE2等MTE3
-        set_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID1); // MTE2等MTE3
+        set_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);  // MTE2等MTE3
+        set_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID1);  // MTE2等MTE3
         for (int64_t i = 0; dataSizeRemain > 0; i++) {
-            uint32_t size = dataSizeRemain > UB_SINGLE_PING_PONG_ADD_SIZE_MAX ?
-                            UB_SINGLE_PING_PONG_ADD_SIZE_MAX : dataSizeRemain;
+            uint32_t size =
+                dataSizeRemain > UB_SINGLE_PING_PONG_ADD_SIZE_MAX ? UB_SINGLE_PING_PONG_ADD_SIZE_MAX : dataSizeRemain;
             event_t eventId = (i & 1) ? EVENT_ID0 : EVENT_ID1;
             wait_flag(PIPE_MTE3, PIPE_MTE2, eventId);
             CpGM2UB((i & 1) ? inputUB[0] : inputUB[1], input + inputOffsetNum, size);
@@ -101,10 +104,10 @@ public:
             inputOffsetNum += (size / sizeof(T));
             outputOffsetNum += (size / sizeof(T));
         }
-        wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0); // MTE2等MTE3
-        wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID1); // MTE2等MTE3
+        wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);  // MTE2等MTE3
+        wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID1);  // MTE2等MTE3
 
-        set_flag(PIPE_MTE3, PIPE_S, EVENT_ID3); // Scalar等MTE3
+        set_flag(PIPE_MTE3, PIPE_S, EVENT_ID3);  // Scalar等MTE3
         wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID3);
         if (op != COPYONLY) {
             set_atomic_none();
@@ -114,14 +117,13 @@ public:
     }
 
     template <typename T>
-    FORCE_INLINE_AICORE void CpGM2GMPingPong(int64_t dataSizeRemain, GM_ADDR inputGT,
-                                             GM_ADDR outputGT, int op)
+    FORCE_INLINE_AICORE void CpGM2GMPingPong(int64_t dataSizeRemain, GM_ADDR inputGT, GM_ADDR outputGT, int op)
     {
         if (dataSizeRemain <= 0) {
             return;
         }
-        __gm__ T *input = (__gm__ T *)inputGT;
-        __gm__ T *output = (__gm__ T *)outputGT;
+        __gm__ T* input = (__gm__ T*)inputGT;
+        __gm__ T* output = (__gm__ T*)outputGT;
         // each UB's size is 95 KB
         const int64_t firstUBStart = 96;
         const int64_t secondUBStart = 97440;
@@ -138,11 +140,11 @@ public:
         }
         pipe_barrier(PIPE_ALL);
 
-        set_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0); // MTE2等MTE3
-        set_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID1); // MTE2等MTE3
+        set_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);  // MTE2等MTE3
+        set_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID1);  // MTE2等MTE3
         for (int64_t i = 0; dataSizeRemain > 0; i++) {
-            uint32_t size = dataSizeRemain > UB_SINGLE_PING_PONG_ADD_SIZE_MAX ?
-                            UB_SINGLE_PING_PONG_ADD_SIZE_MAX : dataSizeRemain;
+            uint32_t size =
+                dataSizeRemain > UB_SINGLE_PING_PONG_ADD_SIZE_MAX ? UB_SINGLE_PING_PONG_ADD_SIZE_MAX : dataSizeRemain;
             event_t eventId = (i & 1) ? EVENT_ID0 : EVENT_ID1;
             wait_flag(PIPE_MTE3, PIPE_MTE2, eventId);
             CpGM2UB((i & 1) ? inputUB[0] : inputUB[1], input + inputOffsetNum, size);
@@ -155,10 +157,10 @@ public:
             inputOffsetNum += (size / sizeof(T));
             outputOffsetNum += (size / sizeof(T));
         }
-        wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0); // MTE2等MTE3
-        wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID1); // MTE2等MTE3
+        wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);  // MTE2等MTE3
+        wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID1);  // MTE2等MTE3
 
-        set_flag(PIPE_MTE3, PIPE_S, EVENT_ID3); // Scalar等MTE3
+        set_flag(PIPE_MTE3, PIPE_S, EVENT_ID3);  // Scalar等MTE3
         wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID3);
         if (op != COPYONLY) {
             set_atomic_none();
@@ -167,16 +169,16 @@ public:
         return;
     }
 
-    template<typename T>
+    template <typename T>
     FORCE_INLINE_AICORE void SetSingleValue2Gm(GM_ADDR gm, T value)
     {
         AscendC::PipeBarrier<PIPE_ALL>();
         // each UB's size is 95 KB
         const int64_t UBStart = 96;
-        __ubuf__ T *inputUB = (__ubuf__ T*)(UBStart);
+        __ubuf__ T* inputUB = (__ubuf__ T*)(UBStart);
         *inputUB = value;
         AscendC::PipeBarrier<PIPE_ALL>();
-        CpUB2GM((__gm__ T *)gm, inputUB, sizeof(T));
+        CpUB2GM((__gm__ T*)gm, inputUB, sizeof(T));
         AscendC::PipeBarrier<PIPE_ALL>();
     }
 
@@ -187,15 +189,15 @@ protected:
     int root;
     int64_t len;
     int64_t magic;
-    int64_t blockIdx;  // 当前aicore序号
-    int64_t blockNum;  // 当前rank的总aicore数
+    int64_t blockIdx;                        // 当前aicore序号
+    int64_t blockNum;                        // 当前rank的总aicore数
     GM_ADDR shareAddrs[LCAL_MAX_RANK_SIZE];  // 共享内存地址列表
-    TPipe pipe;  // pipe工具类
+    TPipe pipe;                              // pipe工具类
     SyncCollectives sync;
 
 private:
     template <typename T>
-    FORCE_INLINE_AICORE void CpUB2GM(__gm__ T *gmAddr, __ubuf__ T *ubAddr, uint32_t size)
+    FORCE_INLINE_AICORE void CpUB2GM(__gm__ T* gmAddr, __ubuf__ T* ubAddr, uint32_t size)
     {
 #ifndef __GET_CODE_CHANNEL__
         copy_ubuf_to_gm_align_b8(gmAddr, ubAddr, 0, 1, size, 0, 0, 0, 0);
@@ -203,7 +205,7 @@ private:
     }
 
     template <typename T>
-    FORCE_INLINE_AICORE void CpGM2UB(__ubuf__ T *ubAddr, __gm__ T *gmAddr, uint32_t size)
+    FORCE_INLINE_AICORE void CpGM2UB(__ubuf__ T* ubAddr, __gm__ T* gmAddr, uint32_t size)
     {
 #ifndef __GET_CODE_CHANNEL__
         copy_gm_to_ubuf_align_b8(ubAddr, gmAddr, 0, 1, size, 0, 0, 0, 0);

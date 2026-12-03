@@ -1,5 +1,5 @@
-/**
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,10 +24,10 @@
 
 using namespace AscendC;
 
-template<typename T>
+template <typename T>
 class AllUss : public Collectives {
     constexpr static int INVALID_RANK_NUM = 0xFFFFFFFF;  // 非法rank
-    constexpr static int64_t SHARE_QUE_DEPTH = 16;  // 单个共享队列深度
+    constexpr static int64_t SHARE_QUE_DEPTH = 16;       // 单个共享队列深度
     constexpr static int64_t MULTI_RANK_SIZE = 32;
     constexpr static int64_t MAX_FLAG_OFFSET = 128;
     constexpr static int64_t MAX_VDUP_NUM = 255;
@@ -37,14 +37,11 @@ class AllUss : public Collectives {
     constexpr static int64_t CONSUMER_CORE = 2;  // 消费组，负责从共享内存读出数据，share->output
 
 public:
-    __aicore__ inline AllUss(int rank, int rankSize, uint32_t extraFlag)
-        : Collectives(rank, rankSize, extraFlag)
-    {
-    }
+    __aicore__ inline AllUss(int rank, int rankSize, uint32_t extraFlag) : Collectives(rank, rankSize, extraFlag) {}
 
     __aicore__ inline void Init(GM_ADDR input, GM_ADDR send_count_matrix, GM_ADDR shape_vec, GM_ADDR peer_mem,
-                                GM_ADDR restore, GM_ADDR output, int64_t rank, int64_t rankSize,
-                                int64_t magic, int64_t dim, int64_t outShape)
+                                GM_ADDR restore, GM_ADDR output, int64_t rank, int64_t rankSize, int64_t magic,
+                                int64_t dim, int64_t outShape)
     {
         this->root = 0;
         this->len = 0;
@@ -61,15 +58,15 @@ public:
 
         GlobalTensor<int64_t> peerMemsAddrGm;
         int64_t peer_mem_addr = reinterpret_cast<int64_t>(peer_mem);
-        peerMemsAddrGm.SetGlobalBuffer((__gm__ int64_t*)peer_mem_addr, rankSize * sizeof (int64_t));
+        peerMemsAddrGm.SetGlobalBuffer((__gm__ int64_t*)peer_mem_addr, rankSize * sizeof(int64_t));
         for (int i = 0; i < rankSize; ++i) {
-            shareAddrs[i] = (GM_ADDR)(peerMemsAddrGm.GetValue(i))+
+            shareAddrs[i] = (GM_ADDR)(peerMemsAddrGm.GetValue(i)) +
                             (this->magic % PING_PONG_SIZE) * (IPC_BUFF_MAX_SIZE + IPC_DATA_OFFSET);
         }
 
         sync.Init(rank, rankSize, shareAddrs, blockIdx, blockNum);
 
-        sendCountMatrixGm.SetGlobalBuffer((__gm__ int64_t*)send_count_matrix, rankSize * rankSize * sizeof (int64_t));
+        sendCountMatrixGm.SetGlobalBuffer((__gm__ int64_t*)send_count_matrix, rankSize * rankSize * sizeof(int64_t));
         // 初始化共享内存信息
         InitShare();
         // 初始化核分组
@@ -81,7 +78,7 @@ public:
         for (int j = 0; j < rankSize; j++) {
             sendLen += sendCountMatrixGm.GetValue(rank * rankSize + j);
         }
-        inputGt.SetGlobalBuffer((__gm__ T*)input, sendLen* sizeof(T));
+        inputGt.SetGlobalBuffer((__gm__ T*)input, sendLen * sizeof(T));
         for (int j = 0; j < rankSize; j++) {
             revLen += sendCountMatrixGm.GetValue(j * rankSize + rank);
         }
@@ -126,15 +123,13 @@ private:
     __aicore__ inline void InitCoreGroup()
     {
         // 每个rank在每个stage分到的core数量， 多卡下为1
-        coreNumPerRank = coreNumsPerStage / rankSize > 1 ?
-                         coreNumsPerStage / rankSize : 1;
+        coreNumPerRank = coreNumsPerStage / rankSize > 1 ? coreNumsPerStage / rankSize : 1;
         // 小数据量下，单rank数据仅需一个核
         if (len < queElemLen) {
             coreNumPerRank = 1;
         }
         // 多卡下为coreNumsPerStage
-        coreNumPerStage = coreNumPerRank * rankSize < coreNumsPerStage ?
-                          coreNumPerRank * rankSize : coreNumsPerStage;
+        coreNumPerStage = coreNumPerRank * rankSize < coreNumsPerStage ? coreNumPerRank * rankSize : coreNumsPerStage;
         // 一个core处理多少rank
         rankNumPerCore = CeilDiv(rankSize, coreNumPerStage);
 
@@ -180,8 +175,10 @@ private:
                 continue;
             }
             // 当前核负责的ipcQue
-            writeQue[i].Init(&sync, magic, shareAddrs[targetRank[i]] + IPC_DATA_OFFSET +
-                             (rank * coreNumPerRank + blockIdx % coreNumPerRank) * queSize, queLen, queElemLen);
+            writeQue[i].Init(&sync, magic,
+                             shareAddrs[targetRank[i]] + IPC_DATA_OFFSET +
+                                 (rank * coreNumPerRank + blockIdx % coreNumPerRank) * queSize,
+                             queLen, queElemLen);
 
             // 当前核负责的数据长度和偏移
             sendOffset[i] = 0;
@@ -189,8 +186,8 @@ private:
                 sendOffset[i] += sendCountMatrixGm.GetValue(rank * rankSize + j);
             }
             inputDataLen[i] = sendCountMatrixGm.GetValue(rank * rankSize + targetRank[i]);
-            SplitData(inputDataLen[i], coreNumPerRank, groupCoreIdx[i] % coreNumPerRank, inputOffset[i],
-                      inputLen[i], sendOffset[i]);
+            SplitData(inputDataLen[i], coreNumPerRank, groupCoreIdx[i] % coreNumPerRank, inputOffset[i], inputLen[i],
+                      sendOffset[i]);
             // 当前核负责的数据切片数，能分成一个que中的多少小块
             sliceNum[i] = CeilDiv(inputLen[i], queElemLen);
             if (sliceNum[i] > maxSliceNum) {
@@ -212,7 +209,7 @@ private:
             // 当前核负责的ipcQue
             readQue[i].Init(&sync, magic,
                             shareAddrs[rank] + IPC_DATA_OFFSET +
-                                (targetRank[i] * coreNumPerRank + blockIdx%coreNumPerRank) * queSize,
+                                (targetRank[i] * coreNumPerRank + blockIdx % coreNumPerRank) * queSize,
                             queLen, queElemLen);
             // 当前核负责的数据长度和偏移
             revOffset[i] = 0;
@@ -221,12 +218,12 @@ private:
             }
             outputDataLen[i] = sendCountMatrixGm.GetValue(targetRank[i] * rankSize + rank);
 
-            SplitData(outputDataLen[i], coreNumPerRank, groupCoreIdx[i] % coreNumPerRank, outputOffset[i],
-                      outputLen[i], revOffset[i]);
+            SplitData(outputDataLen[i], coreNumPerRank, groupCoreIdx[i] % coreNumPerRank, outputOffset[i], outputLen[i],
+                      revOffset[i]);
             // 当前核负责的数据切片数
             sliceNum[i] = CeilDiv(outputLen[i], queElemLen);
             if (sliceNum[i] > maxSliceNum) {
-                maxSliceNum =sliceNum[i];
+                maxSliceNum = sliceNum[i];
             }
         }
     }
@@ -328,14 +325,14 @@ private:
 
         // 拉取本rank数据
         if (flagValue < sliceIdx) {
-            sync.WaitInnerFlag(
-                magic, sliceIdx, targetRank[idx], rank * coreNumPerRank + groupCoreIdx[idx] % coreNumPerRank);
+            sync.WaitInnerFlag(magic, sliceIdx, targetRank[idx],
+                               rank * coreNumPerRank + groupCoreIdx[idx] % coreNumPerRank);
         }
         readGt = readQue[idx].ReadFront();
 
         if (copyLen > 0) {
-            flagValue = sync.GetInnerFlag(
-                targetRank[idx], rank * coreNumPerRank + groupCoreIdx[idx] % coreNumPerRank) & EVENT_ID_MASK;
+            flagValue = sync.GetInnerFlag(targetRank[idx], rank * coreNumPerRank + groupCoreIdx[idx] % coreNumPerRank) &
+                        EVENT_ID_MASK;
             LocalTensor<T> buffer1 = tempBuffer.AllocTensor<T>();
             LocalTensor<T> buffer2 = tempBuffer.AllocTensor<T>();
             int64_t remain = copyLen * sizeof(T);
@@ -352,19 +349,17 @@ private:
                 event_t eventId = (loop & 1) ? EVENT_ID0 : EVENT_ID1;
                 wait_flag(PIPE_MTE3, PIPE_MTE2, eventId);
                 // emb数量
-                int64_t totalNum = remain < UB_SINGLE_DMA_SIZE_MAX / PING_PONG_SIZE ?
-                    remain / dim / sizeof(T) : UB_SINGLE_DMA_SIZE_MAX / PING_PONG_SIZE / dim / sizeof(T);
-                __ubuf__ T* buffer = (loop & 1) ?
-                    (__ubuf__ T*)buffer1.GetPhyAddr() : (__ubuf__ T*)buffer2.GetPhyAddr();
+                int64_t totalNum = remain < UB_SINGLE_DMA_SIZE_MAX / PING_PONG_SIZE
+                                       ? remain / dim / sizeof(T)
+                                       : UB_SINGLE_DMA_SIZE_MAX / PING_PONG_SIZE / dim / sizeof(T);
+                __ubuf__ T* buffer = (loop & 1) ? (__ubuf__ T*)buffer1.GetPhyAddr() : (__ubuf__ T*)buffer2.GetPhyAddr();
                 CpGM2UB(buffer, (__gm__ T*)readGt[offset].GetPhyAddr(), totalNum * dim * sizeof(T));
                 offset += totalNum * dim;
                 set_flag(PIPE_MTE2, PIPE_MTE3, eventId);
                 wait_flag(PIPE_MTE2, PIPE_MTE3, eventId);
                 for (int i = 0; i < totalNum; i++) {
-                    int64_t outIdx = *(
-                        (__gm__ int32_t *)restorePtr + sliceIdx * queElemLen / dim + outputOffset[idx] /
-                        dim + outOffset + i
-                    );
+                    int64_t outIdx = *((__gm__ int32_t*)restorePtr + sliceIdx * queElemLen / dim +
+                                       outputOffset[idx] / dim + outOffset + i);
                     CpUB2GM(((__gm__ T*)outputPtr + outIdx * dim), buffer + i * dim, dim * sizeof(T));
                 }
                 set_flag(PIPE_MTE3, PIPE_MTE2, eventId);
@@ -375,7 +370,7 @@ private:
             wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);
             wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID1);
 
-            set_flag(PIPE_MTE3, PIPE_S, EVENT_ID3); // Scalar等MTE3
+            set_flag(PIPE_MTE3, PIPE_S, EVENT_ID3);  // Scalar等MTE3
             wait_flag(PIPE_MTE3, PIPE_S, EVENT_ID3);
             set_atomic_none();
             tempBuffer.FreeTensor(buffer1);
@@ -388,13 +383,13 @@ private:
         }
     }
 
-    GlobalTensor <T> inputGt;
+    GlobalTensor<T> inputGt;
     GM_ADDR outputPtr;
-    GlobalTensor <T> outputGt;
-    GlobalTensor <T> outputGtInit;
-    GlobalTensor <T> readGt;
-    GlobalTensor <T> writeGt;
-    GlobalTensor <int64_t> sendCountMatrixGm;
+    GlobalTensor<T> outputGt;
+    GlobalTensor<T> outputGtInit;
+    GlobalTensor<T> readGt;
+    GlobalTensor<T> writeGt;
+    GlobalTensor<int64_t> sendCountMatrixGm;
     GM_ADDR restorePtr;
     int64_t coreNumsPerStage;
     int64_t revLen = 0;
@@ -405,32 +400,32 @@ private:
     int64_t outputDataLen[MULTI_RANK_SIZE];
 
     int waitRankListForWrite[MULTI_RANK_SIZE][1];  // 写共享内存时，需要等待的rank列表
-    int waitNumForWrite[MULTI_RANK_SIZE];  // 写共享内存时，需要等待的数量
-    int waitBlockForWrite[MULTI_RANK_SIZE];  // 写共享内存时，需要等待的标志位
+    int waitNumForWrite[MULTI_RANK_SIZE];          // 写共享内存时，需要等待的数量
+    int waitBlockForWrite[MULTI_RANK_SIZE];        // 写共享内存时，需要等待的标志位
 
     int64_t maxSliceNum;
     int64_t dim;
     int64_t queLen;
     int64_t queSize;
-    int64_t coreNumPerStage;  // 每个阶段使用的核数
-    int64_t flagNumPerStage;  // 每个阶段使用的同步标志位数
-    int64_t coreNumPerRank;  // 每个rank数据分配的核数
-    int64_t rankNumPerCore;  // 每个核负责的rank数
-    int64_t coreGroup;  // 当前核的功能分组
+    int64_t coreNumPerStage;                // 每个阶段使用的核数
+    int64_t flagNumPerStage;                // 每个阶段使用的同步标志位数
+    int64_t coreNumPerRank;                 // 每个rank数据分配的核数
+    int64_t rankNumPerCore;                 // 每个核负责的rank数
+    int64_t coreGroup;                      // 当前核的功能分组
     int64_t groupCoreIdx[MULTI_RANK_SIZE];  // 当前核在组内的索引，可以为等效核索引
-    int64_t targetRank[MULTI_RANK_SIZE];  // 当前核负责的rank
+    int64_t targetRank[MULTI_RANK_SIZE];    // 当前核负责的rank
 
-    IpcQueue<T> readQue[MULTI_RANK_SIZE];  // 读端共享内存队列
-    IpcQueue<T> writeQue[MULTI_RANK_SIZE];  // 写端共享内存队列
-    TQue<QuePosition::VECIN, PING_PONG_SIZE> tempBuffer; // UB
-    int64_t queElemLen;  // 共享内存队列里每个元素大小（以T计）
+    IpcQueue<T> readQue[MULTI_RANK_SIZE];                 // 读端共享内存队列
+    IpcQueue<T> writeQue[MULTI_RANK_SIZE];                // 写端共享内存队列
+    TQue<QuePosition::VECIN, PING_PONG_SIZE> tempBuffer;  // UB
+    int64_t queElemLen;                                   // 共享内存队列里每个元素大小（以T计）
 
-    int64_t sliceNum[MULTI_RANK_SIZE];  // 当前核负责的数据切片总数
-    int64_t copyLen;  // 当前拷贝数据片的长度（以T计）
-    int64_t inputOffset[MULTI_RANK_SIZE];  // 当前核负责的input偏移（以T计）
-    int64_t inputLen[MULTI_RANK_SIZE];  // 当前核负责的input长度（以T计）
+    int64_t sliceNum[MULTI_RANK_SIZE];      // 当前核负责的数据切片总数
+    int64_t copyLen;                        // 当前拷贝数据片的长度（以T计）
+    int64_t inputOffset[MULTI_RANK_SIZE];   // 当前核负责的input偏移（以T计）
+    int64_t inputLen[MULTI_RANK_SIZE];      // 当前核负责的input长度（以T计）
     int64_t outputOffset[MULTI_RANK_SIZE];  // 当前核负责的output偏移（以T计）
-    int64_t outputLen[MULTI_RANK_SIZE];  // 当前核负责的output长度（以T计）
+    int64_t outputLen[MULTI_RANK_SIZE];     // 当前核负责的output长度（以T计）
 };
 
-#endif // LCCL_ALLUSS_H
+#endif  // LCCL_ALLUSS_H

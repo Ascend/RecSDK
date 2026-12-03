@@ -1,5 +1,5 @@
-/**
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,10 +33,7 @@ class GatherAll : public Collectives {
     constexpr static int64_t CONSUMER_CORE = 2;  // 消费组，负责从共享内存读出数据，share->output
 
 public:
-    __aicore__ inline GatherAll(int rank, int rankSize, uint32_t extraFlag)
-        : Collectives(rank, rankSize, extraFlag)
-    {
-    }
+    __aicore__ inline GatherAll(int rank, int rankSize, uint32_t extraFlag) : Collectives(rank, rankSize, extraFlag) {}
 
     __aicore__ inline void Init(GM_ADDR emb_table, GM_ADDR lookup, GM_ADDR send_count_matrix, GM_ADDR shape_vec,
                                 GM_ADDR peer_mem, GM_ADDR output, int64_t rank, int64_t rankSize, int64_t magic,
@@ -51,7 +48,7 @@ public:
         this->emb_table = emb_table;
         this->lookup = lookup;
         this->output = output;
-        this->coreNumsPerStage = 16; // 16 core for each stage due to hardware has max 32 core
+        this->coreNumsPerStage = 16;  // 16 core for each stage due to hardware has max 32 core
 
         blockIdx = GetBlockIdx();
         blockNum = GetBlockNum();
@@ -68,7 +65,7 @@ public:
                             IPC_DATA_OFFSET;
 
         blockSize = UB_SINGLE_DMA_SIZE_MAX / PING_PONG_SIZE / (dim * sizeof(T));
-        blockSize = (blockSize / 64) * 64 ;  // 64 Byte对齐
+        blockSize = (blockSize / 64) * 64;  // 64 Byte对齐
 
         sync.Init(rank, rankSize, shareAddrs, blockIdx, blockNum);
 
@@ -82,9 +79,9 @@ public:
         for (int j = 0; j < rankSize; j++) {
             revLen += sendCountMatrixGm.GetValue(j * rankSize + rank);
         }
-        outputGt.SetGlobalBuffer((__gm__ T*)output, revLen* sizeof (T));
+        outputGt.SetGlobalBuffer((__gm__ T*)output, revLen * sizeof(T));
         pipe_barrier(PIPE_ALL);
-        inputGt.SetGlobalBuffer((__gm__ T*)gather_data, sendLen* sizeof (T));
+        inputGt.SetGlobalBuffer((__gm__ T*)gather_data, sendLen * sizeof(T));
         // 初始化共享内存信息
         InitShare();
         // 初始化核分组
@@ -99,16 +96,16 @@ public:
         int gatherNumPerCore = totalNum / blockNum;
         int gatherNum = gatherNumPerCore;
         if (blockIdx == blockNum - 1) {
-            gatherNum = totalNum - gatherNumPerCore * (blockNum -1);
+            gatherNum = totalNum - gatherNumPerCore * (blockNum - 1);
         }
-        __ubuf__ T* inputUBList[2] = {(__ubuf__ T*)get_imm(0), (__ubuf__ T*)get_imm(95*1024)};
+        __ubuf__ T* inputUBList[2] = {(__ubuf__ T*)get_imm(0), (__ubuf__ T*)get_imm(95 * 1024)};
         set_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);  // MTE2等MTE3
         set_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID1);  // MTE2等MTE3
         int copiedNum = 0;
         int copyId = 0;
         while (gatherNum > 0) {
             __ubuf__ T* inputUB = (copyId % PING_PONG_SIZE) ? inputUBList[0] : inputUBList[1];
-            event_t event_id = (copyId % PING_PONG_SIZE) ? EVENT_ID0: EVENT_ID1;
+            event_t event_id = (copyId % PING_PONG_SIZE) ? EVENT_ID0 : EVENT_ID1;
             wait_flag(PIPE_MTE3, PIPE_MTE2, event_id);
             int toCopy = gatherNum < blockSize ? gatherNum : blockSize;
             for (int j = 0; j < toCopy; j++) {
@@ -117,14 +114,13 @@ public:
             }
             set_flag(PIPE_MTE2, PIPE_MTE3, event_id);
             wait_flag(PIPE_MTE2, PIPE_MTE3, event_id);
-            CpUB2GM<T>(
-                (__gm__ T*)gather_data + dim * (gatherNumPerCore * blockIdx + copiedNum),
-                (__ubuf__ T*)inputUB, toCopy * dim * sizeof(T));
+            CpUB2GM<T>((__gm__ T*)gather_data + dim * (gatherNumPerCore * blockIdx + copiedNum), (__ubuf__ T*)inputUB,
+                       toCopy * dim * sizeof(T));
             set_flag(PIPE_MTE3, PIPE_MTE2, event_id);
             gatherNum -= toCopy;
             copiedNum += toCopy;
             copyId += 1;
-            set_flag(PIPE_S, PIPE_MTE3, EVENT_ID3); // MTE3等Scalar
+            set_flag(PIPE_S, PIPE_MTE3, EVENT_ID3);  // MTE3等Scalar
             wait_flag(PIPE_S, PIPE_MTE3, EVENT_ID3);
         }
         wait_flag(PIPE_MTE3, PIPE_MTE2, EVENT_ID0);  // MTE2等MTE3
@@ -171,8 +167,7 @@ private:
             coreNumPerRank = 1;
         }
         // 多卡下为coreNumsPerStage
-        coreNumPerStage =
-            coreNumPerRank * rankSize < coreNumsPerStage ? coreNumPerRank * rankSize : coreNumsPerStage;
+        coreNumPerStage = coreNumPerRank * rankSize < coreNumsPerStage ? coreNumPerRank * rankSize : coreNumsPerStage;
         // 一个core处理多少rank
         rankNumPerCore = CeilDiv(rankSize, coreNumPerStage);
 
@@ -248,11 +243,10 @@ private:
                 continue;
             }
             // 当前核负责的ipcQue
-            readQue[i].Init(
-                &sync, magic,
-                shareAddrs[targetRank[i]] + IPC_DATA_OFFSET +
-                    (rank * coreNumPerRank + groupCoreIdx[i] % coreNumPerRank) * queSize,
-                queLen, queElemLen);
+            readQue[i].Init(&sync, magic,
+                            shareAddrs[targetRank[i]] + IPC_DATA_OFFSET +
+                                (rank * coreNumPerRank + groupCoreIdx[i] % coreNumPerRank) * queSize,
+                            queLen, queElemLen);
             // 当前核负责的数据长度和偏移
             revOffset[i] = 0;
             for (int j = 0; j < targetRank[i]; j++) {
@@ -367,10 +361,10 @@ private:
 
         // 拉取本rank数据
         if (flagValue < sliceIdx) {
-            sync.WaitInnerFlag(
-                magic, sliceIdx, targetRank[idx], rank * coreNumPerRank + groupCoreIdx[idx] % coreNumPerRank);
-            flagValue = sync.GetInnerFlag(
-                targetRank[idx], rank * coreNumPerRank + groupCoreIdx[idx] % coreNumPerRank) & EVENT_ID_MASK;
+            sync.WaitInnerFlag(magic, sliceIdx, targetRank[idx],
+                               rank * coreNumPerRank + groupCoreIdx[idx] % coreNumPerRank);
+            flagValue = sync.GetInnerFlag(targetRank[idx], rank * coreNumPerRank + groupCoreIdx[idx] % coreNumPerRank) &
+                        EVENT_ID_MASK;
         }
         readGt = readQue[idx].ReadFront();
         if (copyLen > 0) {

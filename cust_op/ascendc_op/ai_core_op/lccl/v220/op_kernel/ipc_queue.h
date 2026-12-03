@@ -1,5 +1,5 @@
-/**
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -25,7 +25,7 @@ class IpcQueue {
 public:
     FORCE_INLINE_AICORE IpcQueue() {}
 
-    FORCE_INLINE_AICORE void Init(SyncCollectives *sync, int64_t magic, GM_ADDR workSpace, uint64_t bufferNum,
+    FORCE_INLINE_AICORE void Init(SyncCollectives* sync, int64_t magic, GM_ADDR workSpace, uint64_t bufferNum,
                                   uint64_t blockNum)
     {
         this->sync = sync;
@@ -85,7 +85,7 @@ public:
      * @param checkCount    数组长度
      * @param checkBlock    校验的读端blockIdx，缺省时使用和当前相同的blockIdx
      */
-    FORCE_INLINE_AICORE void DeQue(int *rankList, int checkCount, int checkBlock, int sliceIdx)
+    FORCE_INLINE_AICORE void DeQue(int* rankList, int checkCount, int checkBlock, int sliceIdx)
     {
         if (!Full()) {
             return;
@@ -97,7 +97,7 @@ public:
         int64_t minIndex = LLONG_MAX;
 
         for (int i = 0; i < checkCount; i++) {
-            sync->WaitInnerFlag(magic, sliceIdx-1, rankList[i], checkBlock);  // 后续改成IPC单独的标志位
+            sync->WaitInnerFlag(magic, sliceIdx - 1, rankList[i], checkBlock);  // 后续改成IPC单独的标志位
             pipe_barrier(PIPE_ALL);
 
             int64_t val = sync->GetInnerFlag(rankList[i], checkBlock) & EVENT_ID_MASK;
@@ -114,7 +114,7 @@ public:
      * @param blockIdxList  校验的读端blockIdx数组首地址
      * @param checkCount    数组长度
      */
-    FORCE_INLINE_AICORE void DeQue(int *rankList, int *blockIdxList, int checkCount)
+    FORCE_INLINE_AICORE void DeQue(int* rankList, int* blockIdxList, int checkCount)
     {
         if (!Full()) {
             return;
@@ -151,9 +151,9 @@ private:
     uint64_t front;     // 头指针
     uint64_t rear;      // 尾指针
     uint64_t count;     // 头指针对应的数据块偏移
-    uint64_t blockNum; // 搬运粒度
+    uint64_t blockNum;  // 搬运粒度
     GlobalTensor<T> buff;
-    SyncCollectives *sync;
+    SyncCollectives* sync;
     int blockIdx;
 };
 

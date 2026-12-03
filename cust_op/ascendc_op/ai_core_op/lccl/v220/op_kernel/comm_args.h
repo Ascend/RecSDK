@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,8 +23,8 @@
 
 constexpr int LCAL_MAX_RANK_SIZE = 256;
 constexpr int64_t IPC_BUFF_MAX_SIZE = 200 * 1024 * 1024;
-constexpr int64_t FLAG_NUM = 256 * 1024; // 512K个int64
-constexpr int64_t IPC_DATA_OFFSET = 2 * 1024 * 1024; // 前2MB作为flag标志位，之后100MB作为数据存储
+constexpr int64_t FLAG_NUM = 256 * 1024;              // 512K个int64
+constexpr int64_t IPC_DATA_OFFSET = 2 * 1024 * 1024;  // 前2MB作为flag标志位，之后100MB作为数据存储
 constexpr int64_t SYNC_FLAG_BIT_NUM = 10;
 constexpr int64_t MEM_DMA_UNIT_INT_NUM = 4;
 constexpr int64_t EVENT_ID_MASK = 0xFFFFFFFF;
