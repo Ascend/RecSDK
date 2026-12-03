@@ -14,6 +14,8 @@
     "pip_install_self": false,
     "pip_install_requirements": false,
     "extra_cmd": [
-        "bash -c 'if [ ! -d benchmark/models/rankmixer-sharemoe/ScalingLaw ]; then cp -r benchmark/models/rankmixer/original/ScalingLaw-Rank-Generic-recall/ScalingLaw benchmark/models/rankmixer-sharemoe/; fi'"
+        "bash -c 'if [ ! -d benchmark/models/rankmixer-sharemoe/ScalingLaw ]; then cp -r benchmark/models/rankmixer/original/ScalingLaw-Rank-Generic-recall/ScalingLaw benchmark/models/rankmixer-sharemoe/; fi'",
+        "mkdir -p ./benchmark/models/amzn_books.ori",
+        "cp -r ../../../dataset/rankmixer/. ./benchmark/models/amzn_books.ori"
     ]
 }
