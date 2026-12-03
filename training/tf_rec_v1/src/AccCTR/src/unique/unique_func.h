@@ -1,16 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
- ==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef SRC_UTILS_UNIQUE_H
 #define SRC_UTILS_UNIQUE_H
@@ -53,36 +55,40 @@ namespace ctr {
 #endif
 
 using UniqueOutSelf = struct UniqueSelf {
-    void *uniqueId = nullptr;           // 去重分桶填充之后最终的的ids(需要用户申请)必选
-    uint32_t *index = nullptr;          // 去重后id的索引位置(需要用户申请)必选
-    void *uniqueIdInBucket = nullptr;   // 去重之后的分桶内的ids(需要用户申请) shard开启后必选
-    int *uniqueIdCntInBucket = nullptr; // 每个桶去重后的id个数(需要用户申请) shard开启后必选
-    int *idCnt = nullptr;               // 每个id的重复次数(需要用户申请) idCnt开启后必选
-    int *idCntFill = nullptr; // 每个id的重复次数带了填充(需要用户申请) idCnt和padding开启后必选
-    int uniqueIdCnt = 0;      // 每个桶去重后的id个数(需要用户申请)
+    void* uniqueId = nullptr;            // 去重分桶填充之后最终的的ids(需要用户申请)必选
+    uint32_t* index = nullptr;           // 去重后id的索引位置(需要用户申请)必选
+    void* uniqueIdInBucket = nullptr;    // 去重之后的分桶内的ids(需要用户申请) shard开启后必选
+    int* uniqueIdCntInBucket = nullptr;  // 每个桶去重后的id个数(需要用户申请) shard开启后必选
+    int* idCnt = nullptr;                // 每个id的重复次数(需要用户申请) idCnt开启后必选
+    int* idCntFill = nullptr;  // 每个id的重复次数带了填充(需要用户申请) idCnt和padding开启后必选
+    int uniqueIdCnt = 0;       // 每个桶去重后的id个数(需要用户申请)
 };
 
 constexpr int UNIQUE_MAX_BUCKET_WIDTH = 6;
 
-template <DataType> struct Map {};
-template <> struct Map<DataType::INT64> {
+template <DataType>
+struct Map {};
+template <>
+struct Map<DataType::INT64> {
     using type = int64_t;
 };
 
-template <> struct Map<DataType::INT32> {
+template <>
+struct Map<DataType::INT32> {
     using type = int32_t;
 };
 
-template <DataType A> typename Map<A>::type *TypeTrans(void *input)
+template <DataType A>
+typename Map<A>::type* TypeTrans(void* input)
 {
-    return reinterpret_cast<typename Map<A>::type *>(input);
+    return reinterpret_cast<typename Map<A>::type*>(input);
 }
 
-using StrategyFun = int (*)(const uint64_t &val, const int &groupCount);
+using StrategyFun = int (*)(const uint64_t& val, const int& groupCount);
 
 class BucketStrategies {
 public:
-    static int SimpleGroupFun(const uint64_t &val, const int &groupCount)
+    static int SimpleGroupFun(const uint64_t& val, const int& groupCount)
     {
         if (groupCount == 0) {
             throw std::invalid_argument("groupCount cannot be zero.");
@@ -90,7 +96,6 @@ public:
         return val % groupCount;
     }
 };
-
 
 class GroupMethod {
 public:
@@ -131,12 +136,13 @@ class Dedup {
     static const int kDefaultBucketCount = 1 << 24;
     static const int8_t n = UNIQUE_MAX_BUCKET_WIDTH;
 
-    template <int M> struct Meta {
+    template <int M>
+    struct Meta {
         static_assert(M <= UNIQUE_MAX_BUCKET_WIDTH, "should be no larger than max bucket width");
         SpinLockG lock;
-        volatile int8_t count {};
-        uint32_t replaceBase {};
-        volatile uint64_t data[M] {};
+        volatile int8_t count{};
+        uint32_t replaceBase{};
+        volatile uint64_t data[M]{};
     } __attribute__((__aligned__(64)));
 
     struct Statistics {
@@ -173,7 +179,8 @@ public:
     void Clear(uint64_t newBucketCountPowerOf2);
     void NewParameter();
 
-    template <DataType T> uint32_t UniqueRaw(void *output, uint32_t priorTotal)
+    template <DataType T>
+    uint32_t UniqueRaw(void* output, uint32_t priorTotal)
     {
         if (output == nullptr) {
             throw std::invalid_argument("Dedup::UniqueRaw get nullptr");
@@ -182,7 +189,7 @@ public:
         uint32_t replaceOffset = priorTotal;
         auto out = TypeTrans<T>(output);
         for (uint64_t i = 0; i < bucketCount_; ++i) {
-            Meta<n> *bucket = &table_[i];
+            Meta<n>* bucket = &table_[i];
             if (bucket->count == 0) {
                 continue;
             }
@@ -213,12 +220,12 @@ private:
     uint64_t bucketCount_ = static_cast<uint64_t>(kDefaultBucketCount);
     uint64_t bucketCountMask_;
     int groupCount_ = 1;
-    int largeCount_ { 0 };
-    Meta<n> *table_ {};
+    int largeCount_{0};
+    Meta<n>* table_{};
     std::unordered_map<uint64_t, uint32_t> overflow_;
     SpinLockG overflowMutex_;
     Statistics stats_;
-    bool idCountEnable_ { false };
+    bool idCountEnable_{false};
 
     static inline uint64_t Hash(uint64_t val)
     {
@@ -239,7 +246,7 @@ private:
         auto it = overflow_.find(val);
         return (it != overflow_.end()) ? it->second : -1;
     }
-}; // Dedup
+};  // Dedup
 
 class ShardedDedup {
     static constexpr uint32_t K_MINIMAL_WORKLOAD_PER_WORKER = 1 << 13;
@@ -250,9 +257,12 @@ class ShardedDedup {
 public:
     using DedupT = Dedup;
 
-    ShardedDedup(const GroupMethod &groupMethod, const UniqueConf &uniqueConf,
-        int estimatedDuplicateRatio = K_DEFAULT_DUPLICATE_RATIO)
-        : groupMethod_(groupMethod), bucketCountPower2_(DEFAULT_NUM), conf(uniqueConf), partSize(0)
+    ShardedDedup(const GroupMethod& groupMethod, const UniqueConf& uniqueConf,
+                 int estimatedDuplicateRatio = K_DEFAULT_DUPLICATE_RATIO)
+        : groupMethod_(groupMethod),
+          bucketCountPower2_(DEFAULT_NUM),
+          conf(uniqueConf),
+          partSize(0)
     {
         const int numOfGroupsInShard = groupMethod_.GroupCount();
         uint32_t totalSize = conf.desiredSize + (conf.desiredSize >> 1);
@@ -272,7 +282,7 @@ public:
 
     int StartNewRound()
     {
-        for (auto &s : dedupShards_) {
+        for (auto& s : dedupShards_) {
             s->NewParameter();
         }
         clearFinish_ = true;
@@ -280,7 +290,8 @@ public:
     }
 
 public:
-    template <DataType T> int Compute(UniqueIn &uniqueIn, UniqueOutSelf &uniqueOut)
+    template <DataType T>
+    int Compute(UniqueIn& uniqueIn, UniqueOutSelf& uniqueOut)
     {
         if (firstEnter_) {
             pool_.SetNumThreads(1);
@@ -341,32 +352,34 @@ public:
     }
 
 private:
-    template <typename T> T CacheLineAlign(T size) const
+    template <typename T>
+    T CacheLineAlign(T size) const
     {
         return (((size) + 63uL) & ~63uL);
     }
 
-    bool IsPaddingValid(UniqueOutSelf &uniqueOut);
+    bool IsPaddingValid(UniqueOutSelf& uniqueOut);
 
     size_t CalThreadNum() const;
 
-    int32_t GetFillOffset(const std::vector<size_t> &totalUniqueSize, int64_t val, int32_t group);
+    int32_t GetFillOffset(const std::vector<size_t>& totalUniqueSize, int64_t val, int32_t group);
 
-    void GetIndexAndStart(const int32_t *uniqueSizeInBucket, bool usePadding, int shardingNumber, int &start,
-        int &index);
+    void GetIndexAndStart(const int32_t* uniqueSizeInBucket, bool usePadding, int shardingNumber, int& start,
+                          int& index);
 
-    int PrintMemCpyLog(int rc, const uint32_t dstSize, const std::string &logMsg) const;
+    int PrintMemCpyLog(int rc, const uint32_t dstSize, const std::string& logMsg) const;
 
-    int HandleIdCountFill(std::vector<std::atomic<int32_t>> &idCount, UniqueOutSelf &uniqueOut);
+    int HandleIdCountFill(std::vector<std::atomic<int32_t>>& idCount, UniqueOutSelf& uniqueOut);
 
-    template <DataType T> int HandleTileAndFill(UniqueOutSelf &uniqueOut, std::vector<std::atomic<int32_t>> &idCount)
+    template <DataType T>
+    int HandleTileAndFill(UniqueOutSelf& uniqueOut, std::vector<std::atomic<int32_t>>& idCount)
     {
         int ret = H_OK;
-        if (conf.useSharding) { // 使能shard
+        if (conf.useSharding) {  // 使能shard
             ret = TileAndFill<T>(uniqueOut, uniqueOut.uniqueIdCntInBucket, idCount);
-        } else if (!conf.useSharding && conf.useIdCount) { // 不使能shard和使能特征计数
+        } else if (!conf.useSharding && conf.useIdCount) {  // 不使能shard和使能特征计数
             std::vector<int32_t> count;
-            count.emplace_back(uniqueOut.uniqueIdCnt); // 记录去重后id个数
+            count.emplace_back(uniqueOut.uniqueIdCnt);  // 记录去重后id个数
             ret = TileAndFill<T>(uniqueOut, count.data(), idCount);
         }
 
@@ -378,7 +391,8 @@ private:
         return H_OK;
     }
 
-    template <DataType T> void DoUniqueRaw(UniqueOutSelf &uniqueOut)
+    template <DataType T>
+    void DoUniqueRaw(UniqueOutSelf& uniqueOut)
     {
         // Collect Unique and base vectors
         int32_t total = 0;
@@ -386,19 +400,20 @@ private:
             uint64_t inGroupTotal;
             if (conf.outputType == OutputType::ENHANCED) {
                 if (conf.useSharding && conf.useIdCount) {
-                    inGroupTotal =
-                        dedupShards_[j]->UniqueRaw<T>(uniqueOut.uniqueIdInBucket, total); // 特征计数使能和shard同时使能
+                    inGroupTotal = dedupShards_[j]->UniqueRaw<T>(uniqueOut.uniqueIdInBucket,
+                                                                 total);  // 特征计数使能和shard同时使能
                     uniqueOut.uniqueIdCntInBucket[j] = static_cast<int>(inGroupTotal);
                 } else if (!conf.useSharding && conf.useIdCount) {
                     inGroupTotal =
-                        dedupShards_[j]->UniqueRaw<T>(uniqueOut.uniqueId, total); // 特征计数使能和shard不使能
+                        dedupShards_[j]->UniqueRaw<T>(uniqueOut.uniqueId, total);  // 特征计数使能和shard不使能
                 } else if (conf.useSharding && !conf.useIdCount) {
                     inGroupTotal =
-                        dedupShards_[j]->UniqueRaw<T>(uniqueOut.uniqueIdInBucket, total); // 特征计数使能和shard不使能
+                        dedupShards_[j]->UniqueRaw<T>(uniqueOut.uniqueIdInBucket, total);  // 特征计数使能和shard不使能
                     uniqueOut.uniqueIdCntInBucket[j] = static_cast<int>(inGroupTotal);
                 } else {
-                    inGroupTotal = dedupShards_[j]->UniqueRaw<T>(uniqueOut.uniqueId,
-                        total); // 特征计数不使能和shard不使能，跟普通unique对等
+                    inGroupTotal =
+                        dedupShards_[j]->UniqueRaw<T>(uniqueOut.uniqueId,
+                                                      total);  // 特征计数不使能和shard不使能，跟普通unique对等
                 }
             } else {
                 inGroupTotal = dedupShards_[j]->UniqueRaw<T>(uniqueOut.uniqueId, total);
@@ -409,8 +424,8 @@ private:
     }
 
     template <DataType T>
-    int TileAndFill(UniqueOutSelf &uniqueOut, const int32_t *uniqueSizeInBucket,
-        std::vector<std::atomic<int32_t>> &idCount)
+    int TileAndFill(UniqueOutSelf& uniqueOut, const int32_t* uniqueSizeInBucket,
+                    std::vector<std::atomic<int32_t>>& idCount)
     {
         int start = 0;
         int index = 0;
@@ -440,9 +455,8 @@ private:
 
             if (conf.useIdCount && conf.usePadding) {
                 memSize = uniqueSizeInBucket[i] * sizeof(int32_t);
-                rc = memcpy_s(
-                    uniqueOut.idCnt + index, memSize,
-                    static_cast<std::atomic<int32_t>*>(idCount.data()) + start, memSize); // 填充idCount
+                rc = memcpy_s(uniqueOut.idCnt + index, memSize,
+                              static_cast<std::atomic<int32_t>*>(idCount.data()) + start, memSize);  // 填充idCount
                 ret = PrintMemCpyLog(rc, memSize, "[TileAndFill/idCnt]");
             }
 
@@ -465,7 +479,8 @@ private:
         return H_OK;
     }
 
-    template <DataType T> void HandleFill(typename Map<T>::type *uIds, const int32_t *uniqueSizeInBucket)
+    template <DataType T>
+    void HandleFill(typename Map<T>::type* uIds, const int32_t* uniqueSizeInBucket)
     {
         int start = 0;
         int index = 0;
@@ -475,12 +490,13 @@ private:
 
             int fillLen = conf.paddingSize - uniqueSizeInBucket[i];
             for (int j = 0; j < fillLen; j++) {
-                uIds[start + uniqueSizeInBucket[i] + j] = conf.paddingVal; // padding填充
+                uIds[start + uniqueSizeInBucket[i] + j] = conf.paddingVal;  // padding填充
             }
         }
     }
 
-    template <DataType T> int InsertVal(UniqueIn &uniqueIn, size_t threadNum)
+    template <DataType T>
+    int InsertVal(UniqueIn& uniqueIn, size_t threadNum)
     {
         auto val = TypeTrans<T>(uniqueIn.inputId);
         std::vector<std::function<void()>> tasks;
@@ -498,8 +514,8 @@ private:
                     }
 
                     if (conf.performance) {
-                        dedupShards_[static_cast<uint32_t>(value) &
-                                    (static_cast<uint32_t>(conf.shardingNum) - 1)]->Insert(value);
+                        dedupShards_[static_cast<uint32_t>(value) & (static_cast<uint32_t>(conf.shardingNum) - 1)]
+                            ->Insert(value);
                     } else {
                         auto group = groupMethod_.GroupId(value);
                         dedupShards_[group]->Insert(value);
@@ -516,7 +532,7 @@ private:
                 }
                 threader->Run(tasks);
             }
-        } catch (NullptrError &) {
+        } catch (NullptrError&) {
             return H_ADDRESS_NULL;
         }
 
@@ -524,14 +540,14 @@ private:
     }
 
     template <DataType T>
-    int CalUniqueOut(UniqueIn &uniqueIn, UniqueOutSelf &uniqueOut, std::vector<size_t> &totalUniqueSize,
-        std::vector<std::atomic<int32_t>> &idCount)
+    int CalUniqueOut(UniqueIn& uniqueIn, UniqueOutSelf& uniqueOut, std::vector<size_t>& totalUniqueSize,
+                     std::vector<std::atomic<int32_t>>& idCount)
     {
-        uint32_t *beginPtr = uniqueOut.index;
-        uint32_t *finishPtr = beginPtr + uniqueIn.inputIdCnt;
-        uint32_t *partBeginPtr = beginPtr;
-        auto *partEndPtr =
-            reinterpret_cast<uint32_t *>(CacheLineAlign(reinterpret_cast<uintptr_t>(partBeginPtr + partSize)));
+        uint32_t* beginPtr = uniqueOut.index;
+        uint32_t* finishPtr = beginPtr + uniqueIn.inputIdCnt;
+        uint32_t* partBeginPtr = beginPtr;
+        auto* partEndPtr =
+            reinterpret_cast<uint32_t*>(CacheLineAlign(reinterpret_cast<uintptr_t>(partBeginPtr + partSize)));
         std::vector<std::function<void()>> tasks;
         auto val = TypeTrans<T>(uniqueIn.inputId);
         while (partBeginPtr < finishPtr) {
@@ -549,12 +565,13 @@ private:
             // threads created here may not match threadNum exactly but
             // should be +/-1 off.
             tasks.push_back([this, val, beginPtr, partBeginPtr, partEndPtr, totalUniqueSize, &idCount]() {
-                for (uint32_t *ptr = partBeginPtr; ptr < partEndPtr; ++ptr) {
+                for (uint32_t* ptr = partBeginPtr; ptr < partEndPtr; ++ptr) {
                     int32_t fillOffset;
                     if (conf.performance) {
                         uint32_t shardingNumUnsigned = static_cast<uint32_t>(conf.shardingNum);
-                        fillOffset = GetFillOffset(totalUniqueSize, val[ptr - beginPtr],
-                            static_cast<uint32_t>(val[ptr - beginPtr]) & (shardingNumUnsigned - 1));
+                        fillOffset =
+                            GetFillOffset(totalUniqueSize, val[ptr - beginPtr],
+                                          static_cast<uint32_t>(val[ptr - beginPtr]) & (shardingNumUnsigned - 1));
                     } else {
                         auto group = groupMethod_.GroupId(val[ptr - beginPtr]);
                         fillOffset = GetFillOffset(totalUniqueSize, val[ptr - beginPtr], group);
@@ -577,7 +594,7 @@ private:
                 }
                 threader->Run(tasks);
             }
-        } catch (NullptrError &) {
+        } catch (NullptrError&) {
             return H_ADDRESS_NULL;
         }
         return H_OK;
@@ -587,13 +604,13 @@ private:
     GroupMethod groupMethod_;
     uint32_t bucketCountPower2_;
     UniqueConf conf;
-    std::vector<std::unique_ptr<DedupT>> dedupShards_ {};
+    std::vector<std::unique_ptr<DedupT>> dedupShards_{};
     uint32_t partSize;
     bool clearFinish_ = true;
-    bool idCountEnable_ { false };
+    bool idCountEnable_{false};
     ThreadPoolAsync pool_;
     bool firstEnter_ = true;
 };
-}
-}
+}  // namespace ctr
+}  // namespace ock
 #endif
