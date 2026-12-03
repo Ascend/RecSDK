@@ -1,17 +1,18 @@
-/* Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #include <type_traits>
 #include "block_bucketsize_sparse_features_kernel.h"
@@ -101,25 +102,21 @@ extern "C" __global__ __aicore__ void block_bucketsize_sparse_features(
 
         // 计算newLengths
         if (useQuickDivide && isPowerOfTwo) {
-            Simt::VF_CALL<SimtComputeNewLengthsQuickDiv<DTYPE_X, true>>(Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1},
-                                                                        offsetsGm, indicesGm, blockSizesGm, distTypeGm,
-                                                                        newLengthsGm, lenSize, batchSizeB, mySize,
-                                                                        mySizeMagic, mySizeShift,
-                                                                        blkSizeMagicShifts);
+            Simt::VF_CALL<SimtComputeNewLengthsQuickDiv<DTYPE_X, true>>(
+                Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, blockSizesGm, distTypeGm, newLengthsGm,
+                lenSize, batchSizeB, mySize, mySizeMagic, mySizeShift, blkSizeMagicShifts);
         } else if (useQuickDivide && !isPowerOfTwo) {
-            Simt::VF_CALL<SimtComputeNewLengthsQuickDiv<DTYPE_X, false>>(Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1},
-                                                                        offsetsGm, indicesGm, blockSizesGm, distTypeGm,
-                                                                        newLengthsGm, lenSize, batchSizeB, mySize,
-                                                                        mySizeMagic, mySizeShift,
-                                                                        blkSizeMagicShifts);
+            Simt::VF_CALL<SimtComputeNewLengthsQuickDiv<DTYPE_X, false>>(
+                Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, blockSizesGm, distTypeGm, newLengthsGm,
+                lenSize, batchSizeB, mySize, mySizeMagic, mySizeShift, blkSizeMagicShifts);
         } else if (!useQuickDivide && isPowerOfTwo) {
             Simt::VF_CALL<SimtComputeNewLengths<DTYPE_X, true>>(Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm,
                                                                 indicesGm, blockSizesGm, distTypeGm, newLengthsGm,
                                                                 lenSize, batchSizeB, mySize);
         } else {
             Simt::VF_CALL<SimtComputeNewLengths<DTYPE_X, false>>(Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm,
-                                                                indicesGm, blockSizesGm, distTypeGm, newLengthsGm,
-                                                                lenSize, batchSizeB, mySize);
+                                                                 indicesGm, blockSizesGm, distTypeGm, newLengthsGm,
+                                                                 lenSize, batchSizeB, mySize);
         }
         SyncAll();
 
@@ -228,9 +225,9 @@ extern "C" __global__ __aicore__ void block_bucketsize_sparse_features(
         } else if (useQuickDivide && !isPowerOfTwo) {
             if (sequence && hasWeight && bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeDataQuickDiv<true, true, true, DTYPE_X, false>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, newWeightsGm, newPosGm, unbucketizePermuteGm,
-                    lenSize, batchSizeB, mySize, mySizeMagic, mySizeShift, blkSizeMagicShifts);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, newWeightsGm, newPosGm, unbucketizePermuteGm, lenSize, batchSizeB,
+                    mySize, mySizeMagic, mySizeShift, blkSizeMagicShifts);
             } else if (sequence && hasWeight && !bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeDataQuickDiv<true, true, false, DTYPE_X, false>>(
                     Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm, distTypeGm,
@@ -270,86 +267,74 @@ extern "C" __global__ __aicore__ void block_bucketsize_sparse_features(
         } else if (!useQuickDivide && isPowerOfTwo) {
             if (sequence && hasWeight && bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<true, true, true, DTYPE_X, true>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, newWeightsGm, newPosGm, unbucketizePermuteGm,
-                    lenSize, batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, newWeightsGm, newPosGm, unbucketizePermuteGm, lenSize, batchSizeB,
+                    mySize);
             } else if (sequence && hasWeight && !bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<true, true, false, DTYPE_X, true>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, newWeightsGm, nullptr, unbucketizePermuteGm, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, newWeightsGm, nullptr, unbucketizePermuteGm, lenSize, batchSizeB,
+                    mySize);
             } else if (sequence && !hasWeight && bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<true, false, true, DTYPE_X, true>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, nullptr, newPosGm, unbucketizePermuteGm, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, nullptr, newPosGm, unbucketizePermuteGm, lenSize, batchSizeB, mySize);
             } else if (!sequence && hasWeight && bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<false, true, true, DTYPE_X, true>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, newWeightsGm, newPosGm, nullptr, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, newWeightsGm, newPosGm, nullptr, lenSize, batchSizeB, mySize);
             } else if (sequence && !hasWeight && !bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<true, false, false, DTYPE_X, true>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, nullptr, nullptr, unbucketizePermuteGm, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, nullptr, nullptr, unbucketizePermuteGm, lenSize, batchSizeB, mySize);
             } else if (!sequence && hasWeight && !bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<false, true, false, DTYPE_X, true>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, newWeightsGm, nullptr, nullptr, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, newWeightsGm, nullptr, nullptr, lenSize, batchSizeB, mySize);
             } else if (!sequence && !hasWeight && bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<false, false, true, DTYPE_X, true>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, nullptr, newPosGm, nullptr, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, nullptr, newPosGm, nullptr, lenSize, batchSizeB, mySize);
             } else {
                 Simt::VF_CALL<SimtRearrangeData<false, false, false, DTYPE_X, true>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, nullptr, nullptr, nullptr, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, nullptr, nullptr, nullptr, lenSize, batchSizeB, mySize);
             }
         } else {
             if (sequence && hasWeight && bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<true, true, true, DTYPE_X, false>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, newWeightsGm, newPosGm, unbucketizePermuteGm,
-                    lenSize, batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, newWeightsGm, newPosGm, unbucketizePermuteGm, lenSize, batchSizeB,
+                    mySize);
             } else if (sequence && hasWeight && !bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<true, true, false, DTYPE_X, false>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, newWeightsGm, nullptr, unbucketizePermuteGm, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, newWeightsGm, nullptr, unbucketizePermuteGm, lenSize, batchSizeB,
+                    mySize);
             } else if (sequence && !hasWeight && bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<true, false, true, DTYPE_X, false>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, nullptr, newPosGm, unbucketizePermuteGm, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, nullptr, newPosGm, unbucketizePermuteGm, lenSize, batchSizeB, mySize);
             } else if (!sequence && hasWeight && bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<false, true, true, DTYPE_X, false>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, newWeightsGm, newPosGm, nullptr, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, newWeightsGm, newPosGm, nullptr, lenSize, batchSizeB, mySize);
             } else if (sequence && !hasWeight && !bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<true, false, false, DTYPE_X, false>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, nullptr, nullptr, unbucketizePermuteGm, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, nullptr, nullptr, unbucketizePermuteGm, lenSize, batchSizeB, mySize);
             } else if (!sequence && hasWeight && !bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<false, true, false, DTYPE_X, false>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, newWeightsGm, nullptr, nullptr, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, weightsGm, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, newWeightsGm, nullptr, nullptr, lenSize, batchSizeB, mySize);
             } else if (!sequence && !hasWeight && bucketizePos) {
                 Simt::VF_CALL<SimtRearrangeData<false, false, true, DTYPE_X, false>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, nullptr, newPosGm, nullptr, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, nullptr, newPosGm, nullptr, lenSize, batchSizeB, mySize);
             } else {
                 Simt::VF_CALL<SimtRearrangeData<false, false, false, DTYPE_X, false>>(
-                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm,
-                    distTypeGm, currOffsetsGm, newIndicesGm, nullptr, nullptr, nullptr, lenSize,
-                    batchSizeB, mySize);
+                    Simt::Dim3{MAX_THREADS_PER_BLOCK, 1, 1}, offsetsGm, indicesGm, nullptr, blockSizesGm, distTypeGm,
+                    currOffsetsGm, newIndicesGm, nullptr, nullptr, nullptr, lenSize, batchSizeB, mySize);
             }
         }
 
