@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2026 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef HSTU_TRAIPARAMS_H
 #define HSTU_TRAIPARAMS_H
@@ -36,8 +37,8 @@ enum class VecToCubeT {
     PING_PONG_FULL_GM = 1,
 };
 
-template <typename qTypeTemplate, typename oTypeTemplate, bool bias,
-          bool determin, CausalMaskT maskedType, int tilingM, int tilingN, int tilingK>
+template <typename qTypeTemplate, typename oTypeTemplate, bool bias, bool determin, CausalMaskT maskedType, int tilingM,
+          int tilingN, int tilingK>
 struct TraitParams {
     using qType = qTypeTemplate;
     using oType = oTypeTemplate;
@@ -63,7 +64,7 @@ struct TraitParams {
             return MATMUL_L1_SIZE;
         }
     }
-    
+
     __aicore__ static constexpr bool EnableMask()
     {
         return maskedType != CausalMaskT::MASK_NONE;
@@ -101,7 +102,7 @@ struct TraitParams {
     // only used when enable CV passthrough
     __aicore__ static constexpr uint32_t GetUbBlockElem()
     {
-        int32_t returnElementNumer = 1; // init fot cast
+        int32_t returnElementNumer = 1;  // init fot cast
         returnElementNumer += EnableMask();
         returnElementNumer += EnableBias();
         returnElementNumer += GetInTQueNumber();
@@ -120,5 +121,5 @@ struct TraitParams {
         return Config.getSVMatmulConfig();
     }
 };
-}
+}  // namespace HstuForward
 #endif

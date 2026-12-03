@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef HSTU_DENSE_KERNEL_PATTEN_BSND_FUXI_H
 #define HSTU_DENSE_KERNEL_PATTEN_BSND_FUXI_H
@@ -52,30 +53,33 @@ public:
 
         attnOutputGt.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(attnOutput));
 
-        attnScoreGt.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(workspace) +
-            GetBlockIdx() * oneBlockMidElem + ATTN_WORKSPACE_IDX * oneBlockLen, oneBlockLen);
+        attnScoreGt.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(workspace) + GetBlockIdx() * oneBlockMidElem +
+                                        ATTN_WORKSPACE_IDX * oneBlockLen,
+                                    oneBlockLen);
         if (enableBias) {
-            tsTempGt.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(workspace) +
-                GetBlockIdx() * oneBlockMidElem + TS_WORKSPACE_IDX * oneBlockLen, oneBlockLen);
-            posTempGt.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(workspace) +
-                GetBlockIdx() * oneBlockMidElem + POS_WORKSPACE_IDX * oneBlockLen, oneBlockLen);
+            tsTempGt.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(workspace) + GetBlockIdx() * oneBlockMidElem +
+                                         TS_WORKSPACE_IDX * oneBlockLen,
+                                     oneBlockLen);
+            posTempGt.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(workspace) + GetBlockIdx() * oneBlockMidElem +
+                                          POS_WORKSPACE_IDX * oneBlockLen,
+                                      oneBlockLen);
         }
 
         svResultGt.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(workspace) + oneCoreMidElem +
-            GetBlockIdx() * oneBlockMidTransElem + SV_WORKSPACE_IDX * oneBlockTransLen,
-            oneBlockTransLen);
+                                       GetBlockIdx() * oneBlockMidTransElem + SV_WORKSPACE_IDX * oneBlockTransLen,
+                                   oneBlockTransLen);
         if (enableBias) {
             tvResultGt.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(workspace) + oneCoreMidElem +
-                GetBlockIdx() * oneBlockMidTransElem + TV_WORKSPACE_IDX * oneBlockTransLen,
-                oneBlockTransLen);
+                                           GetBlockIdx() * oneBlockMidTransElem + TV_WORKSPACE_IDX * oneBlockTransLen,
+                                       oneBlockTransLen);
             pvResultGt.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(workspace) + oneCoreMidElem +
-                GetBlockIdx() * oneBlockMidTransElem + PV_WORKSPACE_IDX * oneBlockTransLen,
-                oneBlockTransLen);
+                                           GetBlockIdx() * oneBlockMidTransElem + PV_WORKSPACE_IDX * oneBlockTransLen,
+                                       oneBlockTransLen);
         }
     }
 
-    __aicore__ inline void Init(const Args &args, const HstuDenseForwardFuxiTilingData *__restrict tilingDataPtr,
-                                TPipe *pipePtr)
+    __aicore__ inline void Init(const Args& args, const HstuDenseForwardFuxiTilingData* __restrict tilingDataPtr,
+                                TPipe* pipePtr)
     {
         pipe = pipePtr;
         q = args.q;
@@ -161,14 +165,9 @@ public:
         pvMatmul.End();
     }
 
-    __aicore__ inline void DoMaskOptional(
-        LocalTensor<qType>& inMaskLt,
-        LocalTensor<float>& inMaskLtFp32,
-        LocalTensor<qType>& tmpLt,
-        LocalTensor<float>& newOutLt,
-        int64_t thisLen,
-        bool needMask,
-        float scale)
+    __aicore__ inline void DoMaskOptional(LocalTensor<qType>& inMaskLt, LocalTensor<float>& inMaskLtFp32,
+                                          LocalTensor<qType>& tmpLt, LocalTensor<float>& newOutLt, int64_t thisLen,
+                                          bool needMask, float scale)
     {
         if (maskType != CausalMaskT::MASK_NONE) {
             queMaskIn.DeQue();
@@ -190,15 +189,10 @@ public:
         }
     }
 
-    __aicore__ inline void CalcuScoreWithFloat32(
-        LocalTensor<qType>& inLt,
-        LocalTensor<qType>& inMaskLt,
-        LocalTensor<float>& inMaskLtFp32,
-        LocalTensor<qType>& tmpLt,
-        LocalTensor<float>& tmpLtFp32,
-        bool needMask,
-        int64_t thisLen,
-        float scale)
+    __aicore__ inline void CalcuScoreWithFloat32(LocalTensor<qType>& inLt, LocalTensor<qType>& inMaskLt,
+                                                 LocalTensor<float>& inMaskLtFp32, LocalTensor<qType>& tmpLt,
+                                                 LocalTensor<float>& tmpLtFp32, bool needMask, int64_t thisLen,
+                                                 float scale)
     {
         queIn.DeQue();
         auto newInLt = inLt.template ReinterpretCast<float>();
@@ -214,9 +208,8 @@ public:
         queOut.EnQue(outLt);
     }
 
-    __aicore__ inline void DataCopyMayPad(
-        const LocalTensor<qType>& lt, GlobalTensor<qType>& gt, uint16_t copyBlock, uint32_t blockLen,
-        int64_t offset)
+    __aicore__ inline void DataCopyMayPad(const LocalTensor<qType>& lt, GlobalTensor<qType>& gt, uint16_t copyBlock,
+                                          uint32_t blockLen, int64_t offset)
     {
         bool align = false;
         uint16_t alignOfN = AlignUp(blockLen, ElementOfBlock);
@@ -228,21 +221,21 @@ public:
             uint16_t copyLen = alignOfN * sizeof(qType) / DATA_ALIGN_BYTES;
             uint16_t srcStride = (seqLen - blockLen) * sizeof(qType) / DATA_ALIGN_BYTES;
 
-            DataCopyParams copyParms = { copyBlock, copyLen, srcStride, dstStride };
+            DataCopyParams copyParms = {copyBlock, copyLen, srcStride, dstStride};
             DataCopy(lt, gt[offset], copyParms);
         } else {
             uint16_t copyLenBytes = blockLen * sizeof(qType);
             uint16_t srcStrideBytes = (seqLen - blockLen) * sizeof(qType);
 
             uint8_t padLens = alignOfN - blockLen;
-            DataCopyParams copyParms = { copyBlock, copyLenBytes, srcStrideBytes, dstStride };
-            DataCopyPadParams padParms = { true, 0, padLens, 0 };
+            DataCopyParams copyParms = {copyBlock, copyLenBytes, srcStrideBytes, dstStride};
+            DataCopyPadParams padParms = {true, 0, padLens, 0};
             DataCopyPad(lt, gt[offset], copyParms, padParms);
         }
     }
 
-    __aicore__ inline bool GenMask(
-        LocalTensor<float>& inMaskLt, int causalMask, int64_t maskLen, int64_t maskOffset, float sclae)
+    __aicore__ inline bool GenMask(LocalTensor<float>& inMaskLt, int causalMask, int64_t maskLen, int64_t maskOffset,
+                                   float sclae)
     {
         bool needMask = false;
         if (causalMask == 1) {
@@ -254,28 +247,19 @@ public:
         return needMask;
     }
 
-    __aicore__ inline bool DoMaskInitOptional(
-        LocalTensor<qType>& inMaskLt,
-        LocalTensor<float>& inMaskLtFp32,
-        uint32_t causalMask,
-        int64_t maskOffset,
-        int64_t thisLen,
-        int64_t blockOffset,
-        float scale,
-        uint32_t n)
+    __aicore__ inline bool DoMaskInitOptional(LocalTensor<qType>& inMaskLt, LocalTensor<float>& inMaskLtFp32,
+                                              uint32_t causalMask, int64_t maskOffset, int64_t thisLen,
+                                              int64_t blockOffset, float scale, uint32_t n)
     {
         bool needMask = false;
         if (maskType == CausalMaskT::MASK_TRIL) {
             inMaskLtFp32 = queMaskIn.AllocTensor<float>();
-            needMask = GenMask(
-                inMaskLtFp32, causalMask, thisLen,
-                ((causalMask == 1) ? (blockOffset) : n), scale);
+            needMask = GenMask(inMaskLtFp32, causalMask, thisLen, ((causalMask == 1) ? (blockOffset) : n), scale);
             queMaskIn.EnQue(inMaskLtFp32);
         } else if (maskType == CausalMaskT::MASK_CUSTOME) {
             int64_t thisMaskOffset = maskOffset + blockOffset * seqLen;
             inMaskLt = queMaskIn.AllocTensor<qType>();
-            DataCopyMayPad(inMaskLt, attnMaskGt,
-                (uint16_t)(thisLen / blockHeight), n, thisMaskOffset);
+            DataCopyMayPad(inMaskLt, attnMaskGt, (uint16_t)(thisLen / blockHeight), n, thisMaskOffset);
             queMaskIn.EnQue(inMaskLt);
 
             needMask = true;
@@ -284,14 +268,8 @@ public:
         return needMask;
     }
 
-    __aicore__ inline void VecScoreImpl(
-        int64_t taskId,
-        int64_t biasOffset,
-        int64_t maskOffset,
-        float scale,
-        uint32_t causalMask,
-        uint32_t m,
-        uint32_t n)
+    __aicore__ inline void VecScoreImpl(int64_t taskId, int64_t biasOffset, int64_t maskOffset, float scale,
+                                        uint32_t causalMask, uint32_t m, uint32_t n)
     {
         int64_t midResultIdx = taskId % COMPUTE_PIPE_NUM;
         int64_t total = m * blockHeight;
@@ -318,12 +296,11 @@ public:
 
             int64_t blockOffset = (total - remain) / blockHeight;
 
-            bool needMask = DoMaskInitOptional(inMaskLt, inMaskLtFp32, causalMask,
-                maskOffset, thisLen, blockOffset, scale, n);
+            bool needMask =
+                DoMaskInitOptional(inMaskLt, inMaskLtFp32, causalMask, maskOffset, thisLen, blockOffset, scale, n);
 
-            CalcuScoreWithFloat32(inLt, inMaskLt, inMaskLtFp32, tmpLt, tmpLtFp32,
-                needMask, thisLen, scale);
-            
+            CalcuScoreWithFloat32(inLt, inMaskLt, inMaskLtFp32, tmpLt, tmpLtFp32, needMask, thisLen, scale);
+
             auto outLt = queOut.DeQue<qType>();
             DataCopy(attnScoreGt[thisOffset], outLt, thisLen);
             queOut.FreeTensor(outLt);
@@ -335,7 +312,7 @@ public:
     }
 
     __aicore__ inline void BiasMaskImpl(int64_t taskId, int64_t tsBiasOffset, int64_t posBiasOffset, int64_t maskOffset,
-        uint32_t causalMask, uint32_t m, uint32_t n)
+                                        uint32_t causalMask, uint32_t m, uint32_t n)
     {
         int64_t midResultIdx = taskId % COMPUTE_PIPE_NUM;
         int64_t total = m * blockHeight;
@@ -356,8 +333,8 @@ public:
             int64_t thisOffset = offset + (total - remain);
             int64_t blockOffset = (total - remain) / blockHeight;
 
-            bool needMask = DoMaskInitOptional(inMaskLt, inMaskLtFp32, causalMask,
-                maskOffset, thisLen, blockOffset, 1.0, n);
+            bool needMask =
+                DoMaskInitOptional(inMaskLt, inMaskLtFp32, causalMask, maskOffset, thisLen, blockOffset, 1.0, n);
 
             if (maskType != CausalMaskT::MASK_NONE) {
                 queMaskIn.DeQue();
@@ -442,7 +419,7 @@ public:
     }
 
     __aicore__ inline void DoTvMatmulImpl(int64_t vOffset, uint32_t taskId, uint32_t transTaskId, uint8_t isAtomicAdd,
-        uint32_t m, uint32_t n, uint32_t k)
+                                          uint32_t m, uint32_t n, uint32_t k)
     {
         int64_t midResultIdx = taskId % COMPUTE_PIPE_NUM;
         int64_t outMidIndex = transTaskId % TRANS_PIPE_NUM;
@@ -457,7 +434,7 @@ public:
     }
 
     __aicore__ inline void DoPvMatmulImpl(int64_t vOffset, uint32_t taskId, uint32_t transTaskId, uint8_t isAtomicAdd,
-        uint32_t m, uint32_t n, uint32_t k)
+                                          uint32_t m, uint32_t n, uint32_t k)
     {
         int64_t midResultIdx = taskId % COMPUTE_PIPE_NUM;
         int64_t outMidIndex = transTaskId % TRANS_PIPE_NUM;
@@ -472,7 +449,7 @@ public:
     }
 
     __aicore__ inline void DoTransImpl(const GlobalTensor<float>& srcGt, int64_t kThisOffset, int64_t thisLen,
-        int64_t outOffset)
+                                       int64_t outOffset)
     {
         uint16_t copyLen = headDim * sizeof(qType) / DATA_ALIGN_BYTES;
         uint16_t strideLen = enableBias ? (OUTPUT_DIM2_TIMES3 * headNum * headDim) : (headNum * headDim);
@@ -513,8 +490,8 @@ public:
             int64_t kThisOffset = inOffset + (total - remain);
             int64_t thisLineOffset = (total - remain) / headDim;
 
-            int64_t thisLineOffsetLen = enableBias ? (OUTPUT_DIM2_TIMES3 * thisLineOffset * headNum * headDim) :
-                (thisLineOffset * headNum * headDim);
+            int64_t thisLineOffsetLen = enableBias ? (OUTPUT_DIM2_TIMES3 * thisLineOffset * headNum * headDim)
+                                                   : (thisLineOffset * headNum * headDim);
             int64_t svOutOffset = outStartOffset + thisLineOffsetLen;
             DoTransImpl(svResultGt, kThisOffset, thisLen, svOutOffset);
 
@@ -568,7 +545,7 @@ public:
     TEventID eventIdV2MTE3;
 
     // Tpipe
-    TPipe *pipe;
+    TPipe* pipe;
     TQue<TPosition::VECIN, USE_QUEUE_NUM> queIn;
     TQue<TPosition::VECIN, USE_QUEUE_NUM> biasIn;
     TQue<TPosition::VECIN, USE_QUEUE_NUM> queMaskIn;

@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef HSTU_DENSE_FORWARD_KERNEL_V200_FUXI_H
 #define HSTU_DENSE_FORWARD_KERNEL_V200_FUXI_H
@@ -75,8 +76,8 @@ class HstuDenseForwardNormalKernelv200Fuxi : public HstuDenseKernelPattenBsndV20
 public:
     __aicore__ inline HstuDenseForwardNormalKernelv200Fuxi() {}
 
-    __aicore__ inline void PreInit(const HstuDenseForwardFuxiTilingData *__restrict tilingDataPtr,
-        int64_t& lenOfThisCore, int64_t& offsetOfThisCore)
+    __aicore__ inline void PreInit(const HstuDenseForwardFuxiTilingData* __restrict tilingDataPtr,
+                                   int64_t& lenOfThisCore, int64_t& offsetOfThisCore)
     {
         seqBlockNumQk = this->seqLen / this->blockHeight;
         qkTotalBlock = this->batchSize * this->numHead * seqBlockNumQk;
@@ -100,11 +101,11 @@ public:
             return;
         }
 
-        int64_t qOffset = qkPosArgs.batchId * this->seqLen * this->numHead * this->dim + \
-                          qkPosArgs.qSeqId * this->blockHeight * this->numHead * this->dim + \
+        int64_t qOffset = qkPosArgs.batchId * this->seqLen * this->numHead * this->dim +
+                          qkPosArgs.qSeqId * this->blockHeight * this->numHead * this->dim +
                           qkPosArgs.headId * this->dim;
-        int64_t kOffset = qkPosArgs.batchId * this->seqLen * this->numHead * this->dim + \
-                          qkPosArgs.kSeqId * this->blockHeight * this->numHead * this->dim + \
+        int64_t kOffset = qkPosArgs.batchId * this->seqLen * this->numHead * this->dim +
+                          qkPosArgs.kSeqId * this->blockHeight * this->numHead * this->dim +
                           qkPosArgs.headId * this->dim;
 
         if (qkPosArgs.kSeqId == 0) {
@@ -121,8 +122,7 @@ public:
         }
 
         int64_t vOffset = svArgs.batchId * this->seqLen * this->numHead * this->dim +
-                          svArgs.vSeqId * this->blockHeight * this->numHead * this->dim +
-                          svArgs.headId * this->dim;
+                          svArgs.vSeqId * this->blockHeight * this->numHead * this->dim + svArgs.headId * this->dim;
 
         uint8_t enAtomicAdd = (svArgs.vSeqId == 0) ? 0 : 1;
 
@@ -136,8 +136,7 @@ public:
         }
 
         int64_t vOffset = biasArgs.batchId * this->seqLen * this->numHead * this->dim +
-                          biasArgs.vSeqId * this->blockHeight * this->numHead * this->dim +
-                          biasArgs.headId * this->dim;
+                          biasArgs.vSeqId * this->blockHeight * this->numHead * this->dim + biasArgs.headId * this->dim;
 
         uint8_t enAtomicAdd = (biasArgs.vSeqId == 0) ? 0 : 1;
 
@@ -151,8 +150,7 @@ public:
         }
 
         int64_t vOffset = biasArgs.batchId * this->seqLen * this->numHead * this->dim +
-                          biasArgs.vSeqId * this->blockHeight * this->numHead * this->dim +
-                          biasArgs.headId * this->dim;
+                          biasArgs.vSeqId * this->blockHeight * this->numHead * this->dim + biasArgs.headId * this->dim;
 
         uint8_t enAtomicAdd = (biasArgs.vSeqId == 0) ? 0 : 1;
 
@@ -165,9 +163,9 @@ public:
             return;
         }
 
-        int64_t maskOffset = tpMaskArgs.batchId * this->seqLen * this->seqLen + \
-            tpMaskArgs.qSeqId * this->blockHeight * this->seqLen + \
-            tpMaskArgs.kSeqId * this->blockHeight;
+        int64_t maskOffset = tpMaskArgs.batchId * this->seqLen * this->seqLen +
+                             tpMaskArgs.qSeqId * this->blockHeight * this->seqLen +
+                             tpMaskArgs.kSeqId * this->blockHeight;
 
         int64_t timestampOffset = maskOffset;
         int64_t positionOffset = maskOffset;
@@ -180,10 +178,9 @@ public:
         if (scoreArgs.taskId == INVALID_TASK_ID) {
             return;
         }
-        
-        int64_t maskOffset = scoreArgs.batchId * this->seqLen * this->seqLen + \
-            scoreArgs.qSeqId * this->blockHeight * this->seqLen + \
-            scoreArgs.kSeqId * this->blockHeight;
+
+        int64_t maskOffset = scoreArgs.batchId * this->seqLen * this->seqLen +
+                             scoreArgs.qSeqId * this->blockHeight * this->seqLen + scoreArgs.kSeqId * this->blockHeight;
 
         this->VecScoreImpl(maskOffset, this->siluScale);
     }
@@ -195,15 +192,15 @@ public:
         }
 
         int64_t seqOffsetLen = this->enableBias ? OUTPUT_DIM3_TIMES_3 : OUTPUT_DIM3_TIMES_1;
-        
-        int64_t outStartOffset = args.batchId * seqOffsetLen * this->seqLen * this->numHead * this->dim + \
-                                args.qSeqId * seqOffsetLen * this->blockHeight * this->numHead * this->dim + \
-                                args.headId * this->dim;
+
+        int64_t outStartOffset = args.batchId * seqOffsetLen * this->seqLen * this->numHead * this->dim +
+                                 args.qSeqId * seqOffsetLen * this->blockHeight * this->numHead * this->dim +
+                                 args.headId * this->dim;
 
         this->DoTransResultImpl(outStartOffset);
     }
 
-    __aicore__ inline void Compute(const HstuDenseForwardFuxiTilingData *__restrict tilingDataPtr)
+    __aicore__ inline void Compute(const HstuDenseForwardFuxiTilingData* __restrict tilingDataPtr)
     {
         int64_t lenOfThisCore;
         int64_t offsetOfThisCore;
@@ -267,5 +264,5 @@ private:
     int64_t qkTotalBlock;
 };
 
-}
+}  // namespace HstuDenseForwardFuxi
 #endif
