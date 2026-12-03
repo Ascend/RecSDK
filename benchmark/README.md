@@ -100,6 +100,7 @@ python run.py HLLM_INFER.json          # Inductor 推理
 |PLE|[PLE.json](configs/PLE.json)|
 |PNN|[PNN.json](configs/PNN.json)|
 |RANKMIXER|[RANKMIXER.json](configs/RANKMIXER.json)|
+|RANKMIXER_INFER|[RANKMIXER_INFER.json](configs/RANKMIXER_INFER.json)|
 |RANKMIXER_SHAREMOE|[RANKMIXER_SHAREMOE.json](configs/RANKMIXER_SHAREMOE.json)|
 |HLLM_INFER|[HLLM_INFER.json](configs/HLLM_INFER.json)|
 |DECISION_DIFFUSER|[DECISION_DIFFUSER.json](configs/DECISION_DIFFUSER.json)|
@@ -498,6 +499,11 @@ SASRec 在昇腾 NPU 环境中通过 `import fbgemm_ascend` 注册 `torch.ops.fb
 
 ## RANKMIXER 模型
 
+### 训练与推理配置
+
+- 训练：`python run.py RANKMIXER.json`（打入 `patches/rankmixer.patch`，默认 8 卡训练 `1B` 配置）。
+- 推理：`python run.py RANKMIXER_INFER.json --eager`（跳过训练补丁，直接运行迁入的原始 `ScalingLaw/run.sh` 推理脚本，`--is_train=False`，默认单卡 `0.2B` 配置；省略 `--eager` 时开启 `ENABLE_COMPILE=1` 编译）。
+
 ### 精度模式
 
 RANKMIXER 默认关闭精度模式。进行 GPU 与 NPU 精度比对时，可将 `RANKMIXER.json` 中的 `ENABLE_PRECISION_MODE` 设置为 `1`。开启后，会使用 msProbe 的 `seed_all` 接口，使用 `seed_conf.global_seed` 固定随机数（默认值为 `1234`），并关闭 dropout。同时，开启精度模式也会固定模型的初始化权重。
@@ -514,13 +520,15 @@ pip install mindstudio-probe
 
 amazon books数据集处理参考开源代码[HSTU\_META](https://github.com/meta-recsys/generative-recommenders)，下载HSTU源码后，执行`mkdir -p tmp/ && python3 preprocess_public_data.py`
 
-处理完成后，将HSTU目录下的`generative-recommenders/tmp/amzn_books/sasrec_format.csv`放到本项目的`benchmark/datasets`目录下即可
+下载并处理好数据集后，将 `sasrec_format.csv` 统一放到本项目的 `benchmark/dataset/rankmixer` 目录下即可（`RANKMIXER`、`RANKMIXER_INFER`、`RANKMIXER_SHAREMOE` 运行时均会自动拷贝到各自的 `amzn_books.ori` 目录）：
 
 ```shell
 |-- benchmark
    |-- configs
        |-- RANKMIXER.json
-   |-- datasets
+       |-- RANKMIXER_INFER.json
+       |-- RANKMIXER_SHAREMOE.json
+   |-- dataset
        |-- rankmixer
            |-- sasrec_format.csv
 ```

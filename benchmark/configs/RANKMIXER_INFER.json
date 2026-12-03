@@ -1,0 +1,22 @@
+{
+    "name": "RANKMIXER_INFER",
+    "url": "https://gitcode.com/Ascend/RecSDK.git",
+    "model_name": "rankmixer-infer",
+    "commit_id": "d348c40dec2bded409dd48a1f25c5f955974e895",
+    "patch_path": [],
+    "mode": "infer",
+    "profiling_flag": false,
+    "aclgraph_flag": false,
+    "data_type": "bfloat16",
+    "run_cmd": [
+        "bash",
+        "-c",
+        "cd ./benchmark/models/rankmixer/original/ScalingLaw-Rank-Generic-recall/ScalingLaw/ && bash run.sh npu"
+    ],
+    "pip_install_self": false,
+    "pip_install_requirements": false,
+    "extra_cmd": [
+        "mkdir -p ./benchmark/models/rankmixer/original/amzn_books.ori",
+        "cp -r ../../../dataset/rankmixer/. ./benchmark/models/rankmixer/original/amzn_books.ori"
+    ]
+}
