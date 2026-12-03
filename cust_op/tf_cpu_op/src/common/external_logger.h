@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef RECBASE_EXTERNAL_LOGGER_H
 #define RECBASE_EXTERNAL_LOGGER_H
@@ -21,7 +22,7 @@ See the License for the specific language governing permissions and
 
 #include "singleton.h"
 
-using ExternalLog = void (*)(int level, const char *msg);
+using ExternalLog = void (*)(int level, const char* msg);
 
 namespace ock {
 enum class LogLevel {
@@ -35,26 +36,26 @@ class ExternalLogger {
 public:
     ExternalLogger() = default;
 
-    static ExternalLogger *Instance()
+    static ExternalLogger* Instance()
     {
         return Singleton<ExternalLogger>::GetInstance();
     }
 
     void SetExternalLogFunction(ExternalLog func);
 
-    void Log(const int level, const std::ostringstream &oss) const;
+    void Log(const int level, const std::ostringstream& oss) const;
 
-    static void PrintLog(LogLevel level, const std::string &message);
+    static void PrintLog(LogLevel level, const std::string& message);
 
-    static void PrintLog(LogLevel level, const std::string &message, bool flag);
+    static void PrintLog(LogLevel level, const std::string& message, bool flag);
 
-    ExternalLogger(const ExternalLogger &) = delete;
+    ExternalLogger(const ExternalLogger&) = delete;
 
-    ExternalLogger &operator = (const ExternalLogger &) = delete;
+    ExternalLogger& operator=(const ExternalLogger&) = delete;
 
-    ExternalLogger(ExternalLogger &&) = delete;
+    ExternalLogger(ExternalLogger&&) = delete;
 
-    ExternalLogger &operator = (const ExternalLogger &&) = delete;
+    ExternalLogger& operator=(const ExternalLogger&&) = delete;
 
     ~ExternalLogger()
     {
@@ -62,11 +63,11 @@ public:
     }
 
 private:
-    static ExternalLogger *gLogger;
+    static ExternalLogger* gLogger;
     static std::mutex gMutex;
 
     ExternalLog mLogFunc = nullptr;
 };
-}
+}  // namespace ock
 
-#endif // RECBASE_EXTERNAL_LOGGER_H
+#endif  // RECBASE_EXTERNAL_LOGGER_H

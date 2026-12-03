@@ -1,11 +1,17 @@
-/**
- * @file common_utils.h
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
- * Copyright (C) 2025. Huawei Technologies Co., Ltd. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
- * This program is distributed in the hope that it will be useful,
- * but WITHOUT ANY WARRANTY; without even the implied warranty of
- * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 #ifndef COMMON_UTILS_H
@@ -52,28 +58,26 @@ inline void check_tensor_dim(const at::Tensor& tensor, int64_t expectedDim, cons
  * @param names 张量名称列表(用于错误信息)
  * @throw torch::library::Exception 如果deviceType不是NPU，或deviceId不一致
  */
-inline void check_tensor_npu_device(const std::vector<at::Tensor>& tensors,
-                                    const std::vector<std::string>& names)
+inline void check_tensor_npu_device(const std::vector<at::Tensor>& tensors, const std::vector<std::string>& names)
 {
     // 检查所有张量是否都在NPU设备上
     for (size_t i = 0; i < tensors.size(); ++i) {
-        TORCH_CHECK(tensors[i].device().type() == at::kPrivateUse1,
-                    names[i], " tensor must be on NPU device, but got device type: ",
-                    static_cast<int>(tensors[i].device().type()));
+        TORCH_CHECK(
+            tensors[i].device().type() == at::kPrivateUse1, names[i],
+            " tensor must be on NPU device, but got device type: ", static_cast<int>(tensors[i].device().type()));
     }
-    
+
     // 如果只有一个张量，不需要检查设备ID一致性
     if (tensors.size() < 2) {
         return;
     }
     // 获取第一个张量的设备ID作为参考
     int64_t expected_device_id = tensors[0].device().index();
-    
+
     // 检查所有张量的设备ID是否一致
     for (size_t i = 1; i < tensors.size(); ++i) {
         int64_t current_device_id = tensors[i].device().index();
-        TORCH_CHECK(current_device_id == expected_device_id,
-                    names[i], " device ID (", current_device_id,
+        TORCH_CHECK(current_device_id == expected_device_id, names[i], " device ID (", current_device_id,
                     ") must match ", names[0], " device ID (", expected_device_id, ")");
     }
 }
@@ -101,12 +105,10 @@ public:
     }
 };
 
-
 inline bool CheckInList(int64_t val, const std::vector<int64_t>& validValues)
 {
     return std::find(validValues.begin(), validValues.end(), val) != validValues.end();
 }
-
 
 /**
  * 检查参数列表长度是否符合预期
@@ -124,4 +126,4 @@ inline bool CheckOptionalTensorIsNotNone(const c10::optional<at::Tensor>& tensor
 {
     return tensor.has_value() && tensor.value().defined();
 }
-#endif // COMMON_UTILS_H
+#endif  // COMMON_UTILS_H
