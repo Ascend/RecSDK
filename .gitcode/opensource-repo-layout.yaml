@@ -27,6 +27,8 @@ directories:
     type: third_party
 
   # ---------- 构建工程 ----------
+  - path: ./.gitcode/workflows/
+    type: build
   - path: ./build/
     type: build
   - path: ./docker/
@@ -92,6 +94,128 @@ files:
   - path: ./contributing.md
     type: contributing
 
+  # ---------- 文档文件（markdown，不参与版权扫描） ----------
+  - path: ./.devcontainer/README.md
+    type: docs
+  - path: ./.devcontainer/README_en.md
+    type: docs
+  - path: ./.gitcode/PULL_REQUEST_TEMPLATE.md
+    type: docs
+  - path: ./README_en.md
+    type: docs
+  - path: ./SECURITYNOTE.md
+    type: docs
+  - path: ./cust_op/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/concat_jagged_tensor/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/concat_jagged_tensor_grad/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/cust_op_by_addr/c310/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/cust_op_by_addr/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/custom_op_template/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/disentangle_attention/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/fused_lazy_adam/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/fused_sgd/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/gather_for_rank1/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/hstu_dense_backward/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/hstu_dense_backward_fuxi/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/hstu_dense_forward/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/hstu_dense_forward_fuxi/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/hstu_v2/BWD_README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/hstu_v2/FWD_README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/in_linear_silu/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/in_linear_silu_backward/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/index_select_for_rank1_backward/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/lccl/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/ln_mul/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/multislice_concat/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/norm_multiply_dropout/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/norm_multiply_dropout_backward/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/pcie_through/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/recops_backward_codegen_adagrad_unweighted_exact/c310/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/recops_backward_codegen_adagrad_unweighted_exact/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/recops_split_embedding_codegen_forward_unweighted/c310/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/recops_split_embedding_codegen_forward_unweighted/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/relative_attn_bias_backward/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/relative_attn_bias_pos/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/relative_attn_bias_time/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/reverse_sequence/v220/README.md
+    type: docs
+  - path: ./cust_op/ascendc_op/ai_core_op/token_mixing/v220/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/concat_2d_jagged/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/gather_for_rank1/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/hstu/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/hstu_dense_backward_fuxi/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/hstu_dense_forward_fuxi/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/in_linear_silu/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/ln_mul/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/multislice_concat/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/norm_multiply_dropout/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/reverse_sequence/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/README.md
+    type: docs
+  - path: ./cust_op/framework/torch_plugin/torch_library/token_mixing/README.md
+    type: docs
+  - path: ./cust_op/tf_cpu_op/README.md
+    type: docs
+  - path: ./inference/kvcache_manager/README.md
+    type: docs
+  - path: ./training/common/README.md
+    type: docs
+  - path: ./training/tf_rec_v1/src/AccCTR/README.md
+    type: docs
+  - path: ./training/torch_rec_v1/hybrid_torchrec/README.md
+    type: docs
+  - path: ./training/torch_rec_v1/torchrec_embcache/README.md
+    type: docs
+  - path: ./training/torch_rec_v1/torchrec_npu/README.md
+    type: docs
+  - path: ./training/torch_rec_v2/dynamic_emb/README.md
+    type: docs
+  - path: ./training/torch_rec_v2/torchrec_npu/README.md
+    type: docs
+
   # ---------- 上游派生 ----------
   - path: ./cust_op/framework/torch_plugin/torch_library/split_embedding_codegen_forward_unweighted/backward_codegen_adagrad_unweighted_exact.cpp
     type: upstream
@@ -131,8 +255,6 @@ files:
     type: upstream
   - path: ./inference/kvcache_manager/src/gather_scatter.cpp
     type: upstream
-  - path: ./inference/kvcache_manager/src/gather_scatter.h
-    type: upstream
   - path: ./inference/kvcache_manager/src/kernels/append_paged_kvcache/append_paged_kvcache.cpp
     type: upstream
   - path: ./inference/kvcache_manager/src/kernels/append_paged_kvcache/append_paged_kvcache_kernel.h
@@ -140,8 +262,6 @@ files:
   - path: ./inference/kvcache_manager/src/kernels/common/dispatch_head_dim.h
     type: upstream
   - path: ./inference/kvcache_manager/src/kernels/common/fastdiv.h
-    type: upstream
-  - path: ./inference/kvcache_manager/src/kernels/common/launch_geometry.h
     type: upstream
   - path: ./inference/kvcache_manager/src/kernels/common/vec_dtypes.h
     type: upstream
@@ -166,8 +286,6 @@ files:
   - path: ./inference/kvcache_manager/src/npu_kvcache_manager_impl.h
     type: upstream
   - path: ./inference/kvcache_manager/src/pybind.cpp
-    type: upstream
-  - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/__init__.py
     type: upstream
   - path: ./training/torch_rec_v1/hybrid_torchrec/hybrid_torchrec/distributed/__init__.py
     type: upstream
@@ -225,7 +343,11 @@ files:
     type: upstream
   - path: ./training/torch_rec_v1/hybrid_torchrec/src/ids_process/common_utils.h
     type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/src/ids_process/ids_mapper.cpp
+    type: upstream
   - path: ./training/torch_rec_v1/hybrid_torchrec/src/ids_process/ids_mapper.h
+    type: upstream
+  - path: ./training/torch_rec_v1/hybrid_torchrec/src/ids_process/unique.cpp
     type: upstream
   - path: ./training/torch_rec_v1/hybrid_torchrec/src/ids_process/unique.h
     type: upstream
@@ -254,6 +376,8 @@ files:
   - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/sparse/__init__.py
     type: upstream
   - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/sparse/jagged_tensor_with_timestamp.py
+    type: upstream
+  - path: ./training/torch_rec_v1/torchrec_embcache/src/torchrec_embcache/embcache_pybind.pyi
     type: upstream
   - path: ./training/torch_rec_v2/dynamic_emb/csrc/acl_singleton.h
     type: upstream
