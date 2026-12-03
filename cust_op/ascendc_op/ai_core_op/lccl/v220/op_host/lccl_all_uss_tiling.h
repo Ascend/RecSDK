@@ -1,5 +1,5 @@
-/**
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,16 +20,16 @@
 #include "register/tilingdata_base.h"
 
 namespace optiling {
-    BEGIN_TILING_DATA_DEF(LcclAllUssTilingData)
-    TILING_DATA_FIELD_DEF(int64_t, rank);
-    TILING_DATA_FIELD_DEF(int64_t, rankSize);
-    TILING_DATA_FIELD_DEF(int64_t, magic);
-    TILING_DATA_FIELD_DEF(int64_t, deterministic);
-    TILING_DATA_FIELD_DEF(int64_t, dim);
-    TILING_DATA_FIELD_DEF(int64_t, outShape);
-    END_TILING_DATA_DEF;
+BEGIN_TILING_DATA_DEF(LcclAllUssTilingData)
+TILING_DATA_FIELD_DEF(int64_t, rank);
+TILING_DATA_FIELD_DEF(int64_t, rankSize);
+TILING_DATA_FIELD_DEF(int64_t, magic);
+TILING_DATA_FIELD_DEF(int64_t, deterministic);
+TILING_DATA_FIELD_DEF(int64_t, dim);
+TILING_DATA_FIELD_DEF(int64_t, outShape);
+END_TILING_DATA_DEF;
 
-    REGISTER_TILING_DATA_CLASS(LcclAllUss, LcclAllUssTilingData)
-}
+REGISTER_TILING_DATA_CLASS(LcclAllUss, LcclAllUssTilingData)
+}  // namespace optiling
 
 #endif

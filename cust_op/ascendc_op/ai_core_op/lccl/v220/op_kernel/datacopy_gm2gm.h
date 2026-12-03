@@ -1,5 +1,5 @@
-/**
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,7 +24,6 @@ constexpr int32_t BUFFER_NUM = 1;
 constexpr int32_t TILE_NUM = 2;
 constexpr int32_t UB_OFFSET_START = 64;
 constexpr int32_t BLOCK_SIZE = UB_SINGLE_DMA_SIZE_MAX / TILE_NUM / BUFFER_NUM;
-
 
 template <typename T>
 FORCE_INLINE_AICORE void SetAtomicDataType()
@@ -64,8 +63,7 @@ FORCE_INLINE_AICORE void SetAtomicOpType(int op)
         case MIN:
             set_atomic_min();
             break;
-        default:
-            ;
+        default:;
     }
 }
 
@@ -107,7 +105,7 @@ public:
     }
 
 private:
-    FORCE_INLINE_AICORE void CpUB2GM(__gm__ T *gmAddr, __ubuf__ T *ubAddr, uint32_t size)
+    FORCE_INLINE_AICORE void CpUB2GM(__gm__ T* gmAddr, __ubuf__ T* ubAddr, uint32_t size)
     {
         pipe_barrier(PIPE_ALL);
         if (op != -1) {
@@ -124,7 +122,7 @@ private:
         }
     }
 
-    FORCE_INLINE_AICORE void CpGM2UB(__ubuf__ T *ubAddr, __gm__ T *gmAddr, uint32_t size)
+    FORCE_INLINE_AICORE void CpGM2UB(__ubuf__ T* ubAddr, __gm__ T* gmAddr, uint32_t size)
     {
         copy_gm_to_ubuf_align_b8(ubAddr, gmAddr, 0, 1, size, 0, 0, 0, 0);
     }

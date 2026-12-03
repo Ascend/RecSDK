@@ -1,5 +1,5 @@
-/**
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -32,7 +32,7 @@ class SyncCollectives {
 public:
     __aicore__ inline SyncCollectives() {}
 
-    __aicore__ inline void Init(int rank, int rankSize, GM_ADDR *shareAddrs, int blockIdx, int blockNum)
+    __aicore__ inline void Init(int rank, int rankSize, GM_ADDR* shareAddrs, int blockIdx, int blockNum)
     {
         this->rank = rank;
         this->rankSize = rankSize;
@@ -128,8 +128,8 @@ public:
     }
 
     // 检验所有rank从startBlock开始的flagNum个卡间同步标志（内存B）
-    __aicore__ inline bool CheckAllRankPartOuterFlag(int32_t magic, int32_t eventID,
-                                                     int64_t startBlock, int64_t flagNum)
+    __aicore__ inline bool CheckAllRankPartOuterFlag(int32_t magic, int32_t eventID, int64_t startBlock,
+                                                     int64_t flagNum)
     {
         int64_t value = GetFlagValue(magic, eventID);
         __gm__ int64_t* flagAddr;
@@ -302,10 +302,10 @@ public:
     int rankSize;
     int blockIdx;
     int blockNum;
-    GM_ADDR *shareAddrs;
-    int64_t segmentCount;  // 一组同步标志段的长度（int64_t类型计数）
-    __gm__ int64_t* blockInnerSyncAddr;  // 当前block卡内同步标志地址
-    __gm__ int64_t* blockOuterSyncAddr;  // 当前block卡间同步标志地址
+    GM_ADDR* shareAddrs;
+    int64_t segmentCount;                                  // 一组同步标志段的长度（int64_t类型计数）
+    __gm__ int64_t* blockInnerSyncAddr;                    // 当前block卡内同步标志地址
+    __gm__ int64_t* blockOuterSyncAddr;                    // 当前block卡间同步标志地址
     TQue<QuePosition::VECOUT, PING_PONG_SIZE> syncSetQue;  // 从local拷贝同步标志至global的队列
     TQue<QuePosition::VECIN, PING_PONG_SIZE> syncWaitQue;  // 从global拷贝同步标志至local的队列
     TPipe pipe;
