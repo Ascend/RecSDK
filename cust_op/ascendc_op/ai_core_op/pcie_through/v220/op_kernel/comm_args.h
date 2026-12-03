@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -22,13 +22,13 @@
 
 constexpr int32_t MAX_BLOCK_NUM = 48;
 constexpr int64_t FLAG_UNIT_INT_NUM = 4;
-constexpr int64_t TIME_OUT = 375000000;     // timeout. about 5 minits
+constexpr int64_t TIME_OUT = 375000000;  // timeout. about 5 minits
 
 constexpr int32_t RMA_UB_B4_BUFF_OFFSET = 64;
 constexpr int32_t RMA_UB_B8_BUFF_OFFSET = 128;
 constexpr int32_t RMA_UB_DATA_BUFF_OFFSET = 256;
-constexpr int32_t RMA_SHM_HEAD_LEN = 128;      // length of queue head
-constexpr int32_t RMA_SHM_DATA_HEAD = 56;      // length of data's head
+constexpr int32_t RMA_SHM_HEAD_LEN = 128;  // length of queue head
+constexpr int32_t RMA_SHM_DATA_HEAD = 56;  // length of data's head
 constexpr int32_t UNIT_COPY_SIZE = 190 * 1024;
 constexpr int32_t RMA_SHAPE_DIM_MAX = 2;
 
@@ -41,15 +41,15 @@ constexpr uint64_t SWAP_OUT_CACHE_OFFSET = 102 * 1024 * 1024;  // data cache off
 
 // queue's head
 struct RmaShmHeader {
-    uint64_t queueCapacity;     // queue's capacity or depth
-    uint64_t totalMemSize;      // total memory size(B)
-    uint64_t seqIn;             // last enqueue sequence
-    uint64_t seqOut;            // last dequeue sequence
-    uint64_t frontOffset;       // front offset
-    uint64_t tailOffset;        // tail offset
+    uint64_t queueCapacity;  // queue's capacity or depth
+    uint64_t totalMemSize;   // total memory size(B)
+    uint64_t seqIn;          // last enqueue sequence
+    uint64_t seqOut;         // last dequeue sequence
+    uint64_t frontOffset;    // front offset
+    uint64_t tailOffset;     // tail offset
     uint64_t buffLimit;
-    uint64_t seqOutPre;         // last pre-dequeue sequence
-    uint64_t frontOffsetPre;    // last pre-dequeue front offset
+    uint64_t seqOutPre;       // last pre-dequeue sequence
+    uint64_t frontOffsetPre;  // last pre-dequeue front offset
 };
 
 struct RmaQueueOffset {
@@ -66,13 +66,13 @@ struct RmaQueueOffset {
 
 // data's head
 struct RmaShmDataHead {
-    uint64_t totalLen;                  // queue item's total length(B) = dataLen + RMA_SHM_DATA_HEAD
-    uint64_t sequence;                  // item's sequence
-    int32_t dataType;                   // data type: {0:float32}
+    uint64_t totalLen;  // queue item's total length(B) = dataLen + RMA_SHM_DATA_HEAD
+    uint64_t sequence;  // item's sequence
+    int32_t dataType;   // data type: {0:float32}
     int32_t dimNum;
     int64_t dims[RMA_SHAPE_DIM_MAX];
-    uint64_t dataLen;                   // data size(B)
-    uint64_t readyLen;                  // data size has been written to queue(use to pipe)
+    uint64_t dataLen;   // data size(B)
+    uint64_t readyLen;  // data size has been written to queue(use to pipe)
 };
 constexpr int32_t RMA_READY_LEN_OFFSET = 6;
 
@@ -82,4 +82,4 @@ constexpr uint64_t RMA_QUEUE_TIME_OUT = 10000;
 constexpr uint64_t RMA_PRE_SYNC = 10086;
 constexpr uint64_t RMA_POST_SYNC = 10087;
 
-#endif // LCCL_COMM_ARGS_H
+#endif  // LCCL_COMM_ARGS_H

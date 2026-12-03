@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef GATHER_FOR_RANK1_FUN_H
 #define GATHER_FOR_RANK1_FUN_H
@@ -30,9 +31,9 @@ constexpr int MAX_XDIM0 = 20480;
 constexpr int DATA_COPY_PAD_ALIGN_BYTE2 = 16;
 constexpr int DATA_COPY_PAD_ALIGN_BYTE4 = 8;
 #ifdef SUPPORT_V200
-    constexpr int ONEBLOCK_ELEM = 8192;
+constexpr int ONEBLOCK_ELEM = 8192;
 #else
-    constexpr int ONEBLOCK_ELEM = 4096;
+constexpr int ONEBLOCK_ELEM = 4096;
 #endif
 struct Args {
     GM_ADDR x;
@@ -82,7 +83,7 @@ public:
     }
 
     template <typename T>
-    __aicore__ inline void DataCopyPadGm2Local(const LocalTensor<T>& lt, const GlobalTensor<T> &gt, int64_t len)
+    __aicore__ inline void DataCopyPadGm2Local(const LocalTensor<T>& lt, const GlobalTensor<T>& gt, int64_t len)
     {
         uint32_t dataCopyPadLen = DATA_COPY_PAD_ALIGN_BYTE2;
         TEventID eventId = GetTPipePtr()->FetchEventID(HardEvent::MTE3_V);
@@ -92,14 +93,14 @@ public:
             SetFlag<HardEvent::MTE3_V>(eventId);
             WaitFlag<HardEvent::MTE3_V>(eventId);
             uint64_t mask0 = (1uL << dataCopyPadLen) - (1uL << len);
-            uint64_t mask[1] = { mask0 };
+            uint64_t mask[1] = {mask0};
             Duplicate<T>(lt, 0, mask, 1, 1, 1);
         } else {
             DataCopy<T>(lt, gt, dataCopyPadLen);
             SetFlag<HardEvent::MTE3_V>(eventId);
             WaitFlag<HardEvent::MTE3_V>(eventId);
             uint64_t mask0 = (1uL << dataCopyPadLen) - (1uL << len);
-            uint64_t mask[2] = { mask0, 0 };
+            uint64_t mask[2] = {mask0, 0};
             Duplicate<T>(lt, 0, mask, 1, 1, 1);
         }
     }
@@ -115,11 +116,11 @@ public:
         }
         if (unAlignLen != 0) {
 #ifdef SUPPORT_V200
-        DataCopyPadGm2Local(lt[alignLen / sizeof(T)], gt[alignLen / sizeof(T)], unAlignLen / sizeof(T));
+            DataCopyPadGm2Local(lt[alignLen / sizeof(T)], gt[alignLen / sizeof(T)], unAlignLen / sizeof(T));
 #else
-        const DataCopyExtParams dataCopyExtParams{1, unAlignLen, 0, 0, 0};
-        const DataCopyPadExtParams<T> dataCopyPadExtParams{false, 0, 0, 0};
-        DataCopyPad(lt[alignLen / sizeof(T)], gt[alignLen / sizeof(T)], dataCopyExtParams, dataCopyPadExtParams);
+            const DataCopyExtParams dataCopyExtParams{1, unAlignLen, 0, 0, 0};
+            const DataCopyPadExtParams<T> dataCopyPadExtParams{false, 0, 0, 0};
+            DataCopyPad(lt[alignLen / sizeof(T)], gt[alignLen / sizeof(T)], dataCopyExtParams, dataCopyPadExtParams);
 #endif
         }
     }
@@ -135,22 +136,21 @@ public:
         CpPadGm2Local(int32Lt, int32Gt, transLen);
     }
 
-    __aicore__ inline void DataCopyPadLocal2Gm(const GlobalTensor<xType>& gt, const LocalTensor<xType>& lt,
-        int64_t len)
+    __aicore__ inline void DataCopyPadLocal2Gm(const GlobalTensor<xType>& gt, const LocalTensor<xType>& lt, int64_t len)
     {
         SetAtomicAdd<xType>();
         uint32_t dataCopyPadLen = DATA_COPY_PAD_ALIGN_BYTE2;
         if constexpr (std::is_same<xType, float>::value) {
             dataCopyPadLen = DATA_COPY_PAD_ALIGN_BYTE4;
             uint64_t mask0 = (1uL << dataCopyPadLen) - (1uL << len);
-            uint64_t mask[1] = { mask0 };
+            uint64_t mask[1] = {mask0};
             Duplicate<xType>(lt, 0, mask, 1, 1, 1);
         } else {
             uint64_t mask0 = (1uL << dataCopyPadLen) - (1uL << len);
-            uint64_t mask[2] = { mask0, 0 };
+            uint64_t mask[2] = {mask0, 0};
             Duplicate<xType>(lt, 0, mask, 1, 1, 1);
         }
-        
+
         pipe_barrier(PIPE_ALL);
         TEventID eventId = GetTPipePtr()->FetchEventID(HardEvent::V_MTE3);
         SetFlag<HardEvent::V_MTE3>(eventId);

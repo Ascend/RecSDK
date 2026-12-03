@@ -1,8 +1,17 @@
-/**
- * @file relative_attn_bias_backward.h
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
- * Copyright (C) 2025. Huawei Technologies Co., Ltd. All rights reserved.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
  *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
 #ifndef MXREC_RELATIVE_ATTN_BIAS_BACKWARD_H
@@ -97,11 +106,8 @@ public:
         }
     }
 
-    __aicore__ inline void ScatterAdd(LocalTensor<float>& dst,
-                                      LocalTensor<float>& src,
-                                      LocalTensor<int32_t>& index,
-                                      uint32_t layer,
-                                      uint32_t cnt)
+    __aicore__ inline void ScatterAdd(LocalTensor<float>& dst, LocalTensor<float>& src, LocalTensor<int32_t>& index,
+                                      uint32_t layer, uint32_t cnt)
     {
         uint32_t layerOffset = layer * numBuckets;
         __ubuf__ float* dstAddr = reinterpret_cast<__ubuf__ float*>(dst[layerOffset].GetPhyAddr());
