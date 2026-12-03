@@ -1,17 +1,19 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
 #ifndef HSTU_DENSE_BACKWARD_JAGGED_KERNEL_H
 #define HSTU_DENSE_BACKWARD_JAGGED_KERNEL_H
 
@@ -22,23 +24,21 @@ namespace HstuDenseBackwardFuxi {
 constexpr int64_t PREV_TASK_OFFSET = 1;
 constexpr int64_t TWO_PREV_TASK_OFFSET = 2;
 
-template <typename qType> class HstuDenseBackwardJaggedKernelFuxi : public HstuDenseBackwardKernelMatmulFuxi<qType> {
+template <typename qType>
+class HstuDenseBackwardJaggedKernelFuxi : public HstuDenseBackwardKernelMatmulFuxi<qType> {
 public:
     __aicore__ inline HstuDenseBackwardJaggedKernelFuxi() {}
 
-    __aicore__ inline void Compute(Args &args)
+    __aicore__ inline void Compute(Args& args)
     {
         GET_TILING_DATA(tilingData, args.tiling);
         backwardTilingData = &tilingData;
         if (backwardTilingData == nullptr) {
             return;
         }
-        REGIST_MATMUL_OBJ(&this->pipe, GetSysWorkSpacePtr(), this->qkMatmul,
-                          &tilingData.qkMatmul, this->qGradMatmul,
-                          &tilingData.qGradMatmul, this->kGradMatmul,
-                          &tilingData.kGradMatmul, this->vGradMatmul,
-                          &tilingData.vGradMatmul, this->biasMaskMatmul,
-                          &tilingData.biasMaskMatmul);
+        REGIST_MATMUL_OBJ(&this->pipe, GetSysWorkSpacePtr(), this->qkMatmul, &tilingData.qkMatmul, this->qGradMatmul,
+                          &tilingData.qGradMatmul, this->kGradMatmul, &tilingData.kGradMatmul, this->vGradMatmul,
+                          &tilingData.vGradMatmul, this->biasMaskMatmul, &tilingData.biasMaskMatmul);
         uint64_t tilingPtr = reinterpret_cast<uint64_t>(args.tiling);
         this->qkMatmul.SetUserDefInfo(tilingPtr);
         this->qGradMatmul.SetUserDefInfo(tilingPtr);
@@ -208,8 +208,8 @@ public:
         int64_t outOffset = midResultIdx * this->blockHeight * this->blockHeight;
 
         this->qkMatmul.SetTail(computeTaskInfo[curTaskId].rowLine, computeTaskInfo[curTaskId].colLine, this->headDim);
-        this->DoQKMatmulImpl(computeTaskInfo[curTaskId].qkLeftOffset,
-                             computeTaskInfo[curTaskId].qkRightOffset, outOffset);
+        this->DoQKMatmulImpl(computeTaskInfo[curTaskId].qkLeftOffset, computeTaskInfo[curTaskId].qkRightOffset,
+                             outOffset);
     }
 
     __aicore__ inline void DoJaggedGVMatmul(int64_t taskId)
@@ -219,8 +219,8 @@ public:
         int64_t outOffset = midResultIdx * this->blockHeight * this->blockHeight;
 
         this->qkMatmul.SetTail(computeTaskInfo[curTaskId].rowLine, computeTaskInfo[curTaskId].colLine, this->headDim);
-        this->DoGVMatmulImpl(computeTaskInfo[curTaskId].qkLeftOffset,
-                             computeTaskInfo[curTaskId].qkRightOffset, outOffset);
+        this->DoGVMatmulImpl(computeTaskInfo[curTaskId].qkLeftOffset, computeTaskInfo[curTaskId].qkRightOffset,
+                             outOffset);
     }
 
     __aicore__ inline void DoJaggedGpVMatmul(int64_t taskId)
@@ -229,8 +229,8 @@ public:
         int64_t midResultIdx = taskId % MID_USE_TIMES;
         int64_t outOffset = midResultIdx * this->blockHeight * this->blockHeight;
         this->qkMatmul.SetTail(computeTaskInfo[curTaskId].rowLine, computeTaskInfo[curTaskId].colLine, this->headDim);
-        this->DoGpVMatmulImpl(computeTaskInfo[curTaskId].qkLeftOffset,
-                              computeTaskInfo[curTaskId].qkRightOffset, outOffset);
+        this->DoGpVMatmulImpl(computeTaskInfo[curTaskId].qkLeftOffset, computeTaskInfo[curTaskId].qkRightOffset,
+                              outOffset);
     }
 
     __aicore__ inline void DoJaggedGtVMatmul(int64_t taskId)
@@ -239,8 +239,8 @@ public:
         int64_t midResultIdx = taskId % MID_USE_TIMES;
         int64_t outOffset = midResultIdx * this->blockHeight * this->blockHeight;
         this->qkMatmul.SetTail(computeTaskInfo[curTaskId].rowLine, computeTaskInfo[curTaskId].colLine, this->headDim);
-        this->DoGtVMatmulImpl(computeTaskInfo[curTaskId].qkLeftOffset,
-                              computeTaskInfo[curTaskId].qkRightOffset, outOffset);
+        this->DoGtVMatmulImpl(computeTaskInfo[curTaskId].qkLeftOffset, computeTaskInfo[curTaskId].qkRightOffset,
+                              outOffset);
     }
 
     __aicore__ inline void DoJaggedQGradMatmul(int64_t taskId)
@@ -251,10 +251,10 @@ public:
 
         bool isNew = computeTaskInfo[curTaskId].colId == 0;
 
-        this->qGradMatmul.SetTail(
-            computeTaskInfo[curTaskId].rowLine, this->headDim, computeTaskInfo[curTaskId].colLine);
-        this->DoQGradMatmulImpl(computeTaskInfo[curTaskId].kGradLeftOffset,
-                                computeTaskInfo[curTaskId].vGradRightOffset, outOffset, isNew);
+        this->qGradMatmul.SetTail(computeTaskInfo[curTaskId].rowLine, this->headDim,
+                                  computeTaskInfo[curTaskId].colLine);
+        this->DoQGradMatmulImpl(computeTaskInfo[curTaskId].kGradLeftOffset, computeTaskInfo[curTaskId].vGradRightOffset,
+                                outOffset, isNew);
     }
 
     __aicore__ inline void DoJaggedKGradMatmul(int64_t taskId)
@@ -266,10 +266,10 @@ public:
         auto colId = IfMask(this->maskType, MaskType::MASK_TRIL) ? computeTaskInfo[curTaskId].colId : 0;
         bool isNew = computeTaskInfo[curTaskId].rowId == colId;
 
-        this->kGradMatmul.SetTail(
-            computeTaskInfo[curTaskId].colLine, this->headDim, computeTaskInfo[curTaskId].rowLine);
-        this->DoKGradMatmulImpl(computeTaskInfo[curTaskId].kGradLeftOffset,
-                                computeTaskInfo[curTaskId].vGradRightOffset, outOffset, isNew);
+        this->kGradMatmul.SetTail(computeTaskInfo[curTaskId].colLine, this->headDim,
+                                  computeTaskInfo[curTaskId].rowLine);
+        this->DoKGradMatmulImpl(computeTaskInfo[curTaskId].kGradLeftOffset, computeTaskInfo[curTaskId].vGradRightOffset,
+                                outOffset, isNew);
     }
 
     __aicore__ inline void DoJaggedVGradMatmul(int64_t taskId)
@@ -284,8 +284,8 @@ public:
         auto colId = IfMask(this->maskType, MaskType::MASK_TRIL) ? computeTaskInfo[curTaskId].colId : 0;
         bool isNew = computeTaskInfo[curTaskId].rowId == colId;
 
-        this->vGradMatmul.SetTail(
-            computeTaskInfo[curTaskId].colLine, this->headDim, computeTaskInfo[curTaskId].rowLine);
+        this->vGradMatmul.SetTail(computeTaskInfo[curTaskId].colLine, this->headDim,
+                                  computeTaskInfo[curTaskId].rowLine);
         this->DoVGradMatmulImpl(scoreTempOffset, computeTaskInfo[curTaskId].vGradRightOffset, outOffset, isNew);
     }
 
@@ -301,8 +301,8 @@ public:
         auto colId = IfMask(this->maskType, MaskType::MASK_TRIL) ? computeTaskInfo[curTaskId].colId : 0;
         bool isNew = computeTaskInfo[curTaskId].rowId == colId;
 
-        this->vGradMatmul.SetTail(
-            computeTaskInfo[curTaskId].colLine, this->headDim, computeTaskInfo[curTaskId].rowLine);
+        this->vGradMatmul.SetTail(computeTaskInfo[curTaskId].colLine, this->headDim,
+                                  computeTaskInfo[curTaskId].rowLine);
         this->DoBtGtMatmulImpl(scoreTempOffset, computeTaskInfo[curTaskId].vGradRightOffset, outOffset, isNew);
     }
 
@@ -318,8 +318,8 @@ public:
         auto colId = IfMask(this->maskType, MaskType::MASK_TRIL) ? computeTaskInfo[curTaskId].colId : 0;
         bool isNew = computeTaskInfo[curTaskId].rowId == colId;
 
-        this->vGradMatmul.SetTail(
-            computeTaskInfo[curTaskId].colLine, this->headDim, computeTaskInfo[curTaskId].rowLine);
+        this->vGradMatmul.SetTail(computeTaskInfo[curTaskId].colLine, this->headDim,
+                                  computeTaskInfo[curTaskId].rowLine);
         this->DoBpGpMatmulImpl(scoreTempOffset, computeTaskInfo[curTaskId].vGradRightOffset, outOffset, isNew);
     }
 
@@ -336,15 +336,13 @@ public:
             computeTaskInfo[curTaskId].headId * this->biasGradSeqLen * this->biasGradSeqLen +
             computeTaskInfo[curTaskId].colId * this->blockHeight * this->biasGradSeqLen +
             computeTaskInfo[curTaskId].rowId * this->blockHeight;
-        
-        int64_t btsOffset =
-            computeTaskInfo[curTaskId].batchId * this->biasGradSeqLen * this->biasGradSeqLen +
-            computeTaskInfo[curTaskId].rowId * this->blockHeight * this->biasGradSeqLen +
-            computeTaskInfo[curTaskId].colId * this->blockHeight;
-        int64_t bposOffset =
-            computeTaskInfo[curTaskId].rowId * this->blockHeight * this->biasGradSeqLen +
-            computeTaskInfo[curTaskId].colId * this->blockHeight;
-        
+
+        int64_t btsOffset = computeTaskInfo[curTaskId].batchId * this->biasGradSeqLen * this->biasGradSeqLen +
+                            computeTaskInfo[curTaskId].rowId * this->blockHeight * this->biasGradSeqLen +
+                            computeTaskInfo[curTaskId].colId * this->blockHeight;
+        int64_t bposOffset = computeTaskInfo[curTaskId].rowId * this->blockHeight * this->biasGradSeqLen +
+                             computeTaskInfo[curTaskId].colId * this->blockHeight;
+
         int64_t maskOffset = 0;
         if (IfMask(this->maskType, MaskType::MASK_CUSTOM)) {
             maskOffset = computeTaskInfo[curTaskId].batchId * this->headNum * this->maxSeqLen * this->maxSeqLen +
@@ -361,12 +359,12 @@ public:
         }
 
         this->VecScoreImpl(taskId, attnBiasOffset, attnBiasDiagonalOffset, maskOffset,
-                           computeTaskInfo[curTaskId].rowLine, computeTaskInfo[curTaskId].colLine, useMask,
-                           btsOffset, bposOffset);
+                           computeTaskInfo[curTaskId].rowLine, computeTaskInfo[curTaskId].colLine, useMask, btsOffset,
+                           bposOffset);
     }
 
-    __aicore__ inline void DoTransJagged(
-        int64_t taskId, GlobalTensor<float> from, GlobalTensor<qType> to, bool isCol = true)
+    __aicore__ inline void DoTransJagged(int64_t taskId, GlobalTensor<float> from, GlobalTensor<qType> to,
+                                         bool isCol = true)
     {
         int64_t curTaskId = taskId % COMPUTE_PIPE_NUM;
         int64_t midResultIdx = computeTaskInfo[curTaskId].accumId % MID_USE_TIMES;
@@ -374,14 +372,16 @@ public:
         int64_t toOffset = 0;
         int64_t total = 0;
         if (isCol) {
-            toOffset = backwardTilingData->seqOffset[computeTaskInfo[curTaskId].batchId] * this->headNum *
-                       this->headDim + computeTaskInfo[curTaskId].colId * this->blockHeight * this->headNum *
-                       this->headDim + computeTaskInfo[curTaskId].headId * this->headDim;
+            toOffset =
+                backwardTilingData->seqOffset[computeTaskInfo[curTaskId].batchId] * this->headNum * this->headDim +
+                computeTaskInfo[curTaskId].colId * this->blockHeight * this->headNum * this->headDim +
+                computeTaskInfo[curTaskId].headId * this->headDim;
             total = computeTaskInfo[curTaskId].colLine * this->headDim;
         } else {
-            toOffset = backwardTilingData->seqOffset[computeTaskInfo[curTaskId].batchId] * this->headNum *
-                       this->headDim + computeTaskInfo[curTaskId].rowId * this->blockHeight * this->headNum *
-                       this->headDim + computeTaskInfo[curTaskId].headId * this->headDim;
+            toOffset =
+                backwardTilingData->seqOffset[computeTaskInfo[curTaskId].batchId] * this->headNum * this->headDim +
+                computeTaskInfo[curTaskId].rowId * this->blockHeight * this->headNum * this->headDim +
+                computeTaskInfo[curTaskId].headId * this->headDim;
             total = computeTaskInfo[curTaskId].rowLine * this->headDim;
         }
 
@@ -601,9 +601,9 @@ protected:
 
     JaggedTaskInfo computeTaskInfo[COMPUTE_PIPE_NUM];
 
-    HstuDenseBackwardFuxiTilingData* __restrict backwardTilingData {nullptr};
+    HstuDenseBackwardFuxiTilingData* __restrict backwardTilingData{nullptr};
 };
 
-} // namespace HstuDenseBackwardFuxi
+}  // namespace HstuDenseBackwardFuxi
 
 #endif

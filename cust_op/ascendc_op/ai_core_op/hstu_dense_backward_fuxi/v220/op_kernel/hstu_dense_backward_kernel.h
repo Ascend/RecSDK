@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef HSTU_DENSE_BACKWARD_KERNEL_H
 #define HSTU_DENSE_BACKWARD_KERNEL_H
@@ -20,7 +21,8 @@ See the License for the specific language governing permissions and
 
 namespace HstuDenseBackwardFuxi {
 
-template <typename qType> class HstuDenseBackwardKernelFuxi {
+template <typename qType>
+class HstuDenseBackwardKernelFuxi {
 public:
     __aicore__ inline HstuDenseBackwardKernelFuxi() {}
 
@@ -54,27 +56,27 @@ public:
         int64_t totalElementOfAttnBias = batchSize * headNum * biasGradSeqLen * biasGradSeqLen;
         int64_t totalElementOfBts = batchSize * biasGradSeqLen * biasGradSeqLen;
 
-        grad.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.grad), totalElementOfQ);
-        q.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.q), totalElementOfQ);
-        k.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.k), totalElementOfQ);
-        v.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.v), totalElementOfQ);
+        grad.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.grad), totalElementOfQ);
+        q.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.q), totalElementOfQ);
+        k.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.k), totalElementOfQ);
+        v.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.v), totalElementOfQ);
         if (enableBias > 0) {
-            bts.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.bts), totalElementOfBts);
-            bpos.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.bpos), totalElementOfBts);
+            bts.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.bts), totalElementOfBts);
+            bpos.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.bpos), totalElementOfBts);
         }
         if (IfMask(maskType, MaskType::MASK_CUSTOM)) {
-            mask.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.mask), totalElementOfAttnBias);
+            mask.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.mask), totalElementOfAttnBias);
         }
-        gradPosition.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.gradBposIn), totalElementOfQ);
-        gradTimestamp.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.gradBtsIn), totalElementOfQ);
-        
-        qGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.qGrad), totalElementOfQ);
-        kGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.kGrad), totalElementOfQ);
-        vGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.vGrad), totalElementOfQ);
-        vbposGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.vbposGrad), totalElementOfQ);
-        vbtsGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.vbtsGrad), totalElementOfQ);
-        btsGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.btsGrad), totalElementOfQ);
-        bposGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(args.bposGrad), totalElementOfQ);  // for b s s
+        gradPosition.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.gradBposIn), totalElementOfQ);
+        gradTimestamp.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.gradBtsIn), totalElementOfQ);
+
+        qGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.qGrad), totalElementOfQ);
+        kGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.kGrad), totalElementOfQ);
+        vGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.vGrad), totalElementOfQ);
+        vbposGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.vbposGrad), totalElementOfQ);
+        vbtsGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.vbtsGrad), totalElementOfQ);
+        btsGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.btsGrad), totalElementOfQ);
+        bposGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(args.bposGrad), totalElementOfQ);  // for b s s
 
         int64_t qkMatmulTempSpace = blockHeight * blockHeight;
         int64_t gvMatmulTempSpace = blockHeight * blockHeight;
@@ -95,56 +97,56 @@ public:
 
         int64_t totalTempSpaceForOneVec =
             MID_USE_TIMES *
-                ((vGradAccumTempSpace + kGradAccumTempSpace +
-                  bposGradAccumTempSpace + btsGradAccumTempSpace) * sizeof(float) +
+                ((vGradAccumTempSpace + kGradAccumTempSpace + bposGradAccumTempSpace + btsGradAccumTempSpace) *
+                     sizeof(float) +
                  (qkMatmulTempSpace + gvMatmulTempSpace + scoreTempSpace + bposGradTempSpace + btsGradTempSpace +
-                  gpvMatmulTempSpace + gtVMatmulTempSpace) * sizeof(qType)) +
+                  gpvMatmulTempSpace + gtVMatmulTempSpace) *
+                     sizeof(qType)) +
             maskTempSpace * sizeof(qType);
 
-        attnBiasGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(workspace), totalElementOfAttnBias);
+        attnBiasGrad.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(workspace), totalElementOfAttnBias);
 
-        curAICWorkspace = reinterpret_cast<__gm__ uint8_t *>(workspace) + attnBiasGradTempSpace +
-            GetBlockIdx() * totalTempSpaceForOneVec;
-        qkTemp.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(curAICWorkspace), qkMatmulTempSpace * MID_USE_TIMES);
+        curAICWorkspace = reinterpret_cast<__gm__ uint8_t*>(workspace) + attnBiasGradTempSpace +
+                          GetBlockIdx() * totalTempSpaceForOneVec;
+        qkTemp.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(curAICWorkspace), qkMatmulTempSpace * MID_USE_TIMES);
         curAICWorkspace += qkMatmulTempSpace * sizeof(qType) * MID_USE_TIMES;
 
-        gvTemp.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(curAICWorkspace), gvMatmulTempSpace * MID_USE_TIMES);
+        gvTemp.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(curAICWorkspace), gvMatmulTempSpace * MID_USE_TIMES);
         curAICWorkspace += gvMatmulTempSpace * sizeof(qType) * MID_USE_TIMES;
 
-        tempGposVT.SetGlobalBuffer(
-            reinterpret_cast<__gm__ qType *>(curAICWorkspace), gpvMatmulTempSpace * MID_USE_TIMES);
+        tempGposVT.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(curAICWorkspace),
+                                   gpvMatmulTempSpace * MID_USE_TIMES);
         curAICWorkspace += gpvMatmulTempSpace * sizeof(qType) * MID_USE_TIMES;
 
-        tempGtsVT.SetGlobalBuffer(
-            reinterpret_cast<__gm__ qType *>(curAICWorkspace), gtVMatmulTempSpace * MID_USE_TIMES);
+        tempGtsVT.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(curAICWorkspace), gtVMatmulTempSpace * MID_USE_TIMES);
         curAICWorkspace += gtVMatmulTempSpace * sizeof(qType) * MID_USE_TIMES;
 
-        scoreTemp.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(curAICWorkspace), scoreTempSpace * MID_USE_TIMES);
+        scoreTemp.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(curAICWorkspace), scoreTempSpace * MID_USE_TIMES);
         curAICWorkspace += scoreTempSpace * sizeof(qType) * MID_USE_TIMES;
 
-        tempBposM.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(curAICWorkspace), bposGradTempSpace * MID_USE_TIMES);
+        tempBposM.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(curAICWorkspace), bposGradTempSpace * MID_USE_TIMES);
         curAICWorkspace += bposGradTempSpace * sizeof(qType) * MID_USE_TIMES;
 
-        tempBtsM.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(curAICWorkspace), btsGradTempSpace * MID_USE_TIMES);
+        tempBtsM.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(curAICWorkspace), btsGradTempSpace * MID_USE_TIMES);
         curAICWorkspace += btsGradTempSpace * sizeof(qType) * MID_USE_TIMES;
 
-        vGradAccumTemp.SetGlobalBuffer(
-            reinterpret_cast<__gm__ float *>(curAICWorkspace), vGradAccumTempSpace * MID_USE_TIMES);
+        vGradAccumTemp.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(curAICWorkspace),
+                                       vGradAccumTempSpace * MID_USE_TIMES);
         curAICWorkspace += vGradAccumTempSpace * sizeof(float) * MID_USE_TIMES;
 
-        kGradAccumTemp.SetGlobalBuffer(
-            reinterpret_cast<__gm__ float *>(curAICWorkspace), kGradAccumTempSpace * MID_USE_TIMES);
+        kGradAccumTemp.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(curAICWorkspace),
+                                       kGradAccumTempSpace * MID_USE_TIMES);
         curAICWorkspace += kGradAccumTempSpace * sizeof(float) * MID_USE_TIMES;
 
-        tempBtsGtsAccum.SetGlobalBuffer(
-            reinterpret_cast<__gm__ float *>(curAICWorkspace), btsGradAccumTempSpace * MID_USE_TIMES);
+        tempBtsGtsAccum.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(curAICWorkspace),
+                                        btsGradAccumTempSpace * MID_USE_TIMES);
         curAICWorkspace += btsGradAccumTempSpace * sizeof(float) * MID_USE_TIMES;
-        
-        tempBposGposAccum.SetGlobalBuffer(
-            reinterpret_cast<__gm__ float *>(curAICWorkspace), bposGradAccumTempSpace * MID_USE_TIMES);
+
+        tempBposGposAccum.SetGlobalBuffer(reinterpret_cast<__gm__ float*>(curAICWorkspace),
+                                          bposGradAccumTempSpace * MID_USE_TIMES);
         curAICWorkspace += bposGradAccumTempSpace * sizeof(float) * MID_USE_TIMES;
 
-        maskTemp.SetGlobalBuffer(reinterpret_cast<__gm__ qType *>(curAICWorkspace), maskTempSpace);
+        maskTemp.SetGlobalBuffer(reinterpret_cast<__gm__ qType*>(curAICWorkspace), maskTempSpace);
 
         vecOnceDataNum = DATA_ALIGN_BYTES / sizeof(float) * blockHeight;
         pipe.InitBuffer(queueVecScoreQK, USE_BUFFER_NUM, vecOnceDataNum * sizeof(float));
@@ -220,9 +222,9 @@ public:
     }
 
     __aicore__ inline void CastInputData(LocalTensor<float>& inputQK, LocalTensor<float>& inputGV,
-        LocalTensor<float>& inputBts, LocalTensor<float>& inputBpos,
-        LocalTensor<float>& inputGpV, LocalTensor<float>& inputGtV,
-        LocalTensor<float>& inputMask, int64_t thisLen, bool useMask)
+                                         LocalTensor<float>& inputBts, LocalTensor<float>& inputBpos,
+                                         LocalTensor<float>& inputGpV, LocalTensor<float>& inputGtV,
+                                         LocalTensor<float>& inputMask, int64_t thisLen, bool useMask)
     {
         LocalTensor<qType> outputMidTemp = queueOutputTemp.AllocTensor<qType>();
         if (!std::is_same<qType, float>::value) {
@@ -245,8 +247,8 @@ public:
     {
         auto inputQK = queueVecScoreQK.DeQue<float>();
         auto inputGV = queueVecScoreGV.DeQue<float>();
-        LocalTensor<float> inputMask = useMask ? queueVecScoreMask.DeQue<float>() :
-            queueVecScoreMask.AllocTensor<float>();
+        LocalTensor<float> inputMask =
+            useMask ? queueVecScoreMask.DeQue<float>() : queueVecScoreMask.AllocTensor<float>();
 
         LocalTensor<float> inputBias = queueVecScoreBias.AllocTensor<float>();
         auto inputBts = enableBias ? queueVecScoreBts.DeQue<float>() : queueVecScoreBts.AllocTensor<float>();
@@ -301,7 +303,7 @@ public:
         queueOutputTemp.FreeTensor(sigmoidBuffer);
 
         //  (F.sigmoid(qkb) * (1 + qkb * (1 - F.sigmoid(qkb)))) * score_grad
-        Mul<float>(inputQK, inputQK, inputGV, thisLen); // for Gb
+        Mul<float>(inputQK, inputQK, inputGV, thisLen);  // for Gb
         queueVecScoreGV.FreeTensor(inputGV);
 
         LocalTensor<qType> outputScore = queueOutputScore.AllocTensor<qType>();
@@ -355,8 +357,8 @@ public:
         queueOutputBpos.EnQue(outputBpos);
     }
 
-    __aicore__ inline void CopyInPadding(LocalTensor<qType> dstTensor, GlobalTensor<qType> srcTensor,
-                                         int64_t rowNum, int64_t colNum, int64_t seqLen)
+    __aicore__ inline void CopyInPadding(LocalTensor<qType> dstTensor, GlobalTensor<qType> srcTensor, int64_t rowNum,
+                                         int64_t colNum, int64_t seqLen)
     {
         uint16_t blockCount = rowNum;
         uint32_t blockLen = colNum * sizeof(qType);
@@ -369,8 +371,8 @@ public:
         DataCopyPad(dstTensor, srcTensor, copyParams, padParams);
     }
 
-    __aicore__ inline void CopyOutPadding(GlobalTensor<qType> dstTensor, LocalTensor<qType> srcTensor,
-                                          int64_t rowNum, int64_t colNum, int64_t seqLen)
+    __aicore__ inline void CopyOutPadding(GlobalTensor<qType> dstTensor, LocalTensor<qType> srcTensor, int64_t rowNum,
+                                          int64_t colNum, int64_t seqLen)
     {
         uint16_t blockCount = rowNum;
         uint32_t blockLen = colNum * sizeof(qType);
@@ -382,8 +384,8 @@ public:
     }
 
     __aicore__ inline void ValidVecScore(int64_t thisLen, int64_t validRowNum, int64_t totalColNum, int64_t qkOffset,
-        int64_t curMaskOffset, int64_t curAttnBiasOffset, int64_t curBtsOffset, int64_t curBposOffset,
-        bool useMask)
+                                         int64_t curMaskOffset, int64_t curAttnBiasOffset, int64_t curBtsOffset,
+                                         int64_t curBposOffset, bool useMask)
     {
         int64_t gvOffset = qkOffset;
         int64_t scoreTempOffset = qkOffset;
@@ -401,7 +403,7 @@ public:
             }
             if (IfMask(maskType, MaskType::MASK_CUSTOM)) {
                 CopyInPadding(inputMask.template ReinterpretCast<qType>(), mask[curMaskOffset], validRowNum,
-                    totalColNum, maxSeqLen);
+                              totalColNum, maxSeqLen);
             }
             queueVecScoreMask.EnQue(inputMask);
         }
@@ -486,10 +488,10 @@ public:
             }
 
             if (validRowNum > 0) {
-                ValidVecScore(thisLen, validRowNum, totalColNum, qkOffset, curMaskOffset,
-                              curAttnBiasOffset, curBtsOffset, curBposOffset, useMask);
+                ValidVecScore(thisLen, validRowNum, totalColNum, qkOffset, curMaskOffset, curAttnBiasOffset,
+                              curBtsOffset, curBposOffset, useMask);
             }
-            
+
             if (enableBias && IfMask(maskType, MaskType::MASK_TRIL) && !useMask) {
                 LocalTensor<qType> outputTempTensor = queueOutputTemp.AllocTensor<qType>();
                 Duplicate<qType>(outputTempTensor, 0, thisLen);
@@ -498,7 +500,7 @@ public:
                 int64_t curAttnBiasDiagonalOffset = attnBiasDiagonalOffset + startRowNum * biasGradSeqLen;
                 outputTempTensor = queueOutputTemp.DeQue<qType>();
                 CopyOutPadding(attnBiasGrad[curAttnBiasDiagonalOffset], outputTempTensor, thisRowNum, totalRowNum,
-                    biasGradSeqLen);
+                               biasGradSeqLen);
                 queueOutputTemp.FreeTensor(outputTempTensor);
             }
 
@@ -506,8 +508,8 @@ public:
         }
     }
 
-    __aicore__ inline void DoTransImpl(GlobalTensor<float> from, GlobalTensor<qType> to,
-                                       int64_t fromOffset, int64_t toOffset, int64_t total = 0)
+    __aicore__ inline void DoTransImpl(GlobalTensor<float> from, GlobalTensor<qType> to, int64_t fromOffset,
+                                       int64_t toOffset, int64_t total = 0)
     {
         int64_t remain = total;
         int64_t thisLen = vecOnceDataNum;
@@ -623,11 +625,11 @@ public:
     GlobalTensor<qType> tempBposM;
     GlobalTensor<qType> tempBtsM;
     GlobalTensor<qType> scoreTemp;
-    GlobalTensor<float> kGradAccumTemp; // qGrad share temp space with kGrad
+    GlobalTensor<float> kGradAccumTemp;  // qGrad share temp space with kGrad
     GlobalTensor<float> vGradAccumTemp;
     GlobalTensor<float> tempBtsGtsAccum;
     GlobalTensor<float> tempBposGposAccum;
     GlobalTensor<qType> maskTemp;
 };
-} // namespace HstuDenseBackwardFuxi
+}  // namespace HstuDenseBackwardFuxi
 #endif
