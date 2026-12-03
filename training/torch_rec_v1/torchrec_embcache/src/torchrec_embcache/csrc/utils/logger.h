@@ -1,13 +1,21 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
- * All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
- * This source code is licensed under the BSD-style license found in the
- * LICENSE file in the root directory of this source tree.
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
  */
 
-#ifndef  EMBEDDING_CACHE_LOGGER_H
-#define  EMBEDDING_CACHE_LOGGER_H
+#ifndef EMBEDDING_CACHE_LOGGER_H
+#define EMBEDDING_CACHE_LOGGER_H
 
 #include <cstdio>
 #include <ctime>
@@ -18,7 +26,6 @@
 #include <iostream>
 #include <queue>
 
-
 namespace Embcache {
 
 constexpr int YEAR_BASE = 1900;
@@ -26,7 +33,6 @@ constexpr size_t DELIM_LEN = 2;
 
 class Logger {
 public:
-
     static constexpr int TRACE = -2;
     static constexpr int DEBUG = -1;
     static constexpr int INFO = 0;
@@ -39,8 +45,8 @@ public:
 
     static int GetLevel();
 
-    template<typename... Args>
-    static void Format(std::stringstream& ss, const char* fmt, Args &&...args)
+    template <typename... Args>
+    static void Format(std::stringstream& ss, const char* fmt, Args&&... args)
     {
         std::queue<std::string> formats;
         std::string tmp(fmt);
@@ -53,33 +59,33 @@ public:
         LogUnpack(formats, ss, args...);
     }
 
-    template<typename... Args>
-    static std::string Format(const char* fmt, Args &&...args)
+    template <typename... Args>
+    static std::string Format(const char* fmt, Args&&... args)
     {
         std::stringstream ss;
         Logger::Format(ss, fmt, args...);
         return ss.str();
     }
 
-    template<typename... Args>
-    static void Log(const char* file, int line, int level, const char* fmt, Args &&...args)
+    template <typename... Args>
+    static void Log(const char* file, int line, int level, const char* fmt, Args&&... args)
     {
         std::stringstream ss;
         struct tm t;
         struct timeval tv;
         gettimeofday(&tv, nullptr);
         localtime_r(&tv.tv_sec, &t);
-        ss << "[MxRec][" << YEAR_BASE + t.tm_year << "/" << 1 + t.tm_mon << "/" << t.tm_mday<< " "
-           << t.tm_hour << ":" << t.tm_min << ":" << t.tm_sec << "." << tv.tv_usec << "] ["
-           << Logger::rank << "] ["<< Logger::LevelToStr(level) << "] ["
-           << (strrchr(file, '/') ? strrchr(file, '/') + 1 : file) << ":" << line << "] "; // LCOV_EXCL_BR_LINE
+        ss << "[MxRec][" << YEAR_BASE + t.tm_year << "/" << 1 + t.tm_mon << "/" << t.tm_mday << " " << t.tm_hour << ":"
+           << t.tm_min << ":" << t.tm_sec << "." << tv.tv_usec << "] [" << Logger::rank << "] ["
+           << Logger::LevelToStr(level) << "] [" << (strrchr(file, '/') ? strrchr(file, '/') + 1 : file) << ":" << line
+           << "] ";  // LCOV_EXCL_BR_LINE
         Logger::Format(ss, fmt, args...);
         ss << std::endl;
         std::cout << ss.str();
     }
 
-    template<typename... Args>
-    static void Log(const char* file, int line, int level, const std::string& fmt, Args &&...args)
+    template <typename... Args>
+    static void Log(const char* file, int line, int level, const std::string& fmt, Args&&... args)
     {
         Logger::Log(file, line, level, fmt.c_str(), args...);
     }
@@ -87,12 +93,12 @@ public:
 private:
     static const char* LevelToStr(int logLevel);
 
-    static void LogUnpack(std::queue<std::string>& fmt, std::stringstream &ss);
+    static void LogUnpack(std::queue<std::string>& fmt, std::stringstream& ss);
 
-    template<typename head, typename... tail>
-    static void LogUnpack(std::queue<std::string>& fmt, std::stringstream &ss, head &h, tail &&...tails)
+    template <typename head, typename... tail>
+    static void LogUnpack(std::queue<std::string>& fmt, std::stringstream& ss, head& h, tail&&... tails)
     {
-        if (!fmt.empty()) { // LCOV_EXCL_BR_LINE
+        if (!fmt.empty()) {  // LCOV_EXCL_BR_LINE
             ss << fmt.front();
             fmt.pop();
         }
@@ -103,21 +109,26 @@ private:
     static int rank;
 };
 
-#define LOG_TRACE(args...) if (Embcache::Logger::GetLevel() <= Embcache::Logger::TRACE) \
-Embcache::Logger::Log(__FILE__, __LINE__, Embcache::Logger::TRACE, args)
+#define LOG_TRACE(args...)                                       \
+    if (Embcache::Logger::GetLevel() <= Embcache::Logger::TRACE) \
+    Embcache::Logger::Log(__FILE__, __LINE__, Embcache::Logger::TRACE, args)
 
-#define LOG_DEBUG(args...) if (Embcache::Logger::GetLevel() <= Embcache::Logger::DEBUG) \
-Embcache::Logger::Log(__FILE__, __LINE__, Embcache::Logger::DEBUG, args)
+#define LOG_DEBUG(args...)                                       \
+    if (Embcache::Logger::GetLevel() <= Embcache::Logger::DEBUG) \
+    Embcache::Logger::Log(__FILE__, __LINE__, Embcache::Logger::DEBUG, args)
 
-#define LOG_INFO(args...) if (Embcache::Logger::GetLevel() <= Embcache::Logger::INFO) \
-Embcache::Logger::Log(__FILE__, __LINE__, Embcache::Logger::INFO, args)
+#define LOG_INFO(args...)                                       \
+    if (Embcache::Logger::GetLevel() <= Embcache::Logger::INFO) \
+    Embcache::Logger::Log(__FILE__, __LINE__, Embcache::Logger::INFO, args)
 
-#define LOG_WARN(args...) if (Embcache::Logger::GetLevel() <= Embcache::Logger::WARN) \
-Embcache::Logger::Log(__FILE__, __LINE__, Embcache::Logger::WARN, args)
+#define LOG_WARN(args...)                                       \
+    if (Embcache::Logger::GetLevel() <= Embcache::Logger::WARN) \
+    Embcache::Logger::Log(__FILE__, __LINE__, Embcache::Logger::WARN, args)
 
-#define LOG_ERROR(args...) if (Embcache::Logger::GetLevel() <= Embcache::Logger::ERROR) \
-Embcache::Logger::Log(__FILE__, __LINE__, Embcache::Logger::ERROR, args)
+#define LOG_ERROR(args...)                                       \
+    if (Embcache::Logger::GetLevel() <= Embcache::Logger::ERROR) \
+    Embcache::Logger::Log(__FILE__, __LINE__, Embcache::Logger::ERROR, args)
 
-}
+}  // namespace Embcache
 
 #endif  // EMBEDDING_CACHE_LOGGER_H

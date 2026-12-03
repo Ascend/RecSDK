@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Technologies Co., Ltd.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -25,7 +25,7 @@ def _get_version():
     if "BUILD_VERSION" in os.environ:
         version = os.environ["BUILD_VERSION"]
     else:
-        with open(os.path.join(ROOT_DIR, "version.txt"), "r") as f:
+        with open(os.path.join(ROOT_DIR, "version.txt"), "r", encoding="utf-8") as f:
             version = f.readline().strip()
 
     if sha is None:
@@ -35,7 +35,7 @@ def _get_version():
 
 def _export_version(version, sha):
     version_path = ROOT_DIR / "hybrid_torchrec" / "version.py"
-    with open(version_path, "w") as fileobj:
+    with open(version_path, "w", encoding="utf-8") as fileobj:
         fileobj.write("__version__ = '{}'\n".format(repr(version)))
         fileobj.write("git_version = {}\n".format(repr(sha)))
 
@@ -43,7 +43,10 @@ def _export_version(version, sha):
 def main() -> None:
     with open(os.path.join(ROOT_DIR, "README.md"), encoding="utf8") as f:
         readme = f.read()
-    with open(os.path.join(ROOT_DIR, "install-requirements.txt"), encoding="utf8",) as f:
+    with open(
+        os.path.join(ROOT_DIR, "install-requirements.txt"),
+        encoding="utf8",
+    ) as f:
         reqs = f.read()
         install_requires = reqs.strip().split("\n")
 

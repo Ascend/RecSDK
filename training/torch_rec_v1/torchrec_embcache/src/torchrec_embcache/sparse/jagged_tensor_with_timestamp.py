@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Technologies Co., Ltd.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -14,9 +14,10 @@ from torchrec.sparse.jagged_tensor import (
     _permute_tensor_by_segments,
 )
 from hybrid_torchrec.sparse.extended_jagged_tensor import (
-    ExtendedJaggedTensor, 
-    KeyedExtendedJaggedTensor, 
-    _validate_tensor_param)
+    ExtendedJaggedTensor,
+    KeyedExtendedJaggedTensor,
+    _validate_tensor_param,
+)
 
 
 def _validate_timestamps_shape(timestamps: Optional[torch.Tensor], values: torch.Tensor) -> None:
@@ -43,7 +44,7 @@ class JaggedTensorWithTimestamp(ExtendedJaggedTensor):
     ) -> None:
         # 校验timestamps与values的形状一致性
         _validate_timestamps_shape(timestamps, values)
-        
+
         super().__init__(
             values=values,
             extra=timestamps,
@@ -59,9 +60,7 @@ class JaggedTensorWithTimestamp(ExtendedJaggedTensor):
         return self._extra
 
 
-class KeyedJaggedTensorWithTimestamp(
-    KeyedExtendedJaggedTensor[JaggedTensorWithTimestamp]
-):
+class KeyedJaggedTensorWithTimestamp(KeyedExtendedJaggedTensor[JaggedTensorWithTimestamp]):
     """带有时间戳信息的KeyedJaggedTensor"""
 
     _fields = "_timestamps"
@@ -89,7 +88,7 @@ class KeyedJaggedTensorWithTimestamp(
     ) -> None:
         # 校验timestamps与values的形状一致性
         _validate_timestamps_shape(timestamps, values)
-        
+
         # 处理来自基类的extra参数
         if extra is not None and timestamps is None:
             timestamps = extra
@@ -126,14 +125,10 @@ class KeyedJaggedTensorWithTimestamp(
         从JaggedTensorWithTimestamp字典构造KeyedJaggedTensorWithTimestamp
         """
         # 创建一个实例用于调用_construct_from_jt_dict方法
-        dummy_instance = KeyedJaggedTensorWithTimestamp(
-            keys=[], values=torch.tensor([]), timestamps=None
-        )
+        dummy_instance = KeyedJaggedTensorWithTimestamp(keys=[], values=torch.tensor([]), timestamps=None)
 
         # 使用_construct_from_jt_dict方法创建实例
-        return dummy_instance._construct_from_jt_dict(
-            jt_dict, KeyedJaggedTensorWithTimestamp, lambda jt: jt.timestamps
-        )
+        return dummy_instance._construct_from_jt_dict(jt_dict, KeyedJaggedTensorWithTimestamp, lambda jt: jt.timestamps)
 
     def split(self, segments: List[int]) -> List["KeyedJaggedTensorWithTimestamp"]:
         return self.split_extend(segments, KeyedJaggedTensorWithTimestamp)
@@ -151,7 +146,5 @@ class KeyedJaggedTensorWithTimestamp(
     def pin_memory(self) -> "KeyedJaggedTensorWithTimestamp":
         return self.pin_memory_extend(KeyedJaggedTensorWithTimestamp)
 
-    def to(
-        self, device: torch.device, non_blocking: bool = False
-    ) -> "KeyedJaggedTensorWithTimestamp":
+    def to(self, device: torch.device, non_blocking: bool = False) -> "KeyedJaggedTensorWithTimestamp":
         return self.to_base(device, non_blocking, KeyedJaggedTensorWithTimestamp)

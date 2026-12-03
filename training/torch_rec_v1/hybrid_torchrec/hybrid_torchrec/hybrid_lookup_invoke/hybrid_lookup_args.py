@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Technologies Co., Ltd.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -9,11 +9,11 @@ from dataclasses import dataclass
 from typing import Optional, List
 
 import torch
-from fbgemm_gpu.split_embedding_codegen_lookup_invokers.lookup_adagrad import (
-    CommonArgs,
-    OptimizerArgs,
+from fbgemm_gpu.split_embedding_codegen_lookup_invokers.lookup_adagrad import (  # pylint: disable=useless-import-alias
+    CommonArgs as CommonArgs,
+    Momentum as Momentum,
+    OptimizerArgs as OptimizerArgs,
     VBEMetadata,
-    Momentum,
 )
 
 
