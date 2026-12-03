@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,13 +13,13 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #ifndef LCAL_TYPES_H
 #define LCAL_TYPES_H
 
 #include <map>
 #include <string>
 #include <set>
-
 
 namespace Lcal {
 constexpr int LCAL_SUCCESS = 0;
@@ -51,15 +51,9 @@ enum class ChipName {
     RESERVED,
 };
 
-const std::set<ChipName> regularChip = {
-    ChipName::CHIP_310P3,
-    ChipName::CHIP_910B1,
-    ChipName::CHIP_910B2,
-    ChipName::CHIP_910B3,
-    ChipName::CHIP_910B4,
-    ChipName::CHIP_910B41,
-    ChipName::CHIP_910B2C
-};
+const std::set<ChipName> regularChip = {ChipName::CHIP_310P3, ChipName::CHIP_910B1, ChipName::CHIP_910B2,
+                                        ChipName::CHIP_910B3, ChipName::CHIP_910B4, ChipName::CHIP_910B41,
+                                        ChipName::CHIP_910B2C};
 
 enum class PhysicalLink {
     HCCS = 0,
@@ -74,5 +68,5 @@ struct PhysicalInfo {
     uint32_t coreNum = 0;
 };
 
-} // namespace Lcal
-#endif // LCAL_TYPES_H
+}  // namespace Lcal
+#endif  // LCAL_TYPES_H

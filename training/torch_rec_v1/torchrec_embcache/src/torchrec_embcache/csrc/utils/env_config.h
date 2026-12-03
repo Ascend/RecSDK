@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,15 +20,15 @@
 #include <string>
 
 namespace Embcache {
-    namespace EnvVariableNames {
-        const char* const GLOG_STDERRTHRESHOLD = "GLOG_stderrthreshold";
-    }
-
-    struct GlobalEnv {
-        static int glogStderrthreshold;
-    };
-
-    void ConfigGlobalEnv();
-    void LogGlobalEnv();
+namespace EnvVariableNames {
+const char* const GLOG_STDERRTHRESHOLD = "GLOG_stderrthreshold";
 }
+
+struct GlobalEnv {
+    static int glogStderrthreshold;
+};
+
+void ConfigGlobalEnv();
+void LogGlobalEnv();
+}  // namespace Embcache
 #endif  // EMBEDDING_CACHE_ENV_CONFIG_H

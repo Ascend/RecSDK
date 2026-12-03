@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,6 +13,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
+
 #ifndef LCCL_SOCK_EXCHANGE_H
 #define LCCL_SOCK_EXCHANGE_H
 
@@ -75,8 +76,7 @@ public:
         return id.handle.magic == LCAL_MAGIC;
     }
 
-GTEST_PRIVATE:
-    void GetIpAndPort();
+    GTEST_PRIVATE : void GetIpAndPort();
     virtual int Prepare();
     int Listen();
     int Accept();
@@ -106,7 +106,7 @@ GTEST_PRIVATE:
     LcalBootstrap lcalCommId_ = {};
 };
 
-int ValidateIPv4Address(const std::string &ip);
+int ValidateIPv4Address(const std::string& ip);
 
 int ParseIpAndPort(const char* input, std::string& ip, uint16_t& port);
 

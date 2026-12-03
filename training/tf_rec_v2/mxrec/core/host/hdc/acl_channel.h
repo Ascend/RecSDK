@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -70,4 +70,4 @@ void InitDataItem(acltdtDataItem*& dataItem, aclDataType aclDType, tensorflow::T
 }  // namespace hdc
 }  // namespace rec_sdk
 
-#endif // REC_SDK_ACL_CHANNEL_H
+#endif  // REC_SDK_ACL_CHANNEL_H

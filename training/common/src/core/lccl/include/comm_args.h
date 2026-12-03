@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -28,8 +28,8 @@
 #endif
 namespace Lcal {
 
-constexpr int LCAL_MAX_RANK_SIZE = 32;  // max tested rank size
-constexpr int RANK_SIZE_TWO = 2;  // for 910_93
+constexpr int LCAL_MAX_RANK_SIZE = 32;    // max tested rank size
+constexpr int RANK_SIZE_TWO = 2;          // for 910_93
 constexpr int64_t FLAG_NUM = 256 * 1024;  // calculate from IPC_DATA_OFFSET, each card get 512K int64 for flag
 constexpr int64_t IPC_DATA_OFFSET = 2 * 1024 * 1024;  // 2MB for flag
 constexpr int64_t SYNC_FLAG_BIT_NUM = 10;
@@ -45,9 +45,8 @@ struct CommArgs {
     void SetBuff(int8_t* b[LCAL_MAX_RANK_SIZE])
     {
         if (rankSize > LCAL_MAX_RANK_SIZE) {
-            throw std::invalid_argument(
-                "Max support rank size is " + std::to_string(LCAL_MAX_RANK_SIZE) +
-                ", get:" + std::to_string(rankSize));
+            throw std::invalid_argument("Max support rank size is " + std::to_string(LCAL_MAX_RANK_SIZE) +
+                                        ", get:" + std::to_string(rankSize));
         }
         for (int i = 0; i < rankSize; ++i) {
             peerMems[i] = b[i];
@@ -62,5 +61,5 @@ struct CommArgs {
     GM_ADDR peerMems[LCAL_MAX_RANK_SIZE] = {};
     int64_t sendCountMatrix[LCAL_MAX_RANK_SIZE * LCAL_MAX_RANK_SIZE] = {};  // for all2allv
 };
-}
-#endif // LCCL_COMM_ARGS_H
+}  // namespace Lcal
+#endif  // LCCL_COMM_ARGS_H
