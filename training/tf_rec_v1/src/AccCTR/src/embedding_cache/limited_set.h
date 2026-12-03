@@ -1,16 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
- ==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef MXREC_LIMITED_SET_H
 #define MXREC_LIMITED_SET_H
@@ -31,7 +33,7 @@ public:
     explicit LimitedSet(uint64_t maxRange) : head(new Node(NODE_DEFAULT_VALUE)), tail(new Node(NODE_DEFAULT_VALUE))
     {
         nodes.resize(maxRange);
-        for (auto &node : nodes) {
+        for (auto& node : nodes) {
             node = new Node(NODE_DEFAULT_VALUE);
         }
         head->next = tail;
@@ -40,7 +42,7 @@ public:
 
     ~LimitedSet()
     {
-        for (auto &node : nodes) {
+        for (auto& node : nodes) {
             if (node != nullptr) {
                 delete node;
             }
@@ -55,10 +57,10 @@ public:
         }
     }
 
-    LimitedSet(const LimitedSet& other): head(new Node(NODE_DEFAULT_VALUE)), tail(new Node(NODE_DEFAULT_VALUE))
+    LimitedSet(const LimitedSet& other) : head(new Node(NODE_DEFAULT_VALUE)), tail(new Node(NODE_DEFAULT_VALUE))
     {
         nodes.resize(other.nodes.size());
-        for (auto& node: nodes) {
+        for (auto& node : nodes) {
             node = new Node(NODE_DEFAULT_VALUE);
         }
 
@@ -84,7 +86,7 @@ public:
             delete tail;
             tail = nullptr;
         }
-        for (auto &node : nodes) {
+        for (auto& node : nodes) {
             if (node != nullptr) {
                 delete node;
             }
@@ -106,9 +108,9 @@ public:
         if (nodes[value]->value == value) {
             return;
         }
-        Node *node = nodes[value];
+        Node* node = nodes[value];
         node->value = value;
-        Node *next = head->next;
+        Node* next = head->next;
         node->next = next;
         node->prev = head;
         head->next = node;
@@ -120,7 +122,7 @@ public:
         if (nodes[value]->value != value) {
             return;
         }
-        Node *node = nodes[value];
+        Node* node = nodes[value];
         node->prev->next = node->next;
         node->next->prev = node->prev;
         node->value = NODE_DEFAULT_VALUE;
@@ -133,23 +135,23 @@ public:
 
     class Iterator {
     public:
-        explicit Iterator(Node *node) : current(node) {}
-        bool operator != (const Iterator &other) const
+        explicit Iterator(Node* node) : current(node) {}
+        bool operator!=(const Iterator& other) const
         {
             return current != other.current;
         }
-        const uint64_t &operator*() const
+        const uint64_t& operator*() const
         {
             return current->value;
         }
-        Iterator &operator ++ ()
+        Iterator& operator++()
         {
             current = current->next;
             return *this;
         }
 
     private:
-        Node *current;
+        Node* current;
     };
 
     Iterator begin() const
@@ -163,11 +165,11 @@ public:
     }
 
 private:
-    Node *head;
-    Node *tail;
-    std::vector<Node *> nodes;
+    Node* head;
+    Node* tail;
+    std::vector<Node*> nodes;
     static constexpr int64_t NODE_DEFAULT_VALUE = -1;
 };
 
-}
-#endif // MXREC_LIMITED_SET_H
+}  // namespace EmbCache
+#endif  // MXREC_LIMITED_SET_H

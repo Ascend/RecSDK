@@ -1,16 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-limitations under the License.
- ==============================================================================*/
+/*
+ * Copyright 2024 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef OCK_CTR_LOCK_H
 #define OCK_CTR_LOCK_H
@@ -26,10 +28,10 @@ public:
     Lock() = default;
     ~Lock() = default;
 
-    Lock(const Lock &) = delete;
-    Lock &operator = (const Lock &) = delete;
-    Lock(Lock &&) = delete;
-    Lock &operator = (Lock &&) = delete;
+    Lock(const Lock&) = delete;
+    Lock& operator=(const Lock&) = delete;
+    Lock(Lock&&) = delete;
+    Lock& operator=(Lock&&) = delete;
 
     inline void DoLock()
     {
@@ -50,10 +52,10 @@ public:
     RecursiveLock() = default;
     ~RecursiveLock() = default;
 
-    RecursiveLock(const RecursiveLock &) = delete;
-    RecursiveLock &operator = (const RecursiveLock &) = delete;
-    RecursiveLock(RecursiveLock &&) = delete;
-    RecursiveLock &operator = (RecursiveLock &&) = delete;
+    RecursiveLock(const RecursiveLock&) = delete;
+    RecursiveLock& operator=(const RecursiveLock&) = delete;
+    RecursiveLock(RecursiveLock&&) = delete;
+    RecursiveLock& operator=(RecursiveLock&&) = delete;
 
     inline void DoLock()
     {
@@ -79,10 +81,10 @@ public:
         pthread_rwlock_destroy(&mLock);
     }
 
-    ReadWriteLock(const ReadWriteLock &) = delete;
-    ReadWriteLock &operator = (const ReadWriteLock &) = delete;
-    ReadWriteLock(ReadWriteLock &&) = delete;
-    ReadWriteLock &operator = (ReadWriteLock &&) = delete;
+    ReadWriteLock(const ReadWriteLock&) = delete;
+    ReadWriteLock& operator=(const ReadWriteLock&) = delete;
+    ReadWriteLock(ReadWriteLock&&) = delete;
+    ReadWriteLock& operator=(ReadWriteLock&&) = delete;
 
     inline void LockRead()
     {
@@ -100,19 +102,18 @@ public:
     }
 
 private:
-    pthread_rwlock_t mLock {};
+    pthread_rwlock_t mLock{};
 };
-
 
 class SpinLock {
 public:
     SpinLock() = default;
     ~SpinLock() = default;
 
-    SpinLock(const SpinLock &) = delete;
-    SpinLock &operator = (const SpinLock &) = delete;
-    SpinLock(SpinLock &&) = delete;
-    SpinLock &operator = (SpinLock &&) = delete;
+    SpinLock(const SpinLock&) = delete;
+    SpinLock& operator=(const SpinLock&) = delete;
+    SpinLock(SpinLock&&) = delete;
+    SpinLock& operator=(SpinLock&&) = delete;
 
     inline void TryLock()
     {
@@ -121,8 +122,7 @@ public:
 
     inline void Lock()
     {
-        while (mFlag.test_and_set(std::memory_order_acquire)) {
-        }
+        while (mFlag.test_and_set(std::memory_order_acquire)) {}
     }
 
     inline void UnLock()
@@ -134,9 +134,10 @@ private:
     std::atomic_flag mFlag = ATOMIC_FLAG_INIT;
 };
 
-template <class T> class Locker {
+template <class T>
+class Locker {
 public:
-    explicit Locker(T *lock) : mLock(lock)
+    explicit Locker(T* lock) : mLock(lock)
     {
         if (mLock != nullptr) {
             mLock->DoLock();
@@ -150,18 +151,19 @@ public:
         }
     }
 
-    Locker(const Locker &) = delete;
-    Locker &operator = (const Locker &) = delete;
-    Locker(Locker &&) = delete;
-    Locker &operator = (Locker &&) = delete;
+    Locker(const Locker&) = delete;
+    Locker& operator=(const Locker&) = delete;
+    Locker(Locker&&) = delete;
+    Locker& operator=(Locker&&) = delete;
 
 private:
-    T *mLock;
+    T* mLock;
 };
 
-template <class T> class ReadLocker {
+template <class T>
+class ReadLocker {
 public:
-    explicit ReadLocker(T *lock) : mLock(lock)
+    explicit ReadLocker(T* lock) : mLock(lock)
     {
         if (mLock != nullptr) {
             mLock->LockRead();
@@ -175,18 +177,19 @@ public:
         }
     }
 
-    ReadLocker(const ReadLocker &) = delete;
-    ReadLocker &operator = (const ReadLocker &) = delete;
-    ReadLocker(ReadLocker &&) noexcept = delete;
-    ReadLocker &operator = (ReadLocker &&) noexcept = delete;
+    ReadLocker(const ReadLocker&) = delete;
+    ReadLocker& operator=(const ReadLocker&) = delete;
+    ReadLocker(ReadLocker&&) noexcept = delete;
+    ReadLocker& operator=(ReadLocker&&) noexcept = delete;
 
 private:
-    T *mLock;
+    T* mLock;
 };
 
-template <class T> class WriteLocker {
+template <class T>
+class WriteLocker {
 public:
-    explicit WriteLocker(T *lock) : mLock(lock)
+    explicit WriteLocker(T* lock) : mLock(lock)
     {
         if (mLock != NULL) {
             mLock->LockWrite();
@@ -200,15 +203,15 @@ public:
         }
     }
 
-    WriteLocker(const WriteLocker &) = delete;
-    WriteLocker &operator = (const WriteLocker &) = delete;
-    WriteLocker(WriteLocker &&) noexcept = delete;
-    WriteLocker &operator = (WriteLocker &&) noexcept = delete;
+    WriteLocker(const WriteLocker&) = delete;
+    WriteLocker& operator=(const WriteLocker&) = delete;
+    WriteLocker(WriteLocker&&) noexcept = delete;
+    WriteLocker& operator=(WriteLocker&&) noexcept = delete;
 
 private:
-    T *mLock;
+    T* mLock;
 };
-}
-}
+}  // namespace ctr
+}  // namespace ock
 
-#endif // OCK_CTR_LOCK_H
+#endif  // OCK_CTR_LOCK_H
