@@ -1,6 +1,18 @@
 /*
-* Copyright (c) Huawei Technologies Co., Ltd. 2025-2025. All rights reserved.
-*/
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef DISENTANGLE_ATTENTION_KERNEL_H
 #define DISENTANGLE_ATTENTION_KERNEL_H
@@ -17,7 +29,6 @@ constexpr uint32_t UB_REV_PROC_N = 28 / UB_BUFFER_NUM;
 constexpr uint32_t KBYTES = 1024;
 constexpr uint32_t UB_BUFFER_SIZE = UB_LOOP_PROC_N * KBYTES;
 constexpr uint32_t UB_IN_B_QUE_BUFFER_SIZE = UB_BUFFER_SIZE + 4096;
-
 
 struct TaskArgs {
     __aicore__ inline TaskArgs(uint32_t acc_s_offset, uint32_t batch_size, uint32_t head_num, uint32_t acc_s)
@@ -36,9 +47,9 @@ struct TaskArgs {
         this->acc_s_offset = 0;
     }
 
-    uint32_t b_idx{ 0 };
-    uint32_t n_idx{ 0 };
-    uint32_t acc_s_offset{ 0 };
+    uint32_t b_idx{0};
+    uint32_t n_idx{0};
+    uint32_t acc_s_offset{0};
 };
 
 struct KernelArgs {
@@ -61,8 +72,8 @@ class DisentangleAttention {
 public:
     __aicore__ inline DisentangleAttention() = default;
 
-    __aicore__ inline void init(const KernelArgs &kernel_args, const DisentangleAttentionTilingData &tiling_data,
-                                TPipe *_pipe)
+    __aicore__ inline void init(const KernelArgs& kernel_args, const DisentangleAttentionTilingData& tiling_data,
+                                TPipe* _pipe)
     {
         this->batch_size = tiling_data.batchSize;
         this->head_num = tiling_data.headNum;
@@ -102,37 +113,37 @@ public:
         }
     }
 
-    __aicore__ inline void init_gm_buffer(const KernelArgs &kernel_args)
+    __aicore__ inline void init_gm_buffer(const KernelArgs& kernel_args)
     {
-        query_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T *>(kernel_args.query_layer));
-        key_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T *>(kernel_args.key_layer));
-        value_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T *>(kernel_args.value_layer));
-        pos_key_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T *>(kernel_args.pos_key_layer));
-        pos_query_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T *>(kernel_args.pos_query_layer));
-        relative_pos_gm.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t *>(kernel_args.relative_pos));
-        atten_mask_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T *>(kernel_args.atten_mask));
+        query_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(kernel_args.query_layer));
+        key_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(kernel_args.key_layer));
+        value_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(kernel_args.value_layer));
+        pos_key_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(kernel_args.pos_key_layer));
+        pos_query_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(kernel_args.pos_query_layer));
+        relative_pos_gm.SetGlobalBuffer(reinterpret_cast<__gm__ int64_t*>(kernel_args.relative_pos));
+        atten_mask_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(kernel_args.atten_mask));
 
-        atten_outputs_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T *>(kernel_args.atten_outputs));
-        atten_probs_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T *>(kernel_args.atten_probs));
-        atten_weights_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T *>(kernel_args.atten_weights));
+        atten_outputs_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(kernel_args.atten_outputs));
+        atten_probs_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(kernel_args.atten_probs));
+        atten_weights_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(kernel_args.atten_weights));
 
         auto user_workspace = GetUserWorkspace(kernel_args.workspace);
-        __gm__ uint8_t *addr = reinterpret_cast<__gm__ uint8_t *>(user_workspace);
-        att_pos_gm.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t *>(addr));
-        acc_block_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T *>(addr + this->acc_s * this->acc_s * sizeof(int32_t)));
+        __gm__ uint8_t* addr = reinterpret_cast<__gm__ uint8_t*>(user_workspace);
+        att_pos_gm.SetGlobalBuffer(reinterpret_cast<__gm__ int32_t*>(addr));
+        acc_block_gm.SetGlobalBuffer(reinterpret_cast<__gm__ T*>(addr + this->acc_s * this->acc_s * sizeof(int32_t)));
     }
 
     __aicore__ inline void init_ub_buffer()
     {
-        pipe->InitBuffer(this->ub_in_a_que, UB_BUFFER_NUM, UB_BUFFER_SIZE);  // 48K
+        pipe->InitBuffer(this->ub_in_a_que, UB_BUFFER_NUM, UB_BUFFER_SIZE);           // 48K
         pipe->InitBuffer(this->ub_in_b_que, UB_BUFFER_NUM, UB_IN_B_QUE_BUFFER_SIZE);  // 48K + 4096
-        pipe->InitBuffer(this->ub_out_que, UB_BUFFER_NUM, UB_BUFFER_SIZE);   // 48K
+        pipe->InitBuffer(this->ub_out_que, UB_BUFFER_NUM, UB_BUFFER_SIZE);            // 48K
         pipe->InitBuffer(this->ub_tmp_que, UB_BUFFER_NUM, UB_REV_PROC_N * KBYTES / UB_BUFFER_NUM);
     }
 
     __aicore__ inline void caculate_core_task(uint32_t split_core_idx, uint32_t split_prev_core,
-                                            uint32_t split_next_core, uint32_t use_core_num, uint32_t &core_task,
-                                            uint32_t &core_offset)
+                                              uint32_t split_next_core, uint32_t use_core_num, uint32_t& core_task,
+                                              uint32_t& core_offset)
     {
         auto core_idx = GetBlockIdx();
         // 计算本core 的计算量和全局偏移量
@@ -148,10 +159,10 @@ public:
         }
     }
 
-    __aicore__ inline void init_core_task(const DisentangleAttentionTilingData &tiling_data)
+    __aicore__ inline void init_core_task(const DisentangleAttentionTilingData& tiling_data)
     {
         caculate_core_task(tiling_data.splitCoreIdx, tiling_data.splitPrevCoreAccSN, tiling_data.splitNextCoreAccSN,
-            tiling_data.useCoreNum, this->core_acc_s_n, this->core_acc_s_offset);
+                           tiling_data.useCoreNum, this->core_acc_s_n, this->core_acc_s_offset);
         this->core_acc_s_offset *= this->acc_s;
     }
 
@@ -190,8 +201,8 @@ public:
     }
 
     // Matmul
-    using MatmulTypeA = matmul::MatmulType<TPosition::GM, CubeFormat::ND, T, false,
-        LayoutMode::NONE, false, TPosition::VECOUT>;
+    using MatmulTypeA =
+        matmul::MatmulType<TPosition::GM, CubeFormat::ND, T, false, LayoutMode::NONE, false, TPosition::VECOUT>;
     using MatmulTypeB = matmul::MatmulType<TPosition::GM, CubeFormat::ND, T, false>;
     using MatmulTypeB1 = matmul::MatmulType<TPosition::GM, CubeFormat::ND, T, true>;
     using MatmulTypeC = matmul::MatmulType<TPosition::GM, CubeFormat::ND, T, false>;
@@ -202,9 +213,9 @@ public:
 
 private:
     template <typename MM_T>
-    __aicore__ inline void call_async_matmul(MM_T &MM, const GlobalTensor<T> &left_matrix,
-                                            const GlobalTensor<T> &right_matrix, const GlobalTensor<T> &result_matrix,
-                                            uint8_t is_atmoic = 0, bool is_transpose_b = false)
+    __aicore__ inline void call_async_matmul(MM_T& MM, const GlobalTensor<T>& left_matrix,
+                                             const GlobalTensor<T>& right_matrix, const GlobalTensor<T>& result_matrix,
+                                             uint8_t is_atmoic = 0, bool is_transpose_b = false)
     {
         MM.SetTensorA(left_matrix);
         MM.SetTensorB(right_matrix, is_transpose_b);
@@ -212,21 +223,21 @@ private:
     }
 
     template <typename MM_T>
-    __aicore__ inline void wait_async_matmul(MM_T &MM)
+    __aicore__ inline void wait_async_matmul(MM_T& MM)
     {
         MM.WaitIterateAll();
         MM.End();
     }
 
-    __aicore__ inline void ub_transpose_n_rows(const LocalTensor<T> &trans_out, const LocalTensor<T> &trans_in,
-                                            const uint32_t trans_row)
+    __aicore__ inline void ub_transpose_n_rows(const LocalTensor<T>& trans_out, const LocalTensor<T>& trans_in,
+                                               const uint32_t trans_row)
     {
         uint64_t dst_local_list[TRANS_ADDR_NUM];
         uint64_t src_local_list[TRANS_ADDR_NUM];
 
-        TransDataTo5HDParams trans_params = { false, false, static_cast<uint8_t>(this->acc_s / TRANS_ADDR_NUM),
-            static_cast<uint16_t>(TRANS_ADDR_NUM * trans_row * sizeof(T) / 32),
-            static_cast<uint16_t>(TRANS_ADDR_NUM * sizeof(T) / 32) };
+        TransDataTo5HDParams trans_params = {false, false, static_cast<uint8_t>(this->acc_s / TRANS_ADDR_NUM),
+                                             static_cast<uint16_t>(TRANS_ADDR_NUM * trans_row * sizeof(T) / 32),
+                                             static_cast<uint16_t>(TRANS_ADDR_NUM * sizeof(T) / 32)};
 
         for (int i = 0; i < trans_row / TRANS_ADDR_NUM; i++) {
             // reload addr
@@ -241,9 +252,9 @@ private:
         }
     }
 
-    __aicore__ inline void ub_gather_one_loop(const GlobalTensor<T> &input, const GlobalTensor<int32_t> &pos,
-                                            const GlobalTensor<T> &output, int64_t loop_offset, uint32_t loop_cnt,
-                                            bool is_transpose = false)
+    __aicore__ inline void ub_gather_one_loop(const GlobalTensor<T>& input, const GlobalTensor<int32_t>& pos,
+                                              const GlobalTensor<T>& output, int64_t loop_offset, uint32_t loop_cnt,
+                                              bool is_transpose = false)
     {
         auto pos_lt = this->ub_in_b_que.template AllocTensor<int32_t>();
         auto in_lt = this->ub_in_a_que.template AllocTensor<T>();
@@ -258,7 +269,7 @@ private:
         this->ub_in_a_que.template DeQue<T>();
 
         Adds(pos_lt, pos_lt, static_cast<int32_t>(-1 * loop_offset * this->long_acc_s * sizeof(T)),
-            loop_cnt * this->acc_s);
+             loop_cnt * this->acc_s);
 
         auto pos_uint32_lt = pos_lt.template ReinterpretCast<uint32_t>();
         auto out_lt = this->ub_out_que.template AllocTensor<T>();
@@ -271,9 +282,9 @@ private:
             this->ub_out_que.template EnQue(out_lt);
             this->ub_out_que.template DeQue<T>();
 
-            DataCopyParams copy_params = { static_cast<uint16_t>(this->acc_s),
-                static_cast<uint16_t>(loop_cnt * sizeof(T) / 32), 0,
-                static_cast<uint16_t>((this->acc_s - loop_cnt) * sizeof(T) / 32) };
+            DataCopyParams copy_params = {static_cast<uint16_t>(this->acc_s),
+                                          static_cast<uint16_t>(loop_cnt * sizeof(T) / 32), 0,
+                                          static_cast<uint16_t>((this->acc_s - loop_cnt) * sizeof(T) / 32)};
 
             DataCopy(output[loop_offset], out_lt, copy_params);
         } else {
@@ -288,8 +299,8 @@ private:
         this->ub_in_b_que.template FreeTensor<int32_t>(pos_lt);
     }
 
-    __aicore__ inline void ub_gather(const GlobalTensor<T> &input, const GlobalTensor<int32_t> &pos,
-                                    const GlobalTensor<T> &output, bool is_transpose = false)
+    __aicore__ inline void ub_gather(const GlobalTensor<T>& input, const GlobalTensor<int32_t>& pos,
+                                     const GlobalTensor<T>& output, bool is_transpose = false)
     {
         auto loop_cnt = this->acc_s / UB_LOOP_PROC_N;
         auto loop_tail = this->acc_s % UB_LOOP_PROC_N;
@@ -305,9 +316,9 @@ private:
         }
     }
 
-    __aicore__ inline void ub_softmax_one_loop(const GlobalTensor<T> &atten_weights, const GlobalTensor<T> &atten_probs,
-                                            const GlobalTensor<T> &atten_mask, int64_t offset, int64_t proc_cnt,
-                                            int64_t loop_rows)
+    __aicore__ inline void ub_softmax_one_loop(const GlobalTensor<T>& atten_weights, const GlobalTensor<T>& atten_probs,
+                                               const GlobalTensor<T>& atten_mask, int64_t offset, int64_t proc_cnt,
+                                               int64_t loop_rows)
     {
         auto atten_weight_lt = this->ub_in_a_que.template AllocTensor<T>();
         auto atten_bias_lt = this->ub_in_b_que.template AllocTensor<T>();
@@ -349,7 +360,7 @@ private:
         out_lt = this->ub_out_que.template AllocTensor<T>();
         // softmax
         auto nrows = static_cast<uint32_t>(loop_rows);
-        SoftMaxShapeInfo src_shape = { nrows, this->acc_s, nrows, this->acc_s };
+        SoftMaxShapeInfo src_shape = {nrows, this->acc_s, nrows, this->acc_s};
 
         SoftMax<T, false>(out_lt, atten_weight_lt, mask_in_lt_u8, this->SFT, src_shape);
 
@@ -363,8 +374,8 @@ private:
         this->ub_out_que.template FreeTensor<T>(out_lt);
     }
 
-    __aicore__ inline void ub_softmax(const GlobalTensor<T> &atten_weights, const GlobalTensor<T> &atten_probs,
-                                    const GlobalTensor<T> &atten_mask)
+    __aicore__ inline void ub_softmax(const GlobalTensor<T>& atten_weights, const GlobalTensor<T>& atten_probs,
+                                      const GlobalTensor<T>& atten_mask)
     {
         PipeBarrier<PIPE_ALL>();
         auto loop_cnt = this->acc_s / UB_LOOP_PROC_N;
@@ -385,23 +396,23 @@ private:
         }
     }
 
-    __aicore__ inline void qk_mm(const TaskArgs &task_info)
+    __aicore__ inline void qk_mm(const TaskArgs& task_info)
     {
         this->call_async_matmul(this->QK_MM, this->atten_outputs_gm[task_info.acc_s_offset * this->head_dim],
                                 this->key_gm[task_info.acc_s_offset * this->head_dim],
                                 this->atten_weights_gm[task_info.acc_s_offset * this->acc_s], 0, true);
     }
 
-    __aicore__ inline void apply_softmax(const TaskArgs &task_info)
+    __aicore__ inline void apply_softmax(const TaskArgs& task_info)
     {
         this->wait_async_matmul(this->QK_MM);
 
         this->ub_softmax(this->atten_weights_gm[task_info.acc_s_offset * this->acc_s],
-            this->atten_probs_gm[task_info.acc_s_offset * this->acc_s],
-            this->atten_mask_gm[task_info.b_idx * this->acc_s * this->acc_s]);
+                         this->atten_probs_gm[task_info.acc_s_offset * this->acc_s],
+                         this->atten_mask_gm[task_info.b_idx * this->acc_s * this->acc_s]);
     }
 
-    __aicore__ inline void sv_mm(const TaskArgs &task_info)
+    __aicore__ inline void sv_mm(const TaskArgs& task_info)
     {
         this->call_async_matmul(this->SV_MM, this->atten_probs_gm[task_info.acc_s_offset * this->acc_s],
                                 this->value_gm[task_info.acc_s_offset * this->head_dim],
@@ -451,10 +462,10 @@ private:
 
         for (int i = core_offset; i < core_offset + core_task; ++i) {
             Adds(out_lt[(i - core_offset) * this->acc_s], out_lt[(i - core_offset) * this->acc_s],
-                static_cast<int32_t>(i * this->long_acc_s), this->acc_s);
+                 static_cast<int32_t>(i * this->long_acc_s), this->acc_s);
 
             Muls(out_lt[(i - core_offset) * this->acc_s], out_lt[(i - core_offset) * this->acc_s],
-                static_cast<int32_t>(sizeof(T)), this->acc_s);
+                 static_cast<int32_t>(sizeof(T)), this->acc_s);
         }
 
         this->ub_out_que.template EnQue(out_lt);
@@ -467,7 +478,7 @@ private:
         this->ub_out_que.template FreeTensor<int32_t>(out_lt);
     }
 
-    __aicore__ inline void c2p_att_mm(const TaskArgs &task_info)
+    __aicore__ inline void c2p_att_mm(const TaskArgs& task_info)
     {
         if constexpr (enableC2P) {
             this->call_async_matmul(this->C2P_MM, this->query_gm[task_info.acc_s_offset * this->head_dim],
@@ -476,7 +487,7 @@ private:
         }
     }
 
-    __aicore__ inline void p2c_att_mm(const TaskArgs &task_info)
+    __aicore__ inline void p2c_att_mm(const TaskArgs& task_info)
     {
         if constexpr (enableP2C) {
             this->call_async_matmul(this->P2C_MM, this->key_gm[task_info.acc_s_offset * this->head_dim],
@@ -485,7 +496,7 @@ private:
         }
     }
 
-    __aicore__ inline void c2p_gather(const TaskArgs &task_info)
+    __aicore__ inline void c2p_gather(const TaskArgs& task_info)
     {
         if constexpr (enableC2P) {
             this->wait_async_matmul(this->C2P_MM);
@@ -502,7 +513,7 @@ private:
         }
     }
 
-    __aicore__ inline void p2c_gather(const TaskArgs &task_info)
+    __aicore__ inline void p2c_gather(const TaskArgs& task_info)
     {
         if constexpr (enableP2C) {
             this->wait_async_matmul(this->P2C_MM);
@@ -512,7 +523,7 @@ private:
         }
     }
 
-    __aicore__ inline void ub_muls(const GlobalTensor<T> &input, T scale, const GlobalTensor<T> &output)
+    __aicore__ inline void ub_muls(const GlobalTensor<T>& input, T scale, const GlobalTensor<T>& output)
     {
         auto loop_cnt = this->acc_s / UB_LOOP_PROC_N;
         auto loop_tail = this->acc_s % UB_LOOP_PROC_N;
@@ -562,26 +573,26 @@ private:
         }
     }
 
-    __aicore__ inline void query_mul_scores(const TaskArgs &task_info)
+    __aicore__ inline void query_mul_scores(const TaskArgs& task_info)
     {
         this->ub_muls(this->query_gm[task_info.acc_s_offset * this->head_dim], this->score_scale,
-            this->atten_outputs_gm[task_info.acc_s_offset * this->head_dim]);
+                      this->atten_outputs_gm[task_info.acc_s_offset * this->head_dim]);
     }
 
-    uint32_t batch_size{ 0 };
-    uint32_t seq_lens{ 0 };
-    uint32_t head_num{ 0 };
-    uint32_t head_dim{ 0 };
-    uint32_t aiv_core_num{ 0 };
+    uint32_t batch_size{0};
+    uint32_t seq_lens{0};
+    uint32_t head_num{0};
+    uint32_t head_dim{0};
+    uint32_t aiv_core_num{0};
 
-    uint32_t core_acc_s_n{ 0 };       // 每个核的处理acc_s的个数
-    uint32_t core_acc_s_offset{ 0 };  // 每个核的acc_s的偏移量
-    uint32_t acc_s{ 0 };
-    uint32_t long_acc_s{ 0 };
+    uint32_t core_acc_s_n{0};       // 每个核的处理acc_s的个数
+    uint32_t core_acc_s_offset{0};  // 每个核的acc_s的偏移量
+    uint32_t acc_s{0};
+    uint32_t long_acc_s{0};
 
-    T score_scale{ 0 };
+    T score_scale{0};
 
-    TPipe *pipe{ nullptr };
+    TPipe* pipe{nullptr};
     TQue<TPosition::VECCALC, UB_BUFFER_NUM> ub_tmp_que;
 
     TQue<TPosition::VECIN, UB_BUFFER_NUM> ub_in_a_que;
@@ -603,8 +614,8 @@ private:
     GlobalTensor<T> acc_block_gm;
     GlobalTensor<int32_t> att_pos_gm;
 
-    int64_t c2p_acc_long_block_offset{ 0 };
-    int64_t p2c_acc_long_block_offset{ 0 };
+    int64_t c2p_acc_long_block_offset{0};
+    int64_t p2c_acc_long_block_offset{0};
 
     SoftMaxTiling SFT;
 };

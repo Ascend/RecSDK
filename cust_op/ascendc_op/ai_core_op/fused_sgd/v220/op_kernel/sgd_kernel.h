@@ -1,17 +1,19 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
 #ifndef SGD_KERNEL_H
 #define SGD_KERNEL_H
 
@@ -32,7 +34,7 @@ public:
     __aicore__ inline SgdKernel() = default;
 
     __aicore__ inline void Init(GM_ADDR gradient, GM_ADDR indices, GM_ADDR inputVar, GM_ADDR learningRate,
-                                GM_ADDR outputVar, const SgdTilingData &tilingData)
+                                GM_ADDR outputVar, const SgdTilingData& tilingData)
     {
         Base::InitBase(gradient, indices, inputVar, learningRate, outputVar, tilingData);
         this->InitUbBuffer(tilingData.ubFreeSize);
@@ -105,11 +107,11 @@ public:
     __aicore__ inline SgdKernel() = default;
 
     __aicore__ inline void Init(GM_ADDR gradient, GM_ADDR indices, GM_ADDR inputVar, GM_ADDR learningRate,
-                                GM_ADDR outputVar, const SgdTilingData &tilingData)
+                                GM_ADDR outputVar, const SgdTilingData& tilingData)
     {
         Base::InitBase(gradient, indices, inputVar, learningRate, outputVar, tilingData);
 
-        inputVarGm.SetGlobalBuffer((__gm__ T1 *)inputVar, Base::tableSize * Base::dimSize);
+        inputVarGm.SetGlobalBuffer((__gm__ T1*)inputVar, Base::tableSize * Base::dimSize);
 
         this->InitUbBuffer(tilingData.ubFreeSize);
         weightDecay = tilingData.weightDecay;
@@ -195,7 +197,7 @@ private:
     AscendC::GlobalTensor<T1> inputVarGm;
     AscendC::TQue<AscendC::QuePosition::VECIN, Base::BUFFER_NUM> varQue;
     AscendC::LocalTensor<T1> varUb;
-    T1 weightDecay{ 0.0f };
+    T1 weightDecay{0.0f};
 };
 
 #endif

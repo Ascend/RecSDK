@@ -1,17 +1,18 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
-
-Licensed under the Apache License, Version 2.0 (the "License");
-you may not use this file except in compliance with the License.
-You may obtain a copy of the License at
-
-        http://www.apache.org/licenses/LICENSE-2.0
-
-Unless required by applicable law or agreed to in writing, software
-distributed under the License is distributed on an "AS IS" BASIS,
-WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
-See the License for the specific language governing permissions and
-        limitations under the License.
-==============================================================================*/
+/*
+ * Copyright 2025 Huawei Technologies Co., Ltd
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ * http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
 
 #ifndef SGD_KERNEL_BASE_H
 #define SGD_KERNEL_BASE_H
@@ -28,7 +29,7 @@ protected:
     __aicore__ inline SgdKernelBase() = default;
 
     __aicore__ inline void InitBase(GM_ADDR gradient, GM_ADDR indices, GM_ADDR inputVar, GM_ADDR learningRate,
-                                    GM_ADDR outputVar, const SgdTilingData &tilingData)
+                                    GM_ADDR outputVar, const SgdTilingData& tilingData)
     {
         if (AscendC::GetBlockIdx() < tilingData.splitCoreIndex) {
             procBs = tilingData.splitPrevCoreProcBs;
@@ -51,16 +52,16 @@ protected:
         lrGm.SetGlobalBuffer((__gm__ T1*)learningRate, sizeof(float));
         neLr = T1(-1) * lrGm.GetValue(0);
 
-        gradGm.SetGlobalBuffer((__gm__ T1 *)gradient + offsetBs * dimSize, batchSize * dimSize);
-        indicesGm.SetGlobalBuffer((__gm__ T2 *)indices + offsetBs, batchSize);
-        outputGm.SetGlobalBuffer((__gm__ T1 *)outputVar, tableSize * dimSize);
+        gradGm.SetGlobalBuffer((__gm__ T1*)gradient + offsetBs * dimSize, batchSize * dimSize);
+        indicesGm.SetGlobalBuffer((__gm__ T2*)indices + offsetBs, batchSize);
+        outputGm.SetGlobalBuffer((__gm__ T1*)outputVar, tableSize * dimSize);
 
         eventIdMTE2ToS = static_cast<event_t>(pipe.FetchEventID(AscendC::HardEvent::MTE2_S));
         AscendC::PipeBarrier<PIPE_ALL>();
     }
 
     template <typename T>
-    __aicore__ inline void DataCopyIn(const AscendC::LocalTensor<T> &lt, const AscendC::GlobalTensor<T> &gt,
+    __aicore__ inline void DataCopyIn(const AscendC::LocalTensor<T>& lt, const AscendC::GlobalTensor<T>& gt,
                                       uint32_t copyCnt, uint32_t copyLens, bool isAlign)
     {
         if (isAlign) {
@@ -73,13 +74,13 @@ protected:
                 0,
             };
 
-            AscendC::DataCopyPadParams padParams = { false, 0, 0, 0 };
+            AscendC::DataCopyPadParams padParams = {false, 0, 0, 0};
             AscendC::DataCopyPad(lt, gt, copyParams, padParams);
         }
     }
 
     template <typename T>
-    __aicore__ inline void DataCopyOut(const AscendC::GlobalTensor<T> &gt, const AscendC::LocalTensor<T> &lt,
+    __aicore__ inline void DataCopyOut(const AscendC::GlobalTensor<T>& gt, const AscendC::LocalTensor<T>& lt,
                                        uint32_t copyCnt, uint32_t copyLens, bool isAlign)
     {
         if (isAlign) {
@@ -128,15 +129,15 @@ protected:
         outputQue.template FreeTensor<T1>(outputUb);
     }
 
-    uint32_t batchSize{ 0 };
-    uint32_t tableSize{ 0 };
-    uint32_t dimSize{ 0 };
-    uint32_t alignDimSize{ 0 };
-    uint32_t offsetBs{ 0 };
-    uint32_t procBs{ 0 };
-    uint32_t nLoopBs{ 0 };
-    bool isDimAlign{ true };
-    T1 neLr{ 0.0f };
+    uint32_t batchSize{0};
+    uint32_t tableSize{0};
+    uint32_t dimSize{0};
+    uint32_t alignDimSize{0};
+    uint32_t offsetBs{0};
+    uint32_t procBs{0};
+    uint32_t nLoopBs{0};
+    bool isDimAlign{true};
+    T1 neLr{0.0f};
 
     AscendC::TPipe pipe;
     AscendC::GlobalTensor<T1> gradGm, outputGm, lrGm;
