@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -33,7 +33,7 @@ def gen_golden_data_simple():
     emb.tofile("./input/input_update_emb.bin")
     for i in range(addr_num):
         start = offset[i]
-        emb[start * dim:start * dim + dim] += grad[i * dim:i * dim + dim]
+        emb[start * dim : start * dim + dim] += grad[i * dim : i * dim + dim]
 
     golden = emb.astype(np.float32)
     golden.tofile("./output/update_golden.bin")

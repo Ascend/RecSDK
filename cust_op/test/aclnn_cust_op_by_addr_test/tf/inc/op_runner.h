@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -30,7 +30,7 @@ public:
      * @brief Constructor
      * @param [in] opDesc: op description
      */
-    explicit OpRunner(OperatorDesc *opDesc);
+    explicit OpRunner(OperatorDesc* opDesc);
 
     /**
      * @brief Destructor
@@ -38,8 +38,8 @@ public:
     virtual ~OpRunner();
 
     /**
-    * @brief Init op runner
-    */
+     * @brief Init op runner
+     */
     bool Init();
     bool InitInput();
     bool InitOutput();
@@ -110,14 +110,14 @@ public:
      * @param [in] index: input index
      * @return host address of the input
      */
-    template<typename T>
-    T *GetInputBuffer(size_t index)
+    template <typename T>
+    T* GetInputBuffer(size_t index)
     {
         if (index >= numInputs_) {
             ERROR_LOG("index out of range. index = %zu, numInputs = %zu", index, numInputs_);
             return nullptr;
         }
-        return reinterpret_cast<T *>(hostInputs_[index]);
+        return reinterpret_cast<T*>(hostInputs_[index]);
     }
 
     /**
@@ -126,29 +126,29 @@ public:
      * @param [in] index: output index
      * @return host address of the output
      */
-    template<typename T>
-    const T *GetOutputBuffer(size_t index)
+    template <typename T>
+    const T* GetOutputBuffer(size_t index)
     {
         if (index >= numOutputs_) {
             ERROR_LOG("index out of range. index = %zu, numOutputs = %zu", index, numOutputs_);
             return nullptr;
         }
 
-        return reinterpret_cast<T *>(hostOutputs_[index]);
+        return reinterpret_cast<T*>(hostOutputs_[index]);
     }
 
-     /**
-      * @brief Print readable input by index
-      * @param [in] index: input index
-      * @param [in] numElementsPerRow: number of elements per row
-      */
+    /**
+     * @brief Print readable input by index
+     * @param [in] index: input index
+     * @param [in] numElementsPerRow: number of elements per row
+     */
     void PrintInput(size_t index, size_t numElementsPerRow = 16);
 
     /**
-      * @brief Print readable output by index
-      * @param [in] index: output index
-      * @param [in] numElementsPerRow: number of elements per row
-      */
+     * @brief Print readable output by index
+     * @param [in] index: output index
+     * @param [in] numElementsPerRow: number of elements per row
+     */
     void PrintOutput(size_t index, size_t numElementsPerRow = 16);
 
     /**
@@ -174,18 +174,18 @@ protected:
     size_t numInputs_;
     size_t numOutputs_;
 
-    std::vector<aclDataBuffer *> inputBuffers_;
-    std::vector<aclDataBuffer *> outputBuffers_;
+    std::vector<aclDataBuffer*> inputBuffers_;
+    std::vector<aclDataBuffer*> outputBuffers_;
 
-    std::vector<void *> devInputs_;
-    std::vector<void *> devOutputs_;
+    std::vector<void*> devInputs_;
+    std::vector<void*> devOutputs_;
 
-    std::vector<void *> hostInputs_;
-    std::vector<void *> hostOutputs_;
+    std::vector<void*> hostInputs_;
+    std::vector<void*> hostOutputs_;
 
-    std::vector<aclTensor *> inputTensor_;
-    std::vector<aclTensor *> outputTensor_;
-    OperatorDesc *opDesc_;
+    std::vector<aclTensor*> inputTensor_;
+    std::vector<aclTensor*> outputTensor_;
+    OperatorDesc* opDesc_;
 };
 
-#endif // OP_RUNNER_H
+#endif  // OP_RUNNER_H

@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,21 +22,18 @@ OperatorDesc::OperatorDesc() {}
 
 OperatorDesc::~OperatorDesc()
 {
-    for (auto *desc : inputDesc) {
+    for (auto* desc : inputDesc) {
         aclDestroyTensorDesc(desc);
     }
 
-    for (auto *desc : outputDesc) {
+    for (auto* desc : outputDesc) {
         aclDestroyTensorDesc(desc);
     }
 }
 
-OperatorDesc &OperatorDesc::AddInputTensorDesc(aclDataType dataType,
-                                               int numDims,
-                                               const int64_t *dims,
-                                               aclFormat format)
+OperatorDesc& OperatorDesc::AddInputTensorDesc(aclDataType dataType, int numDims, const int64_t* dims, aclFormat format)
 {
-    aclTensorDesc *desc = aclCreateTensorDesc(dataType, numDims, dims, format);
+    aclTensorDesc* desc = aclCreateTensorDesc(dataType, numDims, dims, format);
     if (desc == nullptr) {
         ERROR_LOG("create tensor failed");
         return *this;
@@ -45,12 +42,10 @@ OperatorDesc &OperatorDesc::AddInputTensorDesc(aclDataType dataType,
     return *this;
 }
 
-OperatorDesc &OperatorDesc::AddOutputTensorDesc(aclDataType dataType,
-                                                int numDims,
-                                                const int64_t *dims,
+OperatorDesc& OperatorDesc::AddOutputTensorDesc(aclDataType dataType, int numDims, const int64_t* dims,
                                                 aclFormat format)
 {
-    aclTensorDesc *desc = aclCreateTensorDesc(dataType, numDims, dims, format);
+    aclTensorDesc* desc = aclCreateTensorDesc(dataType, numDims, dims, format);
     if (desc == nullptr) {
         ERROR_LOG("create tensor failed");
         return *this;

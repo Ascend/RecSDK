@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,46 +22,46 @@ See the License for the specific language governing permissions and
 #include "acl/acl.h"
 
 namespace AclnnLazyAdam {
+/**
+ * Op description
+ */
+struct OperatorDesc {
     /**
-     * Op description
+     * Constructor
      */
-    struct OperatorDesc {
-        /**
-         * Constructor
-         */
-        explicit OperatorDesc();
+    explicit OperatorDesc();
 
-        /**
-         * Destructor
-         */
-        virtual ~OperatorDesc();
+    /**
+     * Destructor
+     */
+    virtual ~OperatorDesc();
 
-        /**
-         * Add an input tensor description
-         * @param [in] dataType: data type
-         * @param [in] numDims: number of dims
-         * @param [in] dims: dims
-         * @param [in] format: format
-         * @return OperatorDesc
-         */
-        OperatorDesc &AddInputTensorDesc(aclDataType dataType, int numDims, const int64_t *dims, aclFormat format);
+    /**
+     * Add an input tensor description
+     * @param [in] dataType: data type
+     * @param [in] numDims: number of dims
+     * @param [in] dims: dims
+     * @param [in] format: format
+     * @return OperatorDesc
+     */
+    OperatorDesc& AddInputTensorDesc(aclDataType dataType, int numDims, const int64_t* dims, aclFormat format);
 
-        /**
-         * Add an output tensor description
-         * @param [in] dataType: data type
-         * @param [in] numDims: number of dims
-         * @param [in] dims: dims
-         * @param [in] format: format
-         * @return OperatorDesc
-         */
-        OperatorDesc &AddOutputTensorDesc(aclDataType dataType, int numDims, const int64_t *dims, aclFormat format);
+    /**
+     * Add an output tensor description
+     * @param [in] dataType: data type
+     * @param [in] numDims: number of dims
+     * @param [in] dims: dims
+     * @param [in] format: format
+     * @return OperatorDesc
+     */
+    OperatorDesc& AddOutputTensorDesc(aclDataType dataType, int numDims, const int64_t* dims, aclFormat format);
 
-        std::string opType;
-        std::vector<aclTensorDesc *> inputDesc;
-        std::vector<aclTensorDesc *> outputDesc;
-        double beta1;
-        double beta2;
-        double epsilon;
-    };
-}
-#endif // OPERATOR_DESC_H
+    std::string opType;
+    std::vector<aclTensorDesc*> inputDesc;
+    std::vector<aclTensorDesc*> outputDesc;
+    double beta1;
+    double beta2;
+    double epsilon;
+};
+}  // namespace AclnnLazyAdam
+#endif  // OPERATOR_DESC_H

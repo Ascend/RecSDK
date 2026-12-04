@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -30,9 +30,9 @@ def gen_golden_data_simple():
     for i in range(addr_num):
         start = offset[i]
         if i == 0:
-            golden = emb[start * dim:start * dim + dim]
+            golden = emb[start * dim : start * dim + dim]
         else:
-            golden = np.concatenate((golden, emb[start * dim:start * dim + dim]), axis=0)
+            golden = np.concatenate((golden, emb[start * dim : start * dim + dim]), axis=0)
 
     golden = golden.astype(np.float32)
     golden.tofile("./output/lookup_golden.bin")

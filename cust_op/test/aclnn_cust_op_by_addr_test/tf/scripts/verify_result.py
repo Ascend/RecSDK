@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,12 +14,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation
 
-import os
+import os  # noqa: F401
 import logging
 import sys
 
 import numpy as np
+
 # 1e-6为了保证更大批次数据，数据准确
 loss = 1e-6
 minimum = 10e-10
@@ -37,8 +39,9 @@ def verify_result(real_result, golden):
     result_atol = np.less_equal(diff, loss)  # 绝对误差大于loss的为False
     result_rtol = np.less_equal(diff / np.add(deno, minimum), loss)  # 相对误差大于loss的为False
     if not result_rtol.all() and not result_atol.all():
-        if np.sum(~result_rtol) > real_result.size * loss and \
-                np.sum(~result_atol) > real_result.size * loss:  # 误差允许为1000000个里出现一个
+        if (
+            np.sum(~result_rtol) > real_result.size * loss and np.sum(~result_atol) > real_result.size * loss
+        ):  # 误差允许为1000000个里出现一个
             logging.error("result error")
             sys.exit(-1)
     logging.info("test pass")

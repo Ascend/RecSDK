@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -26,8 +26,12 @@ using namespace std;
 
 extern bool g_isDevice;
 
-OpRunner::OpRunner(OperatorDesc *opDesc) : opDesc_(opDesc), numInputs_(opDesc->inputDesc.size()),
-                                           numOutputs_(opDesc->outputDesc.size()) {}
+OpRunner::OpRunner(OperatorDesc* opDesc)
+    : opDesc_(opDesc),
+      numInputs_(opDesc->inputDesc.size()),
+      numOutputs_(opDesc->outputDesc.size())
+{
+}
 
 OpRunner::~OpRunner()
 {
@@ -58,7 +62,7 @@ bool OpRunner::InitInput()
 {
     for (size_t i = 0; i < numInputs_; ++i) {
         auto size = GetInputSize(i);
-        void *devMem = nullptr;
+        void* devMem = nullptr;
         if (aclrtMalloc(&devMem, size, ACL_MEM_MALLOC_NORMAL_ONLY) != ACL_SUCCESS) {
             ERROR_LOG("Malloc device memory for input[%zu] failed", i);
             return false;
@@ -67,7 +71,7 @@ bool OpRunner::InitInput()
         // 创建aclDataBuffer类型的数据，该数据类型用于描述内存地址、大小等内存信息。同步接口
         inputBuffers_.emplace_back(aclCreateDataBuffer(devMem, size));
 
-        void *hostInput = nullptr;
+        void* hostInput = nullptr;
         if (g_isDevice) {
             if (aclrtMalloc(&hostInput, size, ACL_MEM_MALLOC_NORMAL_ONLY) != ACL_SUCCESS) {
                 ERROR_LOG("Malloc device memory for input[%zu] failed", i);
@@ -85,9 +89,9 @@ bool OpRunner::InitInput()
         }
         hostInputs_.emplace_back(hostInput);
 
-        aclTensor *inputTensor = aclCreateTensor(GetInputShape(i).data(), GetInputNumDims(i), GetInputDataType(i),
-                                                 nullptr, 0, GetInputFormat(i), GetInputShape(i).data(),
-                                                 GetInputNumDims(i), devInputs_[i]);
+        aclTensor* inputTensor =
+            aclCreateTensor(GetInputShape(i).data(), GetInputNumDims(i), GetInputDataType(i), nullptr, 0,
+                            GetInputFormat(i), GetInputShape(i).data(), GetInputNumDims(i), devInputs_[i]);
         if (inputTensor == nullptr) {
             ERROR_LOG("Create Tensor for input[%zu] failed", i);
             return false;
@@ -102,7 +106,7 @@ bool OpRunner::InitOutput()
 {
     for (size_t i = 0; i < numOutputs_; ++i) {
         auto size = GetOutputSize(i);
-        void *devMem = nullptr;
+        void* devMem = nullptr;
         if (aclrtMalloc(&devMem, size, ACL_MEM_MALLOC_NORMAL_ONLY) != ACL_SUCCESS) {
             ERROR_LOG("Malloc device memory for output[%zu] failed", i);
             return false;
@@ -110,7 +114,7 @@ bool OpRunner::InitOutput()
         devOutputs_.emplace_back(devMem);
         outputBuffers_.emplace_back(aclCreateDataBuffer(devMem, size));
 
-        void *hostOutput = nullptr;
+        void* hostOutput = nullptr;
         if (g_isDevice) {
             if (aclrtMalloc(&hostOutput, size, ACL_MEM_MALLOC_NORMAL_ONLY) != ACL_SUCCESS) {
                 ERROR_LOG("Malloc device memory for output[%zu] failed", i);
@@ -128,9 +132,9 @@ bool OpRunner::InitOutput()
         }
         hostOutputs_.emplace_back(hostOutput);
 
-        aclTensor *outputTensor = aclCreateTensor(GetOutputShape(i).data(), GetOutputNumDims(i), GetOutputDataType(i),
-                                                  nullptr, 0, GetOutputFormat(i), GetOutputShape(i).data(),
-                                                  GetOutputNumDims(i), devOutputs_[i]);
+        aclTensor* outputTensor =
+            aclCreateTensor(GetOutputShape(i).data(), GetOutputNumDims(i), GetOutputDataType(i), nullptr, 0,
+                            GetOutputFormat(i), GetOutputShape(i).data(), GetOutputNumDims(i), devOutputs_[i]);
         if (outputTensor == nullptr) {
             ERROR_LOG("Create Tensor for output[%zu] failed", i);
             return false;
@@ -163,7 +167,7 @@ const size_t OpRunner::GetInputSize(size_t index) const
         return 0;
     }
 
-    return aclGetTensorDescSize(opDesc_->inputDesc[index]); // 获取tensor数据占用的空间大小。同步接口。
+    return aclGetTensorDescSize(opDesc_->inputDesc[index]);  // 获取tensor数据占用的空间大小。同步接口。
 }
 
 // 返回输入tensor的dims
@@ -249,7 +253,6 @@ aclDataType OpRunner::GetOutputDataType(size_t index) const
 
     return aclGetTensorDescType(opDesc_->outputDesc[index]);
 }
-
 
 aclFormat OpRunner::GetOutputFormat(size_t index) const
 {
@@ -354,9 +357,8 @@ bool OpRunner::RunOp()
     return true;
 }
 
-
-template<typename T>
-void DoPrintData(const T *data, size_t count, size_t elementsPerRow)
+template <typename T>
+void DoPrintData(const T* data, size_t count, size_t elementsPerRow)
 {
     assert(elementsPerRow != 0);
     for (size_t i = 0; i < count; ++i) {
@@ -367,7 +369,7 @@ void DoPrintData(const T *data, size_t count, size_t elementsPerRow)
     }
 }
 
-void DoPrintFp16Data(const aclFloat16 *data, size_t count, size_t elementsPerRow)
+void DoPrintFp16Data(const aclFloat16* data, size_t count, size_t elementsPerRow)
 {
     assert(elementsPerRow != 0);
     for (size_t i = 0; i < count; ++i) {
@@ -378,7 +380,7 @@ void DoPrintFp16Data(const aclFloat16 *data, size_t count, size_t elementsPerRow
     }
 }
 
-void PrintData(const void *data, size_t count, aclDataType dataType, size_t elementsPerRow)
+void PrintData(const void* data, size_t count, aclDataType dataType, size_t elementsPerRow)
 {
     if (data == nullptr) {
         ERROR_LOG("Print data failed. data is nullptr");
@@ -387,40 +389,40 @@ void PrintData(const void *data, size_t count, aclDataType dataType, size_t elem
 
     switch (dataType) {
         case ACL_BOOL:
-            DoPrintData(static_cast<const bool *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const bool*>(data), count, elementsPerRow);
             break;
         case ACL_INT8:
-            DoPrintData(static_cast<const int8_t *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const int8_t*>(data), count, elementsPerRow);
             break;
         case ACL_UINT8:
-            DoPrintData(static_cast<const uint8_t *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const uint8_t*>(data), count, elementsPerRow);
             break;
         case ACL_INT16:
-            DoPrintData(static_cast<const int16_t *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const int16_t*>(data), count, elementsPerRow);
             break;
         case ACL_UINT16:
-            DoPrintData(static_cast<const uint16_t *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const uint16_t*>(data), count, elementsPerRow);
             break;
         case ACL_INT32:
-            DoPrintData(static_cast<const int32_t *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const int32_t*>(data), count, elementsPerRow);
             break;
         case ACL_UINT32:
-            DoPrintData(static_cast<const uint32_t *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const uint32_t*>(data), count, elementsPerRow);
             break;
         case ACL_INT64:
-            DoPrintData(static_cast<const int64_t *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const int64_t*>(data), count, elementsPerRow);
             break;
         case ACL_UINT64:
-            DoPrintData(static_cast<const uint64_t *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const uint64_t*>(data), count, elementsPerRow);
             break;
         case ACL_FLOAT16:
-            DoPrintFp16Data(static_cast<const aclFloat16 *>(data), count, elementsPerRow);
+            DoPrintFp16Data(static_cast<const aclFloat16*>(data), count, elementsPerRow);
             break;
         case ACL_FLOAT:
-            DoPrintData(static_cast<const float *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const float*>(data), count, elementsPerRow);
             break;
         case ACL_DOUBLE:
-            DoPrintData(static_cast<const double *>(data), count, elementsPerRow);
+            DoPrintData(static_cast<const double*>(data), count, elementsPerRow);
             break;
         default:
             ERROR_LOG("Unsupported type: %d", dataType);

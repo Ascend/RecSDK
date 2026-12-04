@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,7 +22,7 @@ See the License for the specific language governing permissions and
 
 extern bool g_isDevice;
 
-bool ReadFile(const std::string &filePath, size_t fileSize, void *buffer, size_t bufferSize)
+bool ReadFile(const std::string& filePath, size_t fileSize, void* buffer, size_t bufferSize)
 {
     struct stat sBuf;
     int fileStatus = stat(filePath.data(), &sBuf);
@@ -42,7 +42,7 @@ bool ReadFile(const std::string &filePath, size_t fileSize, void *buffer, size_t
         return false;
     }
 
-    std::filebuf *buf = file.rdbuf();
+    std::filebuf* buf = file.rdbuf();
     size_t size = buf->pubseekoff(0, std::ios::end, std::ios::in);
     if (size == 0) {
         ERROR_LOG("file size is 0");
@@ -55,13 +55,13 @@ bool ReadFile(const std::string &filePath, size_t fileSize, void *buffer, size_t
         return false;
     }
     buf->pubseekpos(0, std::ios::in);
-    buf->sgetn(static_cast<char *>(buffer), size);
+    buf->sgetn(static_cast<char*>(buffer), size);
     fileSize = size;
     file.close();
     return true;
 }
 
-bool WriteFile(const std::string &filePath, const void *buffer, size_t size)
+bool WriteFile(const std::string& filePath, const void* buffer, size_t size)
 {
     if (buffer == nullptr) {
         ERROR_LOG("Write file failed. buffer is nullptr");
@@ -75,7 +75,7 @@ bool WriteFile(const std::string &filePath, const void *buffer, size_t size)
     }
 
     auto writeSize = write(fd, buffer, size);
-    (void) close(fd);
+    (void)close(fd);
     if (writeSize != size) {
         ERROR_LOG("Write file Failed.");
         return false;
