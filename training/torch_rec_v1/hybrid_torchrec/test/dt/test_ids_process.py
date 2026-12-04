@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -60,28 +60,25 @@ def check_bucketized_valid(params: BucketResult):
     bucketized_offset = 0
     for rank in range(params.bucket_size):
         this_rank_length = params.bucketized_lengths[
-            rank * params.feat_num * batch_size: (rank + 1) * params.feat_num * batch_size
+            rank * params.feat_num * batch_size : (rank + 1) * params.feat_num * batch_size
         ]
         origin_batch_offset = 0
         for feat_id in range(params.feat_num):
-            this_feat_length = this_rank_length[
-                feat_id * batch_size: (feat_id + 1) * batch_size
-            ]
+            this_feat_length = this_rank_length[feat_id * batch_size : (feat_id + 1) * batch_size]
             for ind in range(batch_size):
                 this_indices_len = this_feat_length[ind].item()
 
                 origin_indices_len = params.origin_len[feat_id * batch_size + ind]
-                origin_index = params.origin_indices[
-                    origin_batch_offset: origin_batch_offset + origin_indices_len
-                ]
+                origin_index = params.origin_indices[origin_batch_offset : origin_batch_offset + origin_indices_len]
                 for _ in range(this_indices_len):
                     ids = params.bucketized_indices[bucketized_offset]
-                    assert (ids % params.bucket_size) == rank, \
-                    f"bucketized_indices {ids} in invalid bucket {rank} bucketized_offset {bucketized_offset}"
-                    assert (
-                        ids in origin_index
-                    ), f"bucketized_indices {ids} in invalid position {origin_batch_offset} \
+                    assert (ids % params.bucket_size) == rank, (
+                        f"bucketized_indices {ids} in invalid bucket {rank} bucketized_offset {bucketized_offset}"
+                    )
+                    assert ids in origin_index, (
+                        f"bucketized_indices {ids} in invalid position {origin_batch_offset} \
                     origin_index {origin_index} bucketized_offset {bucketized_offset}"
+                    )
                     bucketized_offset += 1
                 origin_batch_offset += origin_indices_len
 
@@ -126,10 +123,7 @@ def test_ids2indices_out(input_size, pin_memory, num_mapper):
     indices2id = [{} for _ in range(num_mapper)]
 
     for _ in range(TEST_NUM):
-        input_ids = [
-            torch.randint(0, input_size * IDS_RANGE_TIMES, (input_size,))
-            for _ in range(num_mapper)
-        ]
+        input_ids = [torch.randint(0, input_size * IDS_RANGE_TIMES, (input_size,)) for _ in range(num_mapper)]
 
         ids = torch.concat(input_ids)
         hash_indices = torch.empty_like(ids, pin_memory=pin_memory)
@@ -164,15 +158,13 @@ def test_ids2indices_out_ids_max_than_table_size(input_size, pin_memory, num_map
     """Test ids2indices with sequential numbers"""
     logging.info("Testing sequential ids mapping")
     mappers = [IdsMapper(input_size) for _ in range(num_mapper)]
-    input_ids = [
-        torch.range(0, input_size * IDS_RANGE_TIMES, step=1)
-        for _ in range(num_mapper)
-    ]
+    input_ids = [torch.range(0, input_size * IDS_RANGE_TIMES, step=1) for _ in range(num_mapper)]
 
     ids = torch.concat(input_ids).to(torch.int64)
     hash_indices = torch.empty_like(ids, pin_memory=pin_memory)
-    offsets = torch.LongTensor([0, input_size * IDS_RANGE_TIMES, 
-                                input_size * 2 * IDS_RANGE_TIMES, input_size * 3 * IDS_RANGE_TIMES])
+    offsets = torch.LongTensor(
+        [0, input_size * IDS_RANGE_TIMES, input_size * 2 * IDS_RANGE_TIMES, input_size * 3 * IDS_RANGE_TIMES]
+    )
     unique = torch.empty_like(ids, pin_memory=pin_memory)
     unique_ids = torch.empty_like(ids, pin_memory=pin_memory)
     unique_inverse = torch.empty_like(ids, pin_memory=pin_memory)
@@ -192,10 +184,7 @@ def test_ids2indices_out_ids_smaller_than_0(input_size, pin_memory, num_mapper):
     logging.info("Testing sequential ids mapping")
     mappers = [IdsMapper(input_size * IDS_RANGE_TIMES) for _ in range(num_mapper)]
 
-    input_ids = [
-        torch.randint(-input_size, input_size, (input_size,))
-        for _ in range(num_mapper)
-    ]
+    input_ids = [torch.randint(-input_size, input_size, (input_size,)) for _ in range(num_mapper)]
 
     ids = torch.concat(input_ids)
     hash_indices = torch.empty_like(ids, pin_memory=pin_memory)
@@ -219,10 +208,7 @@ def test_ids2indices_out_ids_unique_is_none(input_size, pin_memory, num_mapper):
     logging.info("Testing sequential ids mapping")
     mappers = [IdsMapper(input_size * IDS_RANGE_TIMES) for _ in range(num_mapper)]
 
-    input_ids = [
-        torch.randint(0, input_size * IDS_RANGE_TIMES, (input_size,))
-        for _ in range(num_mapper)
-    ]
+    input_ids = [torch.randint(0, input_size * IDS_RANGE_TIMES, (input_size,)) for _ in range(num_mapper)]
 
     ids = torch.concat(input_ids)
     hash_indices = torch.empty_like(ids, pin_memory=pin_memory)
@@ -245,10 +231,7 @@ def test_ids2indices_out_ids_is_none(input_size, pin_memory, num_mapper):
     """Test ids2indices with sequential numbers"""
     logging.info("Testing sequential ids mapping")
     mappers = [IdsMapper(input_size * IDS_RANGE_TIMES) for _ in range(num_mapper)]
-    input_ids = [
-        torch.randint(0, input_size * IDS_RANGE_TIMES, (input_size,))
-        for _ in range(num_mapper)
-    ]
+    input_ids = [torch.randint(0, input_size * IDS_RANGE_TIMES, (input_size,)) for _ in range(num_mapper)]
 
     ids = torch.concat(input_ids)
     hash_indices = torch.empty_like(ids, pin_memory=pin_memory)
@@ -272,10 +255,7 @@ def test_ids2indices_out_ids_invalid_offset(input_size, pin_memory, num_mapper):
     logging.info("Testing sequential ids mapping")
     mappers = [IdsMapper(input_size * IDS_RANGE_TIMES) for _ in range(num_mapper)]
 
-    input_ids = [
-        torch.randint(0, input_size * IDS_RANGE_TIMES, (input_size,))
-        for _ in range(num_mapper)
-    ]
+    input_ids = [torch.randint(0, input_size * IDS_RANGE_TIMES, (input_size,)) for _ in range(num_mapper)]
 
     ids = torch.concat(input_ids)
     hash_indices = torch.empty_like(ids, pin_memory=pin_memory)
@@ -299,10 +279,7 @@ def test_ids2indices_out_ids_hash_indices_is_none(input_size, pin_memory, num_ma
     logging.info("Testing sequential ids mapping")
     mappers = [IdsMapper(input_size * IDS_RANGE_TIMES) for _ in range(num_mapper)]
 
-    input_ids = [
-        torch.randint(0, input_size * IDS_RANGE_TIMES, (input_size,))
-        for _ in range(num_mapper)
-    ]
+    input_ids = [torch.randint(0, input_size * IDS_RANGE_TIMES, (input_size,)) for _ in range(num_mapper)]
 
     ids = torch.concat(input_ids)
     hash_indices = None
@@ -344,7 +321,8 @@ def test_block_bucketize_sparse_features_cpu(input_size, mutil_hots, bucket_size
             weights=kjt.weights_or_none(),
             batch_size_per_feature=None,
             max_b=-1,
-            block_bucketize_pos=None,)
+            block_bucketize_pos=None,
+        )
 
         (
             bucketized_lengths,
@@ -356,17 +334,10 @@ def test_block_bucketize_sparse_features_cpu(input_size, mutil_hots, bucket_size
             counts,
         ) = block_bucketize_sparse_features_cpu(params_in)
 
-        params = BucketResult(bucketized_lengths,
-                              bucketized_indices,
-                              lengths,
-                              values,
-                              len(mutil_hots),
-                              bucket_size)
+        params = BucketResult(bucketized_lengths, bucketized_indices, lengths, values, len(mutil_hots), bucket_size)
         check_bucketized_valid(params)
 
-        inverse_result = torch.index_select(
-            bucketized_indices, dim=0, index=unbucketize_permute
-        )
+        inverse_result = torch.index_select(bucketized_indices, dim=0, index=unbucketize_permute)
         assert (inverse_result == values).all(), "unbucketize_permute is invalid"
 
 
@@ -377,9 +348,7 @@ def test_block_bucketize_sparse_features_cpu_invalid_bucket_size(input_size, mut
     jt_dict = {}
     for ind, mutil_hot in enumerate(mutil_hots):
         v = torch.randint(0, input_size, (input_size * mutil_hot,))
-        jt_dict[f"feat{ind}"] = JaggedTensor(
-            values=v, lengths=torch.ones(input_size, dtype=torch.int64) * mutil_hot
-        )
+        jt_dict[f"feat{ind}"] = JaggedTensor(values=v, lengths=torch.ones(input_size, dtype=torch.int64) * mutil_hot)
     kjt = KeyedJaggedTensor.from_jt_dict(jt_dict)
 
     lengths = kjt.lengths().view(-1)
@@ -396,7 +365,8 @@ def test_block_bucketize_sparse_features_cpu_invalid_bucket_size(input_size, mut
             weights=kjt.weights_or_none(),
             batch_size_per_feature=None,
             max_b=-1,
-            block_bucketize_pos=None,)
+            block_bucketize_pos=None,
+        )
 
         (
             bucketized_lengths,
@@ -416,9 +386,7 @@ def test_block_bucketize_sparse_features_cpu_invalid_block_size(input_size, muti
     jt_dict = {}
     for ind, mutil_hot in enumerate(mutil_hots):
         v = torch.randint(0, input_size, (input_size * mutil_hot,))
-        jt_dict[f"feat{ind}"] = JaggedTensor(
-            values=v, lengths=torch.ones(input_size, dtype=torch.int64) * mutil_hot
-        )
+        jt_dict[f"feat{ind}"] = JaggedTensor(values=v, lengths=torch.ones(input_size, dtype=torch.int64) * mutil_hot)
     kjt = KeyedJaggedTensor.from_jt_dict(jt_dict)
 
     lengths = kjt.lengths().view(-1)
@@ -435,7 +403,8 @@ def test_block_bucketize_sparse_features_cpu_invalid_block_size(input_size, muti
             weights=kjt.weights_or_none(),
             batch_size_per_feature=None,
             max_b=-1,
-            block_bucketize_pos=None,)
+            block_bucketize_pos=None,
+        )
 
         (
             bucketized_lengths,

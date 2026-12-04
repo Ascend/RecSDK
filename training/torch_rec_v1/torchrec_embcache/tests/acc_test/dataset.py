@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -14,7 +14,7 @@ import torch_npu
 from torch.utils.data.dataset import IterableDataset
 from torchrec_embcache.sparse.jagged_tensor_with_timestamp import (
     JaggedTensorWithTimestamp,
-    KeyedJaggedTensorWithTimestamp
+    KeyedJaggedTensorWithTimestamp,
 )
 
 from torchrec import KeyedJaggedTensor, JaggedTensor
@@ -72,9 +72,17 @@ class ShowClickBatch(Pipelineable):
 
 
 class RandomRecDataset(IterableDataset[Batch]):
-    def __init__(self, batch_num, lookup_lens, num_embeddings, table_num,
-                 is_evict_enabled: bool = False, timestamp_min: int = None, timestamp_max: int = None,
-                 is_enable_score: bool = False) -> None:
+    def __init__(
+        self,
+        batch_num,
+        lookup_lens,
+        num_embeddings,
+        table_num,
+        is_evict_enabled: bool = False,
+        timestamp_min: int = None,
+        timestamp_max: int = None,
+        is_enable_score: bool = False,
+    ) -> None:
         super().__init__()
         self.index = 0
         self.lookup_lens = lookup_lens
@@ -89,8 +97,10 @@ class RandomRecDataset(IterableDataset[Batch]):
         timestamp_is_not_none = timestamp_min is not None or timestamp_max is not None
         timestamp_illegal = False if not timestamp_is_not_none else timestamp_min >= timestamp_max
         if is_evict_enabled and timestamp_illegal:
-            raise ValueError("The timestamp param invalid, timestamp_min is greater than or equal to timestamp_max,"
-                             f" timestamp_min:{timestamp_min}, timestamp_max:{timestamp_max}.")
+            raise ValueError(
+                "The timestamp param invalid, timestamp_min is greater than or equal to timestamp_max,"
+                f" timestamp_min:{timestamp_min}, timestamp_max:{timestamp_max}."
+            )
         default_start_time = int(time.mktime(time.struct_time((2023, 5, 5, 14, 33, 20, 0, 0, 0))))  # 1683268400
         default_end_time = int(time.mktime(time.struct_time((2025, 5, 5, 14, 33, 20, 0, 0, 0))))  # 1746426800
         # evict_threshold范围：[now() - end_time, now() - start_time]

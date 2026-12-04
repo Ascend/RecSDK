@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -31,9 +31,9 @@ class TestEmbCacheTrainPipeline:
             ("-1", True, r"Param error, LOCAL_UNIQUE_PARALLEL_BATCH_NUM must be a numberbut got -1\."),
             # 无效值 - 大于最大值
             (
-                str(MAX_LOCAL_UNIQUE_PARALLEL_BATCH_NUM + 1), 
-                True, 
-                r"Param error: LOCAL_UNIQUE_PARALLEL_BATCH_NUM must be in \[1, \d+\], but got \d+\."
+                str(MAX_LOCAL_UNIQUE_PARALLEL_BATCH_NUM + 1),
+                True,
+                r"Param error: LOCAL_UNIQUE_PARALLEL_BATCH_NUM must be in \[1, \d+\], but got \d+\.",
             ),
             # 无效值 - 非数字
             ("abc", True, r"Param error, LOCAL_UNIQUE_PARALLEL_BATCH_NUM must be a numberbut got abc\."),
@@ -49,7 +49,7 @@ class TestEmbCacheTrainPipeline:
             mock_optimizer = MagicMock(spec=CombinedOptimizer)
             mock_cpu_device = torch.device("cpu")
             mock_npu_device = torch.device("cpu")  # 在测试环境中使用CPU模拟NPU
-            
+
             if should_raise:
                 with pytest.raises(ValueError, match=error_pattern):
                     EmbCacheTrainPipelineSparseDist(

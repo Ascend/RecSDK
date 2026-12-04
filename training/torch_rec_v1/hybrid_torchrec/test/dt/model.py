@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -32,7 +32,7 @@ class Model(torch.nn.Module):
     @property
     def ebc(self):
         return self._ebc
-    
+
     def forward(self, batch: Batch):
         result = self._ebc(batch.sparse_features)
         result = permute_values(result, self.feature_num)

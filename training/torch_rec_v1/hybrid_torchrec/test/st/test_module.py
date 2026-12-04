@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
+# pylint: disable=consider-using-generator
 import logging
 import os
 from typing import List
@@ -37,9 +38,7 @@ def weight_init(param: torch.nn.Parameter):
     param.data.copy_(result)
 
 
-def train_model(
-    model: List[EmbeddingBagConfig], dataloader: DataLoader[Batch], device: str
-):
+def train_model(model: List[EmbeddingBagConfig], dataloader: DataLoader[Batch], device: str):
     opt = torch.optim.Adagrad(model.parameters(), lr=0.02, eps=1e-8)
     results = []
     batch: Batch
@@ -62,9 +61,7 @@ def train_model(
     return results
 
 
-def generate_hash_config(
-    embedding_dims, num_embeddings, pool_type
-) -> List[HashEmbeddingBagConfig]:
+def generate_hash_config(embedding_dims, num_embeddings, pool_type) -> List[HashEmbeddingBagConfig]:
     test_table_configs: List[HashEmbeddingBagCollection] = []
     for i, (table_dim, num_embedding) in enumerate(zip(embedding_dims, num_embeddings)):
         config = HashEmbeddingBagConfig(
@@ -79,9 +76,7 @@ def generate_hash_config(
     return test_table_configs
 
 
-def generate_base_config(
-    embedding_dims, num_embeddings, pool_type
-) -> List[EmbeddingBagConfig]:
+def generate_base_config(embedding_dims, num_embeddings, pool_type) -> List[EmbeddingBagConfig]:
     test_table_configs: List[EmbeddingBagConfig] = []
     for i, (table_dim, num_embedding) in enumerate(zip(embedding_dims, num_embeddings)):
         config = EmbeddingBagConfig(
@@ -101,20 +96,14 @@ def generate_base_config(
 @pytest.mark.parametrize("pool_type", [torchrec.PoolingType.MEAN])
 @pytest.mark.parametrize("lookup_len", [1024])
 @pytest.mark.parametrize("device", ["cpu", "npu"])
-def test_hstu_dens_normal(
-    embedding_dims, num_embeddings, pool_type, lookup_len, device
-):
+def test_hstu_dens_normal(embedding_dims, num_embeddings, pool_type, lookup_len, device):
     setup_logging(rank=0)
     logging.info("this test %s", os.path.basename(__file__))
     test_table_configs = generate_hash_config(embedding_dims, num_embeddings, pool_type)
-    gloden_table_configs = generate_base_config(
-        embedding_dims, num_embeddings, pool_type
-    )
+    gloden_table_configs = generate_base_config(embedding_dims, num_embeddings, pool_type)
 
     num_features = sum([c.num_features() for c in test_table_configs])
-    dataset = RandomRecDataset(
-        BATCH_NUM, lookup_len, num_embeddings, len(test_table_configs)
-    )
+    dataset = RandomRecDataset(BATCH_NUM, lookup_len, num_embeddings, len(test_table_configs))
 
     # Test Model
     ebc_hash = HashEmbeddingBagCollection(tables=test_table_configs, device=device)
@@ -142,6 +131,4 @@ def test_hstu_dens_normal(
         logging.debug("===========================")
         logging.debug("result test %s", gloden)
         logging.debug("gloden test %s", result)
-        assert torch.allclose(
-            gloden, result, rtol=1e-04, atol=1e-04
-        ), "gloden and result is not closed"
+        assert torch.allclose(gloden, result, rtol=1e-04, atol=1e-04), "gloden and result is not closed"

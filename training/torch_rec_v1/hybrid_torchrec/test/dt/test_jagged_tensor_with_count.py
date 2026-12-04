@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -56,15 +56,11 @@ class TestJaggedTensorWithCount(unittest.TestCase):
         counts_simple = torch.tensor([2, 0, 1, 3])
 
         # Test with counts
-        jtc_with_counts = JaggedTensorWithCount(
-            values=values_simple, lengths=lengths_simple, counts=counts_simple
-        )
+        jtc_with_counts = JaggedTensorWithCount(values=values_simple, lengths=lengths_simple, counts=counts_simple)
         self.assertTrue(torch.equal(jtc_with_counts.counts, counts_simple))
 
         # Test without counts
-        jtc_without_counts = JaggedTensorWithCount(
-            values=values_simple, lengths=lengths_simple
-        )
+        jtc_without_counts = JaggedTensorWithCount(values=values_simple, lengths=lengths_simple)
         self.assertIsNone(jtc_without_counts.counts)
         self.assertIsNone(jtc_without_counts.weights_or_none())
 
@@ -91,26 +87,18 @@ class TestKeyedJaggedTensorWithCount(unittest.TestCase):
         keys, values, counts, lengths, weights = self._create_test_data_with_weights()
 
         # Create all KeyedJaggedTensorWithCount variations in one place
-        kjt = KeyedJaggedTensorWithCount(
-            keys=keys, values=values, counts=counts, weights=weights, lengths=lengths
-        )
+        kjt = KeyedJaggedTensorWithCount(keys=keys, values=values, counts=counts, weights=weights, lengths=lengths)
 
-        kjtwc_basic = KeyedJaggedTensorWithCount(
-            keys=keys, values=values, counts=counts, lengths=lengths
-        )
+        kjtwc_basic = KeyedJaggedTensorWithCount(keys=keys, values=values, counts=counts, lengths=lengths)
 
         offsets = torch.tensor([0, 3, 6])
         kjtwc_with_offsets = KeyedJaggedTensorWithCount(
             keys=keys, values=values, counts=counts, lengths=lengths, offsets=offsets
         )
 
-        kjtwc_no_counts = KeyedJaggedTensorWithCount(
-            keys=keys, values=values, lengths=lengths
-        )
+        kjtwc_no_counts = KeyedJaggedTensorWithCount(keys=keys, values=values, lengths=lengths)
 
-        kjt_weights_only = KeyedJaggedTensorWithCount(
-            keys=keys, values=values, weights=weights, lengths=lengths
-        )
+        kjt_weights_only = KeyedJaggedTensorWithCount(keys=keys, values=values, weights=weights, lengths=lengths)
 
         # Test basic properties for all variations at once
         tensors_to_test = [
@@ -221,9 +209,7 @@ class TestKeyedJaggedTensorWithCount(unittest.TestCase):
         """Test KeyedJaggedTensorWithCount permute and from_jt_dict methods"""
         keys, values, counts, lengths, weights = self._create_test_data_with_weights()
 
-        kjt = KeyedJaggedTensorWithCount(
-            keys=keys, values=values, counts=counts, weights=weights, lengths=lengths
-        )
+        kjt = KeyedJaggedTensorWithCount(keys=keys, values=values, counts=counts, weights=weights, lengths=lengths)
 
         # Test permute method
         indices = [1, 0]
@@ -251,9 +237,7 @@ class TestKeyedJaggedTensorWithCount(unittest.TestCase):
         kjt_from_dict = KeyedJaggedTensorWithCount.from_jt_dict(jt_dict)
         self.assertIsInstance(kjt_from_dict, KeyedJaggedTensorWithCount)
         self.assertEqual(kjt_from_dict.keys(), ["feature1", "feature2"])
-        self.assertTrue(
-            torch.equal(kjt_from_dict.counts, torch.tensor([1, 1, 1, 2, 1, 3]))
-        )
+        self.assertTrue(torch.equal(kjt_from_dict.counts, torch.tensor([1, 1, 1, 2, 1, 3])))
 
 
 def test_unpack_tensors_function():
@@ -327,9 +311,7 @@ def test_unpack_tensors_function():
         has_stride,
         has_weights,
     ) in test_cases:
-        lengths, values, stride_per_rank_per_key, weights = unpack_tensors_func(
-            tensors, variable_stride_per_key
-        )
+        lengths, values, stride_per_rank_per_key, weights = unpack_tensors_func(tensors, variable_stride_per_key)
         if has_lengths:
             assert lengths is not None
         if has_values:

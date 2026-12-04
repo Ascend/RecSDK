@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -65,8 +65,9 @@ def test_unique_split(table_num, feature_names, input_size):
         start = offset_per_key[i]
         end = offset_per_key[i + 1]
         timestamp_per_key = kjt_permuted.timestamps[start:end]
-        assert torch.all(timestamp_per_key == timestamp_list_with_permuted[i]), \
+        assert torch.all(timestamp_per_key == timestamp_list_with_permuted[i]), (
             "timestamp_per_key is not expected after kjt permute."
+        )
 
     # split 比较分割后的timestamp是否符合预期
     feature_splits = [1, 1, 2]
@@ -75,4 +76,3 @@ def test_unique_split(table_num, feature_names, input_size):
     for index, kjt in enumerate(kjt_list):
         kjt_timestamp = kjt.timestamps
         assert torch.all(kjt_timestamp == timestamp_list[index]), "kjt_timestamp is not expected after kjt split."
-
