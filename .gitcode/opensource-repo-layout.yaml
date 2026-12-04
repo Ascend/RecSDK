@@ -451,3 +451,7 @@ files:
     type: upstream
   - path: ./training/torch_rec_v2/dynamic_emb/dynamic_emb/distributed/utils.py
     type: upstream
+  - path: ./training/tf_rec_v1/python/graph/patch.py
+    type: upstream
+  - path: ./training/tf_rec_v1/python/saver/patch.py
+    type: upstream

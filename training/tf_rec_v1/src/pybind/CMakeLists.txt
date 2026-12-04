@@ -1,4 +1,4 @@
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ set(CMAKE_CXX_STANDARD 17)
 pybind11_add_module(mxrec_pybind module_main.cpp)
 set_target_properties(mxrec_pybind PROPERTIES LINK_FLAGS "-Wl,-z,relro -Wl,-z,now -Wl,-z,noexecstack")
 target_include_directories(mxrec_pybind PUBLIC ${ASCEND_DRIVER_PATH}/include)
-target_link_directories(mxrec_pybind PUBLIC 
+target_link_directories(mxrec_pybind PUBLIC
         ${ASCEND_DRIVER_PATH}/lib64/driver
         ${TRAINING_COMM_PATH}/src/build/core
     )
