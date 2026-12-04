@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -51,8 +51,7 @@ protected:
         rankInfo_ = RankInfo(rankId, 0, 0, 1, maxStep);
     }
 
-    void SetUp() {
-    }
+    void SetUp() {}
     void TearDown()
     {
         GlobalMockObject::reset();
@@ -64,9 +63,7 @@ protected:
             system("rm -rf test_static");
         }
     }
-    static void TearDownTestCase()
-    {
-    }
+    static void TearDownTestCase() {}
 
     EmbInfo embInfo_;
     RankInfo rankInfo_;
@@ -102,7 +99,7 @@ TEST_F(EmbeddingStaticTest, TestKey2OffsetShouldThrowErrorWhenOverflow)
 {
     vector<EmbInfo> embInfos = {embInfo_};
 
-    shared_ptr<EmbeddingStatic> table= std::make_shared<EmbeddingStatic>(embInfo_, rankInfo_, 0);
+    shared_ptr<EmbeddingStatic> table = std::make_shared<EmbeddingStatic>(embInfo_, rankInfo_, 0);
 
     vector<emb_key_t> tmp1;
     for (size_t i = 0; i < 101; ++i) {
@@ -214,8 +211,7 @@ TEST_F(EmbeddingStaticTest, TestSaveAndLoadKeyDataWhenSaveDeltaIsFalse)
     for (auto it = kom.begin(); it != kom.end(); ++it) {
         tmp.insert(pair<EmbNameT, string>(it->first, MapToString(it->second).c_str()));
     }
-    LOG_INFO("test Key2Offset: lookupKeys: {}, keyOffsetMap: {}",
-             VectorToString(keyData), MapToString(tmp));
+    LOG_INFO("test Key2Offset: lookupKeys: {}, keyOffsetMap: {}", VectorToString(keyData), MapToString(tmp));
 
     stringstream savePath;
     savePath << "test_static/device" << rankInfo_.rankId;
@@ -319,7 +315,7 @@ TEST_F(EmbeddingStaticTest, ShouldReturnTargetMaxOffsetWhenEmplaceKeyIn5Threads)
     std::vector<std::unique_ptr<std::thread>> threads;
     vector<EmbInfo> embInfos = {embInfo_};
     auto table = std::make_unique<EmbeddingStatic>(embInfo_, rankInfo_, 0);
-    
+
     auto proc = [&table](int index) {
         vector<emb_key_t> testData;
         for (int i = index * 20; i < (index + 1) * 20; ++i) {

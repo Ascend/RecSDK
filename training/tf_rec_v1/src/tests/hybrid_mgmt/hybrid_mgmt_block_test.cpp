@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -27,12 +27,13 @@ using namespace std::chrono_literals;
 class HybridMgmtBlockTest : public testing::Test {
 public:
     std::unique_ptr<HybridMgmtBlock> hybridMgmtBlock;
-    std::vector<std::unique_ptr<std::thread>> procThreads {};
+    std::vector<std::unique_ptr<std::thread>> procThreads{};
     bool isRunning = true;
+
 protected:
     void SetUp()
     {
-        LOG_DEBUG("start initialize") ;
+        LOG_DEBUG("start initialize");
     }
     int loop = 10;
 };

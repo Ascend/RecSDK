@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -50,10 +50,8 @@ protected:
         rankInfo_.isDDR = false;
     }
 
-    void SetUp() {
-    }
-    void TearDown() {
-    }
+    void SetUp() {}
+    void TearDown() {}
 
     static void SetupTestCase()
     {
@@ -62,9 +60,7 @@ protected:
         }
     }
 
-    static void TearDownTestCase()
-    {
-    }
+    static void TearDownTestCase() {}
 
     EmbInfo embInfo_;
     RankInfo rankInfo_;
@@ -166,8 +162,8 @@ TEST_F(EmbeddingMgmtTest, TestEvictKeysAndEvictKeysCombine)
     EmbeddingMgmt::Instance()->EvictKeysCombine(testKeysBakTwo);
 
     MxRec::KeyOffsetMemT kom = EmbeddingMgmt::Instance()->GetKeyOffsetMap();
-    LOG_INFO("test Key2Offset: lookupKeys: {}, kom[tableName] size: {}",
-             VectorToString(testKeys), kom[tableName].size());
+    LOG_INFO("test Key2Offset: lookupKeys: {}, kom[tableName] size: {}", VectorToString(testKeys),
+             kom[tableName].size());
 
     EXPECT_EQ(kom[tableName].size(), testNum - partialNum - partialNum);
 }
@@ -278,7 +274,7 @@ TEST_F(EmbeddingMgmtTest, TestLoadWhenMultiTable)
     stringstream newfileKeyPathTwo;
     newfileKeyPathTwo << saveKeyPathTwo.str() << "/slice.data";
 
-    if (rankInfo_.rankId==0) {
+    if (rankInfo_.rankId == 0) {
         RenameFilePath(fileKeyPathTwo.str(), newfileKeyPathTwo.str());
 
         map<string, unordered_set<emb_cache_key_t>> trainKeySetOne;

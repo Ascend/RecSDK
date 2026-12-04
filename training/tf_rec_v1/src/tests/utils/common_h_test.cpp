@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -47,7 +47,8 @@ TEST(TestVec2TensorI32, Basic)
     }
 }
 
-TEST(TestVec2TensorI64, Basic) {
+TEST(TestVec2TensorI64, Basic)
+{
     std::vector<int64_t> vec = {1, 2, 3};
     tensorflow::Tensor tensor = MxRec::Vec2TensorI64(vec);
     auto tensor_data = tensor.flat<tensorflow::int64>();

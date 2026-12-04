@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -35,4 +35,4 @@ public:
     MOCK_METHOD1(WaitValid, bool(int channelId));
     MOCK_METHOD0(Destroy, void());
 };
-} // namespace MxRec
+}  // namespace MxRec

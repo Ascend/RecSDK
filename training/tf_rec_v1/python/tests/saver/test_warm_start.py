@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # coding: UTF-8
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=consider-using-with,unspecified-encoding
 
 import os
 import unittest
@@ -175,7 +176,7 @@ class TestGetTableNameSetByCkptPath(unittest.TestCase):
             tf.io.gfile.rmtree(warm_start_path)
         os.mkdir(warm_start_path)
         data_path = os.path.join(warm_start_path, "checkpoint")
-        f = open(data_path, "w")
+        f = open(data_path, "w")  # noqa: SIM115
         f.write('model_checkpoint_path: "ckpt-123"')
         f.close()
         self.assertEqual(len(get_table_name_set_by_ckpt_path(warm_start_path)), 0)

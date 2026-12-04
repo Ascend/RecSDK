@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -45,11 +45,9 @@ void MockHdfs()
     EMOCK(&HdfsWrapper::Seek).stubs().will(returnValue(1));
 }
 
-
 class HdfsFileSystemTest : public testing::Test {
 protected:
-    HdfsFileSystemTest() {
-    }
+    HdfsFileSystemTest() {}
 
     void SetUp()
     {
@@ -107,7 +105,6 @@ TEST_F(HdfsFileSystemTest, ListDir)
     auto fileSystemPtr = make_unique<HdfsFileSystem>();
     EXPECT_NO_THROW(fileSystemPtr->ListDir(dirName));
 }
-
 
 TEST_F(HdfsFileSystemTest, WriteReadChar)
 {

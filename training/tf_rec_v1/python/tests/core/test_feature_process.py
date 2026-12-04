@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -59,8 +59,8 @@ class TestAfterRunFuncOfEvictHookClass(TestEvictHookClass):
     """
 
     def setUp(self):
-        self.ori_var_assert = [[1., 1., 1., 1., 1.], [1., 1., 1., 1., 1.]]
-        self.evict_var_assert = [[0., 0., 0., 0., 0.], [0., 0., 0., 0., 0.]]
+        self.ori_var_assert = [[1.0, 1.0, 1.0, 1.0, 1.0], [1.0, 1.0, 1.0, 1.0, 1.0]]
+        self.evict_var_assert = [[0.0, 0.0, 0.0, 0.0, 0.0], [0.0, 0.0, 0.0, 0.0, 0.0]]
 
     @mock.patch("mx_rec.core.feature_process.npu_ops.gen_npu_ops.get_next")
     @mock.patch("mx_rec.core.feature_process.ConfigInitializer")
@@ -74,7 +74,8 @@ class TestAfterRunFuncOfEvictHookClass(TestEvictHookClass):
             mock_config_initializer = MockConfigInitializer(use_dynamic_expansion=False, var=test_table)
             feature_process_config_initializer.get_instance = mock.Mock(return_value=mock_config_initializer)
             mock_config_initializer.get_instance().feature_spec_config.insert_feature_spec(
-                FeatureSpec("test_spec", table_name="test_table", access_threshold=5, eviction_threshold=10), True)
+                FeatureSpec("test_spec", table_name="test_table", access_threshold=5, eviction_threshold=10), True
+            )
 
             mock_get_next.return_value = [tf.constant([8, 9], dtype=tf.int32), tf.constant(2, dtype=tf.int32)]
 
@@ -106,11 +107,13 @@ class TestAfterRunFuncOfEvictHookClass(TestEvictHookClass):
 
         with tf.Graph().as_default():
             test_table = MockSparseEmbedding()
-            mock_config_initializer = MockConfigInitializer(use_dynamic_expansion=False, trigger_evict=False,
-                                                            var=test_table)
+            mock_config_initializer = MockConfigInitializer(
+                use_dynamic_expansion=False, trigger_evict=False, var=test_table
+            )
             feature_process_config_initializer.get_instance = mock.Mock(return_value=mock_config_initializer)
             mock_config_initializer.get_instance().feature_spec_config.insert_feature_spec(
-                FeatureSpec("test_spec", table_name="test_table", access_threshold=5, eviction_threshold=10), True)
+                FeatureSpec("test_spec", table_name="test_table", access_threshold=5, eviction_threshold=10), True
+            )
 
             mock_get_next.return_value = [tf.constant([8, 9], dtype=tf.int32), tf.constant(2, dtype=tf.int32)]
 
@@ -144,7 +147,8 @@ class TestAfterRunFuncOfEvictHookClass(TestEvictHookClass):
             mock_config_initializer = MockConfigInitializer(use_dynamic_expansion=False, var=test_table)
             feature_process_config_initializer.get_instance = mock.Mock(return_value=mock_config_initializer)
             mock_config_initializer.get_instance().feature_spec_config.insert_feature_spec(
-                FeatureSpec("test_spec", table_name="test_table", access_threshold=5, eviction_threshold=10), True)
+                FeatureSpec("test_spec", table_name="test_table", access_threshold=5, eviction_threshold=10), True
+            )
 
             mock_get_next.return_value = [tf.constant([8, 9], dtype=tf.int32), tf.constant(2, dtype=tf.int32)]
 

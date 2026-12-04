@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -33,13 +33,13 @@ const string EMB_TABLE_0 = "emb0";
 
 class SimpleThreadPool {
 public:
-    static void SyncRun(const std::vector<std::function<void()>> &tasks)
+    static void SyncRun(const std::vector<std::function<void()>>& tasks)
     {
         std::vector<std::future<void>> futs;
-        for (auto &task : tasks) {
+        for (auto& task : tasks) {
             futs.push_back(std::async(task));
         }
-        for (auto &fut : futs) {
+        for (auto& fut : futs) {
             fut.wait();
         }
     }
@@ -67,7 +67,7 @@ protected:
         rankInfo.deviceId = rankInfo.localRankId;
         rankInfo.isDDR = false;
         rankInfo.useDynamicExpansion = false;
-        rankInfo.ctrlSteps = { 1, -1 };
+        rankInfo.ctrlSteps = {1, -1};
         // 初始化emb信息
         GenEmbInfos(embNum, embInfos, fieldNums);
         splits = fieldNums;
@@ -87,10 +87,9 @@ protected:
             auto queue = SingletonQueue<EmbBatchT>::GetInstances(batchQueueId);
 
             for (size_t batchNum = 0; batchNum < BATCH_NUM_EACH_THREAD; ++batchNum) {
-                size_t batchId =
-                        batchNum * KEY_PROCESS_THREAD + threadId;
+                size_t batchId = batchNum * KEY_PROCESS_THREAD + threadId;
 
-                for (size_t i = 0; i < embInfos.size(); i++) { // key按照不同emb表的存储切分开
+                for (size_t i = 0; i < embInfos.size(); i++) {  // key按照不同emb表的存储切分开
                     auto batch = queue->GetOne();
                     batch->sample.resize(batchSize * fieldNums[i]);
                     GenData(batch->sample, 0, seed++);
@@ -98,9 +97,8 @@ protected:
                     batch->batchId = batchId;
                     batch->channel = channel;
                     LOG_DEBUG("[{}/{}]" KEY_PROCESS "PrepareBatch: batchQueueId: {}, {}[{}]{}, sampleSize:{}",
-                              worldRank, worldSize,
-                              batchQueueId, batch->name, batch->channel, batch->batchId, batch->sample.size()
-                    );
+                              worldRank, worldSize, batchQueueId, batch->name, batch->channel, batch->batchId,
+                              batch->sample.size());
                     EmbBatchT temp;
                     temp.sample = batch->sample;
                     temp.name = batch->name;
@@ -115,10 +113,10 @@ protected:
     }
 
     // 生成随机数
-    template<class T>
+    template <class T>
     void GenData(vector<T>& totBatchData, int start, unsigned int seed = 0)
     {
-        default_random_engine generator { seed };
+        default_random_engine generator{seed};
         uniform_int_distribution<T> distribution(start, randMax);
         for (size_t i = 0; i < totBatchData.size(); ++i) {
             totBatchData[i] = distribution(generator);
@@ -141,13 +139,13 @@ protected:
             temp.name = "emb" + ss.str();
             ss.str("");
             ss.clear();
-            temp.sendCount = sendCount; // 10~25
-            temp.extEmbeddingSize = pow(base, embSizeDistribution(generator)); // 2^5~2^8
+            temp.sendCount = sendCount;                                         // 10~25
+            temp.extEmbeddingSize = pow(base, embSizeDistribution(generator));  // 2^5~2^8
             temp.devVocabSize = vocabSize;
             geFieldNums.push_back(sampleSize);
             allEmbInfos.push_back(move(temp));
-            LOG_INFO("GenEmbInfos, emb Name: {}, sendCount:{}, extEmbeddingSize: {}, devVocabSize: {}",
-                     temp.name, temp.sendCount, temp.extEmbeddingSize, temp.devVocabSize = vocabSize);
+            LOG_INFO("GenEmbInfos, emb Name: {}, sendCount:{}, extEmbeddingSize: {}, devVocabSize: {}", temp.name,
+                     temp.sendCount, temp.extEmbeddingSize, temp.devVocabSize = vocabSize);
         }
         return true;
     }
@@ -168,11 +166,10 @@ protected:
                 expectRestore[i] = result->second;
             }
         }
-        return { expectSplitKeys, expectRestore };
+        return {expectSplitKeys, expectRestore};
     }
 
-    void PrintHotHashSplit(const vector<KeysT>& splitKeys,
-                           const vector<int32_t>& restore,
+    void PrintHotHashSplit(const vector<KeysT>& splitKeys, const vector<int32_t>& restore,
                            const vector<int32_t>& hotPos, int rankSize)
     {
         for (int i = 0; i < rankSize; ++i) {
@@ -193,50 +190,50 @@ protected:
         }
     }
 
-    unique_ptr<EmbBatchT> GenBatch(string batchName, int batchId, int channelId) // 用于端到端test
+    unique_ptr<EmbBatchT> GenBatch(string batchName, int batchId, int channelId)  // 用于端到端test
     {
         unique_ptr<EmbBatchT> batch = std::make_unique<EmbBatchT>();
-        vector<KeysT> allBatchKeys = { { 11, 11, 6, 16, 14, 8, 6, 5, 8, 6, 14, 11, 4, 12, 1, 13 },
-                                       { 8, 6, 2, 4, 3, 8, 13, 2, 1, 4, 2, 2, 11, 8, 14, 5 },
-                                       { 16, 3, 2, 12, 4, 12, 12, 2, 6, 4, 1, 5, 9, 3, 5, 14 },
-                                       {  2, 8, 2, 12, 1, 14, 9, 8, 14, 16, 11, 15, 1, 7, 5, 2 } };
+        vector<KeysT> allBatchKeys = {{11, 11, 6, 16, 14, 8, 6, 5, 8, 6, 14, 11, 4, 12, 1, 13},
+                                      {8, 6, 2, 4, 3, 8, 13, 2, 1, 4, 2, 2, 11, 8, 14, 5},
+                                      {16, 3, 2, 12, 4, 12, 12, 2, 6, 4, 1, 5, 9, 3, 5, 14},
+                                      {2, 8, 2, 12, 1, 14, 9, 8, 14, 16, 11, 15, 1, 7, 5, 2}};
         batch->sample = std::move(allBatchKeys[worldRank]);
         batch->name = batchName;
         batch->batchId = batchId;
         batch->channel = channelId;
-        LOG_INFO(KEY_PROCESS "test GenExpect: rank {}, batchKeys {}",
-                 worldRank, VectorToString(batch->sample));
+        LOG_INFO(KEY_PROCESS "test GenExpect: rank {}, batchKeys {}", worldRank, VectorToString(batch->sample));
 
         return batch;
     }
     void BuildExpect()
     {
-        allExpectSs = { { 0, 4, 7, 9 }, { 0, 2, 5, 8 }, { 0, 3, 6, 9 }, { 0, 3, 6, 8 } };
-        allExpectRestore = { { 9, 9, 7, 0, 8, 1, 7, 4, 1, 7, 8, 9, 2, 3, 5, 6 },
-                             { 0, 5, 6, 1, 8, 0, 2, 6, 3, 1, 6, 6, 9, 0, 7, 4 },
-                             { 0, 9, 6, 1, 2, 1, 1, 6, 7, 2, 3, 4, 5, 9, 4, 8 },
-                             { 6, 0, 6, 1, 3, 7, 4, 0, 7, 2, 8, 9, 3, 10, 5, 6 } };
+        allExpectSs = {{0, 4, 7, 9}, {0, 2, 5, 8}, {0, 3, 6, 9}, {0, 3, 6, 8}};
+        allExpectRestore = {{9, 9, 7, 0, 8, 1, 7, 4, 1, 7, 8, 9, 2, 3, 5, 6},
+                            {0, 5, 6, 1, 8, 0, 2, 6, 3, 1, 6, 6, 9, 0, 7, 4},
+                            {0, 9, 6, 1, 2, 1, 1, 6, 7, 2, 3, 4, 5, 9, 4, 8},
+                            {6, 0, 6, 1, 3, 7, 4, 0, 7, 2, 8, 9, 3, 10, 5, 6}};
         // sendCount = 10， 按照10padding的结果
-        allExpectRestoreStatic = { { 30, 30, 20, 0, 21, 1, 20, 10, 1, 20, 21, 30, 2, 3, 11, 12 },
-                                   { 0, 20, 21, 1, 30, 0, 10, 21, 11, 1, 21, 21, 31, 0, 22, 12 },
-                                   { 0, 30, 20, 1, 2, 1, 1, 20, 21, 2, 10, 11, 12, 30, 11, 22 },
-                                   { 20, 0, 20, 1, 10, 21, 11, 0, 21, 2, 30, 31, 10, 32, 12, 20 } };
-        allExpectLookupKeys = { { 16, 8, 4, 12, 8, 4, 16, 12, 4, 8, 12, 16 },
-                                { 5, 1, 13, 13, 1, 5, 1, 5, 9, 1, 9, 5 },
-                                { 6, 14, 6, 2, 14, 2, 6, 14, 2, 14 },
-                                { 11, 3, 11, 3, 11, 15, 7 } };
-        allExpectOffset = { { 0, 1, 2, 3, 1, 2, 0, 3, 2, 1, 3, 0 },
-                            { 0, 1, 2, 2, 1, 0, 1, 0, 3, 1, 3, 0 },
-                            { 0, 1, 0, 2, 1, 2, 0, 1, 2, 1  },
-                            { 0, 1, 0, 1, 0, 2 } };
-        allExpectCount = { { 1, 2, 1, 1, 3, 2, 1, 3, 2, 2, 1, 1 },
-                           { 1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1 },
-                           { 3, 2, 1, 4, 1, 2, 1, 1, 3, 2  },
-                           { 3, 1, 1, 2, 1, 1, 1 } };
-        allExpectAll2all = { { 4, 2, 3, 3 }, { 3, 3, 3, 3 }, { 2, 3, 3, 2 }, { 1, 2, 1, 3 } };
+        allExpectRestoreStatic = {{30, 30, 20, 0, 21, 1, 20, 10, 1, 20, 21, 30, 2, 3, 11, 12},
+                                  {0, 20, 21, 1, 30, 0, 10, 21, 11, 1, 21, 21, 31, 0, 22, 12},
+                                  {0, 30, 20, 1, 2, 1, 1, 20, 21, 2, 10, 11, 12, 30, 11, 22},
+                                  {20, 0, 20, 1, 10, 21, 11, 0, 21, 2, 30, 31, 10, 32, 12, 20}};
+        allExpectLookupKeys = {{16, 8, 4, 12, 8, 4, 16, 12, 4, 8, 12, 16},
+                               {5, 1, 13, 13, 1, 5, 1, 5, 9, 1, 9, 5},
+                               {6, 14, 6, 2, 14, 2, 6, 14, 2, 14},
+                               {11, 3, 11, 3, 11, 15, 7}};
+        allExpectOffset = {{0, 1, 2, 3, 1, 2, 0, 3, 2, 1, 3, 0},
+                           {0, 1, 2, 2, 1, 0, 1, 0, 3, 1, 3, 0},
+                           {0, 1, 0, 2, 1, 2, 0, 1, 2, 1},
+                           {0, 1, 0, 1, 0, 2}};
+        allExpectCount = {{1, 2, 1, 1, 3, 2, 1, 3, 2, 2, 1, 1},
+                          {1, 1, 1, 1, 1, 1, 1, 2, 1, 2, 1, 1},
+                          {3, 2, 1, 4, 1, 2, 1, 1, 3, 2},
+                          {3, 1, 1, 2, 1, 1, 1}};
+        allExpectAll2all = {{4, 2, 3, 3}, {3, 3, 3, 3}, {2, 3, 3, 2}, {1, 2, 1, 3}};
     }
 
-    bool CheckMatrixTensor(const vector<Tensor>& actual, const vector<vector<int64_t>>& expect) // 主要用于all2all的校验
+    bool CheckMatrixTensor(const vector<Tensor>& actual,
+                           const vector<vector<int64_t>>& expect)  // 主要用于all2all的校验
     {
         int row = expect.size();
         int col = expect[0].size();
@@ -252,7 +249,7 @@ protected:
         return true;
     }
 
-    bool CheckFlatTensor(const vector<Tensor>& actual, const vector<int64_t>& expect) // 主要用于lookup和restore的校验
+    bool CheckFlatTensor(const vector<Tensor>& actual, const vector<int64_t>& expect)  // 主要用于lookup和restore的校验
     {
         int num = expect.size();
         auto tmpTensor = actual.at(0);
@@ -265,7 +262,8 @@ protected:
         return true;
     }
 
-    bool CheckPaddingVec(const vector<int64_t>& actual, const vector<int64_t>& expect) // 主要用于lookup静态下padding校验
+    bool CheckPaddingVec(const vector<int64_t>& actual,
+                         const vector<int64_t>& expect)  // 主要用于lookup静态下padding校验
     {
         for (int i = 0, j = 0; i < actual.size(); i++) {
             if (actual[i] == -1) {
@@ -290,20 +288,20 @@ protected:
 
     RankInfo rankInfo;
     vector<EmbInfo> embInfos;
-    int worldRank {};
-    int worldSize {};
+    int worldRank{};
+    int worldSize{};
     vector<int> splits;
-    int sampleSize = 20; // dim维度
+    int sampleSize = 20;  // dim维度
     int channel = 0;
     int sendCount = 10;
-    int randMax = 25; // GenData生成数据0~max范围
+    int randMax = 25;  // GenData生成数据0~max范围
 
     int batchSize = 5;
     bool useStatic = true;
 
     // vector<EmbInfo> embInfos
     int embNum = 1;
-    vector<int> fieldNums; // 多个表的dim维度
+    vector<int> fieldNums;  // 多个表的dim维度
 
     vector<KeysT> splitKeys;
     vector<int32_t> restore;
@@ -337,7 +335,7 @@ TEST_F(KeyProcessTest, Initialize)
     ASSERT_EQ(process.rankInfo.useStatic, rankInfo.useStatic);
     ASSERT_EQ(process.rankInfo.localRankId, rankInfo.localRankId);
     ASSERT_EQ(process.embInfos.size(), embInfos.size());
-    for (const EmbInfo& info: embInfos) {
+    for (const EmbInfo& info : embInfos) {
         ASSERT_NE(process.embInfos.find(info.name), process.embInfos.end());
     }
 
@@ -405,9 +403,9 @@ TEST_F(KeyProcessTest, HashSplitHelperTest)
     int rankSize = 4;
     auto queue = SingletonQueue<EmbBatchT>::GetInstances(0);
     auto batch = queue->GetOne();
-    KeysT batchKeys = { 1, 4, 23, 14, 16, 7, 2, 21, 21, 29 };
-    vector<int> expectRestore = { 0, 0, 0, 0, 1, 1, 1, 1, 1, 2 };
-    vector<vector<long int>> expectSplitKeys = { { 4, 16 }, { 1, 21, 29 }, { 14, 2 }, { 23, 7 } };
+    KeysT batchKeys = {1, 4, 23, 14, 16, 7, 2, 21, 21, 29};
+    vector<int> expectRestore = {0, 0, 0, 0, 1, 1, 1, 1, 1, 2};
+    vector<vector<long int>> expectSplitKeys = {{4, 16}, {1, 21, 29}, {14, 2}, {23, 7}};
     batch->sample = std::move(batchKeys);
     LOG_INFO(KEY_PROCESS "test batch sample: {}", VectorToString(batch->sample));
     ASSERT_EQ(process.Initialize(rankInfo, embInfos), true);
@@ -419,8 +417,7 @@ TEST_F(KeyProcessTest, HashSplitHelperTest)
     vector<int32_t> hotPosTmp;
     vector<vector<uint32_t>> keyCountTmp;
     process.HashSplitHelper(batch, splitKeysTmp, restoreTmp, hotPosTmp, keyCountTmp);
-    LOG_INFO("restoreTmp:{}, hotPosTmp:{}, ",
-             VectorToString(restoreTmp), VectorToString(hotPosTmp));
+    LOG_INFO("restoreTmp:{}, hotPosTmp:{}, ", VectorToString(restoreTmp), VectorToString(hotPosTmp));
     ASSERT_EQ(restoreTmp.empty(), false);
     EXPECT_EQ(restoreTmp, expectRestore);
     for (ssize_t i = 0; i < splitKeysTmp.size(); i++) {
@@ -439,9 +436,9 @@ TEST_F(KeyProcessTest, KeyProcessTaskHelperForDpTest)
     int rankSize = 4;
     auto queue = SingletonQueue<EmbBatchT>::GetInstances(0);
     auto batch = queue->GetOne();
-    KeysT batchKeys = { 1, 4, 23, 14, 16, 7, 2, 21, 21, 29 };
-    vector<int> expectRestore = { 0, 0, 0, 0, 1, 1, 1, 1, 1, 2 };
-    vector<vector<int>> expectSplitKeys = { { 4, 16 }, { 1, 21, 29 }, { 14, 2 }, { 23, 7 } };
+    KeysT batchKeys = {1, 4, 23, 14, 16, 7, 2, 21, 21, 29};
+    vector<int> expectRestore = {0, 0, 0, 0, 1, 1, 1, 1, 1, 2};
+    vector<vector<int>> expectSplitKeys = {{4, 16}, {1, 21, 29}, {14, 2}, {23, 7}};
     batch->sample = std::move(batchKeys);
     batch->name = EMB_TABLE_0;
 
@@ -611,7 +608,7 @@ TEST_F(KeyProcessTest, KeyProcessTaskHelperTest)
     auto queue = SingletonQueue<EmbBatchT>::GetInstances(0);
     auto batch = queue->GetOne();
 
-    KeysT batchKeys = {1, 4, 23, 14, 16, 7, 2, 21, 21, 29 };
+    KeysT batchKeys = {1, 4, 23, 14, 16, 7, 2, 21, 21, 29};
     vector<vector<int>> expectInfoVec = {{0, 1}, {0, 1, 2}, {0, 1}, {0, 1}};
     batch->sample = std::move(batchKeys);
     batch->name = EMB_TABLE_0;
@@ -667,10 +664,10 @@ TEST_F(KeyProcessTest, KeyProcessTaskHelperTest)
     }
 
     vector<int32_t> restoreVecSec = process.GetRestoreVecSec(embBaseInfo);
-    vector<vector<int32_t>> expectRestoreVecSec = {
-        {0, 1, 0, 1, 0, 1, 0, 1}, {0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2}, {0, 1, 0, 1, 0, 1, 0, 1},
-        {0, 1, 0, 1, 0, 1, 0, 1}
-    };
+    vector<vector<int32_t>> expectRestoreVecSec = {{0, 1, 0, 1, 0, 1, 0, 1},
+                                                   {0, 1, 2, 0, 1, 2, 0, 1, 2, 0, 1, 2},
+                                                   {0, 1, 0, 1, 0, 1, 0, 1},
+                                                   {0, 1, 0, 1, 0, 1, 0, 1}};
     for (int i = 0; i < restoreVecSec.size(); i++) {
         ASSERT_EQ(restoreVecSec[i], expectRestoreVecSec[rankInfo.rankId][i]);
     }
@@ -711,9 +708,7 @@ TEST_F(KeyProcessTest, EnqueueEosBatch_ThrowWhenThreadNumIsZero)
     EMOCK(GetThreadNumEnv).stubs().will(returnValue(0));
 
     // 预期抛出 std::runtime_error
-    EXPECT_THROW({
-        process.EnqueueEosBatch(100, 1);
-    }, std::runtime_error);
+    EXPECT_THROW({ process.EnqueueEosBatch(100, 1); }, std::runtime_error);
 
     EMOCK(GetThreadNumEnv).stubs().will(returnValue(threadNum));
 }
@@ -746,9 +741,9 @@ TEST_F(KeyProcessTest, HashSplit)
     int rankSize = 4;
     auto queue = SingletonQueue<EmbBatchT>::GetInstances(0);
     auto batch = queue->GetOne();
-    KeysT batchKeys = { 1, 4, 23, 14, 16, 7, 2, 21, 21, 29 };
-    vector<int> expectRestore = { 0, 0, 0, 0, 1, 1, 1, 1, 1, 2 };
-    vector<vector<int>> expectSplitKeys = { { 4, 16 }, { 1, 21, 29 }, { 14, 2 }, { 23, 7 } };
+    KeysT batchKeys = {1, 4, 23, 14, 16, 7, 2, 21, 21, 29};
+    vector<int> expectRestore = {0, 0, 0, 0, 1, 1, 1, 1, 1, 2};
+    vector<vector<int>> expectSplitKeys = {{4, 16}, {1, 21, 29}, {14, 2}, {23, 7}};
     batch->sample = std::move(batchKeys);
     LOG_DEBUG(KEY_PROCESS "batch sample: {}", VectorToString(batch->sample));
     ASSERT_EQ(process.Initialize(rankInfo, embInfos), true);
@@ -766,10 +761,10 @@ TEST_F(KeyProcessTest, HashSplitWithFAAE)
     int rankSize = 4;
     auto queue = SingletonQueue<EmbBatchT>::GetInstances(0);
     auto batch = queue->GetOne();
-    KeysT batchKeys = { 1, 4, 23, 14, 16, 7, 2, 21, 21, 29 };
-    vector<int> expectRestore = { 0, 0, 0, 0, 1, 1, 1, 1, 1, 2 };
-    vector<vector<int>> expectSplitKeys = { { 4, 16 }, { 1, 21, 29 }, { 14, 2 }, { 23, 7 } };
-    vector <vector<uint32_t>> expectCount = {{1, 1}, {1, 2, 1}, {1, 1}, {1, 1}};
+    KeysT batchKeys = {1, 4, 23, 14, 16, 7, 2, 21, 21, 29};
+    vector<int> expectRestore = {0, 0, 0, 0, 1, 1, 1, 1, 1, 2};
+    vector<vector<int>> expectSplitKeys = {{4, 16}, {1, 21, 29}, {14, 2}, {23, 7}};
+    vector<vector<uint32_t>> expectCount = {{1, 1}, {1, 2, 1}, {1, 1}, {1, 1}};
     batch->sample = std::move(batchKeys);
     LOG_DEBUG(KEY_PROCESS "batch sample: {}", VectorToString(batch->sample));
     ASSERT_EQ(process.Initialize(rankInfo, embInfos), true);
@@ -792,10 +787,10 @@ TEST_F(KeyProcessTest, PaddingHashSplitWithFAAE)
     int rankSize = 4;
     auto queue = SingletonQueue<EmbBatchT>::GetInstances(0);
     auto batch = queue->GetOne();
-    KeysT batchKeys = { 1, 4, 23, 14, 16, 7, 2, 21, 21, 29 };
-    vector<int> expectRestore = { 0, 0, 0, 0, 1, 1, 1, 1, 1, 2 };
-    vector<vector<int>> expectSplitKeys = { { 4, 16 }, { 1, 21, 29 }, { 14, 2 }, { 23, 7 } };
-    vector <vector<uint32_t>> expectCount = {{1, 1}, {1, 2, 1}, {1, 1}, {1, 1}};
+    KeysT batchKeys = {1, 4, 23, 14, 16, 7, 2, 21, 21, 29};
+    vector<int> expectRestore = {0, 0, 0, 0, 1, 1, 1, 1, 1, 2};
+    vector<vector<int>> expectSplitKeys = {{4, 16}, {1, 21, 29}, {14, 2}, {23, 7}};
+    vector<vector<uint32_t>> expectCount = {{1, 1}, {1, 2, 1}, {1, 1}, {1, 1}};
     batch->sample = std::move(batchKeys);
     LOG_DEBUG(KEY_PROCESS "batch sample: {}", VectorToString(batch->sample));
 
@@ -815,7 +810,7 @@ TEST_F(KeyProcessTest, PaddingHashSplitWithFAAE)
 
 TEST_F(KeyProcessTest, GetScAll)
 {
-    vector<int> keyScLocal(worldSize, worldRank + 1); // 用worldRank+1初始化发送数据量
+    vector<int> keyScLocal(worldSize, worldRank + 1);  // 用worldRank+1初始化发送数据量
     LOG_DEBUG(KEY_PROCESS "rank {} keyScLocal: {}", worldRank, VectorToString(keyScLocal));
     vector<int> expectScAll(worldSize * worldSize);
     for (unsigned int i = 0; i < expectScAll.size(); ++i) {
@@ -833,7 +828,7 @@ TEST_F(KeyProcessTest, GetScAll)
 
 TEST_F(KeyProcessTest, GetScAllForUnique)
 {
-    vector<int> keyScLocal(worldSize, worldRank + 1); // 用worldRank+1初始化发送数据量
+    vector<int> keyScLocal(worldSize, worldRank + 1);  // 用worldRank+1初始化发送数据量
     LOG_INFO(KEY_PROCESS "rank {} keyScLocal: {}", worldRank, VectorToString(keyScLocal));
     vector<int> expectScAll(worldSize * worldSize);
     for (unsigned int i = 0; i < expectScAll.size(); ++i) {
@@ -856,18 +851,17 @@ TEST_F(KeyProcessTest, BuildRestoreVec_4cpu)
 {
     auto queue = SingletonQueue<EmbBatchT>::GetInstances(0);
     auto batch = queue->GetOne();
-    vector<KeysT> allBatchKeys = { { 1, 4, 23, 14, 16, 7, 2, 21, 21, 29 },
-                                   { 5, 17, 26, 9, 27, 22, 27, 28, 15, 3 },
-                                   { 10, 4, 22, 17, 24, 13, 24, 26, 29, 11 },
-                                   { 14, 21, 18, 25, 21, 4, 20, 24, 13, 19 } };
-    vector<vector<int>> allExpectSs = { { 0, 2, 5, 7, 9 }, { 0, 1, 4, 6 }, { 0, 2, 5, 8 }, { 0, 3, 6, 8 } };
-    vector<vector<int>> allExpectRestore = { { 2, 0, 7, 5, 1, 8, 6, 3, 3, 4 },
-                                             { 1, 2, 4, 3, 6, 5, 6, 0, 7, 8 },
-                                             { 5, 0, 6, 2, 1, 3, 1, 7, 4, 8 },
-                                             { 6, 3, 7, 4, 3, 0, 1, 2, 5, 8 } };
+    vector<KeysT> allBatchKeys = {{1, 4, 23, 14, 16, 7, 2, 21, 21, 29},
+                                  {5, 17, 26, 9, 27, 22, 27, 28, 15, 3},
+                                  {10, 4, 22, 17, 24, 13, 24, 26, 29, 11},
+                                  {14, 21, 18, 25, 21, 4, 20, 24, 13, 19}};
+    vector<vector<int>> allExpectSs = {{0, 2, 5, 7, 9}, {0, 1, 4, 6}, {0, 2, 5, 8}, {0, 3, 6, 8}};
+    vector<vector<int>> allExpectRestore = {{2, 0, 7, 5, 1, 8, 6, 3, 3, 4},
+                                            {1, 2, 4, 3, 6, 5, 6, 0, 7, 8},
+                                            {5, 0, 6, 2, 1, 3, 1, 7, 4, 8},
+                                            {6, 3, 7, 4, 3, 0, 1, 2, 5, 8}};
     batch->sample = std::move(allBatchKeys[worldRank]);
-    LOG_INFO(KEY_PROCESS "test BuildRestoreVec: rank {}, batchKeys {}",
-             worldRank, VectorToString(batch->sample));
+    LOG_INFO(KEY_PROCESS "test BuildRestoreVec: rank {}, batchKeys {}", worldRank, VectorToString(batch->sample));
     ASSERT_EQ(process.Initialize(rankInfo, embInfos), true);
     ASSERT_EQ(process.isRunning, true);
     auto [splitKeys, restore] = process.HashSplit(batch);
@@ -894,7 +888,7 @@ TEST_F(KeyProcessTest, GetCountRecv)
     }
 
     ASSERT_EQ(process.Initialize(rankInfo, embInfos), true);
-    LOG_INFO("CPU Core Num: {}", sysconf(_SC_NPROCESSORS_CONF)); // 查看CPU核数
+    LOG_INFO("CPU Core Num: {}", sysconf(_SC_NPROCESSORS_CONF));  // 查看CPU核数
 
     auto fn = [this](int channel, int id) {
         auto embName = embInfos[0].name;
@@ -902,19 +896,18 @@ TEST_F(KeyProcessTest, GetCountRecv)
         vector<int32_t> restore;
         vector<vector<uint32_t>> count;
         unique_ptr<EmbBatchT> batch;
-        batch = process.GetBatchData(channel, id); // get batch data from SingletonQueue<EmbBatchT>
+        batch = process.GetBatchData(channel, id);  // get batch data from SingletonQueue<EmbBatchT>
         LOG_INFO("rankid :{}, batchid: {}", rankInfo.rankId, batch->batchId);
         tie(splitKeys, restore, count) = process.HashSplitWithFAAE(batch, false);
         auto [lookupKeys, scAll, ss] = process.ProcessSplitKeys(batch, id, splitKeys);
         vector<uint32_t> countRecv = process.GetCountRecv(batch, id, count, scAll, ss);
 
-        LOG_INFO("rankid :{}, batchid: {}, lookupKeys: {}, scAll: {}, count after build {}",
-                 rankInfo.rankId, batch->batchId, VectorToString(lookupKeys),
-                 VectorToString(scAll), VectorToString(countRecv));
-    }; // for clean code
+        LOG_INFO("rankid :{}, batchid: {}, lookupKeys: {}, scAll: {}, count after build {}", rankInfo.rankId,
+                 batch->batchId, VectorToString(lookupKeys), VectorToString(scAll), VectorToString(countRecv));
+    };  // for clean code
     for (int channel = 0; channel < 1; ++channel) {
         for (int id = 0; id < KEY_PROCESS_THREAD; ++id) {
-        // use lambda expression initialize thread
+            // use lambda expression initialize thread
             process.procThreads.emplace_back(std::make_unique<std::thread>(fn, channel, id));
         }
     }
@@ -925,8 +918,8 @@ TEST_F(KeyProcessTest, GetCountRecv)
 TEST_F(KeyProcessTest, Key2Offset)
 {
     EmbeddingMgmt::Instance()->Init(rankInfo, embInfos);
-    KeysT lookupKeys = { 4, 16, 28, 4, 24, 4, 20, 24 };
-    KeysT expectOffset = { 0, 1, 2, 0, 3, 0, 4, 3 };
+    KeysT lookupKeys = {4, 16, 28, 4, 24, 4, 20, 24};
+    KeysT expectOffset = {0, 1, 2, 0, 3, 0, 4, 3};
     ASSERT_EQ(process.Initialize(rankInfo, embInfos), true);
     ASSERT_EQ(process.isRunning, true);
     EmbeddingMgmt::Instance()->Key2Offset("emb0", lookupKeys, TRAIN_CHANNEL_ID);
@@ -936,20 +929,20 @@ TEST_F(KeyProcessTest, Key2Offset)
         tmp.insert(pair<EmbNameT, string>(it->first, MapToString(it->second).c_str()));
     }
 
-    LOG_DEBUG(KEY_PROCESS "test Key2Offset: lookupKeys: {}, keyOffsetMap: {}",
-              VectorToString(lookupKeys), MapToString(tmp));
+    LOG_DEBUG(KEY_PROCESS "test Key2Offset: lookupKeys: {}, keyOffsetMap: {}", VectorToString(lookupKeys),
+              MapToString(tmp));
     ASSERT_THAT(lookupKeys, ElementsAreArray(expectOffset));
 
-    KeysT lookupKeys2 = { 5, 17, 29, 5, 25, 5, 21, 25 };
-    KeysT expectOffset2 = { -1, -1, -1, -1, -1, -1, -1, -1 };
+    KeysT lookupKeys2 = {5, 17, 29, 5, 25, 5, 21, 25};
+    KeysT expectOffset2 = {-1, -1, -1, -1, -1, -1, -1, -1};
     EmbeddingMgmt::Instance()->Key2Offset("emb0", lookupKeys2, EVAL_CHANNEL_ID);
     map<EmbNameT, string> tmp2;
     MxRec::KeyOffsetMemT kom2 = EmbeddingMgmt::Instance()->GetKeyOffsetMap();
     for (auto it = kom2.begin(); it != kom2.end(); ++it) {
         tmp.insert(pair<EmbNameT, string>(it->first, MapToString(it->second).c_str()));
     }
-    LOG_DEBUG(KEY_PROCESS "test Key2Offset: lookupKeys: {}, keyOffsetMap: {}",
-              VectorToString(lookupKeys2), MapToString(tmp2).c_str());
+    LOG_DEBUG(KEY_PROCESS "test Key2Offset: lookupKeys: {}, keyOffsetMap: {}", VectorToString(lookupKeys2),
+              MapToString(tmp2).c_str());
     ASSERT_THAT(lookupKeys2, ElementsAreArray(expectOffset2));
 }
 
@@ -971,13 +964,11 @@ TEST_F(KeyProcessTest, InitializeUnique)
 
     PrepareBatch();
 
-    unique_ptr <EmbBatchT> batch;
+    unique_ptr<EmbBatchT> batch;
     batch = process.GetBatchData(0, 0);
     ock::ctr::UniqueConf uniqueConf;
-    process.rankInfo.
-    rankSize = worldSize;
-    process.rankInfo.
-    useStatic = true;
+    process.rankInfo.rankSize = worldSize;
+    process.rankInfo.useStatic = true;
     bool uniqueInitialize = false;
     size_t preBatchSize = 0;
     process.InitializeUnique(uniqueConf, preBatchSize, uniqueInitialize, batch, unique);
@@ -999,7 +990,7 @@ TEST_F(KeyProcessTest, ProcessBatchWithFastUnique)
     PrepareBatch();
 
     ASSERT_EQ(process.Initialize(rankInfo, embInfos), true);
-    LOG_INFO("CPU Core Num: {}", sysconf(_SC_NPROCESSORS_CONF)); // 查看CPU核数
+    LOG_INFO("CPU Core Num: {}", sysconf(_SC_NPROCESSORS_CONF));  // 查看CPU核数
 
     auto fn = [this](int channel, int id) {
         ock::ctr::UniquePtr unique;
@@ -1011,7 +1002,7 @@ TEST_F(KeyProcessTest, ProcessBatchWithFastUnique)
         vector<int32_t> hotPos;
         unique_ptr<EmbBatchT> batch;
         UniqueInfo uniqueInfo;
-        batch = process.GetBatchData(channel, id); // get batch data from SingletonQueue<EmbBatchT>
+        batch = process.GetBatchData(channel, id);  // get batch data from SingletonQueue<EmbBatchT>
 
         ASSERT_EQ(GetFactory()->CreateUnique(unique), ock::ctr::H_OK);
         ock::ctr::UniqueConf uniqueConf;
@@ -1024,7 +1015,7 @@ TEST_F(KeyProcessTest, ProcessBatchWithFastUnique)
         process.KeyProcessTaskHelperWithFastUnique(batch, unique, channel, id);
         LOG_INFO("rankid :{},batchid: {}, hotPos {}", rankInfo.rankId, batch->batchId, VectorToString(hotPos));
         unique->UnInitialize();
-    }; // for clean code
+    };  // for clean code
     for (int channel = 0; channel < 1; ++channel) {
         for (int id = 0; id < 1; ++id) {
             // use lambda expression initialize thread

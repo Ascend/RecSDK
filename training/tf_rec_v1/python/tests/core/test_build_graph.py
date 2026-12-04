@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # coding: UTF-8
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -39,15 +39,35 @@ class TestGetRestoreVectorFunc(unittest.TestCase):
 
     def setUp(self):
         # 默认动态扩容、hot emb、HBM
-        self.config = dict(table_name="test_table", channel_id=0, is_hbm=True, emb_size=8, ext_emb_size=8,
-                           feat_cnt=8, batch_size=32, rank_size=8, send_count=1, device_id=0,
-                           use_dynamic_expansion=True)
+        self.config = dict(
+            table_name="test_table",
+            channel_id=0,
+            is_hbm=True,
+            emb_size=8,
+            ext_emb_size=8,
+            feat_cnt=8,
+            batch_size=32,
+            rank_size=8,
+            send_count=1,
+            device_id=0,
+            use_dynamic_expansion=True,
+        )
 
     def tearDown(self):
         # 恢复config
-        self.config = dict(table_name="test_table", channel_id=0, is_hbm=True, emb_size=8, ext_emb_size=8,
-                           feat_cnt=8, batch_size=32, rank_size=8, send_count=1, device_id=0,
-                           use_dynamic_expansion=True)
+        self.config = dict(
+            table_name="test_table",
+            channel_id=0,
+            is_hbm=True,
+            emb_size=8,
+            ext_emb_size=8,
+            feat_cnt=8,
+            batch_size=32,
+            rank_size=8,
+            send_count=1,
+            device_id=0,
+            use_dynamic_expansion=True,
+        )
 
     def test_get_restore_vector_case1(self):
         """
@@ -113,16 +133,36 @@ class TestGetIdOffsetsFunc(unittest.TestCase):
 
     def setUp(self):
         # 默认动态扩容、hot emb、HBM
-        self.config = dict(table_name="test_table", channel_id=0, is_hbm=True, emb_size=8, ext_emb_size=8,
-                           feat_cnt=8, batch_size=32, rank_size=8, send_count=1, device_id=0,
-                           use_dynamic_expansion=True)
+        self.config = dict(
+            table_name="test_table",
+            channel_id=0,
+            is_hbm=True,
+            emb_size=8,
+            ext_emb_size=8,
+            feat_cnt=8,
+            batch_size=32,
+            rank_size=8,
+            send_count=1,
+            device_id=0,
+            use_dynamic_expansion=True,
+        )
         self.max_lookup_vec_size = self.config.get("send_count") * self.config.get("rank_size")
 
     def tearDown(self):
         # 恢复config
-        self.config = dict(table_name="test_table", channel_id=0, is_hbm=True, emb_size=8, ext_emb_size=8,
-                           feat_cnt=8, batch_size=32, rank_size=8, send_count=1, device_id=0,
-                           use_dynamic_expansion=True)
+        self.config = dict(
+            table_name="test_table",
+            channel_id=0,
+            is_hbm=True,
+            emb_size=8,
+            ext_emb_size=8,
+            feat_cnt=8,
+            batch_size=32,
+            rank_size=8,
+            send_count=1,
+            device_id=0,
+            use_dynamic_expansion=True,
+        )
 
     @mock.patch("mx_rec.core.asc.build_graph.npu_ops.gen_npu_ops.get_next")
     def test_get_id_offsets_case1(self, mock_get_next):
@@ -163,15 +203,35 @@ class TestGetAll2allArgsFunc(unittest.TestCase):
 
     def setUp(self):
         # 默认动态扩容、hot emb、HBM
-        self.config = dict(table_name="test_table", channel_id=0, is_hbm=True, emb_size=8, ext_emb_size=8,
-                           feat_cnt=8, batch_size=32, rank_size=8, send_count=1, device_id=0,
-                           use_dynamic_expansion=True)
+        self.config = dict(
+            table_name="test_table",
+            channel_id=0,
+            is_hbm=True,
+            emb_size=8,
+            ext_emb_size=8,
+            feat_cnt=8,
+            batch_size=32,
+            rank_size=8,
+            send_count=1,
+            device_id=0,
+            use_dynamic_expansion=True,
+        )
 
     def tearDown(self):
         # 恢复config
-        self.config = dict(table_name="test_table", channel_id=0, is_hbm=True, emb_size=8, ext_emb_size=8,
-                           feat_cnt=8, batch_size=32, rank_size=8, send_count=1, device_id=0,
-                           use_dynamic_expansion=True)
+        self.config = dict(
+            table_name="test_table",
+            channel_id=0,
+            is_hbm=True,
+            emb_size=8,
+            ext_emb_size=8,
+            feat_cnt=8,
+            batch_size=32,
+            rank_size=8,
+            send_count=1,
+            device_id=0,
+            use_dynamic_expansion=True,
+        )
 
     def test_get_all2all_args_case1(self):
         """
@@ -201,15 +261,35 @@ class TestGetPreProcessedTensorForAscFunc(unittest.TestCase):
 
     def setUp(self):
         # 默认动态扩容、hot emb、HBM
-        self.config = dict(table_name="test_table", channel_id=0, is_hbm=True, emb_size=8, ext_emb_size=8,
-                           feat_cnt=8, batch_size=32, rank_size=8, send_count=1, device_id=0,
-                           use_dynamic_expansion=True)
+        self.config = dict(
+            table_name="test_table",
+            channel_id=0,
+            is_hbm=True,
+            emb_size=8,
+            ext_emb_size=8,
+            feat_cnt=8,
+            batch_size=32,
+            rank_size=8,
+            send_count=1,
+            device_id=0,
+            use_dynamic_expansion=True,
+        )
 
     def tearDown(self):
         # 恢复config
-        self.config = dict(table_name="test_table", channel_id=0, is_hbm=True, emb_size=8, ext_emb_size=8,
-                           feat_cnt=8, batch_size=32, rank_size=8, send_count=1, device_id=0,
-                           use_dynamic_expansion=True)
+        self.config = dict(
+            table_name="test_table",
+            channel_id=0,
+            is_hbm=True,
+            emb_size=8,
+            ext_emb_size=8,
+            feat_cnt=8,
+            batch_size=32,
+            rank_size=8,
+            send_count=1,
+            device_id=0,
+            use_dynamic_expansion=True,
+        )
 
     @mock.patch.multiple(
         "mx_rec.core.asc.build_graph",

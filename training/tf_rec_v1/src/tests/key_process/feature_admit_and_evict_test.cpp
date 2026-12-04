@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -53,7 +53,7 @@ struct InputArgs {
 class FeatureAdmitAndEvictTest : public testing::Test {
 protected:
     HashMapInfo GetHistoryRecords(KeysT& keys, vector<uint32_t>& cnt, time_t ts, std::string embName,
-        HashMapInfo& oldInfos)
+                                  HashMapInfo& oldInfos)
     {
         HashMapInfo newInfos;
         unordered_map<int64_t, uint32_t> mergeKeys;
@@ -68,12 +68,12 @@ protected:
 
         for (auto& ele : mergeKeys) {
             if (ele.first == -1) {
-                continue ;
+                continue;
             }
 
             uint32_t oldCnt = 0;
             auto it = oldInfos.find(ele.first);
-            if (it != oldInfos.end()) { // 把原有历史记录累加
+            if (it != oldInfos.end()) {  // 把原有历史记录累加
                 oldCnt = it->second.count;
                 oldInfos.erase(ele.first);
             }
@@ -82,14 +82,13 @@ protected:
             newInfos.insert(std::pair<int64_t, FeatureItemInfo>(ele.first, info));
         }
 
-        for (auto& ele : oldInfos) { // 把原有存在、但当前不存在的，汇总
+        for (auto& ele : oldInfos) {  // 把原有存在、但当前不存在的，汇总
             newInfos.insert(std::pair<int64_t, FeatureItemInfo>(ele.first, ele.second));
         }
 
         printf("now, expect history info: \n");
         for (auto& ele : newInfos) {
-            printf("\t{featureId[%ld], count[%d], lastTime[%ld]}\n", ele.first,
-                ele.second.count, ele.second.lastTime);
+            printf("\t{featureId[%ld], count[%d], lastTime[%ld]}\n", ele.first, ele.second.count, ele.second.lastTime);
         }
         printf("\n");
 
@@ -111,8 +110,7 @@ protected:
             }
 
             FeatureItemInfo& info2 = records2[ele1.first];
-            if (info1.count != info2.count ||
-                info1.lastTime != info2.lastTime) {
+            if (info1.count != info2.count || info1.lastTime != info2.lastTime) {
                 printf("IsAllTheSameMap() 333333\n");
                 return false;
             }
@@ -123,11 +121,11 @@ protected:
     bool IsAllTheSameVector(KeysT& keys1, KeysT& keys2)
     {
         printf("\nrun ret: keys1 ===> \n\t");
-        for (auto &k1 : keys1) {
+        for (auto& k1 : keys1) {
             printf("%ld  ", k1);
         }
         printf("\nexpect ret: keys2 ===> \n\t");
-        for (auto &k2 : keys2) {
+        for (auto& k2 : keys2) {
             printf("%ld  ", k2);
         }
         printf("\n\n");
@@ -158,14 +156,15 @@ protected:
 
         // 校验调接口不出错
         ASSERT_EQ(faae.FeatureAdmit(channel, batch, args.keys, args.cnt) !=
-                  FeatureAdmitReturnType::FEATURE_ADMIT_RETURN_ERROR, true);
+                      FeatureAdmitReturnType::FEATURE_ADMIT_RETURN_ERROR,
+                  true);
 
         // 校验特征准入的结果
         ASSERT_EQ(IsAllTheSameVector(args.keys, args.expectKeys), true);
 
         // 校验历史记录表信息
         args.expectHistory = GetHistoryRecords(tmpKeys, args.cnt, ts, embName, args.lastHistory);
-        std::lock_guard<std::mutex> lock(faae.m_syncMutexs); // 与 evict-thread 竞争资源
+        std::lock_guard<std::mutex> lock(faae.m_syncMutexs);  // 与 evict-thread 竞争资源
         ASSERT_EQ(IsAllTheSameMap(faae.m_recordsData.historyRecords[embName], args.expectHistory), true);
     }
 
@@ -185,14 +184,14 @@ protected:
 
     void TestCaseHelpMultiThr(std::string thrName)
     {
-        printf("\t############# [%s] tid[%lu] ############# begin ...\n",
-               thrName.c_str(), std::hash<std::thread::id>{}(std::this_thread::get_id()));
+        printf("\t############# [%s] tid[%lu] ############# begin ...\n", thrName.c_str(),
+               std::hash<std::thread::id>{}(std::this_thread::get_id()));
         /*
         {"tableAAA", 2, 5}
         keys1 = {11, 11, 33, 44, 11, 55, 88, 55}
         cnt1 =   1   2   1   3   1   1   4   1
         */
-        InputArgs args1 = {keys1, cnt1, {}, initHistory, {}}; // 每个表的第一次记录，要用initHistory追加
+        InputArgs args1 = {keys1, cnt1, {}, initHistory, {}};  // 每个表的第一次记录，要用initHistory追加
         FeatureAdmitCommonMultiThr(faae, 0, thresholds[0].tableName, args1);
         std::this_thread::sleep_for(std::chrono::seconds(SleepTime::SLEEP_SECOND_1));
 
@@ -247,7 +246,7 @@ protected:
                 currTime = time(nullptr);
                 if (currTime - lastTime >= SleepTime::SLEEP_SECOND_4) {
                     LOG_INFO("Evict-thread doing at currTime[{}] ...", currTime);
-                    map<std::string, std::vector<emb_cache_key_t>> evictPosMap {};
+                    map<std::string, std::vector<emb_cache_key_t>> evictPosMap{};
                     faae.FeatureEvict(evictPosMap);
                     lastTime = currTime;
                 }
@@ -257,8 +256,8 @@ protected:
     }
     void WaitEvictThread()
     {
-        map<std::string, std::vector<emb_cache_key_t>> evictPosMap {};
-        faae.FeatureEvict(evictPosMap); // 退出前保证执行了一次“淘汰”
+        map<std::string, std::vector<emb_cache_key_t>> evictPosMap{};
+        faae.FeatureEvict(evictPosMap);  // 退出前保证执行了一次“淘汰”
         isExitFlag = true;
         if (evictThr.joinable()) {
             evictThr.join();
@@ -273,15 +272,14 @@ protected:
         faae.SetCombineSwitch();
         StartEvictThread();
 
-        printf("Current test single-thread is [%lu]\n",
-               std::hash<std::thread::id>{}(std::this_thread::get_id()));
+        printf("Current test single-thread is [%lu]\n", std::hash<std::thread::id>{}(std::this_thread::get_id()));
         /*
         {"tableAAA", 2, 5}
         keys1 = {11, 11, 33, 44, 11, 55, 88, 55}
         cnt1 =   1   2   1   3   1   1   4   1
         */
         KeysT expectRet1 = {11, 11, -1, 44, 11, 55, 88, 55};
-        InputArgs args1 = {keys1, cnt1, expectRet1, initHistory, {}}; // 每个表的第一次记录，要用initHistory追加
+        InputArgs args1 = {keys1, cnt1, expectRet1, initHistory, {}};  // 每个表的第一次记录，要用initHistory追加
         FeatureAdmitCommon(faae, 0, thresholds[0].tableName, args1);
         std::this_thread::sleep_for(std::chrono::seconds(SleepTime::SLEEP_SECOND_1));
 
@@ -343,19 +341,17 @@ protected:
         batch->timestamp = time(nullptr);
 
         // 校验调接口，出错
-        ASSERT_EQ(faae.FeatureAdmit(0, batch, tmpKeys, tmpCnt) ==
-                  FeatureAdmitReturnType::FEATURE_ADMIT_RETURN_ERROR, true);
+        ASSERT_EQ(faae.FeatureAdmit(0, batch, tmpKeys, tmpCnt) == FeatureAdmitReturnType::FEATURE_ADMIT_RETURN_ERROR,
+                  true);
         LOG_INFO("TestCase2 over ...");
     }
 
     // 准入、淘汰阈值可单独配置；只配置“准入”阈值、却不配置“淘汰”阈值，功能正常；
     // 但是，配置了“淘汰”阈值，就必须得有“准入”阈值，才功能正常；
-    void TestCase3()
-    {}
+    void TestCase3() {}
 
     // 传递时间戳，与不传递时，保证batch数据相同
-    void TestCase4()
-    {}
+    void TestCase4() {}
 
     // 校验多线程跑的结果
     void CheckMultiThreadRet(KeysT& expectKeys, std::vector<uint32_t>& expectCnt, const std::string& embName,
@@ -367,7 +363,7 @@ protected:
             mergeKeys.insert(std::pair<int64_t, uint32_t>(expectKeys[i], expectCnt[i] * threadCnt));
         }
 
-        auto &history = faae.m_recordsData.historyRecords[embName];
+        auto& history = faae.m_recordsData.historyRecords[embName];
         for (auto& ele : mergeKeys) {
             auto it = history.find(ele.first);
             ASSERT_EQ(it != history.end(), true);
@@ -411,11 +407,11 @@ protected:
             tableBBB数据将会是 {121, 122, 123, 125, 211, 212};
                                5    1    1    1    3    4
             */
-            KeysT expectKeys1 = {11, 33, 44, 55, 88};      // 12,21被淘汰掉了
+            KeysT expectKeys1 = {11, 33, 44, 55, 88};  // 12,21被淘汰掉了
             vector<uint32_t> expectCnt1 = {10, 5, 5, 4, 6};
-            KeysT expectKeys2 = {121, 122, 125, 211, 212}; // 123被淘汰掉了
+            KeysT expectKeys2 = {121, 122, 125, 211, 212};  // 123被淘汰掉了
             vector<uint32_t> expectCnt2 = {5, 1, 1, 3, 4};
-            std::lock_guard <std::mutex> lock(faae.m_syncMutexs); // 与 evict-thread 竞争资源
+            std::lock_guard<std::mutex> lock(faae.m_syncMutexs);  // 与 evict-thread 竞争资源
             CheckMultiThreadRet(expectKeys1, expectCnt1, thresholds[0].tableName, threadNum);
             CheckMultiThreadRet(expectKeys2, expectCnt2, thresholds[1].tableName, threadNum);
         }
@@ -547,7 +543,7 @@ protected:
         ASSERT_EQ(ret, false);
     }
 
-    bool isExitFlag { false };
+    bool isExitFlag{false};
     HashMapInfo initHistory;
     FeatureAdmitAndEvict faae;
     std::thread evictThr;
@@ -561,7 +557,8 @@ protected:
     vector<uint32_t> cnt4 = {1, 2, 3, 2, 1, 2, 1};
     KeysT keys5 = {125, 121, 122, 212, 211};
     vector<uint32_t> cnt5 = {1, 2, 1, 3, 1};
-    std::vector<ThresholdValue> thresholds = {{"tableAAA", 2, 5, 1, true}, {"tableBBB", 3, 7, 1, true},
+    std::vector<ThresholdValue> thresholds = {{"tableAAA", 2, 5, 1, true},
+                                              {"tableBBB", 3, 7, 1, true},
                                               {"tableCCC", 5, 9, 1, true}};
 };
 

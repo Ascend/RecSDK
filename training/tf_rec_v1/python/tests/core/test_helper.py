@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=pointless-string-statement,too-many-lines
 
 import os
 import shutil
@@ -570,11 +571,11 @@ class TestMergeFeatureIdRequestFunc(unittest.TestCase):
             """
                 经过排序后：table_name_list = ["table1", "table1", "table2"]
                            split_list = [2, 4, 3]
-                           feature_id_list = [tf.constant([2, ], dtype=tf.int64), 
-                                              tf.constant([4, ], dtype=tf.int64), 
+                           feature_id_list = [tf.constant([2, ], dtype=tf.int64),
+                                              tf.constant([4, ], dtype=tf.int64),
                                               tf.constant([3, ], dtype=tf.int64)]
-                经过merge后：output_feature_id_list = [tf.constant([2, ], dtype=tf.int64), 
-                                                      tf.constant([4, ], dtype=tf.int64), 
+                经过merge后：output_feature_id_list = [tf.constant([2, ], dtype=tf.int64),
+                                                      tf.constant([4, ], dtype=tf.int64),
                                                       tf.constant([3, ], dtype=tf.int64)]
                             output_split_list = [6, 3]
                             output_table_name_list = ["table1", "table2"]

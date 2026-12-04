@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -21,10 +21,10 @@ from mx_rec.util.perf import performance
 
 
 class PerfTest(unittest.TestCase):
-
     def test_performance(self):
         def func():
             return 9
+
         derec = performance("func")
         self.assertEqual(9, derec(func)())
 

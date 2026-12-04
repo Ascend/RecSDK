@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -42,14 +42,14 @@ struct InputArgs {
 
 class CkptDataHandlerTest : public testing::Test {
 protected:
-    int floatBytes { 4 };
-    int int32Bytes { 4 };
-    int int64Bytes { 8 };
+    int floatBytes{4};
+    int int32Bytes{4};
+    int int64Bytes{8};
 
-    int64_t int64Min { static_cast<int64_t>(UINT32_MAX) };
+    int64_t int64Min{static_cast<int64_t>(UINT32_MAX)};
 
-    int maxChannelNum { MAX_CHANNEL_NUM };
-    int keyProcessThread { 6 };
+    int maxChannelNum{MAX_CHANNEL_NUM};
+    int keyProcessThread{6};
 
     vector<EmbInfo> testEmbInfos;
     valid_int_t validEmbInfo;
@@ -57,15 +57,15 @@ protected:
 
     void SetEmbInfo()
     {
-        int embInfoNum { 10 };
+        int embInfoNum{10};
 
-        string name { "table" };
-        int sendCount { 8 };
-        int embeddingSize { 100 };
-        size_t devVocabSize { 8 };
-        size_t hostVocabSize { 16 };
+        string name{"table"};
+        int sendCount{8};
+        int embeddingSize{100};
+        size_t devVocabSize{8};
+        size_t hostVocabSize{16};
 
-        int idx { 0 };
+        int idx{0};
         testEmbInfos.resize(embInfoNum);
         for (auto& testEmbInfo : testEmbInfos) {
             testEmbInfo.name = name + to_string(idx);
@@ -74,11 +74,9 @@ protected:
             testEmbInfo.devVocabSize = devVocabSize;
             testEmbInfo.hostVocabSize = hostVocabSize;
 
-            vector<int> validInt { sendCount,
-                embeddingSize,
-                static_cast<int>(devVocabSize),
-                static_cast<int>(hostVocabSize) };
-            vector<size_t> validAttrib { static_cast<size_t>(int32Bytes), static_cast<size_t>(int32Bytes) };
+            vector<int> validInt{sendCount, embeddingSize, static_cast<int>(devVocabSize),
+                                 static_cast<int>(hostVocabSize)};
+            vector<size_t> validAttrib{static_cast<size_t>(int32Bytes), static_cast<size_t>(int32Bytes)};
 
             validEmbInfo[name + to_string(idx)] = move(validInt);
             validEmbInfoAttrib[name + to_string(idx)] = move(validAttrib);
@@ -86,13 +84,11 @@ protected:
         }
     }
 
-    void SetTable2Threshold(Table2ThreshMemT& testTable2Threshold,
-                           valid_int_t& validArr,
-                           valid_attrib_t& validAttrib)
+    void SetTable2Threshold(Table2ThreshMemT& testTable2Threshold, valid_int_t& validArr, valid_attrib_t& validAttrib)
     {
-        int countThreshold { 20 };
-        int timeThreshold { 100 };
-        int isSum {1};
+        int countThreshold{20};
+        int timeThreshold{100};
+        int isSum{1};
 
         for (const auto& testEmbInfo : testEmbInfos) {
             ThresholdValue val;
@@ -101,29 +97,29 @@ protected:
             val.timeThreshold = timeThreshold;
             val.isEnableSum = true;
 
-            vector<int> valid { countThreshold, timeThreshold, isSum};
+            vector<int> valid{countThreshold, timeThreshold, isSum};
 
             countThreshold++;
             timeThreshold++;
 
             testTable2Threshold[testEmbInfo.name] = move(val);
             validArr[testEmbInfo.name] = move(valid);
-            validAttrib[testEmbInfo.name].push_back(3); // 3 is element num in  one vector
+            validAttrib[testEmbInfo.name].push_back(3);  // 3 is element num in  one vector
             validAttrib[testEmbInfo.name].push_back(int32Bytes);
         }
     }
 
     void SetHistRec(AdmitAndEvictData& histRec, valid_int64_t& validArr, valid_attrib_t& validAttrib)
     {
-        int64_t featureId { int64Min };
-        int count { 1 };
-        time_t lastTime { 1000 };
-        time_t timeStamp { 10000 };
+        int64_t featureId{int64Min};
+        int count{1};
+        time_t lastTime{1000};
+        time_t timeStamp{10000};
 
         for (const auto& testEmbInfo : testEmbInfos) {
-            auto& validA { validArr[testEmbInfo.name] };
-            auto& historyRecords { histRec.historyRecords[testEmbInfo.name] };
-            auto& timestamps { histRec.timestamps[testEmbInfo.name] };
+            auto& validA{validArr[testEmbInfo.name]};
+            auto& historyRecords{histRec.historyRecords[testEmbInfo.name]};
+            auto& timestamps{histRec.timestamps[testEmbInfo.name]};
 
             timestamps = timeStamp;
             validA.push_back(timeStamp);
@@ -151,14 +147,14 @@ protected:
 
     void SetHistRecCombine(AdmitAndEvictData& histRec, valid_int64_t& validArr, valid_attrib_t& validAttrib)
     {
-        int64_t featureId { int64Min };
-        int count { 1 };
-        time_t lastTime { 1000 };
-        time_t timeStamp { 10000 };
+        int64_t featureId{int64Min};
+        int count{1};
+        time_t lastTime{1000};
+        time_t timeStamp{10000};
 
-        auto& validA { validArr[COMBINE_HISTORY_NAME] };
-        auto& historyRecords { histRec.historyRecords[COMBINE_HISTORY_NAME] };
-        auto& timestamps { histRec.timestamps[COMBINE_HISTORY_NAME] };
+        auto& validA{validArr[COMBINE_HISTORY_NAME]};
+        auto& historyRecords{histRec.historyRecords[COMBINE_HISTORY_NAME]};
+        auto& timestamps{histRec.timestamps[COMBINE_HISTORY_NAME]};
 
         timestamps = timeStamp;
         validA.push_back(timeStamp);
@@ -189,7 +185,7 @@ protected:
             EXPECT_EQ(1, args.validData.table2Thresh.count(embName));
 
             CkptTransData testSaveData = args.testCkpt.GetDataset(CkptDataType::TABLE_2_THRESH, embName);
-            EXPECT_EQ(args.validTrens2ThreshArr.at(embName), testSaveData.int32Arr); // need other test method
+            EXPECT_EQ(args.validTrens2ThreshArr.at(embName), testSaveData.int32Arr);  // need other test method
             EXPECT_EQ(args.validTrens2ThreshAttrib.at(embName), testSaveData.attribute);
             testSaveData = args.testCkpt.GetDataset(CkptDataType::HIST_REC, embName);
             bool isCombine = false;
@@ -291,12 +287,12 @@ TEST_F(CkptDataHandlerTest, FeatAdmitNEvict)
 
     testCkpt.SetProcessData(testData);
 
-    vector<string> embNames { testCkpt.GetEmbNames() };
+    vector<string> embNames{testCkpt.GetEmbNames()};
     EXPECT_EQ(validData.table2Thresh.size(), embNames.size());
-    EXPECT_EQ(testCkpt.GetDataTypes(), vector<CkptDataType>({ CkptDataType::TABLE_2_THRESH, CkptDataType::HIST_REC }));
-    EXPECT_EQ(testCkpt.GetDirNames(), vector<string>({ "HashTable", "FEAT_INFO" }));
+    EXPECT_EQ(testCkpt.GetDataTypes(), vector<CkptDataType>({CkptDataType::TABLE_2_THRESH, CkptDataType::HIST_REC}));
+    EXPECT_EQ(testCkpt.GetDirNames(), vector<string>({"HashTable", "FEAT_INFO"}));
 
-    InputArgs args = {embNames, validData, testCkpt, validTrens2ThreshArr, validTrens2ThreshAttrib,
+    InputArgs args = {embNames,           validData,       testCkpt, validTrens2ThreshArr, validTrens2ThreshAttrib,
                       validHistRecAttrib, validHistRecArr, testData};
     // 测试save
     TestForSave(args);
@@ -327,7 +323,7 @@ TEST_F(CkptDataHandlerTest, KeyCountMapCkpt)
     ckpt.SetProcessData(data);
     ckpt.SetDataset(CkptDataType::KEY_COUNT_MAP, std::string("test"), tranData);
     ckpt.GetProcessData(data);
-    absl::flat_hash_map<emb_key_t, size_t> &testmap = data.keyCountMap["test"];
+    absl::flat_hash_map<emb_key_t, size_t>& testmap = data.keyCountMap["test"];
     EXPECT_EQ(testmap.size(), exceptCount);
 }
 
@@ -363,6 +359,6 @@ TEST_F(CkptDataHandlerTest, KeyFreqMapCkpt)
     }
     ckpt.SetDataset(CkptDataType::EXCLUDE_FREQ_MAP, "test", tranData);
     EXPECT_EQ(tranData.datasetSize, 0);
-    
-    EXPECT_EQ(ckpt.GetDirNames(), vector<string>({ "HashTable", "SSD" }));
+
+    EXPECT_EQ(ckpt.GetDirNames(), vector<string>({"HashTable", "SSD"}));
 }

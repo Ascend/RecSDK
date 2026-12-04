@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -97,7 +97,6 @@ TEST(TestValidateReadFile, InvalidDatasetSize_Error)
     EXPECT_THROW(MxRec::ValidateReadFile("/home/slice_0.data", invalidSize), invalid_argument);
 }
 
-
 TEST(RankInfoTest, ConstructOk)
 {
     auto maxSteps = vector<int>{100};
@@ -136,13 +135,15 @@ TEST(CommTest, FloatPtrToLimitStrOk)
     EXPECT_EQ(strVal, "0.000000 ");
 }
 
-TEST(CommTest, GetStepFromPathOk) {
+TEST(CommTest, GetStepFromPathOk)
+{
     const auto loadPath = SAVE_SPARSE_PATH_PREFIX + "-ckpt-0";
     auto step = GetStepFromPath(loadPath);
     EXPECT_EQ(step, 0);
 }
 
-TEST(CommTest, CheckFileExistOk) {
+TEST(CommTest, CheckFileExistOk)
+{
     const auto filePath = "invalid_path"s;
     EXPECT_FALSE(CheckFileExist(filePath));
 }

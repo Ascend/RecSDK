@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=useless-parent-delegation
 
 import unittest
 
@@ -42,20 +43,20 @@ class ParameterCheckerTest(unittest.TestCase):
             BaseSession.run = BaseSession.old_run_method
 
         with tf.Graph().as_default():
-            self.assertTrue(LearningRateValidator(
-                name="whatever",
-                value=tf.constant([1.0]),
-                min_value=0.0,
-                max_value=10.0
-            ).check_value().check().is_valid())
+            self.assertTrue(
+                LearningRateValidator(name="whatever", value=tf.constant([1.0]), min_value=0.0, max_value=10.0)
+                .check_value()
+                .check()
+                .is_valid()
+            )
 
             try:
-                self.assertTrue(LearningRateValidator(
-                    name="whatever",
-                    value=tf.constant([11.0]),
-                    min_value=0.0,
-                    max_value=10.0
-                ).check_value().check().is_valid())
+                self.assertTrue(
+                    LearningRateValidator(name="whatever", value=tf.constant([11.0]), min_value=0.0, max_value=10.0)
+                    .check_value()
+                    .check()
+                    .is_valid()
+                )
 
             except ValueError as exp:
                 self.assertEqual(type(exp), ValueError)
@@ -63,12 +64,12 @@ class ParameterCheckerTest(unittest.TestCase):
                 self.fail("ValueError not raised.")
 
             try:
-                self.assertTrue(LearningRateValidator(
-                    name="whatever",
-                    value=tf.constant([1.0, 2.0]),
-                    min_value=0.0,
-                    max_value=10.0
-                ).check_value_for_left_open_interval().check().is_valid())
+                self.assertTrue(
+                    LearningRateValidator(name="whatever", value=tf.constant([1.0, 2.0]), min_value=0.0, max_value=10.0)
+                    .check_value_for_left_open_interval()
+                    .check()
+                    .is_valid()
+                )
 
             except ValueError as exp:
                 self.assertEqual(type(exp), ValueError)
