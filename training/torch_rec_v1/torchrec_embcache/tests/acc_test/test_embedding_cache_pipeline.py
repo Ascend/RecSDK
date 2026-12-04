@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
+# pylint: disable=consider-using-generator,ungrouped-imports
 import itertools
 import logging
 import os
@@ -113,9 +114,7 @@ def execute(rank: int, config: ExecuteConfig):
         logging.debug("result test %s", result)
         logging.debug("golden test %s", golden)
         i += 1
-        assert torch.allclose(
-            golden, result, rtol=1e-04, atol=1e-04
-        ), "golden and result is not closed"
+        assert torch.allclose(golden, result, rtol=1e-04, atol=1e-04), "golden and result is not closed"
         logging.debug("golden and result is closed")
 
 
@@ -123,8 +122,11 @@ def weight_init(self, param: torch.nn.Parameter):
     if len(param.shape) != 2:
         return
     torch.manual_seed(param.shape[1])
-    result = torch.linspace(self.weight_init_min, self.weight_init_max, steps=param.shape[1])\
-        .unsqueeze(0).repeat(param.shape[0], 1)
+    result = (
+        torch.linspace(self.weight_init_min, self.weight_init_max, steps=param.shape[1])
+        .unsqueeze(0)
+        .repeat(param.shape[0], 1)
+    )
     param.data.copy_(result)
 
 
@@ -139,9 +141,7 @@ class TestModel:
         self.setup(rank=rank, world_size=world_size)
 
     @staticmethod
-    def cpu_golden_loss(
-        embeding_config: List[EmbeddingBagConfig], dataloader: DataLoader[Batch]
-    ):
+    def cpu_golden_loss(embeding_config: List[EmbeddingBagConfig], dataloader: DataLoader[Batch]):
         pg = dist.new_group(backend="gloo")
         table_num = len(embeding_config)
         ebc = EmbeddingBagCollection(device=torch.device("cpu"), tables=embeding_config)
@@ -189,12 +189,16 @@ class TestModel:
     ):
         rank, world_size = self.rank, self.world_size
         host_gp = dist.new_group(backend="gloo")
-        host_env = ShardingEnv(world_size=world_size, rank=rank, pg=host_gp)
+        host_env = ShardingEnv(world_size=world_size, rank=rank, pg=host_gp)  # noqa: F841
 
         table_num = len(embeding_config)
-        ebc = EmbCacheEmbeddingBagCollection(device=torch.device("meta"), tables=embeding_config,
-                                         batch_size=2, multi_hot_sizes=[1] * table_num,
-                                         world_size=dist.get_world_size())
+        ebc = EmbCacheEmbeddingBagCollection(
+            device=torch.device("meta"),
+            tables=embeding_config,
+            batch_size=2,
+            multi_hot_sizes=[1] * table_num,
+            world_size=dist.get_world_size(),
+        )
         num_features = sum([c.num_features() for c in embeding_config])
         ebc = Model(ebc, num_features)
         apply_optimizer_in_backward(
@@ -203,7 +207,7 @@ class TestModel:
             optimizer_kwargs={"lr": 0.02},
         )
         # Shard
-        constrans = {
+        constrains = {
             f"table{i}": ParameterConstraints(sharding_types=[sharding_type], compute_kernels=["fused"])
             for i in range(table_num)
         }
@@ -221,11 +225,9 @@ class TestModel:
         shaders = [hash_shader]
         planner = EmbeddingShardingPlanner(
             topology=Topology(world_size=self.world_size, compute_device=self.device),
-            constraints=constrans,
+            constraints=constrains,
         )
-        plan = planner.collective_plan(
-            ebc, shaders, dist.GroupMember.WORLD
-        )
+        plan = planner.collective_plan(ebc, shaders, dist.GroupMember.WORLD)
         if self.rank == 0:
             logging.debug(plan)
 
@@ -275,9 +277,7 @@ params = {
 }
 
 
-@pytest.mark.parametrize("config", [
-    ExecuteConfig(*v) for v in itertools.product(*params.values())
-])
+@pytest.mark.parametrize("config", [ExecuteConfig(*v) for v in itertools.product(*params.values())])
 def test_pipeline_normal(config: ExecuteConfig):
     mp.spawn(
         execute,
@@ -316,14 +316,13 @@ params_invalid_embedding_dim = {
 }
 
 
-@pytest.mark.parametrize("config", [
-    *(
-        ExecuteConfig(*v) for v in itertools.product(*params_invalid_num_embeddings.values())
-    ),
-    *(
-        ExecuteConfig(*v) for v in itertools.product(*params_invalid_embedding_dim.values())
-    ),
-])
+@pytest.mark.parametrize(
+    "config",
+    [
+        *(ExecuteConfig(*v) for v in itertools.product(*params_invalid_num_embeddings.values())),
+        *(ExecuteConfig(*v) for v in itertools.product(*params_invalid_embedding_dim.values())),
+    ],
+)
 def test_pipeline_invalid(config: ExecuteConfig):
     with pytest.raises(ProcessRaisedException, match=config.err_pattern):
         mp.spawn(

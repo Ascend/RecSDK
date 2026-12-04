@@ -1,21 +1,18 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
+# pylint: disable=f-string-without-interpolation
 
 import unittest
 import pytest
 
 import torch
 
-from hybrid_torchrec.constants import (
-    MAX_EMBEDDINGS_DIM,
-    MAX_NUM_EMBEDDINGS,
-    MAX_NUM_TABLES
-)
+from hybrid_torchrec.constants import MAX_EMBEDDINGS_DIM, MAX_NUM_EMBEDDINGS, MAX_NUM_TABLES
 from hybrid_torchrec.modules.hash_embeddingbag import (
     reorder_inverse_indices,
     process_pooled_embeddings,
@@ -23,7 +20,7 @@ from hybrid_torchrec.modules.hash_embeddingbag import (
     check_embedding_config_valid,
     HashEmbeddingBag,
     HashEmbeddingBagConfig,
-    HashEmbeddingBagCollection
+    HashEmbeddingBagCollection,
 )
 from torchrec import KeyedJaggedTensor, KeyedTensor
 from torchrec.modules.embedding_configs import (
@@ -66,14 +63,11 @@ class TestProcessPooledEmbeddings:
         indices = torch.tensor([1, 0])  # 倒序索引
 
         # 模拟fbgemm操作结果
-        expected = torch.cat([
-            torch.index_select(emb1, 0, indices),
-            torch.index_select(emb2, 0, indices)
-        ], dim=1)
+        expected = torch.cat([torch.index_select(emb1, 0, indices), torch.index_select(emb2, 0, indices)], dim=1)
 
         with unittest.mock.patch(
-                'torch.ops.fbgemm.group_index_select_dim0',
-                side_effect=lambda x, y: [torch.index_select(t, 0, indices) for t in x]
+            'torch.ops.fbgemm.group_index_select_dim0',
+            side_effect=lambda x, y: [torch.index_select(t, 0, indices) for t in x],
         ):
             result = process_pooled_embeddings([emb1, emb2], indices)
             assert torch.equal(result, expected)
@@ -121,7 +115,7 @@ class TestEmbeddingConfigValid:
             num_embeddings=100,
             data_type=DataType.FP32,
             feature_names=["valid_feat1", "valid_feat2"],
-            pooling=PoolingType.SUM
+            pooling=PoolingType.SUM,
         )
         # 不应该抛出异常
         check_embedding_config_valid(config)
@@ -132,7 +126,7 @@ class TestEmbeddingConfigValid:
         with pytest.raises(ValueError, match="multiple of 8"):
             config = HashEmbeddingBagConfig(
                 embedding_dim=100,  # 不是8的倍数
-                num_embeddings=100
+                num_embeddings=100,
             )
             check_embedding_config_valid(config)
 
@@ -140,32 +134,29 @@ class TestEmbeddingConfigValid:
     def test_embedding_dim_range():
         """测试embedding_dim范围检查"""
         # 测试下边界
-        with pytest.raises(ValueError, match=f"should be in"):
+        with pytest.raises(ValueError, match=f"should be in"):  # noqa: F541
             config = HashEmbeddingBagConfig(
                 embedding_dim=0,  # 小于8
-                num_embeddings=100
+                num_embeddings=100,
             )
             check_embedding_config_valid(config)
         # 测试上边界
-        with pytest.raises(ValueError, match=f"should be in"):
-            config = HashEmbeddingBagConfig(
-                embedding_dim=MAX_EMBEDDINGS_DIM + 8,
-                num_embeddings=100
-            )
+        with pytest.raises(ValueError, match=f"should be in"):  # noqa: F541
+            config = HashEmbeddingBagConfig(embedding_dim=MAX_EMBEDDINGS_DIM + 8, num_embeddings=100)
             check_embedding_config_valid(config)
 
     @staticmethod
     def test_num_embeddings_range():
         """测试num_embeddings范围检查"""
         # 测试下边界
-        with pytest.raises(ValueError, match=f"should be in"):
+        with pytest.raises(ValueError, match=f"should be in"):  # noqa: F541
             config = HashEmbeddingBagConfig(
                 embedding_dim=8,
                 num_embeddings=0.5,  # 小于1
             )
             check_embedding_config_valid(config)
         # 测试上边界
-        with pytest.raises(ValueError, match=f"should be in"):
+        with pytest.raises(ValueError, match=f"should be in"):  # noqa: F541
             config = HashEmbeddingBagConfig(
                 embedding_dim=8,
                 num_embeddings=MAX_NUM_EMBEDDINGS + 8,
@@ -191,16 +182,14 @@ class TestEmbeddingConfigValid:
             config = HashEmbeddingBagConfig(
                 embedding_dim=8,
                 num_embeddings=100,
-                feature_names=[] # should not be empty
+                feature_names=[],  # should not be empty
             )
             check_embedding_config_valid(config)
 
         # 测试非法特征名
         with pytest.raises(ValueError, match="should only contain alphanumeric characters"):
             config = HashEmbeddingBagConfig(
-                embedding_dim=8,
-                num_embeddings=100,
-                feature_names=["valid_feat", "invalid@feat"]
+                embedding_dim=8, num_embeddings=100, feature_names=["valid_feat", "invalid@feat"]
             )
             check_embedding_config_valid(config)
 
@@ -212,7 +201,7 @@ class TestEmbeddingConfigValid:
                 embedding_dim=8,
                 num_embeddings=100,
                 feature_names=["feat"],
-                weight_init_min=1.0 # should be None
+                weight_init_min=1.0,  # should be None
             )
             check_embedding_config_valid(config)
 
@@ -223,7 +212,7 @@ class TestEmbeddingConfigValid:
                 embedding_dim=8,
                 num_embeddings=100,
                 feature_names=["feat"],
-                num_embeddings_post_pruning="Not None"  # should be None
+                num_embeddings_post_pruning="Not None",  # should be None
             )
             check_embedding_config_valid(config)
 
@@ -235,7 +224,7 @@ class TestEmbeddingConfigValid:
                 embedding_dim=8,
                 num_embeddings=100,
                 feature_names=["feat"],
-                pooling="INVALID"  # 不是枚举值
+                pooling="INVALID",  # 不是枚举值
             )
             check_embedding_config_valid(config)
 
@@ -247,7 +236,7 @@ class TestEmbeddingConfigValid:
                 embedding_dim=8,
                 num_embeddings=100,
                 feature_names=["feat"],
-                init_fn="not_callable"  # 不是可调用对象
+                init_fn="not_callable",  # 不是可调用对象
             )
             check_embedding_config_valid(config)
 
@@ -269,11 +258,7 @@ class TestHashEmbeddingBagCollection:
     @pytest.mark.parametrize("embedding_dims", [[32, 64], [128, 256]])
     @pytest.mark.parametrize("num_embeddings", [[1024, 512]])
     @pytest.mark.parametrize("pooling_type", [PoolingType.SUM, PoolingType.MEAN])
-    def test_hash_embedding_bag_collection(self,
-                                           embedding_dims,
-                                           num_embeddings,
-                                           pooling_type
-                                           ):
+    def test_hash_embedding_bag_collection(self, embedding_dims, num_embeddings, pooling_type):
         # 创建测试配置
         config1 = HashEmbeddingBagConfig(
             name="table1",
@@ -281,7 +266,7 @@ class TestHashEmbeddingBagCollection:
             num_embeddings=num_embeddings[0],
             feature_names=["feature1"],
             data_type=DataType.FP32,
-            pooling=pooling_type
+            pooling=pooling_type,
         )
         config2 = HashEmbeddingBagConfig(
             name="table2",
@@ -289,7 +274,7 @@ class TestHashEmbeddingBagCollection:
             num_embeddings=num_embeddings[1],
             feature_names=["feature2"],
             data_type=DataType.FP32,
-            pooling=pooling_type
+            pooling=pooling_type,
         )
         config3 = HashEmbeddingBagConfig(
             name="table1",
@@ -297,21 +282,17 @@ class TestHashEmbeddingBagCollection:
             num_embeddings=num_embeddings[1],
             feature_names=["feature2"],
             data_type=DataType.FP32,
-            pooling=pooling_type
+            pooling=pooling_type,
         )
 
         # 初始化模型
-        model = HashEmbeddingBagCollection(
-            tables=[config1, config2],
-            is_weighted=False,
-            device="cpu"
-        )
+        model = HashEmbeddingBagCollection(tables=[config1, config2], is_weighted=False, device="cpu")
 
         # 创建测试输入
         features = KeyedJaggedTensor.from_lengths_sync(
             keys=["feature1", "feature2"],
             values=torch.tensor([1, 2, 3, 4, 5, 6]),
-            lengths=torch.tensor([2, 0, 1, 1, 2, 0])
+            lengths=torch.tensor([2, 0, 1, 1, 2, 0]),
         )
 
         # 前向传播
@@ -324,49 +305,48 @@ class TestHashEmbeddingBagCollection:
 
         # 表名相同
         with pytest.raises(ValueError, match="Duplicate table name"):
-            _ = HashEmbeddingBagCollection(
-                tables=[config1, config3],
-                is_weighted=False,
-                device="cpu"
-            )
+            _ = HashEmbeddingBagCollection(tables=[config1, config3], is_weighted=False, device="cpu")
 
     @staticmethod
     def test_invalid_emb_config_params():
         """测试HashEmbeddingBagCollection参数检查"""
+
         def _create_table_configs(table_num: int):
-            return [HashEmbeddingBagConfig(
-                name=f"table{i}",
-                embedding_dim=8,
-                num_embeddings=400,
-                feature_names=["feature1"],
-                data_type=DataType.FP32,
-                pooling=PoolingType.SUM
-            ) for i in range(table_num)]
+            return [
+                HashEmbeddingBagConfig(
+                    name=f"table{i}",
+                    embedding_dim=8,
+                    num_embeddings=400,
+                    feature_names=["feature1"],
+                    data_type=DataType.FP32,
+                    pooling=PoolingType.SUM,
+                )
+                for i in range(table_num)
+            ]
+
         with pytest.raises(ValueError, match=f"{MAX_NUM_TABLES}"):
             _ = HashEmbeddingBagCollection(
                 tables=[],  # tables列表长度为0
                 is_weighted=False,
-                device="cpu"
+                device="cpu",
             )
         with pytest.raises(ValueError, match=f"{MAX_NUM_TABLES}"):
             invalid_config_num = MAX_NUM_TABLES + 1
             # tables列表长度超过上限
             _ = HashEmbeddingBagCollection(
-                tables=_create_table_configs(invalid_config_num),
-                is_weighted=False,
-                device="cpu"
+                tables=_create_table_configs(invalid_config_num), is_weighted=False, device="cpu"
             )
         with pytest.raises(ValueError, match="must be False"):
             _ = HashEmbeddingBagCollection(
                 tables=_create_table_configs(1),
                 is_weighted=True,  # 不支持True
-                device="cpu"
+                device="cpu",
             )
         with pytest.raises(ValueError, match="must be a list"):
             _ = HashEmbeddingBagCollection(
                 tables="param is not list object",  # 参数类型错误
                 is_weighted=False,
-                device="cpu"
+                device="cpu",
             )
         with pytest.raises(ValueError, match="HashEmbeddingBagConfig"):
             tables = _create_table_configs(1)
@@ -374,19 +354,19 @@ class TestHashEmbeddingBagCollection:
             _ = HashEmbeddingBagCollection(
                 tables=tables,  # 列表中不支持的元素类型
                 is_weighted=False,
-                device="cpu"
+                device="cpu",
             )
         with pytest.raises(ValueError, match="device type or value is invalid"):
             _ = HashEmbeddingBagCollection(
                 tables=_create_table_configs(1),
                 is_weighted=False,
-                device="cpu2"  # 不支持的值
+                device="cpu2",  # 不支持的值
             )
         with pytest.raises(ValueError, match="device type or value is invalid"):
             _ = HashEmbeddingBagCollection(
                 tables=_create_table_configs(1),
                 is_weighted=False,
-                device=0  # 不支持的参数类型
+                device=0,  # 不支持的参数类型
             )
 
     @staticmethod
@@ -397,13 +377,10 @@ class TestHashEmbeddingBagCollection:
             embedding_dim=16,
             num_embeddings=100,
             feature_names=["test_feature"],
-            data_type=DataType.FP32
+            data_type=DataType.FP32,
         )
         # 初始化模型
-        model = HashEmbeddingBagCollection(
-            tables=[config],
-            device="cpu"
-        )
+        model = HashEmbeddingBagCollection(tables=[config], device="cpu")
         # 获取初始权重
         original_weight = model.embedding_bags["test_table"].weight.clone()
         # 重置参数
@@ -419,22 +396,14 @@ class TestHashEmbeddingBagCollection:
 class TestHashEmbeddingBag:
     @staticmethod
     def test_initialization():
-        config = HashEmbeddingBagConfig(
-            name="test_table",
-            embedding_dim=16,
-            num_embeddings=100
-        )
+        config = HashEmbeddingBagConfig(name="test_table", embedding_dim=16, num_embeddings=100)
         device = "cpu"
         model = HashEmbeddingBag(config=config, device=device)
         assert isinstance(model, torch.nn.Module)
 
     @staticmethod
     def test_find_and_insert():
-        config = HashEmbeddingBagConfig(
-            name="test_table",
-            embedding_dim=8,
-            num_embeddings=50
-        )
+        config = HashEmbeddingBagConfig(name="test_table", embedding_dim=8, num_embeddings=50)
         device = torch.device("cpu")
         model = HashEmbeddingBag(config=config, device=device)
 
@@ -447,11 +416,7 @@ class TestHashEmbeddingBag:
 
     @staticmethod
     def test_forward():
-        config = HashEmbeddingBagConfig(
-            name="test_table",
-            embedding_dim=4,
-            num_embeddings=10
-        )
+        config = HashEmbeddingBagConfig(name="test_table", embedding_dim=4, num_embeddings=10)
         device = torch.device("cpu")
         model = HashEmbeddingBag(config=config, device=device)
         input_tensor = torch.tensor([1, 2, 3, 4])

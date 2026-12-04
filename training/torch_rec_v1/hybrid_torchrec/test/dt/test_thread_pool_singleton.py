@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -8,15 +8,20 @@
 import sys
 from unittest.mock import MagicMock
 from concurrent.futures import ThreadPoolExecutor
+
 sys.modules['torch_npu'] = MagicMock
 
-import pytest
-from hybrid_torchrec.distributed.sharding.hybrid_rw_sharding import (InputDistThreadPoolExecutorSingleton,
-                                                                     DEFAULT_INPUT_DIST_THREADS,
-                                                                     MAX_INPUT_DIST_THREADS)
-from hybrid_torchrec.distributed.sharding.post_input_dist import (ThreadPoolExecutorSingleton,
-                                                                  DEFAULT_POST_INPUT_THREADS,
-                                                                  MAX_POST_INPUT_THREADS)
+import pytest  # noqa: E402
+from hybrid_torchrec.distributed.sharding.hybrid_rw_sharding import (  # noqa: E402
+    InputDistThreadPoolExecutorSingleton,
+    DEFAULT_INPUT_DIST_THREADS,
+    MAX_INPUT_DIST_THREADS,
+)
+from hybrid_torchrec.distributed.sharding.post_input_dist import (  # noqa: E402
+    ThreadPoolExecutorSingleton,
+    DEFAULT_POST_INPUT_THREADS,
+    MAX_POST_INPUT_THREADS,
+)
 
 
 class TestThreadPoolExecutorSingleton:

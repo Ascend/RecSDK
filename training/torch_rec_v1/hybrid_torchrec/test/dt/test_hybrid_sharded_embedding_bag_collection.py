@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
+# pylint: disable=consider-iterating-dictionary
 import os
 from typing import Union
 from unittest.mock import patch, MagicMock
@@ -17,7 +18,7 @@ from hybrid_torchrec.distributed.embeddingbag import (
     HybridShardedEmbeddingBagCollection,
     KJTList,
     device_is_in,
-    _pin_and_move
+    _pin_and_move,
 )
 from torch.distributed._tensor import DTensor
 from torchrec import KeyedJaggedTensor, KeyedTensor
@@ -65,10 +66,12 @@ def create_ebc() -> EmbeddingBagCollection:
 def create_planner() -> EmbeddingShardingPlanner:
     constraints = {
         "table1": ParameterConstraints(
-            sharding_types=["row_wise"], compute_kernels=["fused"],
+            sharding_types=["row_wise"],
+            compute_kernels=["fused"],
         ),
         "table2": ParameterConstraints(
-            sharding_types=["row_wise"], compute_kernels=["fused"],
+            sharding_types=["row_wise"],
+            compute_kernels=["fused"],
         ),
     }
 
@@ -140,7 +143,7 @@ class TestHybridShardedEmbeddingBagCollection:
         awaitable = ebc.input_dist(ctx, features)
 
         # Wait for the result
-        result = awaitable.wait()
+        result = awaitable.wait()  # noqa: F841
 
     @staticmethod
     @patch("torchrec.distributed.planner.ParameterConstraints.__post_init__", return_value=None)
@@ -149,33 +152,37 @@ class TestHybridShardedEmbeddingBagCollection:
     @patch("torchrec.distributed.planner.types.check", return_value=None)
     def test_post_input_dist(*mock):
         ebc = hybrid_sharded_embedding_bag_collection()
-        features = KJTList([
-            KeyedJaggedTensor(
-                keys=["feature1"],
-                values=torch.tensor([1, 2, 3], dtype=torch.int32),
-                lengths=torch.tensor([3], dtype=torch.int32),
-            ),
-            KeyedJaggedTensor(
-                keys=["feature2"],
-                values=torch.tensor([4, 5, 6], dtype=torch.int32),
-                lengths=torch.tensor([3], dtype=torch.int32),
-            ),
-        ])
+        features = KJTList(
+            [
+                KeyedJaggedTensor(
+                    keys=["feature1"],
+                    values=torch.tensor([1, 2, 3], dtype=torch.int32),
+                    lengths=torch.tensor([3], dtype=torch.int32),
+                ),
+                KeyedJaggedTensor(
+                    keys=["feature2"],
+                    values=torch.tensor([4, 5, 6], dtype=torch.int32),
+                    lengths=torch.tensor([3], dtype=torch.int32),
+                ),
+            ]
+        )
 
         # Call the input_dist method
         ctx = ebc.create_context()
         awaitable = ebc.post_input_dist(ctx, features)
 
         # Wait for the result
-        result = awaitable.wait()
+        result = awaitable.wait()  # noqa: F841
 
     @staticmethod
     @patch("torchrec.distributed.planner.ParameterConstraints.__post_init__", return_value=None)
     @patch("torchrec.tensor_types.check", return_value=None)
     @patch("torchrec.distributed.model_parallel.check", return_value=None)
     @patch("torchrec.distributed.planner.types.check", return_value=None)
-    @patch("torchrec.distributed.embeddingbag.construct_output_kt",
-           return_value=KeyedTensor(["feature1", "feature2"], [2, 2], torch.tensor((1, 2, 3, 4))))
+    @patch(
+        "torchrec.distributed.embeddingbag.construct_output_kt",
+        return_value=KeyedTensor(["feature1", "feature2"], [2, 2], torch.tensor((1, 2, 3, 4))),
+    )
     def test_output_dist(*mock):
         ebc = hybrid_sharded_embedding_bag_collection()
 
@@ -193,15 +200,17 @@ class TestHybridShardedEmbeddingBagCollection:
         awaitable = ebc.output_dist(ctx, output)
 
         # Wait for the result
-        result = awaitable.wait()
+        result = awaitable.wait()  # noqa: F841
 
     @staticmethod
     @patch("torchrec.distributed.planner.ParameterConstraints.__post_init__", return_value=None)
     @patch("torchrec.tensor_types.check", return_value=None)
     @patch("torchrec.distributed.model_parallel.check", return_value=None)
     @patch("torchrec.distributed.planner.types.check", return_value=None)
-    @patch("torchrec.distributed.embeddingbag.construct_output_kt",
-           return_value=KeyedTensor(["feature1", "feature2"], [2, 2], torch.tensor((1, 2, 3, 4))))
+    @patch(
+        "torchrec.distributed.embeddingbag.construct_output_kt",
+        return_value=KeyedTensor(["feature1", "feature2"], [2, 2], torch.tensor((1, 2, 3, 4))),
+    )
     def test_compute_and_output_dist(*mock):
         ebc = hybrid_sharded_embedding_bag_collection()
 
@@ -209,24 +218,26 @@ class TestHybridShardedEmbeddingBagCollection:
         ctx = ebc.create_context()
         ctx.divisor = 1
 
-        features = KJTList([
-            KeyedJaggedTensor(
-                keys=["feature1"],
-                values=torch.tensor([1, 2, 3], dtype=torch.int32),
-                lengths=torch.tensor([3], dtype=torch.int32),
-            ),
-            KeyedJaggedTensor(
-                keys=["feature2"],
-                values=torch.tensor([4, 5, 6], dtype=torch.int32),
-                lengths=torch.tensor([3], dtype=torch.int32),
-            ),
-        ])
+        features = KJTList(
+            [
+                KeyedJaggedTensor(
+                    keys=["feature1"],
+                    values=torch.tensor([1, 2, 3], dtype=torch.int32),
+                    lengths=torch.tensor([3], dtype=torch.int32),
+                ),
+                KeyedJaggedTensor(
+                    keys=["feature2"],
+                    values=torch.tensor([4, 5, 6], dtype=torch.int32),
+                    lengths=torch.tensor([3], dtype=torch.int32),
+                ),
+            ]
+        )
 
         # Call the output_dist method
         awaitable = ebc.compute_and_output_dist(ctx, features)
 
         # Wait for the result
-        result = awaitable.wait()
+        result = awaitable.wait()  # noqa: F841
 
     @staticmethod
     @patch("torchrec.distributed.planner.ParameterConstraints.__post_init__", return_value=None)
@@ -267,7 +278,7 @@ class TestHybridShardedEmbeddingBagCollection:
 
             local_shards = [MagicMock() for _ in range(cnt_local_shards)]
             for i, local_shard in enumerate(local_shards):
-                local_shard.tensor = val[i * len_local_shards:(i + 1) * len_local_shards]
+                local_shard.tensor = val[i * len_local_shards : (i + 1) * len_local_shards]
 
             state_dict[key] = MagicMock(spec=ShardedTensor)
             state_dict[key].local_shards.return_value = local_shards
@@ -303,7 +314,7 @@ class TestHybridShardedEmbeddingBagCollection:
 
             len_local_shards = len(val) // cnt_local_shards
             for i in range(cnt_local_shards):
-                local_shards.append(val[i * len_local_shards:(i + 1) * len_local_shards])
+                local_shards.append(val[i * len_local_shards : (i + 1) * len_local_shards])
 
         ebc.load_state_dict(state_dict, strict=False)
 

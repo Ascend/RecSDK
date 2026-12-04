@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
+# pylint: disable=consider-using-generator,logging-fstring-interpolation,no-name-in-module,possibly-used-before-assignment,redefined-argument-from-local,unexpected-keyword-arg,ungrouped-imports
 import math
 from dataclasses import dataclass
 import itertools
@@ -21,10 +22,12 @@ from torch import nn, Tensor
 from torch.nn.parallel import DistributedDataParallel as DDP
 from torch.utils.data import DataLoader
 from torchrec_embcache.distributed.embedding import EmbCacheEmbeddingCollection
-from torchrec_embcache.distributed.configs import (EmbCacheEmbeddingConfig,
-                                                   AdmitAndEvictConfig,
-                                                   ShowClickParams,
-                                                   AdmitAndEvictPolicyType)
+from torchrec_embcache.distributed.configs import (
+    EmbCacheEmbeddingConfig,
+    AdmitAndEvictConfig,
+    ShowClickParams,
+    AdmitAndEvictPolicyType,
+)
 from torchrec_embcache.distributed.train_pipeline import EmbCacheTrainPipelineSparseDist
 from torchrec_embcache.distributed.sharding.embedding_sharder import EmbCacheEmbeddingCollectionSharder
 import torchrec
@@ -100,36 +103,20 @@ def execute(rank: int, config: ExecuteConfig):
     embedding_configs = []
     if enable_admit and enable_evict:
         logging.info("enable admit and evict")
-        showclick_params = ShowClickParams(
-            alpha=1,
-            beta=1,
-            admit_threshold=0.1,
-            evict_percentage=0.1,
-            score_decay=0.9
-        )
+        showclick_params = ShowClickParams(alpha=1, beta=1, admit_threshold=0.1, evict_percentage=0.1, score_decay=0.9)
     elif enable_admit and not enable_evict:
         logging.info("enable admit only")
-        showclick_params = ShowClickParams(
-            alpha=1,
-            beta=1,
-            admit_threshold=2.2,
-            evict_percentage=0.0,
-            score_decay=0.9
-        )
+        showclick_params = ShowClickParams(alpha=1, beta=1, admit_threshold=2.2, evict_percentage=0.0, score_decay=0.9)
     elif not enable_admit and enable_evict:
         logging.info("enable evict only")
-        showclick_params = ShowClickParams(
-            alpha=1,
-            beta=1,
-            admit_threshold=0.0,
-            evict_percentage=0.1,
-            score_decay=0.9
-        )
+        showclick_params = ShowClickParams(alpha=1, beta=1, admit_threshold=0.0, evict_percentage=0.1, score_decay=0.9)
     for i in range(table_num):
-        admit_and_evict_config = AdmitAndEvictConfig(evict_step_interval=EVICT_STEP_INTERVAL,
-                                                     not_admitted_default_value=0.999,
-                                                     showclick_params=showclick_params,
-                                                     policy_type=AdmitAndEvictPolicyType.POLICY_SHOWCLICK)
+        admit_and_evict_config = AdmitAndEvictConfig(
+            evict_step_interval=EVICT_STEP_INTERVAL,
+            not_admitted_default_value=0.999,
+            showclick_params=showclick_params,
+            policy_type=AdmitAndEvictPolicyType.POLICY_SHOWCLICK,
+        )
         ec_config = EmbCacheEmbeddingConfig(
             name=f"table{i}",
             embedding_dim=embedding_dims[i],
@@ -138,11 +125,13 @@ def execute(rank: int, config: ExecuteConfig):
             init_fn=weight_init,
             weight_init_min=0.0,
             weight_init_max=1.0,
-            admit_and_evict_config=admit_and_evict_config
+            admit_and_evict_config=admit_and_evict_config,
         )
         embedding_configs.append(ec_config)
-        logging.info(f"showclick admit={admit_and_evict_config.is_feature_admit_enabled()}, \
-                     evict={admit_and_evict_config.is_feature_evict_enabled()}, ")
+        logging.info(
+            f"showclick admit={admit_and_evict_config.is_feature_admit_enabled()}, \
+                     evict={admit_and_evict_config.is_feature_evict_enabled()}, "
+        )
 
     test_model = TestModel(rank, world_size, device)
     test_result_golden = []
@@ -159,9 +148,7 @@ def execute(rank: int, config: ExecuteConfig):
         if not enable_admit and enable_evict:
             golden = test_result_golden[i]
             logging.debug("golden test %s", golden)
-            assert torch.allclose(
-                golden, result, rtol=1e-04, atol=1e-04
-            ), "golden and result is not closed"
+            assert torch.allclose(golden, result, rtol=1e-04, atol=1e-04), "golden and result is not closed"
 
     dist.destroy_process_group()
 
@@ -221,15 +208,19 @@ class TestModel:
         sharding_type: str,
         enable_evict: bool,
         training: bool = True,
-        ):
+    ):
         rank, world_size = self.rank, self.world_size
         host_gp = dist.new_group(backend="gloo")
-        host_env = ShardingEnv(world_size=world_size, rank=rank, pg=host_gp)
+        host_env = ShardingEnv(world_size=world_size, rank=rank, pg=host_gp)  # noqa: F841
 
         table_num = len(embedding_configs)
-        ec = EmbCacheEmbeddingCollection(device=torch.device("meta"), tables=embedding_configs,
-                                         batch_size=2, multi_hot_sizes=[1] * table_num,
-                                         world_size=dist.get_world_size())
+        ec = EmbCacheEmbeddingCollection(
+            device=torch.device("meta"),
+            tables=embedding_configs,
+            batch_size=2,
+            multi_hot_sizes=[1] * table_num,
+            world_size=dist.get_world_size(),
+        )
         num_features = sum([c.num_features() for c in embedding_configs])
         ec = Model(ec, num_features)
         apply_optimizer_in_backward(
@@ -258,9 +249,7 @@ class TestModel:
             topology=Topology(world_size=self.world_size, compute_device=self.device),
             constraints=constrains,
         )
-        plan = planner.collective_plan(
-            ec, shaders, dist.GroupMember.WORLD
-        )
+        plan = planner.collective_plan(ec, shaders, dist.GroupMember.WORLD)
         if self.rank == 0:
             logging.debug(plan)
 
@@ -285,7 +274,7 @@ class TestModel:
                 cpu_device=cpu_device,
                 npu_device=npu_device,
                 return_loss=True,
-                evict_step_interval=evict_step_interval
+                evict_step_interval=evict_step_interval,
             )
 
             for _ in range(LOOP_TIMES):
@@ -295,9 +284,13 @@ class TestModel:
 
         return results
 
-
-    def cpu_golden_loss(self, embedding_configs: List[EmbCacheEmbeddingConfig], dataloader: DataLoader[Batch],
-                        evict_threshold: int, rank_id: int):
+    def cpu_golden_loss(
+        self,
+        embedding_configs: List[EmbCacheEmbeddingConfig],
+        dataloader: DataLoader[Batch],
+        evict_threshold: int,
+        rank_id: int,
+    ):
         pg = dist.new_group(backend="gloo")
         self.emb_configs = embedding_configs
         table_num = len(embedding_configs)
@@ -323,13 +316,18 @@ class TestModel:
             for rank_id in range(self.world_size):
                 # 0 static key count data
                 self._static_key_count(batch, table_num, rank_id)
-            
+
             if LOOP_TIMES < 30:
                 for rank_id in range(self.world_size):
                     for table_index in range(table_num):
-                        logging.info("mock all2all iterId:%d, rankId:%d, tableIndex:%d, count data:%s, label data:%s",
-                                    i, rank_id, table_index, self.count_for_table[rank_id][table_index],
-                                    self.label_for_table[rank_id][table_index])
+                        logging.info(
+                            "mock all2all iterId:%d, rankId:%d, tableIndex:%d, count data:%s, label data:%s",
+                            i,
+                            rank_id,
+                            table_index,
+                            self.count_for_table[rank_id][table_index],
+                            self.label_for_table[rank_id][table_index],
+                        )
 
             for rank_id in range(self.world_size):
                 no_admit_ids = [[] for _ in range(table_num)]
@@ -340,7 +338,6 @@ class TestModel:
                     if i > 0 and (i + 1) % EVICT_STEP_INTERVAL == 0:
                         self._evict_embedding_cpu(evict_threshold, ec.embeddings, opt, i, rank_id)
         return results
-
 
     def _static_key_count(self, batch, table_num, rank_id):
         sparse_tensor: KeyedJaggedTensor = batch.sparse_features
@@ -367,21 +364,26 @@ class TestModel:
                 if ids % WORLD_SIZE != rank_id:
                     continue
                 if ids in self.count_for_table[rank_id][table_index]:
-                    self.count_for_table[rank_id][table_index][ids] = \
+                    self.count_for_table[rank_id][table_index][ids] = (
                         self.count_for_table[rank_id][table_index][ids] + 1 * 2
+                    )
                 else:
                     self.count_for_table[rank_id][table_index][ids] = 1 * 2
 
                 if ids in self.label_for_table[rank_id][table_index]:
-                    self.label_for_table[rank_id][table_index][ids] = \
+                    self.label_for_table[rank_id][table_index][ids] = (
                         self.label_for_table[rank_id][table_index][ids] + labels[index].item() * 2
+                    )
                 else:
                     self.label_for_table[rank_id][table_index][ids] = labels[index].item() * 2
             if LOOP_TIMES < 30:
-                logging.debug("static key count rankId:%d, tableIndex:%d, count:%s, label:%s",
-                              rank_id, table_index, self.count_for_table[rank_id][table_index],
-                              self.label_for_table[rank_id][table_index])
-               
+                logging.debug(
+                    "static key count rankId:%d, tableIndex:%d, count:%s, label:%s",
+                    rank_id,
+                    table_index,
+                    self.count_for_table[rank_id][table_index],
+                    self.label_for_table[rank_id][table_index],
+                )
 
     def _record_showclick_info_cpu(self, batch, table_num, rank_id, batch_id, no_admit_ids):
         sparse_tensor: KeyedJaggedTensor = batch.sparse_features
@@ -409,8 +411,10 @@ class TestModel:
                     continue
                 processed_ids.append(ids)
                 # 准入计数
-                admit_score = show_click_params.alpha * self.count_for_table[rank_id][table_index][ids] + \
-                    show_click_params.beta * self.label_for_table[rank_id][table_index][ids]
+                admit_score = (
+                    show_click_params.alpha * self.count_for_table[rank_id][table_index][ids]
+                    + show_click_params.beta * self.label_for_table[rank_id][table_index][ids]
+                )
                 if self.emb_configs[table_index].admit_and_evict_config.is_feature_admit_enabled():
                     if admit_score < show_click_params.admit_threshold:
                         no_admit_ids[table_index].append(ids)
@@ -424,12 +428,17 @@ class TestModel:
                         new_score = (old_score + admit_score) * show_click_params.score_decay
                         self.score_for_table[rank_id][table_index][ids] = new_score
             if rank_id == self.rank and LOOP_TIMES < 30:
-                logging.debug("record showclick info rankId:%d, batchId:%d, tableIndex:%d, score data:%s",
-                              rank_id, batch_id, table_index, self.score_for_table[rank_id][table_index])
-                    
+                logging.debug(
+                    "record showclick info rankId:%d, batchId:%d, tableIndex:%d, score data:%s",
+                    rank_id,
+                    batch_id,
+                    table_index,
+                    self.score_for_table[rank_id][table_index],
+                )
 
-    def _evict_embedding_cpu(self, evict_threshold: int, embeddings: nn.ModuleDict,
-                             opt: torch.optim.Adagrad, batch_id: int, rank_id: int):
+    def _evict_embedding_cpu(
+        self, evict_threshold: int, embeddings: nn.ModuleDict, opt: torch.optim.Adagrad, batch_id: int, rank_id: int
+    ):
         logging.info("Start cpu embedding evict, current step:%d, rank_id:%d", batch_id, rank_id)
         emb_dims: List[int] = [c.embedding_dim for c in self.emb_configs]
         table_names = [c.name for c in self.emb_configs]
@@ -461,9 +470,15 @@ class TestModel:
                     # init optimizer slot
                     slot_tensor[ids].data.copy_(optimizer_init_values[table_index])
             if LOOP_TIMES < 30:
-                logging.info("batchId:%d, table name:%s, evict ids num:%d, rank_id:%d, evict ids:%s, evict scores:%s",
-                             batch_id, table_name, len(evict_ids_per_table),
-                             rank_id, evict_ids_per_table, evict_ids_score_per_table)
+                logging.info(
+                    "batchId:%d, table name:%s, evict ids num:%d, rank_id:%d, evict ids:%s, evict scores:%s",
+                    batch_id,
+                    table_name,
+                    len(evict_ids_per_table),
+                    rank_id,
+                    evict_ids_per_table,
+                    evict_ids_score_per_table,
+                )
 
 
 params = {
@@ -479,9 +494,7 @@ params = {
 }
 
 
-@pytest.mark.parametrize("config", [
-    ExecuteConfig(*v) for v in itertools.product(*params.values())
-])
+@pytest.mark.parametrize("config", [ExecuteConfig(*v) for v in itertools.product(*params.values())])
 def test_hstu_dens_normal(config: ExecuteConfig):
     mp.spawn(
         execute,
@@ -504,11 +517,11 @@ params = {
 }
 
 
-@pytest.mark.parametrize("config", [
-    ExecuteConfig(*v) for v in itertools.product(*params.values())
-])
-@pytest.mark.skip(reason="暂时无法通过loss进行正确性验证，待保存和加载功能完善后再启用该测试，" \
-    "将保存的admit key count与手动统计的key count进行对比验证")
+@pytest.mark.parametrize("config", [ExecuteConfig(*v) for v in itertools.product(*params.values())])
+@pytest.mark.skip(
+    reason="暂时无法通过loss进行正确性验证，待保存和加载功能完善后再启用该测试，"
+    "将保存的admit key count与手动统计的key count进行对比验证"
+)
 def test_admit_count_correctness(config: ExecuteConfig):
     mp.spawn(
         execute,
@@ -531,9 +544,7 @@ params = {
 }
 
 
-@pytest.mark.parametrize("config", [
-    ExecuteConfig(*v) for v in itertools.product(*params.values())
-])
+@pytest.mark.parametrize("config", [ExecuteConfig(*v) for v in itertools.product(*params.values())])
 def test_evict_correctness(config: ExecuteConfig):
     mp.spawn(
         execute,

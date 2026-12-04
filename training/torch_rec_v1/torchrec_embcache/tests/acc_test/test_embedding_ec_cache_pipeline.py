@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
 # LICENSE file in the root directory of this source tree.
+# pylint: disable=consider-using-generator,no-name-in-module,ungrouped-imports
 import itertools
 import logging
 import os
@@ -80,7 +81,7 @@ def execute(rank: int, config: ExecuteConfig):
             init_fn=weight_init,
             weight_init_min=0.0,
             weight_init_max=1.0,
-            admit_and_evict_config=admit_and_evict_config
+            admit_and_evict_config=admit_and_evict_config,
         )
         embedding_configs.append(ec_config)
 
@@ -110,13 +111,12 @@ def execute(rank: int, config: ExecuteConfig):
         logging.debug("result test %s", result)
         logging.debug("golden test %s", golden)
         i += 1
-        enable_feature_admit = any(emb_config.admit_and_evict_config.is_feature_admit_enabled()
-                                   for emb_config in embedding_configs)
+        enable_feature_admit = any(
+            emb_config.admit_and_evict_config.is_feature_admit_enabled() for emb_config in embedding_configs
+        )
         if enable_feature_admit:
             continue
-        assert torch.allclose(
-            golden, result, rtol=1e-04, atol=1e-04
-        ), "golden and result is not closed"
+        assert torch.allclose(golden, result, rtol=1e-04, atol=1e-04), "golden and result is not closed"
         logging.debug("golden and result is closed")
 
 
@@ -139,9 +139,7 @@ class TestModel:
         self.setup(rank=rank, world_size=world_size)
 
     @staticmethod
-    def cpu_golden_loss(
-        embeding_config: List[EmbCacheEmbeddingConfig], dataloader: DataLoader[Batch]
-    ):
+    def cpu_golden_loss(embeding_config: List[EmbCacheEmbeddingConfig], dataloader: DataLoader[Batch]):
         pg = dist.new_group(backend="gloo")
         table_num = len(embeding_config)
         ec = EmbeddingCollection(device=torch.device("cpu"), tables=embeding_config)
@@ -186,12 +184,16 @@ class TestModel:
     ):
         rank, world_size = self.rank, self.world_size
         host_gp = dist.new_group(backend="gloo")
-        host_env = ShardingEnv(world_size=world_size, rank=rank, pg=host_gp)
+        host_env = ShardingEnv(world_size=world_size, rank=rank, pg=host_gp)  # noqa: F841
 
         table_num = len(embedding_config)
-        ec = EmbCacheEmbeddingCollection(device=torch.device("meta"), tables=embedding_config,
-                                         batch_size=2, multi_hot_sizes=[1] * table_num,
-                                         world_size=dist.get_world_size())
+        ec = EmbCacheEmbeddingCollection(
+            device=torch.device("meta"),
+            tables=embedding_config,
+            batch_size=2,
+            multi_hot_sizes=[1] * table_num,
+            world_size=dist.get_world_size(),
+        )
         num_features = sum([c.num_features() for c in embedding_config])
         ec = ModelEc(ec, num_features)
         apply_optimizer_in_backward(
@@ -200,7 +202,7 @@ class TestModel:
             optimizer_kwargs={"lr": 0.02},
         )
         # Shard
-        constrans = {
+        constrains = {
             f"table{i}": ParameterConstraints(sharding_types=[sharding_type], compute_kernels=["fused"])
             for i in range(table_num)
         }
@@ -218,11 +220,9 @@ class TestModel:
         shaders = [hash_shader]
         planner = EmbeddingShardingPlanner(
             topology=Topology(world_size=self.world_size, compute_device=self.device),
-            constraints=constrans,
+            constraints=constrains,
         )
-        plan = planner.collective_plan(
-            ec, shaders, dist.GroupMember.WORLD
-        )
+        plan = planner.collective_plan(ec, shaders, dist.GroupMember.WORLD)
         if self.rank == 0:
             logging.debug(plan)
 
@@ -262,13 +262,11 @@ params = {
     "sharding_type": ["row_wise"],
     "lookup_len": [128],  # batchsize
     "device": ["npu"],
-    "admit_threshold": [-1], 
+    "admit_threshold": [-1],
 }
 
 
-@pytest.mark.parametrize("config", [
-    ExecuteConfig(*v) for v in itertools.product(*params.values())
-])
+@pytest.mark.parametrize("config", [ExecuteConfig(*v) for v in itertools.product(*params.values())])
 def test_hstu_dens_normal(config: ExecuteConfig):
     mp.spawn(
         execute,
@@ -286,7 +284,7 @@ params_invalid_num_embeddings = {
     "sharding_type": ["row_wise"],
     "lookup_len": [128],  # batchsize
     "device": ["npu"],
-    "admit_threshold": [-1], 
+    "admit_threshold": [-1],
     "err_pattern": ["The num_embeddings should be in"],
 }
 
@@ -298,19 +296,18 @@ params_invalid_embedding_dim = {
     "sharding_type": ["row_wise"],
     "lookup_len": [128],  # batchsize
     "device": ["npu"],
-    "admit_threshold": [-1], 
+    "admit_threshold": [-1],
     "err_pattern": ["The embedding dim should be a multiple of"],
 }
 
 
-@pytest.mark.parametrize("config", [
-    *(
-        ExecuteConfig(*v) for v in itertools.product(*params_invalid_num_embeddings.values())
-    ),
-    *(
-        ExecuteConfig(*v) for v in itertools.product(*params_invalid_embedding_dim.values())
-    ),
-])
+@pytest.mark.parametrize(
+    "config",
+    [
+        *(ExecuteConfig(*v) for v in itertools.product(*params_invalid_num_embeddings.values())),
+        *(ExecuteConfig(*v) for v in itertools.product(*params_invalid_embedding_dim.values())),
+    ],
+)
 def test_pipeline_invalid(config: ExecuteConfig):
     with pytest.raises(ProcessRaisedException, match=config.err_pattern):
         mp.spawn(

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # Copyright (c) Meta Platforms, Inc. and affiliates.
+# Copyright (c) Huawei Platforms, Inc. and affiliates.
 # All rights reserved.
 #
 # This source code is licensed under the BSD-style license found in the
@@ -19,12 +19,12 @@ IDS_RANGE_TIMES = 10
 
 
 @pytest.mark.parametrize(
-    "table_num, feature_names, input_size", 
+    "table_num, feature_names, input_size",
     [
         (1, [2], 1000),
         (2, [2, 3], 50),
         (3, [2, 3, 4], 500),
-    ]
+    ],
 )
 def test_unique_split(table_num, feature_names, input_size):
     """Test ids2indices with sequential numbers"""
@@ -69,36 +69,28 @@ def test_unique_split(table_num, feature_names, input_size):
         kjt: KeyedJaggedTensorWithLookHelper
         unique_results = []
         gloden = kjt.values()
-        
+
         kjt_unique_offset = kjt.unique_offset[:-1] if table_num == 1 else kjt.unique_offset
         for ind, unique_offset in enumerate(kjt_unique_offset):
             unique = kjt.unique_indices[unique_offset:]
-            unique_inverse = kjt.unique_inverse[
-                             kjt.offsets()[ind]: kjt.offsets()[ind + 1]
-            ]
-            unique_results.append(
-                torch.index_select(unique, dim=0, index=unique_inverse)
-            )
-        assert (
-            gloden == torch.concat(unique_results)
-        ).all(), "kjt_helper split can not inverse unique"
+            unique_inverse = kjt.unique_inverse[kjt.offsets()[ind] : kjt.offsets()[ind + 1]]
+            unique_results.append(torch.index_select(unique, dim=0, index=unique_inverse))
+        assert (gloden == torch.concat(unique_results)).all(), "kjt_helper split can not inverse unique"
 
     # 功能验证
     assert 'KeyedJaggedTensor' in str(kjt_helper)
 
     assert torch.equal(kjt_helper.hash_indices, torch.concat(total_values))
 
-    assert kjt_helper.from_offsets_sync(
-        keys=keys,
-        values=torch.concat(total_values),
-        offsets=torch.tensor([1, 1])
-    ) == NotImplemented
+    assert (
+        kjt_helper.from_offsets_sync(keys=keys, values=torch.concat(total_values), offsets=torch.tensor([1, 1]))
+        == NotImplemented
+    )
 
-    assert kjt_helper.from_lengths_sync(
-        keys=keys,
-        values=torch.concat(total_values),
-        lengths=torch.Tensor(length).long()
-    ) == NotImplemented
+    assert (
+        kjt_helper.from_lengths_sync(keys=keys, values=torch.concat(total_values), lengths=torch.Tensor(length).long())
+        == NotImplemented
+    )
 
     assert kjt_helper.concat(['KeyedJaggedTensor']) == NotImplemented
 
@@ -108,14 +100,17 @@ def test_unique_split(table_num, feature_names, input_size):
 
     assert kjt_helper.from_jt_dict({"feat": torch.tensor([1])}) == NotImplemented
 
-    assert kjt_helper.dist_init(
-        keys=['feat1', 'feat2'],
-        tensors=[torch.tensor([1]), torch.tensor([2])],
-        variable_stride_per_key=True,
-        num_workers=1,
-        recat=torch.tensor([1]),
-        stride_per_rank=[0]
-    ) == NotImplemented
+    assert (
+        kjt_helper.dist_init(
+            keys=['feat1', 'feat2'],
+            tensors=[torch.tensor([1]), torch.tensor([2])],
+            variable_stride_per_key=True,
+            num_workers=1,
+            recat=torch.tensor([1]),
+            stride_per_rank=[0],
+        )
+        == NotImplemented
+    )
 
     assert kjt_helper.permute([1, 2, 3]) == NotImplemented
 
@@ -124,10 +119,8 @@ def test_unique_split(table_num, feature_names, input_size):
     # 空列表分割
     split_list = []
     kjt_helper.split_with_segment_zero(
-        keys=["feature1", "feature2"],
-        split_list=split_list,
-        stride=4,
-        stride_per_key_per_rank=[2, 2])
+        keys=["feature1", "feature2"], split_list=split_list, stride=4, stride_per_key_per_rank=[2, 2]
+    )
     # 验证分割结果
     assert len(split_list) == 1
     assert isinstance(split_list[0], KeyedJaggedTensorWithLookHelper)

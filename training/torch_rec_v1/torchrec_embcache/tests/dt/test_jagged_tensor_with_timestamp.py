@@ -1,8 +1,22 @@
+# Copyright 2025 Huawei Technologies Co., Ltd
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+
 import pytest
 import torch
 from torchrec_embcache.sparse.jagged_tensor_with_timestamp import (
     JaggedTensorWithTimestamp,
-    KeyedJaggedTensorWithTimestamp
+    KeyedJaggedTensorWithTimestamp,
 )
 
 
@@ -13,7 +27,7 @@ def _make_base_kwargs(timestamps=True):
         weights=None,
         lengths=torch.tensor([2, 3]),
         offsets=torch.tensor([0, 2, 5]),
-        timestamps=torch.tensor([10, 20, 30, 40, 50]) if timestamps else None
+        timestamps=torch.tensor([10, 20, 30, 40, 50]) if timestamps else None,
     )
     return base
 
@@ -54,7 +68,4 @@ def test_jagged_tensor_with_timestamp():
 
 
 def test_keyed_jagged_tensor_with_timestamp():
-    _test_common_functionality(
-        KeyedJaggedTensorWithTimestamp,
-        extra_kwargs={"keys": ["feat1", "feat2"]}
-    )
+    _test_common_functionality(KeyedJaggedTensorWithTimestamp, extra_kwargs={"keys": ["feat1", "feat2"]})
