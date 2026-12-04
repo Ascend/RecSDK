@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -25,4 +25,4 @@ struct OperatorDescUpdate : public OperatorDesc {
     int64_t updateType;
 };
 
-#endif // OPERATOR_DESC_UPDATE_H
+#endif  // OPERATOR_DESC_UPDATE_H

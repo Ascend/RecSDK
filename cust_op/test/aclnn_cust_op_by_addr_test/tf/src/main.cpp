@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -36,20 +36,20 @@ constexpr int DIM = 8;
 int g_deviceId = 0;
 bool g_isDevice = false;
 
-float *g_xHost, *g_xDevice; // g_xHost指向初始emb表的内存上的指针，g_xDevice指向emb表的显存上的指针
+float *g_xHost, *g_xDevice;  // g_xHost指向初始emb表的内存上的指针，g_xDevice指向emb表的显存上的指针
 size_t g_embByteSize = EMB_SIZE * DIM * sizeof(float);
 
 std::unique_ptr<OperatorDescLookup> CreateOpDescLookup()
 {
     // define lookup operator
-    std::vector<int64_t> shape { ADDR_NUMS };
-    std::vector<int64_t> shape2 { ADDR_NUMS, DIM };
+    std::vector<int64_t> shape{ADDR_NUMS};
+    std::vector<int64_t> shape2{ADDR_NUMS, DIM};
 
     aclDataType dataType1 = ACL_INT64;
     aclDataType dataType2 = ACL_FLOAT;
     aclFormat format = ACL_FORMAT_ND;
     int64_t embeddingDim = DIM;
-    int64_t embeddingType = 1; // 0表示int32，1表示float32，2表示float16
+    int64_t embeddingType = 1;  // 0表示int32，1表示float32，2表示float16
 
     std::unique_ptr<OperatorDescLookup> opDesc = std::make_unique<OperatorDescLookup>(embeddingDim, embeddingType);
     opDesc->AddInputTensorDesc(dataType1, shape.size(), shape.data(), format);
@@ -60,13 +60,13 @@ std::unique_ptr<OperatorDescLookup> CreateOpDescLookup()
 std::unique_ptr<OperatorDescUpdate> CreateOpDescUpdate()
 {
     // define update operator
-    std::vector<int64_t> shape { ADDR_NUMS };
-    std::vector<int64_t> shape2 { ADDR_NUMS, DIM };
+    std::vector<int64_t> shape{ADDR_NUMS};
+    std::vector<int64_t> shape2{ADDR_NUMS, DIM};
 
     aclDataType dataType1 = ACL_INT64;
     aclDataType dataType2 = ACL_FLOAT;
     aclFormat format = ACL_FORMAT_ND;
-    int64_t updateType = 0; // 0代表加，1代表替换
+    int64_t updateType = 0;  // 0代表加，1代表替换
 
     std::unique_ptr<OperatorDescUpdate> opDesc = std::make_unique<OperatorDescUpdate>(updateType);
     opDesc->AddInputTensorDesc(dataType1, shape.size(), shape.data(), format);
@@ -75,8 +75,7 @@ std::unique_ptr<OperatorDescUpdate> CreateOpDescUpdate()
     return opDesc;
 }
 
-
-bool SetLookupInputData(OpRunner &runner)
+bool SetLookupInputData(OpRunner& runner)
 {
     size_t fileSize = 0;
     size_t addrByteSize = ADDR_NUMS * sizeof(int64_t);
@@ -105,7 +104,7 @@ bool SetLookupInputData(OpRunner &runner)
     return true;
 }
 
-bool SetUpdateInputData(OpRunner &runner)
+bool SetUpdateInputData(OpRunner& runner)
 {
     size_t fileSize = 0;
     size_t addrByteSize = ADDR_NUMS * sizeof(int64_t);
@@ -120,7 +119,7 @@ bool SetUpdateInputData(OpRunner &runner)
     aclrtMemcpy(g_xDevice, g_embByteSize, g_xHost, g_embByteSize, ACL_MEMCPY_HOST_TO_DEVICE);
 
     for (int i = 0; i < ADDR_NUMS; i++) {
-        *(runner.GetInputBuffer<int64_t>(0) + i) = reinterpret_cast<int64_t>(g_xDevice +  *(offset + i) * DIM);
+        *(runner.GetInputBuffer<int64_t>(0) + i) = reinterpret_cast<int64_t>(g_xDevice + *(offset + i) * DIM);
     }
 
     free(offset);
@@ -137,7 +136,7 @@ bool SetUpdateInputData(OpRunner &runner)
     return true;
 }
 
-bool ProcessLookupOutputData(OpRunner &runner)
+bool ProcessLookupOutputData(OpRunner& runner)
 {
     if (!WriteFile("../output/output_lookup_z.bin", runner.GetOutputBuffer<void>(0), runner.GetOutputSize(0))) {
         return false;
@@ -151,7 +150,7 @@ bool ProcessLookupOutputData(OpRunner &runner)
     return true;
 }
 
-bool ProcessUpdateOutputData(OpRunner &runner)
+bool ProcessUpdateOutputData(OpRunner& runner)
 {
     aclrtMemcpy(g_xHost, g_embByteSize, g_xDevice, g_embByteSize, ACL_MEMCPY_DEVICE_TO_HOST);
 
@@ -298,7 +297,7 @@ bool RunUpdateOp()
     return true;
 }
 
-int main(int argc, char **argv)
+int main(int argc, char** argv)
 {
     if (!InitResource()) {
         ERROR_LOG("Init resource failed");

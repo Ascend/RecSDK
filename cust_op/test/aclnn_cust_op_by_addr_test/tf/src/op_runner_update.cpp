@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -33,7 +33,7 @@ extern bool g_isDevice;
 bool OpRunnerUpdate::RunOpHelper(aclrtStream stream)
 {
     size_t workspaceSize = 0;
-    aclOpExecutor *handle = nullptr;
+    aclOpExecutor* handle = nullptr;
     auto ret = aclnnEmbeddingUpdateByAddressGetWorkspaceSize(inputTensor_[0], inputTensor_[1],
                                                              dynamic_cast<OperatorDescUpdate*>(opDesc_)->updateType,
                                                              outputTensor_[0], &workspaceSize, &handle);
@@ -44,7 +44,7 @@ bool OpRunnerUpdate::RunOpHelper(aclrtStream stream)
     }
     INFO_LOG("Execute aclnnEmbeddingUpdateByAddressGetWorkspaceSize success, workspace size %lu", workspaceSize);
 
-    void *workspace = nullptr;
+    void* workspace = nullptr;
     if (workspaceSize != 0) {
         if (aclrtMalloc(&workspace, workspaceSize, ACL_MEM_MALLOC_NORMAL_ONLY) != ACL_SUCCESS) {
             ERROR_LOG("Malloc device memory failed");

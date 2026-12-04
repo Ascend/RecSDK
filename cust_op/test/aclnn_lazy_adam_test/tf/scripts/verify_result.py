@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation
 
 import logging
 import numpy as np
@@ -33,8 +34,10 @@ def verify_result(real_result, golden):
     result_rtol = np.less_equal(result / np.add(deno, _MINIMUM), _LOSS_THRESHOLD)  # 计算相对误差
     if not result_rtol.all() and not result_atol.all():
         # 误差超出预期时返回打印错误，返回对比失败
-        if np.sum(~result_rtol) > real_result.size * _LOSS_THRESHOLD \
-                and np.sum(~result_atol) > real_result.size * _LOSS_THRESHOLD:
+        if (
+            np.sum(~result_rtol) > real_result.size * _LOSS_THRESHOLD
+            and np.sum(~result_atol) > real_result.size * _LOSS_THRESHOLD
+        ):
             logging.error("[ERROR] output verify result error.")
             return False
     logging.info("output verify pass.")

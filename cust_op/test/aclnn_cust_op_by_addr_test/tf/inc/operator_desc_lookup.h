@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -19,12 +19,14 @@ See the License for the specific language governing permissions and
 #include "operator_desc.h"
 
 struct OperatorDescLookup : public OperatorDesc {
-    explicit OperatorDescLookup(int64_t embDim, int64_t embType) : OperatorDesc(), embeddingDim(embDim),
-                                                                   embeddingType(embType) {};
+    explicit OperatorDescLookup(int64_t embDim, int64_t embType)
+        : OperatorDesc(),
+          embeddingDim(embDim),
+          embeddingType(embType) {};
     ~OperatorDescLookup() override {};
 
     int64_t embeddingDim;
     int64_t embeddingType;
 };
 
-#endif // OPERATOR_DESC_LOOKUP_H
+#endif  // OPERATOR_DESC_LOOKUP_H

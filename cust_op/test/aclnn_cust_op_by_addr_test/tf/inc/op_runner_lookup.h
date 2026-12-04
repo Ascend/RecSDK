@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -20,11 +20,11 @@ See the License for the specific language governing permissions and
 
 class OpRunnerLookup : public OpRunner {
 public:
-    explicit OpRunnerLookup(OperatorDesc *opDesc) : OpRunner(opDesc) {};
+    explicit OpRunnerLookup(OperatorDesc* opDesc) : OpRunner(opDesc) {};
 
     ~OpRunnerLookup() override {};
 
     bool RunOpHelper(aclrtStream stream) override;
 };
 
-#endif // OP_RUNNER_LOOKUP_H
+#endif  // OP_RUNNER_LOOKUP_H

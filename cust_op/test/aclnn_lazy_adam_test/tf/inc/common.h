@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -32,21 +32,21 @@ namespace AclnnLazyAdam {
 #define WARN_LOG(fmt, args...) fprintf(stdout, "[WARN]  " fmt "\n", ##args)
 #define ERROR_LOG(fmt, args...) fprintf(stderr, "[ERROR]  " fmt "\n", ##args)
 
-    /**
-     * @brief Read data from file
-     * @param [in] filePath: file path
-     * @param [out] fileSize: file size
-     * @return read result
-     */
-    bool ReadFile(const std::string &filePath, size_t fileSize, void *buffer, size_t bufferSize);
+/**
+ * @brief Read data from file
+ * @param [in] filePath: file path
+ * @param [out] fileSize: file size
+ * @return read result
+ */
+bool ReadFile(const std::string& filePath, size_t fileSize, void* buffer, size_t bufferSize);
 
-    /**
-     * @brief Write data to file
-     * @param [in] filePath: file path
-     * @param [in] buffer: data to write to file
-     * @param [in] size: size to write
-     * @return write result
-     */
-    bool WriteFile(const std::string &filePath, const void *buffer, size_t size);
-}
-#endif // COMMON_H
+/**
+ * @brief Write data to file
+ * @param [in] filePath: file path
+ * @param [in] buffer: data to write to file
+ * @param [in] size: size to write
+ * @return write result
+ */
+bool WriteFile(const std::string& filePath, const void* buffer, size_t size);
+}  // namespace AclnnLazyAdam
+#endif  // COMMON_H

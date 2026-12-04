@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=no-else-continue
 
 import copy
 import os
@@ -74,7 +75,7 @@ def _gen_input_data():
     input_v = np.random.uniform(range_start, range_end, size=shape0).astype(dtype_chose)  # shape [2000000,32]
 
     # indices shape [564096,1]
-    indices = np.random.permutation(np.arange(_DIM_0)).astype(np.int32)[:indices_shape[0]].reshape(-1, 1)
+    indices = np.random.permutation(np.arange(_DIM_0)).astype(np.int32)[: indices_shape[0]].reshape(-1, 1)
     # gradient shape [564096,32]
     gradient = np.random.uniform(range_start, range_end, size=grad_shape).astype(dtype_chose)
 
@@ -101,15 +102,20 @@ def _gen_golden_data():
     lr.tofile(os.path.join(_INPUT_PATH, "learningRate.bin"))
 
     indices = np.fromfile(os.path.join(_INPUT_PATH, "indices.bin"), dtype=np.int32).reshape(
-        (_DIM_1, 1))  # shape (564096,1)
+        (_DIM_1, 1)
+    )  # shape (564096,1)
     gradient = np.fromfile(os.path.join(_INPUT_PATH, "gradient.bin"), dtype=np.float32).reshape(
-        (_DIM_1, _DIM_2))  # shape (564096,32)
+        (_DIM_1, _DIM_2)
+    )  # shape (564096,32)
     input_m = np.fromfile(os.path.join(_INPUT_PATH, "inputM.bin"), dtype=np.float32).reshape(
-        (_DIM_0, _DIM_2))  # shape (2000000,32)
+        (_DIM_0, _DIM_2)
+    )  # shape (2000000,32)
     input_v = np.fromfile(os.path.join(_INPUT_PATH, "inputV.bin"), dtype=np.float32).reshape(
-        (_DIM_0, _DIM_2))  # shape (2000000,32)
+        (_DIM_0, _DIM_2)
+    )  # shape (2000000,32)
     input_var = np.fromfile(os.path.join(_INPUT_PATH, "inputVar.bin"), dtype=np.float32).reshape(
-        (_DIM_0, _DIM_2))  # shape (2000000,32)
+        (_DIM_0, _DIM_2)
+    )  # shape (2000000,32)
 
     old_m_slice = _gather(input_m, indices)  # shape(564096,32)
     old_m_slice = np.array(old_m_slice).astype(np.float32)  #
