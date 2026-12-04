@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -94,18 +94,18 @@ def main() -> int:
     # compact one-object-per-line layout keeps the committed bundle reviewable
     # without spending hundreds of lines of the PR budget on indentation
     body = ",\n".join(
-        f'  {json.dumps(name)}: {{\n'
-        f"   \"config\": {json.dumps(case['config'])},\n"
-        f"   \"result\": {json.dumps(case['result'])}\n"
+        f"  {json.dumps(name)}: {{\n"
+        f'   "config": {json.dumps(case["config"])},\n'
+        f'   "result": {json.dumps(case["result"])}\n'
         f"  }}"
         for name, case in payload["cases"].items()
     )
     with open(args.out, "w", encoding="utf-8", newline="\n") as fh:
         fh.write(
             "{\n"
-            f" \"schema\": {payload['schema']},\n"
-            f" \"reference\": {json.dumps(payload['reference'])},\n"
-            " \"cases\": {\n"
+            f' "schema": {payload["schema"]},\n'
+            f' "reference": {json.dumps(payload["reference"])},\n'
+            ' "cases": {\n'
             f"{body}\n"
             " }\n"
             "}\n"

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -48,13 +48,10 @@ def get_dim_pointers_optimized(x_2d):
     return torch.tensor(pointers, dtype=torch.int64, device=x_2d.device)
 
 
-@pytest.mark.parametrize("optimizer_type", [
-    OptimizerType.Null,
-    OptimizerType.SGD,
-    OptimizerType.Adam,
-    OptimizerType.AdaGrad,
-    OptimizerType.RowWiseAdaGrad
-])
+@pytest.mark.parametrize(
+    "optimizer_type",
+    [OptimizerType.Null, OptimizerType.SGD, OptimizerType.Adam, OptimizerType.AdaGrad, OptimizerType.RowWiseAdaGrad],
+)
 @pytest.mark.parametrize("device", [0])
 @pytest.mark.parametrize("N", [1, 10, 100, 1000, 10000, 100000])
 @pytest.mark.parametrize("vocabulary_size", [1024, 10240, 102400, 1024000, 10240000])
@@ -80,13 +77,13 @@ def test_find_pointers(optimizer_type, device, N, vocabulary_size, dim):
         1,
         InitializerArgs(),
         SafeCheckMode.IGNORE,
-        optimizer_type
+        optimizer_type,
     )
     # 验证表创建成功
     assert table is not None
-    keys = torch.randint(0, vocabulary_size, (N,), dtype=torch.int64, device=f'npu:{device}')
-    founds = torch.empty(N, dtype=torch.bool, device=f'npu:{device}')
-    pointers = torch.empty(N, dtype=torch.long, device=f'npu:{device}')
+    keys = torch.randint(0, vocabulary_size, (N,), dtype=torch.int64, device=f"npu:{device}")
+    founds = torch.empty(N, dtype=torch.bool, device=f"npu:{device}")
+    pointers = torch.empty(N, dtype=torch.long, device=f"npu:{device}")
     find_pointers(table, N, keys, pointers, founds)
     torch.npu.empty_cache()
 
@@ -94,12 +91,12 @@ def test_find_pointers(optimizer_type, device, N, vocabulary_size, dim):
 @pytest.mark.parametrize("device", [0])
 @pytest.mark.parametrize("N", [1, 10, 100, 1000, 10000, 100000, 1000000, 10000001])
 @pytest.mark.parametrize("dim", [8, 64, 128, 256, 512, 513, 1024, 1025])
-@pytest.mark.parametrize('val_type', [torch.float32, torch.float16, torch.bfloat16])
+@pytest.mark.parametrize("val_type", [torch.float32, torch.float16, torch.bfloat16])
 def test_load_from_pointer(device, N, dim, val_type):
     torch.npu.set_device(device)
-    inputs = torch.randn(N, dim, dtype=val_type, device=f'npu:{device}')
+    inputs = torch.randn(N, dim, dtype=val_type, device=f"npu:{device}")
     pointers = get_dim_pointers_optimized(inputs)
-    dst = torch.zeros(N, dim, dtype=val_type, device=f'npu:{device}')
+    dst = torch.zeros(N, dim, dtype=val_type, device=f"npu:{device}")
 
     result = load_from_pointer(pointers, dst)
     expected = inputs
@@ -113,12 +110,12 @@ def test_load_from_pointer(device, N, dim, val_type):
 @pytest.mark.parametrize("device", [0])
 @pytest.mark.parametrize("N", [1, 10, 100, 1000, 10000, 100000, 1000000, 10000001])
 @pytest.mark.parametrize("dim", [8, 64, 128, 256, 512, 513, 1024, 1025])
-@pytest.mark.parametrize('val_type', [torch.float32, torch.float16, torch.bfloat16])
+@pytest.mark.parametrize("val_type", [torch.float32, torch.float16, torch.bfloat16])
 def test_load_from_pointer_hybrid(device, N, dim, val_type):
     torch.npu.set_device(device)
-    inputs = torch.randn(N, dim, dtype=val_type, device=f'npu:{device}')
+    inputs = torch.randn(N, dim, dtype=val_type, device=f"npu:{device}")
     pointers = get_dim_pointers_optimized(inputs)
-    dst = torch.zeros(N, dim, dtype=val_type, device=f'npu:{device}')
+    dst = torch.zeros(N, dim, dtype=val_type, device=f"npu:{device}")
 
     result = load_from_pointer_hybrid(pointers, dst)
     expected = inputs

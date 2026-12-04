@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -45,13 +45,13 @@ def write_results_to_excel_row_by_row(results, excel_filename):
 
 
 class OptimizerParams:
-    '''优化器参数
+    """优化器参数
     lr: 学习率
     beta1: 一阶衰减系数
     beta2: 二阶衰减系数
     eps: 小常数，防止除零
     weight_decay: 权重衰减系数
-    '''
+    """
 
     def __init__(self, lr, beta1, beta2, eps, weight_decay):
         self.lr = lr

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,13 +14,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation
 
-import sysconfig
+import sysconfig  # noqa: F401
 import logging
 
 import pytest
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 
 import dynamic_emb_extensions
 
@@ -41,7 +42,7 @@ def test_segmented_unique_op_consistency(dtype, device, length, range_max, segme
     2. 验证 inverse_idx 是否能正确地从对应的分段唯一Key中恢复出原始的 keys。
     3. 验证 h_unique_indices_table_range 是否准确记录了各段唯一Key的范围。
     """
-    device_id = int(device.split(":")[-1])
+    device_id = int(device.split(":")[-1])  # noqa: F841
 
     # 1. 生成测试数据
     if dtype == torch.uint64:
@@ -126,7 +127,7 @@ def test_segmented_unique_op_consistency(dtype, device, length, range_max, segme
                 )
 
                 seg_unique_keys = unique_keys_cpu[
-                    h_unique_indices_table_range_cpu[seg_idx]: h_unique_indices_table_range_cpu[seg_idx + 1]
+                    h_unique_indices_table_range_cpu[seg_idx] : h_unique_indices_table_range_cpu[seg_idx + 1]
                 ]
                 logging.error(f"    This index belongs to segment {seg_idx}.")
                 logging.error(f"    Segment {seg_idx} unique keys: {seg_unique_keys}")
@@ -135,11 +136,11 @@ def test_segmented_unique_op_consistency(dtype, device, length, range_max, segme
             logging.error("  FAIL: Segment processing or h_unique_indices_table_range check failed.")
 
     # 断言所有校验都通过
-    assert (
-        restore_match
-    ), "Restoration check failed: The tensor reconstructed \
+    assert restore_match, (
+        "Restoration check failed: The tensor reconstructed \
           by per-segment unique_keys and inverse_idx is not identical to the original tensor 'keys'."
-    assert (
-        segment_match
-    ), "Segment processing check failed: The unique keys in a segment do not match \
+    )
+    assert segment_match, (
+        "Segment processing check failed: The unique keys in a segment do not match \
           the expected result, or h_unique_indices_table_range is incorrect."
+    )

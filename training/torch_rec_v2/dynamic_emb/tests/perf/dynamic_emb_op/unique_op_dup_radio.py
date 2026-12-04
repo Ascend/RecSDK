@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ import time
 import logging
 
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 
 import dynamic_emb_extensions
 
@@ -79,13 +79,19 @@ def main():
     """npu dynamic_emb_op.unique_op性能测试（推荐业务用例）"""
     # 测试基础配置
     dtype = torch.int64
-    device_id = 2   # 对应原测试的npu:1
+    device_id = 2  # 对应原测试的npu:1
 
     # 关注的 key 大小
     key_sizes = [
-        100, 1000, 10000, 100000,
-        1000000, 5000000, 10000000,
-        50000000, 100000000,
+        100,
+        1000,
+        10000,
+        100000,
+        1000000,
+        5000000,
+        10000000,
+        50000000,
+        100000000,
     ]
     # 目标重复率：0%、25%、50%、75%
     dup_ratios_target = [0.0, 0.25, 0.5, 0.75]
@@ -93,8 +99,7 @@ def main():
     # 打印标题和表头
     logging.info("=== npu dynamic_emb_op.unique_op性能测试（不同重复率）===")
     logging.info("耗时来源: C++ unique_op_with_time（internal） + Python 端到端计时（e2e）")
-    logging.info("%12s %10s %18s %18s %15s",
-                 "key size", "dup(%)", "internal(us)", "e2e(us)", "dup_real")
+    logging.info("%12s %10s %18s %18s %15s", "key size", "dup(%)", "internal(us)", "e2e(us)", "dup_real")
     logging.info("-" * 150)
 
     # 预热
@@ -106,8 +111,7 @@ def main():
                 dtype=dtype,
                 device_id=device_id,
             )
-            logging.info("%18.2f %18.2f %15.4f",
-                internal, e2e, dup)
+            logging.info("%18.2f %18.2f %15.4f", internal, e2e, dup)
 
     repeats = 10
     # 遍历所有 key_size 和重复率组合
@@ -131,11 +135,12 @@ def main():
             avg_dup_real = one_dup / repeats
 
             # 打印单例结果（格式对齐）
-            logging.info("%12d %10.0f %18.2f %18.2f %15.4f",
-                         key_size, dup_target * 100.0,
-                         avg_internal, avg_e2e, avg_dup_real)
+            logging.info(
+                "%12d %10.0f %18.2f %18.2f %15.4f", key_size, dup_target * 100.0, avg_internal, avg_e2e, avg_dup_real
+            )
 
     logging.info("-" * 150)
+
 
 if __name__ == "__main__":
     main()

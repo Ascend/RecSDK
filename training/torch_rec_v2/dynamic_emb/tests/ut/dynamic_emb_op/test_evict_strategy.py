@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,9 +14,10 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=redefined-outer-name
 
 import pytest
-import torch
+import torch  # noqa: F401
 
 import dynamic_emb_extensions as demb
 
@@ -41,4 +42,3 @@ def test_evict_strategy(evict_strategy_options: EvictStrategyOptions):
     assert evict_strategy_options.evict_strategy_epoch_lru == demb.EvictStrategy.kEpochLru
     assert evict_strategy_options.evict_strategy_epoch_lfu == demb.EvictStrategy.kEpochLfu
     assert evict_strategy_options.evict_strategy_customized == demb.EvictStrategy.kCustomized
-    

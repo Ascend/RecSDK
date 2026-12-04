@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -29,8 +29,8 @@
 namespace rec_sdk {
 namespace hdc {
 
-using std::array;
 using common::i64;
+using std::array;
 using tensorflow::Tensor;
 
 class UT_AclChannelTest : public ::testing::Test {
@@ -38,7 +38,9 @@ protected:
     void SetUp() override
     {
         EMOCK(acltdtCreateChannelWithCapacity)
-            .stubs().with(any()).will(returnValue(reinterpret_cast<acltdtChannelHandle*>(0x1234)));
+            .stubs()
+            .with(any())
+            .will(returnValue(reinterpret_cast<acltdtChannelHandle*>(0x1234)));
         EMOCK(acltdtStopChannel).stubs().with(any()).will(returnValue(ACL_SUCCESS));
         EMOCK(acltdtDestroyChannel).stubs().with(any()).will(returnValue(ACL_SUCCESS));
     }
@@ -107,7 +109,9 @@ TEST_EMOCK_F(UT_AclChannelTest, SendTensors_Normal)
 
     EMOCK(acltdtAddDataItem).stubs().with(any(), any()).will(returnValue(ACL_SUCCESS));
 
-    EMOCK(acltdtSendTensor).stubs().with(any(), any(), (int32_t)AclChannel::BLOCK_TIMEOUT)
+    EMOCK(acltdtSendTensor)
+        .stubs()
+        .with(any(), any(), (int32_t)AclChannel::BLOCK_TIMEOUT)
         .will(returnValue(ACL_SUCCESS));
 
     EMOCK(acltdtDestroyDataset).stubs().with(any()).will(returnValue(ACL_SUCCESS));
@@ -143,7 +147,9 @@ TEST_EMOCK_F(UT_AclChannelTest, RecvTensors_Normal)
         acltdtCreateDataItem(ACL_TENSOR_DATA_TENSOR, dims.data(), dims.size(), ACL_INT64, nums.data(), nums.size());
 
     EMOCK(acltdtCreateDataset).stubs().will(returnValue(reinterpret_cast<acltdtDataset*>(0x1234)));
-    EMOCK(acltdtReceiveTensor).stubs().with(any(), any(), (int32_t)AclChannel::BLOCK_TIMEOUT)
+    EMOCK(acltdtReceiveTensor)
+        .stubs()
+        .with(any(), any(), (int32_t)AclChannel::BLOCK_TIMEOUT)
         .will(returnValue(ACL_SUCCESS));
 
     EMOCK(acltdtGetDatasetSize).stubs().with(any()).will(returnValue(1));
@@ -154,9 +160,7 @@ TEST_EMOCK_F(UT_AclChannelTest, RecvTensors_Normal)
     EMOCK(acltdtDestroyDataset).stubs().with(any()).will(returnValue(ACL_SUCCESS));
 
     std::vector<Tensor> tensors;
-    EXPECT_NO_THROW({
-        tensors = channel.RecvTensors();
-    });
+    EXPECT_NO_THROW({ tensors = channel.RecvTensors(); });
 
     EXPECT_EQ(tensors.size(), 1);
 }
@@ -245,7 +249,9 @@ TEST_EMOCK_F(UT_AclChannelTest, SendTensors_RetrySuccess)
 
     EMOCK(acltdtCreateDataset).stubs().will(returnValue(reinterpret_cast<acltdtDataset*>(0x1234)));
     EMOCK(acltdtAddDataItem).stubs().with(any(), any()).will(returnValue(ACL_SUCCESS));
-    EMOCK(acltdtSendTensor).stubs().with(any(), any(), (int32_t)AclChannel::BLOCK_TIMEOUT)
+    EMOCK(acltdtSendTensor)
+        .stubs()
+        .with(any(), any(), (int32_t)AclChannel::BLOCK_TIMEOUT)
         .will(returnValue(ACL_ERROR_RT_QUEUE_FULL))
         .then(returnValue(ACL_SUCCESS));
     EMOCK(acltdtDestroyDataset).stubs().with(any()).will(returnValue(ACL_SUCCESS));
@@ -266,13 +272,13 @@ TEST_EMOCK_F(UT_AclChannelTest, SendTensors_SendFailed)
 
     EMOCK(acltdtCreateDataset).stubs().will(returnValue(reinterpret_cast<acltdtDataset*>(0x1234)));
     EMOCK(acltdtAddDataItem).stubs().with(any(), any()).will(returnValue(ACL_SUCCESS));
-    EMOCK(acltdtSendTensor).stubs().with(any(), any(), (int32_t)AclChannel::BLOCK_TIMEOUT)
+    EMOCK(acltdtSendTensor)
+        .stubs()
+        .with(any(), any(), (int32_t)AclChannel::BLOCK_TIMEOUT)
         .will(returnValue(ACL_ERROR_RT_OVER_LIMIT));
     EMOCK(acltdtDestroyDataset).stubs().with(any()).will(returnValue(ACL_SUCCESS));
 
-    EXPECT_THROW({
-        channel.SendTensors(std::move(tensors));
-    }, std::runtime_error);
+    EXPECT_THROW({ channel.SendTensors(std::move(tensors)); }, std::runtime_error);
 }
 
 // 测试RecvTensors - 解析数据项失败
@@ -283,7 +289,9 @@ TEST_EMOCK_F(UT_AclChannelTest, RecvTensors_ParseDataItemFailed)
     AclChannel channel(deviceId, channelName);
 
     EMOCK(acltdtCreateDataset).stubs().will(returnValue(reinterpret_cast<acltdtDataset*>(0x1234)));
-    EMOCK(acltdtReceiveTensor).stubs().with(any(), any(), (int32_t)AclChannel::BLOCK_TIMEOUT)
+    EMOCK(acltdtReceiveTensor)
+        .stubs()
+        .with(any(), any(), (int32_t)AclChannel::BLOCK_TIMEOUT)
         .will(returnValue(ACL_SUCCESS));
     EMOCK(acltdtGetDatasetSize).stubs().with(any()).will(returnValue(1));
     EMOCK(acltdtGetDataItem).stubs().with(any(), 0).will(returnValue(reinterpret_cast<acltdtDataItem*>(0)));
@@ -326,11 +334,8 @@ TEST_F(UT_AclChannelTest, InitDataItem_UnsupportedType_ThrowException)
     aclDataType aclDType = ACL_FLOAT;
     acltdtDataItem* dataItem = nullptr;
 
-    EXPECT_THROW({
-        InitDataItem(dataItem, aclDType, tensor);
-    }, std::runtime_error);
+    EXPECT_THROW({ InitDataItem(dataItem, aclDType, tensor); }, std::runtime_error);
 }
-
 
 // 测试AssembleDataItemToTensor - 数据项为空
 TEST_F(UT_AclChannelTest, AssembleDataItemToTensor_NullDataItem)
@@ -371,13 +376,17 @@ TEST_EMOCK_F(UT_AclChannelTest, AssembleDataItemToTensor_GetDimsFailed)
 {
     acltdtDataItem* dataItem = reinterpret_cast<acltdtDataItem*>(0x1234);
     EMOCK(acltdtGetTensorTypeFromItem)
-        .stubs().with(reinterpret_cast<const acltdtDataItem*>(dataItem)).will(returnValue(ACL_TENSOR_DATA_TENSOR));
+        .stubs()
+        .with(reinterpret_cast<const acltdtDataItem*>(dataItem))
+        .will(returnValue(ACL_TENSOR_DATA_TENSOR));
     EMOCK(acltdtGetDataTypeFromItem)
-        .stubs().with(reinterpret_cast<const acltdtDataItem*>(dataItem)).will(returnValue(ACL_INT32));
-    EMOCK(acltdtGetDimNumFromItem)
-        .stubs().with(reinterpret_cast<const acltdtDataItem*>(dataItem)).will(returnValue(2));
+        .stubs()
+        .with(reinterpret_cast<const acltdtDataItem*>(dataItem))
+        .will(returnValue(ACL_INT32));
+    EMOCK(acltdtGetDimNumFromItem).stubs().with(reinterpret_cast<const acltdtDataItem*>(dataItem)).will(returnValue(2));
     EMOCK(acltdtGetDimsFromItem)
-        .stubs().with(reinterpret_cast<const acltdtDataItem*>(dataItem), any(), 2)
+        .stubs()
+        .with(reinterpret_cast<const acltdtDataItem*>(dataItem), any(), 2)
         .will(returnValue(ACL_ERROR_INVALID_PARAM));
 
     EXPECT_THROW(AssembleDataItemToTensor(dataItem), std::runtime_error);
@@ -418,7 +427,9 @@ TEST_EMOCK_F(UT_AclChannelTest, InitTensor_INT32)
     acltdtDataItem* dataItem = reinterpret_cast<acltdtDataItem*>(0x1234);
 
     EMOCK(acltdtGetDataAddrFromItem)
-        .stubs().with(reinterpret_cast<const acltdtDataItem*>(dataItem)).will(returnValue((void*)data.data()));
+        .stubs()
+        .with(reinterpret_cast<const acltdtDataItem*>(dataItem))
+        .will(returnValue((void*)data.data()));
 
     InitTensor(tensor, dataItem);
 
@@ -434,7 +445,9 @@ TEST_EMOCK_F(UT_AclChannelTest, InitTensor_UINT64)
     acltdtDataItem* dataItem = reinterpret_cast<acltdtDataItem*>(0x1234);
 
     EMOCK(acltdtGetDataAddrFromItem)
-        .stubs().with(reinterpret_cast<const acltdtDataItem*>(dataItem)).will(returnValue((void*)data.data()));
+        .stubs()
+        .with(reinterpret_cast<const acltdtDataItem*>(dataItem))
+        .will(returnValue((void*)data.data()));
 
     InitTensor(tensor, dataItem);
 
@@ -451,6 +464,5 @@ TEST_F(UT_AclChannelTest, InitTensor_UnsupportedType)
     EXPECT_THROW(InitTensor(tensor, dataItem), std::runtime_error);
 }
 
-
-}  // namespace trans
+}  // namespace hdc
 }  // namespace rec_sdk

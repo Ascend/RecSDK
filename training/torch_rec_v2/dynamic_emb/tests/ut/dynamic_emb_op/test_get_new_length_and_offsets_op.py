@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,15 +14,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=f-string-without-interpolation,logging-fstring-interpolation,use-maxsplit-arg
 
 import logging
-import sysconfig
-from dataclasses import dataclass
+import sysconfig  # noqa: F401
+from dataclasses import dataclass  # noqa: F401
 
 import numpy as np
 import pytest
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 
 import dynamic_emb_extensions
 
@@ -97,7 +98,7 @@ def get_expected_new_offsets_and_lengths(
 @pytest.mark.parametrize("unique_per_table", [10, 15])
 def test_get_new_length_and_offsets_npu(dtype, num_tables, local_batch_size, features_per_table, unique_per_table):
     device = "npu:0"
-    device_id = int(device.split(":")[-1])
+    device_id = int(device.split(":")[-1])  # noqa: F841
 
     # 构造输入的 numpy 数组
     d_table_offsets_in_feature_np = [0]
@@ -145,12 +146,12 @@ def test_get_new_length_and_offsets_npu(dtype, num_tables, local_batch_size, fea
 
     # 失败时打印调试信息
     if not total_match:
-        logging.error(f"\nTest Failed!")
+        logging.error(f"\nTest Failed!")  # noqa: F541
         logging.error(
             f"  Params: num_tables={num_tables}, local_batch_size={local_batch_size}, "
             f"features_per_table={features_per_table}, unique_per_table={unique_per_table}, dtype={dtype}"
         )
-        logging.error(f"  Inputs:")
+        logging.error(f"  Inputs:")  # noqa: F541
         logging.error(f"    d_unique_offsets (int64): {d_unique_offsets.cpu().numpy()}")
         logging.error(f"    d_table_offsets_in_feature (int64): {d_table_offsets_in_feature.cpu().numpy()}")
         logging.error(f"  Expected new_offsets: {expected_new_offsets_cpu.numpy()}")

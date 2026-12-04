@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -136,15 +136,15 @@ def test_insert_or_assign_basic(dynamic_table):
     n = 10
     dim = 128  # 从table_options获取
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     # 插入键值对
     dynamic_table.load(n, keys, values, None, True, False)
 
     # 验证插入成功（通过查找验证）
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find_pointers(dynamic_table, n, keys, values_out, founds, None)
 
     assert founds.sum().item() == n, "插入的key能全部找到"
@@ -159,16 +159,16 @@ def test_insert_or_assign_with_score():
     # 使用LFU策略的table，支持score参数
     table = create_dynamic_table(dim=dim, evict_strategy=demb.EvictStrategy.kLfu)
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
 
     # 插入带score的键值对
     table.load(n, keys, values, scores, True, False)
 
     # 验证插入成功
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find_pointers(table, n, keys, values_out, founds, None)
 
     assert founds.sum().item() == n, "插入的key能全部找到"
@@ -181,9 +181,9 @@ def test_insert_or_assign_unique_key(dynamic_table):
     dim = 128
 
     # 使用相同的键
-    keys = torch.tensor([1, 1, 2, 2, 3], dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values1 = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    values2 = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.tensor([1, 1, 2, 2, 3], dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values1 = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    values2 = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     # 第一次插入
     dynamic_table.load(n, keys, values1, None, True, False)
@@ -192,8 +192,8 @@ def test_insert_or_assign_unique_key(dynamic_table):
     dynamic_table.update(n, keys, values2, None, True, False)
 
     # 验证键存在
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     logging.info(f"values_out1 = {values_out}")
     demb.find_pointers(dynamic_table, n, keys, values_out, founds, None)
 
@@ -207,13 +207,13 @@ def test_find_pointers_basic(dynamic_table):
     dim = 128
 
     # 先插入一些键值对
-    keys_insert = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_insert = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys_insert = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_insert = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     dynamic_table.load(n, keys_insert, values_insert, None, True, False)
 
     # 查找这些键
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find_pointers(dynamic_table, n, keys_insert, values_out, founds, None)
 
     # 验证所有键都被找到
@@ -227,14 +227,14 @@ def test_find_pointers_not_found(dynamic_table):
     dim = 128
 
     # 插入一些键
-    keys_insert = torch.randint(0, 100, (5,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_insert = torch.randn(5, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys_insert = torch.randint(0, 100, (5,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_insert = torch.randn(5, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     dynamic_table.load(5, keys_insert, values_insert, None, True, False)
 
     # 查找不存在的键
-    keys_not_found = torch.randint(1000, 2000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    keys_not_found = torch.randint(1000, 2000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find_pointers(dynamic_table, n, keys_not_found, values_out, founds, None)
 
     # 应该找不到任何键
@@ -248,17 +248,17 @@ def test_find_and_initialize_constant(dynamic_table):
     dim = 128
     init_value = 0.5
 
-    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     dynamic_table.load(n_existing, existing_keys, existing_values, None, True, False)
 
-    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     keys = torch.cat([existing_keys, missing_keys])
     n = keys.numel()
 
-    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.empty(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.empty(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     initializer_args = demb.InitializerArgs("constant", 0.0, 1.0, 0.0, 1.0, init_value)
 
     demb.find_and_initialize(dynamic_table, n, keys, value_ptrs, values_out, founds, initializer_args)
@@ -281,13 +281,13 @@ def test_find_and_initialize_ddr(initializer):
 
     table = create_dynamic_table(dim=dim, max_hbm_for_vectors=0)
 
-    existing_keys = torch.tensor([11, 22, 33, 44], dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.arange(n_existing * dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}').reshape(
+    existing_keys = torch.tensor([11, 22, 33, 44], dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.arange(n_existing * dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}").reshape(
         n_existing, dim
     )
     table.load(n_existing, existing_keys, existing_values, None, True, False)
 
-    missing_keys = torch.tensor([1011, 1022, 1033, 1044], dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    missing_keys = torch.tensor([1011, 1022, 1033, 1044], dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     keys = torch.stack(
         [
             existing_keys[0],
@@ -302,14 +302,14 @@ def test_find_and_initialize_ddr(initializer):
     )
     n = keys.numel()
 
-    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.empty(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.empty(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     initializer_args = make_initializer_args(initializer)
 
     demb.find_and_initialize(table, n, keys, value_ptrs, values_out, founds, initializer_args)
 
-    expected_founds = torch.tensor([True, False, True, False, True, False, True, False], device=f'npu:{DEVICE_ID}')
+    expected_founds = torch.tensor([True, False, True, False, True, False, True, False], device=f"npu:{DEVICE_ID}")
 
     torch.testing.assert_close(founds.cpu(), expected_founds.cpu())
     torch.testing.assert_close(values_out[0::2].cpu(), existing_values.cpu())
@@ -321,10 +321,10 @@ def test_find_and_initialize_debug(dynamic_table):
     torch.npu.set_device(DEVICE_ID)
     n = 5
     dim = 128
-    keys = torch.tensor([7, 101, 100001, 200002, 99999], dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.empty(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    keys = torch.tensor([7, 101, 100001, 200002, 99999], dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.empty(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     initializer_args = demb.InitializerArgs("debug", 0.0, 1.0, 0.0, 1.0, 0.0)
 
     demb.find_and_initialize(dynamic_table, n, keys, value_ptrs, values_out, founds, initializer_args)
@@ -366,17 +366,17 @@ def test_find_and_initialize_normal():
     mean = 0.0
     std = 1.0
 
-    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     dynamic_table.load(n_existing, existing_keys, existing_values, None, True, False)
 
-    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     keys = torch.cat([existing_keys, missing_keys])
     n = keys.numel()
 
-    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.empty(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.empty(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     initializer_args = demb.InitializerArgs("normal", mean, std, 0.0, 1.0, 0.0)
 
     demb.find_and_initialize(dynamic_table, n, keys, value_ptrs, values_out, founds, initializer_args)
@@ -427,17 +427,17 @@ def test_find_and_initialize_truncated_normal():
     min_val = -2.0
     max_val = 2.0
 
-    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     dynamic_table.load(n_existing, existing_keys, existing_values, None, True, False)
 
-    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     keys = torch.cat([existing_keys, missing_keys])
     n = keys.numel()
 
-    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.empty(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.empty(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     initializer_args = demb.InitializerArgs("truncated_normal", mean, std, min_val, max_val, 0.0)
 
     demb.find_and_initialize(dynamic_table, n, keys, value_ptrs, values_out, founds, initializer_args)
@@ -486,17 +486,17 @@ def test_find_and_initialize_uniform():
     min_val = 0.0
     max_val = 1.0
 
-    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     dynamic_table.load(n_existing, existing_keys, existing_values, None, True, False)
 
-    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     keys = torch.cat([existing_keys, missing_keys])
     n = keys.numel()
 
-    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.empty(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    value_ptrs = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.empty(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     initializer_args = demb.InitializerArgs("uniform", mean, std_dev, min_val, max_val, 0.0)
 
     demb.find_and_initialize(dynamic_table, n, keys, value_ptrs, values_out, founds, initializer_args)
@@ -527,21 +527,21 @@ def test_insert_and_find_different_strategies(evict_strategy):
 
     n = 10
     dim = 128
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     # 插入（使用卫语句处理需要score的情况）
     scores = None
     find_scores = None
     if evict_strategy != demb.EvictStrategy.kLru:
-        scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+        scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
         find_scores = 1
 
     table.load(n, keys, values, scores, True, False)
 
     # 查找
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find_pointers(table, n, keys, values_out, founds, find_scores)
 
     assert founds.sum().item() > 0, f"在{evict_strategy}策略下能找到键"
@@ -553,9 +553,9 @@ def test_empty_table_operations(dynamic_table):
     n = 5
 
     # 在空表中查找
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find_pointers(dynamic_table, n, keys, values_out, founds, None)
 
     # 应该找不到任何键
@@ -568,16 +568,16 @@ def test_insert_or_assign_ignore_evict_strategy(dynamic_table):
     n = 10
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
 
     # 插入时忽略淘汰策略
     dynamic_table.load(n, keys, values, scores, True, True)
 
     # 验证插入成功
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find_pointers(dynamic_table, n, keys, values_out, founds, None)
 
     assert founds.sum().item() > 0, "忽略淘汰策略后能找到键"
@@ -589,16 +589,16 @@ def test_export_batch(dynamic_table):
     n = 10
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     # 加载数据
     dynamic_table.load(n, keys, values, None, True, False)
 
     # 导出数据
-    keys_out = torch.empty(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.empty(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    d_counter = torch.empty(n, dtype=torch.uint64, device=f'npu:{DEVICE_ID}')
+    keys_out = torch.empty(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.empty(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    d_counter = torch.empty(n, dtype=torch.uint64, device=f"npu:{DEVICE_ID}")
     dynamic_table.export_batch(n, 0, d_counter, keys_out, values_out, None)
 
     assert keys_out.numel() == n, "导出数据量符合预期"
@@ -610,8 +610,8 @@ def test_dyn_emb_rows_basic(dynamic_table):
     n = 10
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     dynamic_table.load(n, keys, values, None, True, False)
 
@@ -633,8 +633,8 @@ def test_dyn_emb_rows_after_erase(dynamic_table):
     n = 10
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     dynamic_table.load(n, keys, values, None, True, False)
 
@@ -652,13 +652,13 @@ def test_insert_and_evict_basic(dynamic_table):
     n = 5
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
-    evicted_keys = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    evicted_values = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    evicted_score = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    d_evicted_counter = torch.zeros(1, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    evicted_keys = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    evicted_values = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    evicted_score = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    d_evicted_counter = torch.zeros(1, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
 
     demb.insert_and_evict(
         dynamic_table,
@@ -685,14 +685,14 @@ def test_insert_and_evict_with_lfu():
 
     n = 5
     dim = 128
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
 
-    evicted_keys = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    evicted_values = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    evicted_score = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    d_evicted_counter = torch.zeros(1, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    evicted_keys = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    evicted_values = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    evicted_score = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    d_evicted_counter = torch.zeros(1, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
 
     demb.insert_and_evict(
         table,
@@ -718,12 +718,12 @@ def test_find_basic(dynamic_table):
     n = 10
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     dynamic_table.load(n, keys, values, None, True, False)
 
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find(dynamic_table, n, keys, values, founds, None)
 
     assert founds.sum().item() == n, f"期望找到所有{n}个键"
@@ -736,14 +736,14 @@ def test_find_with_score():
 
     n = 5
     dim = 128
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
 
-    evicted_keys = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    evicted_values = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    evicted_score = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    d_evicted_counter = torch.zeros(1, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    evicted_keys = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    evicted_values = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    evicted_score = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    d_evicted_counter = torch.zeros(1, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
 
     demb.insert_and_evict(
         table,
@@ -759,7 +759,7 @@ def test_find_with_score():
         False,
     )
 
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find(table, n, keys, values, founds, None)
 
     assert founds.sum().item() == n, f"期望找到所有{n}个键"
@@ -771,13 +771,13 @@ def test_find_not_found(dynamic_table):
     n = 10
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     dynamic_table.load(n, keys, values, None, True, False)
 
-    not_exist_keys = torch.randint(10000, 20000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    not_exist_keys = torch.randint(10000, 20000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find(dynamic_table, n, not_exist_keys, values, founds, None)
 
     assert founds.sum().item() == 0, "不应该找到任何不存在的键"
@@ -789,8 +789,8 @@ def test_erase_basic(dynamic_table):
     n = 10
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     dynamic_table.load(n, keys, values, None, True, False)
 
@@ -798,8 +798,8 @@ def test_erase_basic(dynamic_table):
     keys_to_erase = keys[:erase_n]
     demb.erase(dynamic_table, erase_n, keys_to_erase)
 
-    founds = torch.zeros(erase_n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
-    output_values = torch.zeros(erase_n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    founds = torch.zeros(erase_n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
+    output_values = torch.zeros(erase_n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find(dynamic_table, erase_n, keys_to_erase, output_values, founds, None)
 
     assert founds.sum().item() == 0, "删除的键不应该被找到"
@@ -811,12 +811,12 @@ def test_erase_not_exists(dynamic_table):
     n = 5
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     dynamic_table.load(n, keys, values, None, True, False)
 
-    not_exist_keys = torch.randint(10000, 20000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    not_exist_keys = torch.randint(10000, 20000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     demb.erase(dynamic_table, n, not_exist_keys)
 
     rows = demb.dyn_emb_rows(dynamic_table)
@@ -829,8 +829,8 @@ def test_clear_basic(dynamic_table):
     n = 10
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     dynamic_table.load(n, keys, values, None, True, False)
 
@@ -857,8 +857,8 @@ def test_reserve_expand(dynamic_table):
     n = 10
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     dynamic_table.load(n, keys, values, None, True, False)
 
@@ -874,9 +874,9 @@ def test_find_or_insert_pointers_basic(dynamic_table):
     torch.npu.set_device(DEVICE_ID)
     n = 10
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
 
     demb.find_or_insert_pointers(dynamic_table, n, keys, values, founds, None, True, False)
     # 新keys在table中找不到，直接插入新keys，验证table是否插入正确数量的keys
@@ -891,15 +891,15 @@ def test_find_or_insert_pointers_found(dynamic_table):
     n = 10
     dim = 128
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     # 先插入数据
     dynamic_table.load(n, keys, values, None, True, False)
 
     # 使用find_or_insert_pointers查找这些键
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds_out = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds_out = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
 
     demb.find_or_insert_pointers(dynamic_table, n, keys, values_out, founds_out, None, True, False)
 
@@ -913,17 +913,17 @@ def test_find_or_insert_pointers_mixed(dynamic_table):
     dim = 128
 
     # 先插入5个键
-    existing_keys = torch.randint(0, 500, (5,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.randn(5, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    existing_keys = torch.randint(0, 500, (5,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.randn(5, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     dynamic_table.load(5, existing_keys, existing_values, None, True, False)
 
     # 构造10个键，其中5个已存在，5个不存在
-    all_keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    all_keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     # 确保前5个是已存在的
     all_keys[:5] = existing_keys[:5]
 
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds_out = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds_out = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
 
     demb.find_or_insert_pointers(dynamic_table, n, all_keys, values_out, founds_out, None, True, False)
 
@@ -939,11 +939,11 @@ def test_find_or_insert_pointers_with_lfu():
     table = create_dynamic_table(evict_strategy=demb.EvictStrategy.kLfu)
 
     n = 10
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
 
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds_out = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds_out = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
 
     demb.find_or_insert_pointers(table, n, keys, values_out, founds_out, scores[0].item(), True, False)
 
@@ -958,11 +958,11 @@ def test_find_or_insert_pointers_ignore_evict_strategy(dynamic_table):
     torch.npu.set_device(DEVICE_ID)
     n = 10
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    scores = torch.randint(1, 100, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
 
-    values_out = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    founds_out = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    founds_out = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
 
     demb.find_or_insert_pointers(dynamic_table, n, keys, values_out, founds_out, scores[0].item(), True, True)
 
@@ -981,12 +981,12 @@ def test_find_or_insert_basic_find():
     init_args = demb.InitializerArgs("debug", 0.0, 1.0, 0.0, 1.0, 0.0)
     table = create_dynamic_table(dim=dim, initializer_args=init_args)
 
-    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 1000, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
 
     table.load(n, keys, values, None, True, False)
 
-    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(table, n, keys, values_out, None, True, False)
 
     assert torch.allclose(values_out, values), "查询到的值应与插入的值相同"
@@ -1003,16 +1003,16 @@ def test_find_or_insert_debug_initializer():
     init_args = demb.InitializerArgs("debug", 0.0, 1.0, 0.0, 1.0, 0.0)
     table = create_dynamic_table(dim=dim, initializer_args=init_args)
 
-    keys = torch.randint(0, 500, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 500, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(table, n, keys, values_out, None, True, False)
 
     rows = demb.dyn_emb_rows(table)
     assert rows == n, f"期望表行数为{n}，实际为{rows}"
 
     # 用find接口验证值与MappingEmbeddingGenerator一致
-    found_values = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    found_values = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find(table, n, keys, found_values, founds, None)
 
     assert founds.sum().item() == n, f"期望找到所有{n}个键"
@@ -1020,7 +1020,7 @@ def test_find_or_insert_debug_initializer():
     # MappingEmbeddingGenerator: generate(vec_id) = float(key % 100000)
     for i in range(n):
         expected_val = float(keys[i].item() % 100000)
-        assert torch.allclose(found_values[i], torch.full((dim,), expected_val, device=f'npu:{DEVICE_ID}')), (
+        assert torch.allclose(found_values[i], torch.full((dim,), expected_val, device=f"npu:{DEVICE_ID}")), (
             f"键{keys[i]}的值应与MappingEmbeddingGenerator生成的值一致"
         )
 
@@ -1035,22 +1035,22 @@ def test_find_or_insert_constant_initializer():
     init_args = demb.InitializerArgs("constant", 0.0, 1.0, 0.0, 1.0, const_val)
     table = create_dynamic_table(dim=dim, initializer_args=init_args)
 
-    keys = torch.randint(0, 500, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 500, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(table, n, keys, values_out, None, True, False)
 
     rows = demb.dyn_emb_rows(table)
     assert rows == n, f"期望表行数为{n}，实际为{rows}"
 
-    found_values = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    found_values = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find(table, n, keys, found_values, founds, None)
 
     assert founds.sum().item() == n, f"期望找到所有{n}个键"
 
     # ConstEmbeddingGenerator: generate(vec_id) = val (constant)
     for i in range(n):
-        assert torch.allclose(found_values[i], torch.full((dim,), const_val, device=f'npu:{DEVICE_ID}')), (
+        assert torch.allclose(found_values[i], torch.full((dim,), const_val, device=f"npu:{DEVICE_ID}")), (
             f"键{keys[i]}的所有维度值应为{const_val}"
         )
 
@@ -1086,15 +1086,15 @@ def test_find_or_insert_normal_initializer():
     n_existing = 4
     n_missing = 3
 
-    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     dynamic_table.load(n_existing, existing_keys, existing_values, None, True, False)
 
-    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     keys = torch.cat([existing_keys, missing_keys])
     n = keys.numel()
 
-    values_out = torch.empty(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    values_out = torch.empty(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(dynamic_table, n, keys, values_out, None, True, False)
 
     # Verify existing keys are found and values match
@@ -1144,15 +1144,15 @@ def test_find_or_insert_truncated_normal_initializer():
     n_existing = 4
     n_missing = 3
 
-    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     dynamic_table.load(n_existing, existing_keys, existing_values, None, True, False)
 
-    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     keys = torch.cat([existing_keys, missing_keys])
     n = keys.numel()
 
-    values_out = torch.empty(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    values_out = torch.empty(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(dynamic_table, n, keys, values_out, None, True, False)
 
     # Verify existing keys are found and values match
@@ -1199,15 +1199,15 @@ def test_find_or_insert_uniform_initializer():
     n_existing = 4
     n_missing = 3
 
-    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    existing_keys = torch.arange(1, n_existing + 1, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     dynamic_table.load(n_existing, existing_keys, existing_values, None, True, False)
 
-    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    missing_keys = torch.arange(1001, 1001 + n_missing, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     keys = torch.cat([existing_keys, missing_keys])
     n = keys.numel()
 
-    values_out = torch.empty(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    values_out = torch.empty(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(dynamic_table, n, keys, values_out, None, True, False)
 
     # Verify existing keys are found and values match
@@ -1237,15 +1237,15 @@ def test_find_or_insert_mixed():
     table = create_dynamic_table(dim=dim, initializer_args=init_args)
 
     # 先插入前5个键
-    existing_keys = torch.tensor([1, 2, 3, 4, 5], dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.randn(5, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    existing_keys = torch.tensor([1, 2, 3, 4, 5], dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.randn(5, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     table.load(5, existing_keys, existing_values, None, True, False)
 
     # 构造10个键：前5个已存在，后5个不存在
-    new_keys = torch.tensor([101, 102, 103, 104, 105], dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    new_keys = torch.tensor([101, 102, 103, 104, 105], dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     all_keys = torch.cat([existing_keys, new_keys])
 
-    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(table, n, all_keys, values_out, None, True, False)
 
     # 验证前5个已存在的键值
@@ -1253,7 +1253,7 @@ def test_find_or_insert_mixed():
 
     # 验证后5个新插入的键值应为constant值
     for i in range(5, n):
-        assert torch.allclose(values_out[i], torch.full((dim,), const_val, device=f'npu:{DEVICE_ID}')), (
+        assert torch.allclose(values_out[i], torch.full((dim,), const_val, device=f"npu:{DEVICE_ID}")), (
             f"新插入的键值应为constant值{const_val}"
         )
 
@@ -1261,14 +1261,14 @@ def test_find_or_insert_mixed():
     assert rows == n, f"期望表行数为{n}，实际为{rows}"
 
     # 用find接口再次确认所有键都存在
-    found_values = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    found_values = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find(table, n, all_keys, found_values, founds, None)
 
     assert founds.sum().item() == n, f"期望找到所有{n}个键"
     assert torch.allclose(found_values[:5], existing_values), "前5个键的查找值应与插入值相同"
     for i in range(5, n):
-        assert torch.allclose(found_values[i], torch.full((dim,), const_val, device=f'npu:{DEVICE_ID}')), (
+        assert torch.allclose(found_values[i], torch.full((dim,), const_val, device=f"npu:{DEVICE_ID}")), (
             f"新插入的键查找值应为constant值{const_val}"
         )
 
@@ -1285,14 +1285,14 @@ def test_find_or_insert_ddr_tiling(initializer):
     init_args = make_initializer_args(initializer)
     table = create_dynamic_table(dim=dim, max_hbm_for_vectors=0, initializer_args=init_args)
 
-    existing_keys = torch.tensor([1, 2], dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    existing_keys = torch.tensor([1, 2], dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    existing_values = torch.randn(n_existing, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     table.load(n_existing, existing_keys, existing_values, None, True, False)
 
-    new_keys = torch.tensor([101, 102], dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    new_keys = torch.tensor([101, 102], dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     all_keys = torch.cat([existing_keys, new_keys])
 
-    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(table, n, all_keys, values_out, None, True, False)
 
     torch.testing.assert_close(values_out[:n_existing].cpu(), existing_values.cpu())
@@ -1301,8 +1301,8 @@ def test_find_or_insert_ddr_tiling(initializer):
     rows = demb.dyn_emb_rows(table)
     assert rows == n, f"期望表行数为{n}，实际为{rows}"
 
-    found_values = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    found_values = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find(table, n, all_keys, found_values, founds, None)
 
     assert founds.sum().item() == n, f"期望找到所有{n}个键"
@@ -1324,8 +1324,8 @@ def test_find_or_insert_init_optstate_vec4():
     table.set_initial_optstate(init_optstate_val)
     assert abs(table.get_initial_optstate() - init_optstate_val) < 1e-6, "get_initial_optstate应返回设置的值"
 
-    keys = torch.randint(0, 500, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 500, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(table, n, keys, values_out, None, True, False)
 
     rows = demb.dyn_emb_rows(table)
@@ -1333,8 +1333,8 @@ def test_find_or_insert_init_optstate_vec4():
 
     # 使用总维度(dim + optstate_dim)来find，获取embedding和optimizer state的完整行
     total_dim = dim + table.optstate_dim()
-    found_values = torch.zeros(n, total_dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    found_values = torch.zeros(n, total_dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find(table, n, keys, found_values, founds, None)
 
     assert founds.sum().item() == n, f"vec4路径下期望找到所有{n}个键"
@@ -1342,12 +1342,12 @@ def test_find_or_insert_init_optstate_vec4():
     for i in range(n):
         expected_val = float(keys[i].item() % 100000)
         # 验证embedding部分（前dim列）
-        assert torch.allclose(found_values[i, :dim], torch.full((dim,), expected_val, device=f'npu:{DEVICE_ID}')), (
+        assert torch.allclose(found_values[i, :dim], torch.full((dim,), expected_val, device=f"npu:{DEVICE_ID}")), (
             f"vec4路径下键{keys[i]}的embedding值应与debug初始化器一致"
         )
         # 验证optimizer state部分（后optstate_dim列），值应为set_initial_optstate设置的值
         assert torch.allclose(
-            found_values[i, dim:], torch.full((table.optstate_dim(),), init_optstate_val, device=f'npu:{DEVICE_ID}')
+            found_values[i, dim:], torch.full((table.optstate_dim(),), init_optstate_val, device=f"npu:{DEVICE_ID}")
         ), f"vec4路径下键{keys[i]}的optimizer state值应为{init_optstate_val}"
 
 
@@ -1365,8 +1365,8 @@ def test_find_or_insert_init_optstate_scalar(dim):
     table.set_initial_optstate(init_optstate_val)
     assert abs(table.get_initial_optstate() - init_optstate_val) < 1e-6, "get_initial_optstate应返回设置的值"
 
-    keys = torch.randint(0, 500, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    keys = torch.randint(0, 500, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(table, n, keys, values_out, None, True, False)
 
     rows = demb.dyn_emb_rows(table)
@@ -1374,8 +1374,8 @@ def test_find_or_insert_init_optstate_scalar(dim):
 
     # 使用总维度(dim + optstate_dim)来find，获取embedding和optimizer state的完整行
     total_dim = dim + table.optstate_dim()
-    found_values = torch.zeros(n, total_dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
+    found_values = torch.zeros(n, total_dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
     demb.find(table, n, keys, found_values, founds, None)
 
     assert founds.sum().item() == n, f"标量路径下期望找到所有{n}个键"
@@ -1383,12 +1383,12 @@ def test_find_or_insert_init_optstate_scalar(dim):
     for i in range(n):
         expected_val = float(keys[i].item() % 100000)
         # 验证embedding部分（前dim列）
-        assert torch.allclose(found_values[i, :dim], torch.full((dim,), expected_val, device=f'npu:{DEVICE_ID}')), (
+        assert torch.allclose(found_values[i, :dim], torch.full((dim,), expected_val, device=f"npu:{DEVICE_ID}")), (
             f"标量路径下键{keys[i]}的embedding值应与debug初始化器一致"
         )
         # 验证optimizer state部分（后optstate_dim列），值应为set_initial_optstate设置的值
         assert torch.allclose(
-            found_values[i, dim:], torch.full((table.optstate_dim(),), init_optstate_val, device=f'npu:{DEVICE_ID}')
+            found_values[i, dim:], torch.full((table.optstate_dim(),), init_optstate_val, device=f"npu:{DEVICE_ID}")
         ), f"标量路径下键{keys[i]}的optimizer state值应为{init_optstate_val}"
 
 
@@ -1401,24 +1401,24 @@ def test_find_or_insert_with_customized_score():
     init_args = demb.InitializerArgs("debug", 0.0, 1.0, 0.0, 1.0, 0.0)
     table = create_dynamic_table(dim=dim, evict_strategy=demb.EvictStrategy.kCustomized, initializer_args=init_args)
 
-    custom_score = torch.randint(1, 100, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')[0].item()
-    keys = torch.randint(0, 500, (n,), dtype=torch.int64, device=f'npu:{DEVICE_ID}')
-    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
+    custom_score = torch.randint(1, 100, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")[0].item()
+    keys = torch.randint(0, 500, (n,), dtype=torch.int64, device=f"npu:{DEVICE_ID}")
+    values_out = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
     demb.find_or_insert(table, n, keys, values_out, custom_score, True, False)
 
     rows = demb.dyn_emb_rows(table)
     assert rows == n, f"期望表行数为{n}，实际为{rows}"
 
-    found_values = torch.zeros(n, dim, dtype=torch.float32, device=f'npu:{DEVICE_ID}')
-    founds = torch.zeros(n, dtype=torch.bool, device=f'npu:{DEVICE_ID}')
-    found_scores = torch.zeros(n, dtype=torch.int64, device=f'npu:{DEVICE_ID}')
+    found_values = torch.zeros(n, dim, dtype=torch.float32, device=f"npu:{DEVICE_ID}")
+    founds = torch.zeros(n, dtype=torch.bool, device=f"npu:{DEVICE_ID}")
+    found_scores = torch.zeros(n, dtype=torch.int64, device=f"npu:{DEVICE_ID}")
     demb.find(table, n, keys, found_values, founds, found_scores)
 
     assert founds.sum().item() == n, f"期望找到所有{n}个键"
 
     for i in range(n):
         expected_val = float(keys[i].item() % 100000)
-        assert torch.allclose(found_values[i], torch.full((dim,), expected_val, device=f'npu:{DEVICE_ID}')), (
+        assert torch.allclose(found_values[i], torch.full((dim,), expected_val, device=f"npu:{DEVICE_ID}")), (
             f"键{keys[i]}的embedding值应与debug初始化器一致"
         )
         assert found_scores[i].item() == custom_score, (

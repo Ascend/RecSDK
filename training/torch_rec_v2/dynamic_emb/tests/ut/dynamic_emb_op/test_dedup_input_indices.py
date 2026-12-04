@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,13 +14,14 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-import sysconfig
-import time
-from typing import Optional, Tuple, Dict, List
+# pylint: disable=f-string-without-interpolation
+import sysconfig  # noqa: F401
+import time  # noqa: F401
+from typing import Optional, Tuple, Dict, List  # noqa: F401
 
 import pytest
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 import numpy as np
 
 import dynamic_emb_extensions
@@ -146,9 +147,9 @@ def segmented_unique_op_cpu(keys: torch.Tensor, segment_range: torch.Tensor) -> 
             tmp_unique, tmp_restore_index, tmp_count, tmp_pos = unique_op_impl_cpu(tmp_indices)
 
             # 显式校验局部索引范围
-            assert tmp_restore_index.max() < tmp_unique.size(
-                0
-            ), f"局部索引越界: table={i}, max_idx={tmp_restore_index.max()}, unique_num={tmp_unique.size(0)}"
+            assert tmp_restore_index.max() < tmp_unique.size(0), (
+                f"局部索引越界: table={i}, max_idx={tmp_restore_index.max()}, unique_num={tmp_unique.size(0)}"
+            )
 
             global_restore_idx = tmp_restore_index + global_offset
             tmp_inverse_idx.copy_(global_restore_idx)
@@ -162,9 +163,9 @@ def segmented_unique_op_cpu(keys: torch.Tensor, segment_range: torch.Tensor) -> 
             global_offset += tmp_unique_num
 
     # 校验全局offset和table_range的一致性
-    assert (
-        global_offset == h_unique_indices_table_range[-1].item()
-    ), f"全局offset不一致: global_offset={global_offset}, table_range_last={h_unique_indices_table_range[-1].item()}"
+    assert global_offset == h_unique_indices_table_range[-1].item(), (
+        f"全局offset不一致: global_offset={global_offset}, table_range_last={h_unique_indices_table_range[-1].item()}"
+    )
 
     d_unique_indices_table_range = torch.zeros(table_num + 1, dtype=torch.int64)
     d_unique_indices_table_range.copy_(h_unique_indices_table_range)
@@ -179,15 +180,15 @@ def segmented_unique_op_cpu(keys: torch.Tensor, segment_range: torch.Tensor) -> 
     for i in range(table_num):
         tmp_unique_num = h_unique_indices_table_range[i + 1].item() - h_unique_indices_table_range[i].item()
         if tmp_unique_num != 0:
-            unique_keys[unique_embs_offset: unique_embs_offset + tmp_unique_num] = tmp_unique_indices[i]
-            unique_src_indices[unique_embs_offset: unique_embs_offset + tmp_unique_num] = unique_pos_vec[i]
-            unique_cnts[unique_embs_offset: unique_embs_offset + tmp_unique_num] = unique_cnt_vec[i]
+            unique_keys[unique_embs_offset : unique_embs_offset + tmp_unique_num] = tmp_unique_indices[i]
+            unique_src_indices[unique_embs_offset : unique_embs_offset + tmp_unique_num] = unique_pos_vec[i]
+            unique_cnts[unique_embs_offset : unique_embs_offset + tmp_unique_num] = unique_cnt_vec[i]
             unique_embs_offset += tmp_unique_num
 
     # 校验拼接后的长度一致性
-    assert (
-        unique_embs_offset == num_unique_total
-    ), f"拼接长度不一致: embs_offset={unique_embs_offset}, total={num_unique_total}"
+    assert unique_embs_offset == num_unique_total, (
+        f"拼接长度不一致: embs_offset={unique_embs_offset}, total={num_unique_total}"
+    )
 
     return (
         unique_keys,
@@ -209,7 +210,7 @@ def get_new_length_and_offsets_cpu(
     d_unique_offsets_np = d_unique_offsets.cpu().numpy().astype(np.int64)
     d_table_offsets_in_feature_np = d_table_offsets_in_feature.cpu().numpy().astype(np.int64)
     new_lengths_size = new_lengths.size(0)
-    table_num = len(d_table_offsets_in_feature_np) - 1
+    table_num = len(d_table_offsets_in_feature_np) - 1  # noqa: F841
     new_offsets_np = new_offsets.cpu().numpy()
     new_lengths_np = new_lengths.cpu().numpy()
 
@@ -386,14 +387,14 @@ def validate_reverse_idx(
     restored_indices_np = np.empty_like(indices_np)
     for i, idx in enumerate(reverse_idx_np):
         try:
-            restored_indices_np[i] = global_unique_keys_np[idx] 
-        except IndexError as e:
+            restored_indices_np[i] = global_unique_keys_np[idx]
+        except IndexError as e:  # noqa: F841
             print(f"Error 索引{i}越界: reverse_idx={idx}, unique_keys_len={len(global_unique_keys_np)}")
             restored_indices_np[i] = -1  # 标记错误
 
     # 对比校验
     if not np.array_equal(restored_indices_np, indices_np):
-        print(f"\n===== 全局reverse_idx还原失败 =====")
+        print(f"\n===== 全局reverse_idx还原失败 =====")  # noqa: F541
         print(
             f"原始类型: {indices.dtype}, unique_keys类型: \
                 {global_unique_keys_cat.dtype if valid_unique_segments else 'empty'}"

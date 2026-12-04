@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ import time
 import logging
 
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 
 import dynamic_emb_extensions
 
@@ -35,7 +35,7 @@ def run_npu_performance_test(input_length, output_length, out_dim, dtype, device
     # 2. 生成npu测试数据
     torch.manual_seed(42)  # 固定随机种子保证可复现
     inputs = torch.randn(input_length, out_dim, dtype=torch.float32, device=f"npu:{device_id}")
-    indices = torch.randint(0, input_length, (output_length, ), dtype=dtype, device=f"npu:{device_id}")
+    indices = torch.randint(0, input_length, (output_length,), dtype=dtype, device=f"npu:{device_id}")
     torch.npu.synchronize(device_id)  # 确保所有npu任务执行完毕
 
     # 3. 测试npu原生torch.gather
@@ -44,7 +44,7 @@ def run_npu_performance_test(input_length, output_length, out_dim, dtype, device
     torch.npu.synchronize(device_id)  # 确保所有npu任务执行完毕
     end_npu = time.perf_counter()
 
-    avg_npu_time_us = ((end_npu - start_npu) * 1_000_000)
+    avg_npu_time_us = (end_npu - start_npu) * 1_000_000
     return avg_npu_time_us
 
 
@@ -52,7 +52,7 @@ def main():
     """npu dynamic_emb_op.gather性能测试（推荐业务用例）"""
     # 测试基础配置
     dtype = torch.int64
-    device_id = 0   # 对应原测试的npu:1
+    device_id = 0  # 对应原测试的npu:1
     test_cases = [
         (100, 200, 8),
         (1000, 2000, 8),
@@ -80,11 +80,7 @@ def main():
     # 预热
     for input_length, output_length, out_dim in test_cases:
         _ = run_npu_performance_test(
-            input_length=input_length,
-            output_length=output_length,
-            out_dim=out_dim,
-            dtype=dtype,
-            device_id=device_id
+            input_length=input_length, output_length=output_length, out_dim=out_dim, dtype=dtype, device_id=device_id
         )
 
     # 统计数据初始化
@@ -100,7 +96,7 @@ def main():
                 output_length=output_length,
                 out_dim=out_dim,
                 dtype=dtype,
-                device_id=device_id
+                device_id=device_id,
             )
         avg_latency = one_latency / repeats
         torch_times.append(avg_latency)
@@ -113,6 +109,7 @@ def main():
     # 替换为 logging.info
     logging.info("平均耗时: %.2f us", sum(torch_times) / len(torch_times))
     logging.info("耗时范围: %.2f ~ %.2f us", min(torch_times), max(torch_times))
+
 
 if __name__ == "__main__":
     main()

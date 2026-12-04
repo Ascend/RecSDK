@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -20,11 +20,12 @@
 
 /* 使用EMOCK打桩需使用本宏定义申明测试用例，用于 ARM/X86 平台兼容 */
 #if defined(TEST_USE_EMOCK) && (TEST_USE_EMOCK == 1)
-    #define TEST_EMOCK_F(test_fixture, test_name) TEST_F(test_fixture, test_name)
+#define TEST_EMOCK_F(test_fixture, test_name) TEST_F(test_fixture, test_name)
 #else
-    #define TEST_EMOCK_F(test_fixture, test_name) \
-        TEST_F(test_fixture, test_name) { \
-            GTEST_SKIP(); \
-        } \
-        static void dummy_function_##test_fixture##test_name()
+#define TEST_EMOCK_F(test_fixture, test_name) \
+    TEST_F(test_fixture, test_name)           \
+    {                                         \
+        GTEST_SKIP();                         \
+    }                                         \
+    static void dummy_function_##test_fixture##test_name()
 #endif

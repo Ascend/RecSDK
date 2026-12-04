@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation
 
 import time
 import logging
@@ -31,6 +32,7 @@ class OptimizerParams:
     lr: 学习率
     eps: 小常数，防止除零
     """
+
     def __init__(self, lr, eps):
         self.lr = lr
         self.eps = eps
@@ -213,7 +215,7 @@ def test_dynamic_emb_Adagrad_fused(device, batch_size, embedding_dim, optimizer_
 def main():
     """主函数"""
     cur_device = 1
-    iter_num_max = 10
+    iter_num_max = 10  # noqa: F841
 
     logging.info("warm up")
     warmup_iter_num = 10
@@ -264,9 +266,7 @@ def main():
         results.append(
             test_dynamic_emb_Adagrad_with_table(device, batch_size, embedding_dim, optimizer_params, repeats)
         )
-        results.append(
-            test_dynamic_emb_Adagrad_fused(device, batch_size, embedding_dim, optimizer_params, repeats)
-        )
+        results.append(test_dynamic_emb_Adagrad_fused(device, batch_size, embedding_dim, optimizer_params, repeats))
 
     df = pd.DataFrame(results)
     output_filename = "Adagrad_update_time_results.txt"
