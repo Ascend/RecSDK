@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,7 +14,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-
 
 
 import onnx
@@ -36,8 +35,9 @@ v = make_tensor_value_info("v", TensorProto.FLOAT16, [BATCH_SIZE, MAX_SEQ_LEN, N
 attn_bias = make_tensor_value_info("attn_bias", TensorProto.FLOAT16, [BATCH_SIZE, NUM_HEADS, MAX_SEQ_LEN, MAX_SEQ_LEN])
 mask = make_tensor_value_info("mask", TensorProto.FLOAT16, [BATCH_SIZE, 1, MAX_SEQ_LEN, MAX_SEQ_LEN])
 
-attn_output = make_tensor_value_info("attn_output", TensorProto.FLOAT16,
-                                     [BATCH_SIZE, MAX_SEQ_LEN, NUM_HEADS, ATTENTION_DIM])
+attn_output = make_tensor_value_info(
+    "attn_output", TensorProto.FLOAT16, [BATCH_SIZE, MAX_SEQ_LEN, NUM_HEADS, ATTENTION_DIM]
+)
 
 node = make_node("HstuDenseForward", ["q", "k", "v", "mask", "attn_bias"], ["attn_output"])
 node.attribute.append(make_attribute("siluScale", SILUSCALE))

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,25 +14,29 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=ungrouped-imports
 
 from pathlib import Path
-import os
-import shutil
-import unittest
-import sysconfig
-import subprocess
+import os  # noqa: F401
+import shutil  # noqa: F401
+import unittest  # noqa: F401
+import sysconfig  # noqa: F401
+import subprocess  # noqa: F401
 
 import pytest
 import torch
-import numpy as np
+import numpy as np  # noqa: F401
 import torch.nn.functional as F
-import torch_npu
+import torch_npu  # noqa: F401
 
 torch.npu.config.allow_internal_format = False
 CURR_DIR = Path(__file__).resolve().parent
-torch.ops.load_library(str(CURR_DIR.parent.parent.parent / 
-                           "cust_op/framework/torch_plugin/torch_library/hstu_dense_forward_fuxi/build"
-                           "/libhstu_dense_fuxi_ops.so"))
+torch.ops.load_library(
+    str(
+        CURR_DIR.parent.parent.parent / "cust_op/framework/torch_plugin/torch_library/hstu_dense_forward_fuxi/build"
+        "/libhstu_dense_fuxi_ops.so"
+    )
+)
 
 device_id: int = 0
 mask_tril: int = 0
@@ -56,15 +60,20 @@ def generate_tensor(batch_size, max_seq_len, num_heads, attention_dim, data_type
     invalid_attn_mask = torch.tril(invalid_attn_mask)
     invalid_attn_mask = invalid_attn_mask.unsqueeze(0).unsqueeze(1).repeat(batch_size, 1, 1, 1)
 
-    return q.to(data_type).to(f"npu:{device_id}"), k.to(data_type).to(f"npu:{device_id}"), \
-        v.to(data_type).to(f"npu:{device_id}"), ts_bias.to(data_type).to(f"npu:{device_id}"), \
-        pos_bias.to(data_type).to(f"npu:{device_id}"), invalid_attn_mask.to(data_type).to(f"npu:{device_id}")
+    return (
+        q.to(data_type).to(f"npu:{device_id}"),
+        k.to(data_type).to(f"npu:{device_id}"),
+        v.to(data_type).to(f"npu:{device_id}"),
+        ts_bias.to(data_type).to(f"npu:{device_id}"),
+        pos_bias.to(data_type).to(f"npu:{device_id}"),
+        invalid_attn_mask.to(data_type).to(f"npu:{device_id}"),
+    )
 
 
 class TestHstuNormalFuxiDemo:
-    def gloden_op_exec(self, q, k, v, ts_bias, pos_bias, mask, mask_type, max_seq_len, silu_scale, enable_bias, \
-        data_type):
-
+    def gloden_op_exec(
+        self, q, k, v, ts_bias, pos_bias, mask, mask_type, max_seq_len, silu_scale, enable_bias, data_type
+    ):
         batch, seq_len, num_head, dim = q.shape
 
         q = q.permute(0, 2, 1, 3)
@@ -110,34 +119,35 @@ class TestHstuNormalFuxiDemo:
             atten_output = torch.cat([atten_output, ts_out, pos_out], -1)
 
         return atten_output.cpu().to(data_type).reshape(-1)
-    
-    def custom_op_exec(self, q, k, v, ts_bias, pos_bias, mask, mask_type, max_seq_len, silu_scale, enable_bias, \
-        data_type):
+
+    def custom_op_exec(
+        self, q, k, v, ts_bias, pos_bias, mask, mask_type, max_seq_len, silu_scale, enable_bias, data_type
+    ):
         if enable_bias:
             output = torch.ops.mxrec.hstu_fuxi(
                 q, k, v, ts_bias, pos_bias, mask, mask_type, max_seq_len, silu_scale, "normal"
             )
         else:
-            output = torch.ops.mxrec.hstu_fuxi(
-                q, k, v, None, None, mask, mask_type, max_seq_len, silu_scale, "normal"
-            )
+            output = torch.ops.mxrec.hstu_fuxi(q, k, v, None, None, mask, mask_type, max_seq_len, silu_scale, "normal")
 
         torch.npu.synchronize()
         return output.cpu().to(data_type).reshape(-1)
-    
-    def execute(self, batch_size, max_seq_len, head_num, head_dim, enable_bias, mask_type, silu_scale, data_type):
-        q, k, v, ts_bias, pos_bias, mask = generate_tensor(batch_size, max_seq_len, head_num, head_dim, data_type, \
-            mask_type)
 
-        output = self.custom_op_exec(q, k, v, ts_bias, pos_bias, mask, mask_type, max_seq_len, silu_scale, \
-            enable_bias, data_type)
-        gloden = self.gloden_op_exec(q, k, v, ts_bias, pos_bias, mask, mask_type, max_seq_len, silu_scale, \
-            enable_bias, data_type)
+    def execute(self, batch_size, max_seq_len, head_num, head_dim, enable_bias, mask_type, silu_scale, data_type):
+        q, k, v, ts_bias, pos_bias, mask = generate_tensor(
+            batch_size, max_seq_len, head_num, head_dim, data_type, mask_type
+        )
+
+        output = self.custom_op_exec(
+            q, k, v, ts_bias, pos_bias, mask, mask_type, max_seq_len, silu_scale, enable_bias, data_type
+        )
+        gloden = self.gloden_op_exec(
+            q, k, v, ts_bias, pos_bias, mask, mask_type, max_seq_len, silu_scale, enable_bias, data_type
+        )
 
         torch.npu.synchronize()
 
         assert torch.allclose(output, gloden, 1e-3, 1e-3)
-
 
     @pytest.mark.parametrize("batch_size", [1, 2])
     @pytest.mark.parametrize("head_num", [2, 4])
@@ -147,6 +157,7 @@ class TestHstuNormalFuxiDemo:
     @pytest.mark.parametrize("mask_type", [mask_tril])
     @pytest.mark.parametrize("silu_scale", [1 / 256])
     @pytest.mark.parametrize("data_type", [torch.float16])
-    def test_hstu_dens_normal(self, batch_size, head_num, max_seq_len, head_dim, enable_bias, mask_type, \
-        silu_scale, data_type):
+    def test_hstu_dens_normal(
+        self, batch_size, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale, data_type
+    ):
         self.execute(batch_size, max_seq_len, head_num, head_dim, enable_bias, mask_type, silu_scale, data_type)

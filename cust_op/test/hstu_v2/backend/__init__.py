@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -31,10 +31,7 @@ class KernelBackend(Enum):
     TRITON = "TRITON"
 
 
-def create_hstu_atten_backend(
-        kernel_backend: KernelBackend,
-        **kwargs
-        ):
+def create_hstu_atten_backend(kernel_backend: KernelBackend, **kwargs):
     if kernel_backend == KernelBackend.ASCEND_NATIVE:
         return AscendNative()
     elif kernel_backend == KernelBackend.PYTORCH_NATIVE:

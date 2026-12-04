@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,8 +16,8 @@
 # ==============================================================================
 
 from onnx import TensorProto
-from onnx.helper import make_tensor, make_tensor_value_info, make_attribute, make_model, make_node, make_graph
-from onnx.checker import check_model
+from onnx.helper import make_tensor, make_tensor_value_info, make_attribute, make_model, make_node, make_graph  # noqa: F401
+from onnx.checker import check_model  # noqa: F401
 import onnx
 
 BATCH_SIZE = 1
@@ -37,8 +37,9 @@ timestamp_bias = make_tensor_value_info("timestamp_bias", TensorProto.FLOAT16, [
 position_bias = make_tensor_value_info("position_bias", TensorProto.FLOAT16, [1, MAX_SEQ_LEN, MAX_SEQ_LEN])
 mask = make_tensor_value_info("mask", TensorProto.FLOAT16, [BATCH_SIZE, 1, MAX_SEQ_LEN, MAX_SEQ_LEN])
 
-attn_output = make_tensor_value_info("attn_output", TensorProto.FLOAT16,
-    [BATCH_SIZE, MAX_SEQ_LEN, 3 * NUM_HEAD * ATTENTION_DIM])
+attn_output = make_tensor_value_info(
+    "attn_output", TensorProto.FLOAT16, [BATCH_SIZE, MAX_SEQ_LEN, 3 * NUM_HEAD * ATTENTION_DIM]
+)
 
 node = make_node("HstuDenseForwardFuxi", ["q", "k", "v", "timestamp_bias", "position_bias", "mask"], ["attn_output"])
 node.attribute.append(make_attribute("SILU_SCALE", SILU_SCALE))

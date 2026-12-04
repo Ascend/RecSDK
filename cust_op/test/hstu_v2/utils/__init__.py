@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,8 +16,8 @@
 # ==============================================================================
 
 from .data import TestDataGenerator
-from .record import Record, BenchmarkRecord
-from .seq_stats import SeqStats
+from .record import Record, BenchmarkRecord  # noqa: F401
+from .seq_stats import SeqStats  # noqa: F401
 
 
 def create_data_generator(seed, seq_all_equal, seq_max_ratio=1):
