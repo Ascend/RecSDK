@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -65,7 +65,7 @@ public:
 
     HostMgmt& operator=(const HostMgmt&) = delete;
 
-    bool Initialize(vector <ShmInfo>& shmInfos, int steps, int randomSeed, string transType = "RMA");
+    bool Initialize(vector<ShmInfo>& shmInfos, int steps, int randomSeed, string transType = "RMA");
 
     void Destroy();
 
@@ -73,13 +73,13 @@ private:
     bool isRunning;
     int stepNum;
     int seed;
-    vector <ShmInfo> mgmtShmInfos;
-    vector <thread> swapInThreads {};
-    vector <thread> swapOutThreads {};
-    void *tdtBuffer;
+    vector<ShmInfo> mgmtShmInfos;
+    vector<thread> swapInThreads{};
+    vector<thread> swapOutThreads{};
+    void* tdtBuffer;
     string type;
 
-    bool CreateChannel(vector <ShmInfo>& shmInfos);
+    bool CreateChannel(vector<ShmInfo>& shmInfos);
 
     void RmaSwapTask();
 
@@ -87,6 +87,6 @@ private:
 
     void JoinRmaSwapThread();
 };
-}
+}  // namespace TfTest
 
-#endif // MXREC_HOST_MGMT_H
+#endif  // MXREC_HOST_MGMT_H

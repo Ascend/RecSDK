@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -30,7 +30,7 @@ See the License for the specific language governing permissions and
 using namespace ock;
 
 template <typename T>
-void GenKeys(T *arr, size_t n, T min = -100, T max = 100)
+void GenKeys(T* arr, size_t n, T min = -100, T max = 100)
 {
     std::random_device rd;
     std::mt19937 gen(rd());
@@ -47,13 +47,13 @@ std::vector<T> GenKeys(size_t n, T min = -100, T max = 100)
     std::mt19937 gen(rd());
     std::uniform_int_distribution<T> distribution(min, max);
     std::vector<T> dataSet(n);
-    for (T &x : dataSet) {
+    for (T& x : dataSet) {
         x = distribution(gen);
     }
     return dataSet;
 }
 
-void GenKeys(bool *array, size_t n)
+void GenKeys(bool* array, size_t n)
 {
     std::random_device rd;
     std::mt19937 gen(rd());
@@ -65,7 +65,7 @@ void GenKeys(bool *array, size_t n)
 }
 
 template <>
-void GenKeys<double>(double *arr, size_t n, double min, double max)
+void GenKeys<double>(double* arr, size_t n, double min, double max)
 {
     std::random_device rd;
     std::mt19937 gen(rd());
@@ -76,7 +76,7 @@ void GenKeys<double>(double *arr, size_t n, double min, double max)
 }
 
 template <>
-void GenKeys<float>(float *arr, size_t n, float min, float max)
+void GenKeys<float>(float* arr, size_t n, float min, float max)
 {
     std::random_device rd;
     std::mt19937 gen(rd());
@@ -87,7 +87,7 @@ void GenKeys<float>(float *arr, size_t n, float min, float max)
 }
 
 template <typename T>
-std::vector<std::vector<T>> convertToVector(T *arr, size_t rows, size_t cols)
+std::vector<std::vector<T>> convertToVector(T* arr, size_t rows, size_t cols)
 {
     std::vector<std::vector<T>> result(rows, std::vector<T>(cols, 0));
 
@@ -100,7 +100,7 @@ std::vector<std::vector<T>> convertToVector(T *arr, size_t rows, size_t cols)
 }
 
 template <typename T>
-std::vector<std::vector<T>> multiplyMatrices(const std::vector<std::vector<T>> &A, const std::vector<std::vector<T>> &B)
+std::vector<std::vector<T>> multiplyMatrices(const std::vector<std::vector<T>>& A, const std::vector<std::vector<T>>& B)
 {
     size_t m = A.size();
     size_t k = A[0].size();
@@ -118,7 +118,7 @@ std::vector<std::vector<T>> multiplyMatrices(const std::vector<std::vector<T>> &
 }
 
 template <typename T>
-void convertToArray(const std::vector<std::vector<T>> &C, T *expected, size_t rows, size_t cols)
+void convertToArray(const std::vector<std::vector<T>>& C, T* expected, size_t rows, size_t cols)
 {
     for (size_t i = 0; i < rows; ++i) {
         for (size_t j = 0; j < cols; ++j) {
@@ -142,10 +142,10 @@ template <typename T>
 void TestLessHelper(size_t length)
 {
     ASSERT_GE(length, 0);
-    auto *in0 = new T[length];
-    auto *in1 = new T[length];
-    auto *output = new bool[length];
-    auto *answer = new bool[length];
+    auto* in0 = new T[length];
+    auto* in1 = new T[length];
+    auto* output = new bool[length];
+    auto* answer = new bool[length];
     GenKeys(in0, length, static_cast<T>(0), static_cast<T>(length));
     GenKeys(in1, length, static_cast<T>(0), static_cast<T>(length));
     int ret = -1;
@@ -160,9 +160,9 @@ void TestLessHelper(size_t length)
     }
 
     // 空指针校验
-    ret = Less(static_cast<T *>(nullptr), in1, output, length);
+    ret = Less(static_cast<T*>(nullptr), in1, output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
-    ret = Less(in0, static_cast<T *>(nullptr), output, length);
+    ret = Less(in0, static_cast<T*>(nullptr), output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
     ret = Less(in0, in1, nullptr, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
@@ -179,7 +179,7 @@ void TestLessHelper(size_t length)
     }
 
     // 空指针校验
-    ret = Less(static_cast<T *>(nullptr), in1[0], output, length);
+    ret = Less(static_cast<T*>(nullptr), in1[0], output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
     ret = Less(in0, in1[0], nullptr, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
@@ -196,7 +196,7 @@ void TestLessHelper(size_t length)
     }
 
     // 空指针校验
-    ret = Less(in0[0], static_cast<T *>(nullptr), output, length);
+    ret = Less(in0[0], static_cast<T*>(nullptr), output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
     ret = Less(in0[0], in1, nullptr, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
@@ -211,10 +211,10 @@ template <typename T>
 void TestGreaterHelper(size_t length)
 {
     ASSERT_GE(length, 0);
-    auto *output = new bool[length];
-    auto *answer = new bool[length];
-    auto *in0 = new T[length];
-    auto *in1 = new T[length];
+    auto* output = new bool[length];
+    auto* answer = new bool[length];
+    auto* in0 = new T[length];
+    auto* in1 = new T[length];
     GenKeys(in1, length, static_cast<T>(0), static_cast<T>(length));
     GenKeys(in0, length, static_cast<T>(0), static_cast<T>(length));
     int ret = -1;
@@ -229,9 +229,9 @@ void TestGreaterHelper(size_t length)
     }
 
     // 空指针校验
-    ret = Greater(static_cast<T *>(nullptr), in1, output, length);
+    ret = Greater(static_cast<T*>(nullptr), in1, output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
-    ret = Greater(in0, static_cast<T *>(nullptr), output, length);
+    ret = Greater(in0, static_cast<T*>(nullptr), output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
     ret = Greater(in0, in1, nullptr, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
@@ -248,7 +248,7 @@ void TestGreaterHelper(size_t length)
     }
 
     // 空指针校验
-    ret = Greater(static_cast<T *>(nullptr), in1[0], output, length);
+    ret = Greater(static_cast<T*>(nullptr), in1[0], output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
     ret = Greater(in0, in1[0], nullptr, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
@@ -265,7 +265,7 @@ void TestGreaterHelper(size_t length)
     }
 
     // 空指针校验
-    ret = Greater(in0[0], static_cast<T *>(nullptr), output, length);
+    ret = Greater(in0[0], static_cast<T*>(nullptr), output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
     ret = Greater(in0[0], in1, nullptr, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
@@ -280,10 +280,10 @@ template <typename T>
 void TestFloorModHelper(size_t length)
 {
     ASSERT_GE(length, 0);
-    auto *output = new T[length];
-    auto *answer = new T[length];
-    auto *input = new T[length];
-    auto *mod = new T[length];
+    auto* output = new T[length];
+    auto* answer = new T[length];
+    auto* input = new T[length];
+    auto* mod = new T[length];
     const T err = std::is_same<T, float>::value ? 1e-4 : 1e-8;
     GenKeys(mod, length);
     GenKeys(input, length);
@@ -309,11 +309,11 @@ void TestFloorModHelper(size_t length)
     }
 
     // 空指针校验
-    ret = FloorMod(static_cast<T *>(nullptr), mod, output, length);
+    ret = FloorMod(static_cast<T*>(nullptr), mod, output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
-    ret = FloorMod(input, static_cast<T *>(nullptr), output, length);
+    ret = FloorMod(input, static_cast<T*>(nullptr), output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
-    ret = FloorMod(input, mod, static_cast<T *>(nullptr), length);
+    ret = FloorMod(input, mod, static_cast<T*>(nullptr), length);
     ASSERT_EQ(ret, H_POINTER_NULL);
 
     // right
@@ -328,9 +328,9 @@ void TestFloorModHelper(size_t length)
     }
 
     // 空指针校验
-    ret = FloorMod(static_cast<T *>(nullptr), mod[0], output, length);
+    ret = FloorMod(static_cast<T*>(nullptr), mod[0], output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
-    ret = FloorMod(input, mod[0], static_cast<T *>(nullptr), length);
+    ret = FloorMod(input, mod[0], static_cast<T*>(nullptr), length);
     ASSERT_EQ(ret, H_POINTER_NULL);
 
     // left
@@ -345,9 +345,9 @@ void TestFloorModHelper(size_t length)
     }
 
     // 空指针校验
-    ret = FloorMod(input[0], static_cast<T *>(nullptr), output, length);
+    ret = FloorMod(input[0], static_cast<T*>(nullptr), output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
-    ret = FloorMod(input[0], mod, static_cast<T *>(nullptr), length);
+    ret = FloorMod(input[0], mod, static_cast<T*>(nullptr), length);
     ASSERT_EQ(ret, H_POINTER_NULL);
 
     // 除零校验
@@ -372,11 +372,11 @@ template <typename T>
 void TestSelectHelper(size_t length)
 {
     ASSERT_GE(length, 0);
-    auto *then = new T[length];
-    auto *el = new T[length];
-    auto *answer = new T[length];
-    auto *output = new T[length];
-    auto *cond = new bool[length];
+    auto* then = new T[length];
+    auto* el = new T[length];
+    auto* answer = new T[length];
+    auto* output = new T[length];
+    auto* cond = new bool[length];
 
     GenKeys(el, length, static_cast<T>(0), static_cast<T>(length));
     GenKeys(then, length, static_cast<T>(0), static_cast<T>(length));
@@ -395,11 +395,11 @@ void TestSelectHelper(size_t length)
     // 空指针校验
     ret = Select(nullptr, then, el, output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
-    ret = Select(cond, static_cast<T *>(nullptr), el, output, length);
+    ret = Select(cond, static_cast<T*>(nullptr), el, output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
-    ret = Select(cond, then, static_cast<T *>(nullptr), output, length);
+    ret = Select(cond, then, static_cast<T*>(nullptr), output, length);
     ASSERT_EQ(ret, H_POINTER_NULL);
-    ret = Select(cond, then, el, static_cast<T *>(nullptr), length);
+    ret = Select(cond, then, el, static_cast<T*>(nullptr), length);
     ASSERT_EQ(ret, H_POINTER_NULL);
 
     delete[] cond;

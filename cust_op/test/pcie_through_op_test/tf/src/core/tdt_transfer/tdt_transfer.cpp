@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -41,7 +41,6 @@ using namespace tensorflow;
 #define TDT_CREATE_CHANNEL acltdtCreateChannelWithCapacity
 #endif
 
-
 namespace tensorflow {
 Status RecvTensorByAcl(const acltdtChannelHandle* aclHandle, std::vector<Tensor>& tensors);
 Status SendTensorsByAcl(const acltdtChannelHandle* aclHandle, acltdtTensorType aclType,
@@ -62,7 +61,7 @@ std::unordered_map<std::string, acltdtChannelHandle*> transferChannels;
 void FreeTdtChannel(int deviceId)
 {
     LOG_INFO("Start destroy tdt channel.");
-    for (auto& c: transferChannels) {
+    for (auto& c : transferChannels) {
         if (acltdtStopChannel(c.second) != ACL_ERROR_NONE || acltdtDestroyChannel(c.second) != ACL_ERROR_NONE) {
             LOG_WARN("Destroy channel: {} failed", c.first.c_str());
             continue;
@@ -70,7 +69,7 @@ void FreeTdtChannel(int deviceId)
         LOG_INFO("Destroy channel: {} success.", c.first.c_str());
     }
 
-    for (auto& d: aclDatasets) {
+    for (auto& d : aclDatasets) {
         if (acltdtDestroyDataset(d.second) != ACL_ERROR_NONE) {
             LOG_WARN("Destroy dataset: {} failed", d.first.c_str());
         }
@@ -81,7 +80,7 @@ void FreeTdtChannel(int deviceId)
 }
 
 // 仅用于pybind侧调用，创建tdt cahnnel
-void CreateTdtChannel(const string &channelName, int deviceId, int channelSize)
+void CreateTdtChannel(const string& channelName, int deviceId, int channelSize)
 {
     if (!g_aclInit[deviceId]) {
         aclInit(nullptr);
@@ -97,10 +96,10 @@ void CreateTdtChannel(const string &channelName, int deviceId, int channelSize)
     LOG_INFO("Create channel {} success", channelName.c_str());
 }
 
-bool SendByChannel(const string &channelName, const vector<Tensor> &tensors)
+bool SendByChannel(const string& channelName, const vector<Tensor>& tensors)
 {
     vector<size_t> sizes;
-    for (auto& t: tensors) {
+    for (auto& t : tensors) {
         sizes.push_back(t.NumElements());
     }
     string sendName = channelName;
@@ -115,8 +114,8 @@ bool SendByChannel(const string &channelName, const vector<Tensor> &tensors)
     int32_t resendTime = 0;
     tensorflow::Status status = tensorflow::Status::OK();
     do {
-        status = tensorflow::SendTensorsByAcl(transferChannels[sendName], ACL_TENSOR_DATA_TENSOR, tensors,
-                                              isNeedResend);
+        status =
+            tensorflow::SendTensorsByAcl(transferChannels[sendName], ACL_TENSOR_DATA_TENSOR, tensors, isNeedResend);
         if (status != tensorflow::Status::OK()) {
             LOG_ERROR("Send by {} failed, error {}", sendName.c_str(), status.error_message());
             return false;
@@ -135,7 +134,7 @@ bool SendByChannel(const string &channelName, const vector<Tensor> &tensors)
     return true;
 }
 
-void RecvByChannel(const string &channelName, int count)
+void RecvByChannel(const string& channelName, int count)
 {
     string recvName = channelName;
     tensorflow::Status status = tensorflow::Status::OK();
@@ -164,7 +163,7 @@ void RecvByChannel(const string &channelName, int count)
 }
 
 // 发送的数据量是value * value * sizeof(float)
-int SendByChannelV2(const string &channelName, int count, int value)
+int SendByChannelV2(const string& channelName, int count, int value)
 {
     tensorflow::DataType dtype = tensorflow::DT_FLOAT;
     tensorflow::TensorShape shape({value, value});
@@ -193,7 +192,7 @@ int SendByChannelV2(const string &channelName, int count, int value)
     }
 }
 
-void DestroyAclDataset(acltdtDataset *aclDataset, bool includeDataItem)
+void DestroyAclDataset(acltdtDataset* aclDataset, bool includeDataItem)
 {
     if (includeDataItem) {
         for (size_t i = 0; i < acltdtGetDatasetSize(aclDataset); i++) {
@@ -207,7 +206,7 @@ void DestroyAclDataset(acltdtDataset *aclDataset, bool includeDataItem)
     }
 }
 
-int SendByAclTdtV2(const string &sendName, float *sendData, int64_t dataLen, int64_t dims[DIM_MAX])
+int SendByAclTdtV2(const string& sendName, float* sendData, int64_t dataLen, int64_t dims[DIM_MAX])
 {
     if (sendData == nullptr || dataLen == 0) {
         LOG_ERROR("Send data can not be zero.");
@@ -220,8 +219,7 @@ int SendByAclTdtV2(const string &sendName, float *sendData, int64_t dataLen, int
         return 0;
     }
 
-    acltdtDataItem *aclData =
-            acltdtCreateDataItem(ACL_TENSOR_DATA_TENSOR, dims, 2, ACL_FLOAT, sendData, dataLen);
+    acltdtDataItem* aclData = acltdtCreateDataItem(ACL_TENSOR_DATA_TENSOR, dims, 2, ACL_FLOAT, sendData, dataLen);
     if (aclData == nullptr) {
         LOG_ERROR("acltdtCreateDataItem failed");
         DestroyAclDataset(aclDataset, false);
@@ -247,13 +245,12 @@ int SendByAclTdtV2(const string &sendName, float *sendData, int64_t dataLen, int
     return 1;
 }
 
-int SendByTdtChannel(const string &channelName, float *sendData, int64_t dims[DIM_MAX])
+int SendByTdtChannel(const string& channelName, float* sendData, int64_t dims[DIM_MAX])
 {
     int64_t dataLen = dims[0] * dims[1] * sizeof(float) * 1L;
 
-    LOG_DEBUG("send by {}, length is {}, dim-0 {}, dim-1 {}",
-              channelName.c_str(), dataLen, dims[0], dims[1]);
+    LOG_DEBUG("send by {}, length is {}, dim-0 {}, dim-1 {}", channelName.c_str(), dataLen, dims[0], dims[1]);
 
     return SendByAclTdtV2(channelName, sendData, dataLen, dims);
 }
-}
+}  // namespace TfTest

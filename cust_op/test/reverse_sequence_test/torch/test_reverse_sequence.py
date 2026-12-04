@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,14 +14,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=possibly-used-before-assignment
 import itertools
 import logging
 import sysconfig
 
 import pytest
-import fbgemm_gpu
+import fbgemm_gpu  # noqa: F401
 import numpy as np
-import torch_npu
+import torch_npu  # noqa: F401
 import torch
 
 DEVICE = "npu:0"
@@ -115,8 +116,9 @@ def get_result(device, input_data, seq_lengths, types):
 
 
 def compare_results(golden_result, npu_result, tolerance):
-    assert golden_result.shape == npu_result.shape, \
+    assert golden_result.shape == npu_result.shape, (
         f"Shape mismatch: golden {golden_result.shape} vs npu {npu_result.shape}"
+    )
 
     if golden_result.numel() > 0:
         result_forward = torch.abs(golden_result - npu_result) < tolerance
@@ -182,10 +184,7 @@ def test_reverse_sequence(dims, types):
         return
     # 比较融合算子和pytorch实现的反向
     assert torch.allclose(
-        npu_op_grad,
-        npu_torch_grad,
-        atol=_PRECISION_ERROR_RANGE[types[0]],
-        rtol=_PRECISION_ERROR_RANGE[types[0]]
+        npu_op_grad, npu_torch_grad, atol=_PRECISION_ERROR_RANGE[types[0]], rtol=_PRECISION_ERROR_RANGE[types[0]]
     ), f"golden and npu fused op result is not closed. CASE INFO - dims:{dims}, types:{types}"
 
 

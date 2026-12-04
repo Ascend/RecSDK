@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -33,8 +33,8 @@
 
 namespace TfTest {
 
-template<class T>
-void DumpVector(std::vector <T>& vec, std::string savePath)
+template <class T>
+void DumpVector(std::vector<T>& vec, std::string savePath)
 {
     std::ofstream outputFile(savePath, std::ios::binary);
     if (!outputFile.is_open()) {
@@ -56,7 +56,7 @@ void DumpVector(std::vector <T>& vec, std::string savePath)
     }
 }
 
-template<class T>
+template <class T>
 void DumpVector(T* arr, int64_t arrLen, std::string savePath)
 {
     std::ofstream outputFile(savePath, std::ios::binary);
@@ -66,7 +66,7 @@ void DumpVector(T* arr, int64_t arrLen, std::string savePath)
     }
 
     if (arrLen > 0) {
-        outputFile.write(static_cast<const char*>(static_cast<void *>(arr)), sizeof(T) * arrLen);
+        outputFile.write(static_cast<const char*>(static_cast<void*>(arr)), sizeof(T) * arrLen);
     }
 
     outputFile.close();
@@ -78,6 +78,6 @@ void DumpVector(T* arr, int64_t arrLen, std::string savePath)
 
 int ReadShmData(std::string name, bool save = false, std::string savePath = "./");
 
-int WriteShmData(std::string name, std::vector <int64_t>& shape, bool save = false, std::string savePath = "./");
-}
-#endif // MXREC_RMA_SWAP_TEST_H
+int WriteShmData(std::string name, std::vector<int64_t>& shape, bool save = false, std::string savePath = "./");
+}  // namespace TfTest
+#endif  // MXREC_RMA_SWAP_TEST_H

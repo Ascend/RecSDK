@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -18,13 +18,17 @@
 from pathlib import Path
 import pytest
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 import numpy as np
 
 torch.npu.config.allow_internal_format = False
 CURR_DIR = Path(__file__).resolve().parent
-torch.ops.load_library(str(CURR_DIR.parent.parent.parent /
-    "framework/torch_plugin/torch_library/gather_for_rank1/build/libgather_for_rank1.so"))
+torch.ops.load_library(
+    str(
+        CURR_DIR.parent.parent.parent
+        / "framework/torch_plugin/torch_library/gather_for_rank1/build/libgather_for_rank1.so"
+    )
+)
 
 
 def get_golden(x, index):
@@ -47,7 +51,7 @@ def get_op(x, index, device):
 @pytest.mark.parametrize("device", ["npu:0"])
 def test_gather_for_rank1_v200(x_dim, x_type, index_dim, device):
     x = torch.randn(x_dim).to(x_type)
-    index = torch.randint(0, x_dim, (index_dim, )).to(torch.int32)
+    index = torch.randint(0, x_dim, (index_dim,)).to(torch.int32)
 
     y_golden = get_golden(x, index)
     torch.npu.synchronize()

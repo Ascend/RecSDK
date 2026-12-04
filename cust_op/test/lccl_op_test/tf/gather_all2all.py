@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation,possibly-used-before-assignment,redefined-outer-name
 
 import argparse
 import os
@@ -24,10 +25,11 @@ import numpy as np
 import tensorflow as tf
 from mpi4py import MPI
 from tensorflow.core.protobuf.rewriter_config_pb2 import RewriterConfig
+
 # must load before mxrec_pybind
 ops_so = tf.load_op_library("/usr/local/python3.7.5/lib/python3.7/site-packages/mx_rec/libasc/librecsdk_tf_npu_ops.so")
 
-import mxrec_pybind
+import mxrec_pybind  # noqa: E402
 
 
 tf.compat.v1.disable_eager_execution()
@@ -84,14 +86,16 @@ class WideDeep:
 
     def forward(self):
         with tf.control_dependencies([self.table, self.lookup]):
-            gather_all_result = ops_so.lccl_gather_all(emb_table=self.table,
-                                                lookup=self.lookup,
-                                                send_count_matrix=self.matrix,
-                                                shape_vec=self.shape_vec,
-                                                peer_mem=peer_mem,
-                                                rank=rank_id,
-                                                rank_size=rank_size,
-                                                dim=emb_dim)
+            gather_all_result = ops_so.lccl_gather_all(
+                emb_table=self.table,
+                lookup=self.lookup,
+                send_count_matrix=self.matrix,
+                shape_vec=self.shape_vec,
+                peer_mem=peer_mem,
+                rank=rank_id,
+                rank_size=rank_size,
+                dim=emb_dim,
+            )
             self.gather_all_result = tf.reshape(gather_all_result, gather_all_result.shape[:2])
         return self.gather_all_result
 
@@ -105,8 +109,7 @@ def verify_result(real_result: np.ndarray, golden: np.ndarray):
     result_atol = np.less_equal(result, loss)
     result_rtol = np.less_equal(result / np.add(deno, minimum), loss)
     if not result_rtol.all() and not result_atol.all():
-        if np.sum(result_rtol == 0) > real_result.size * loss and \
-            np.sum(result_atol == 0) > real_result.size * loss:
+        if np.sum(result_rtol == 0) > real_result.size * loss and np.sum(result_atol == 0) > real_result.size * loss:
             raise ValueError("precision error")
     logging.info("GatherAll precision test pass")
 
@@ -196,15 +199,16 @@ if __name__ == "__main__":
                 logging.info(f"gather test failed with error:{e}")
                 train_finished = True
         MPI.Finalize()
-        
+
     # check precision
     expect_gather_all = emb_table_np[lookup_idx_np]
     send_row_per_rank = lookup_num // rank_size
     for i in range(expect_gather_all.shape[0]):
         for j in range(len(expect_gather_all[i])):
-            expect_gather_all[i][j] = int(i / send_row_per_rank) * 100000 + \
-                (i % send_row_per_rank) + send_row_per_rank * rank_id
-    
+            expect_gather_all[i][j] = (
+                int(i / send_row_per_rank) * 100000 + (i % send_row_per_rank) + send_row_per_rank * rank_id
+            )
+
     actual = np.array(results.get("gather_all_result"))
     verify_result(actual, expect_gather_all)
     logging.info("============end GatherAll test=============")

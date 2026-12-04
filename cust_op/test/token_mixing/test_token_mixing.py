@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,22 +14,25 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-import itertools
-import logging
-import sysconfig
+import itertools  # noqa: F401
+import logging  # noqa: F401
+import sysconfig  # noqa: F401
 
 from pathlib import Path
 import pytest
-import fbgemm_gpu
+import fbgemm_gpu  # noqa: F401
 import numpy as np
-import torch_npu
+import torch_npu  # noqa: F401
 import torch
 
 torch.npu.config.allow_internal_format = False
 CURR_DIR = Path(__file__).resolve().parent
-torch.ops.load_library(str(CURR_DIR.parent.parent.parent / 
-                           "cust_op/framework/torch_plugin/torch_library/token_mixing/build"
-                           "/libtoken_mixing.so"))
+torch.ops.load_library(
+    str(
+        CURR_DIR.parent.parent.parent / "cust_op/framework/torch_plugin/torch_library/token_mixing/build"
+        "/libtoken_mixing.so"
+    )
+)
 
 
 def get_global_loss(x):
@@ -39,11 +42,11 @@ def get_global_loss(x):
     layer_norm = torch.nn.LayerNorm(add.size()[2:], eps=1e-7)
     result = layer_norm(add)
     return result.cpu().detach().numpy()
-    
+
 
 def get_fused_loss_op(x, gamma, beta, device):
     torch.npu.set_device(device)
-    
+
     result = torch.ops.mxrec.token_mixing(
         torch.from_numpy(x).to(device), torch.from_numpy(gamma).to(device), torch.from_numpy(beta).to(device)
     )

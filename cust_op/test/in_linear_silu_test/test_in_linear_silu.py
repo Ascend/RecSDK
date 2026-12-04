@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,15 +14,16 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-import itertools
-import logging
+# pylint: disable=arguments-out-of-order
+import itertools  # noqa: F401
+import logging  # noqa: F401
 import sysconfig
 
-from pathlib import Path
+from pathlib import Path  # noqa: F401
 import pytest
-import fbgemm_gpu
-import numpy as np
-import torch_npu
+import fbgemm_gpu  # noqa: F401
+import numpy as np  # noqa: F401
+import torch_npu  # noqa: F401
 import torch
 
 torch.npu.config.allow_internal_format = False
@@ -46,12 +47,7 @@ def get_user_value_query_key_tensors_uniattn(x, weight, bias, split_arg_list):
 
 
 def get_user_value_query_key_tensors_fused(x, weight, bias, split_arg_list):
-    result = torch.ops.mxrec.distance_in_linear_silu(
-        x,
-        weight,
-        bias.to(torch.float32).contiguous(),
-        split_arg_list
-    )
+    result = torch.ops.mxrec.distance_in_linear_silu(x, weight, bias.to(torch.float32).contiguous(), split_arg_list)
     return result
 
 
@@ -113,7 +109,7 @@ def in_linear_silu_test(m, n, k, device, dtype):
 @pytest.mark.parametrize("device", ["npu:2"])
 @pytest.mark.parametrize("dtype", [torch.float16, torch.bfloat16])
 def test_in_linear_silu(m, n, k, device, dtype):
-    if (n != 16384 and k != 48):
+    if n != 16384 and k != 48:
         in_linear_silu_test(m, n, k, device, dtype)
 
 
@@ -123,7 +119,7 @@ def test_in_linear_silu(m, n, k, device, dtype):
 @pytest.mark.parametrize("device", ["npu:2"])
 @pytest.mark.parametrize("dtype", [torch.float16, torch.bfloat16])
 def test_in_linear_silu_normal(m, n, k, device, dtype):
-    if (k != 48 and (n != 4096 or n != 16384)):
+    if k != 48 and (n != 4096 or n != 16384):
         in_linear_silu_test(m, n, k, device, dtype)
 
 

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation,possibly-used-before-assignment,redefined-outer-name
 
 import argparse
 import os
@@ -24,10 +25,11 @@ import numpy as np
 import tensorflow as tf
 from mpi4py import MPI
 from tensorflow.core.protobuf.rewriter_config_pb2 import RewriterConfig
+
 # must load before mxrec_pybind
 ops_so = tf.load_op_library("/usr/local/python3.7.5/lib/python3.7/site-packages/mx_rec/libasc/librecsdk_tf_npu_ops.so")
 
-import mxrec_pybind
+import mxrec_pybind  # noqa: E402
 
 
 tf.compat.v1.disable_eager_execution()
@@ -88,7 +90,8 @@ class WideDeep:
                 peer_mem=peer_mem,
                 rank=rank_id,
                 rank_size=rank_size,
-                dim=dim)
+                dim=dim,
+            )
             self.all2all_result = tf.reshape(all2all_result_, [-1, dim])
         return self.all2all_result
 
@@ -102,8 +105,7 @@ def verify_result(real_result: np.ndarray, golden: np.ndarray):
     result_atol = np.less_equal(result, loss)
     result_rtol = np.less_equal(result / np.add(deno, minimum), loss)
     if not result_rtol.all() and not result_atol.all():
-        if np.sum(result_rtol == 0) > real_result.size * loss and \
-            np.sum(result_atol == 0) > real_result.size * loss:
+        if np.sum(result_rtol == 0) > real_result.size * loss and np.sum(result_atol == 0) > real_result.size * loss:
             raise ValueError("precision error")
     logging.info("all2all precision test pass")
 
@@ -166,7 +168,6 @@ if __name__ == "__main__":
     shape_vec = tf.convert_to_tensor(shape_vec, dtype=tf.int32)
     shape_vec = tf.reshape(shape_vec, [-1, 1])
 
-
     # model run parameter
     stop_steps = 1
     model = WideDeep(random_send_data, send_count_matrix)
@@ -191,7 +192,7 @@ if __name__ == "__main__":
                     comm.Barrier()
                     logging.info("all2all finished")
                     train_finished = True
-            except tf.errors.OutOfRangeError as e:
+            except tf.errors.OutOfRangeError as e:  # noqa: F841
                 comm.Barrier()
                 logging.info("all2all test failed with error:{e}")
                 train_finished = True
@@ -201,8 +202,9 @@ if __name__ == "__main__":
     expect = random_send_data_np
     for i in range(expect.shape[0]):
         for j in range(len(expect[i])):
-            expect[i][j] = int(i / send_rows_per_rank) * 100000 + \
-                           (i % send_rows_per_rank) + send_rows_per_rank * rank_id
+            expect[i][j] = (
+                int(i / send_rows_per_rank) * 100000 + (i % send_rows_per_rank) + send_rows_per_rank * rank_id
+            )
     out = np.array(results.get("all2all_result"))
     verify_result(out, expect)
 

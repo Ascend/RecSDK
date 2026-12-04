@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,11 +15,11 @@
 # limitations under the License.
 # ==============================================================================
 
-import torch
-import torch_npu
+import torch  # noqa: F401
+import torch_npu  # noqa: F401
 from onnx import TensorProto
-from onnx.helper import make_tensor, make_tensor_value_info, make_attribute, make_model, make_node, make_graph
-from onnx.checker import check_model
+from onnx.helper import make_tensor, make_tensor_value_info, make_attribute, make_model, make_node, make_graph  # noqa: F401
+from onnx.checker import check_model  # noqa: F401
 import onnx
 
 x = make_tensor_value_info("x", TensorProto.FLOAT16, [2048])

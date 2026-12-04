@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -29,8 +29,7 @@ TEST(TestGetShmAddr, Basic)
     try {
         int64_t res = GetShmAddr(name, deviceId, capacity);
         EXPECT_GE(res, 0);
-    }
-    catch  (const std::runtime_error& e) {
+    } catch (const std::runtime_error& e) {
         std::cerr << "Caught expected runtime_error: " << e.what() << std::endl;
     }
 }
@@ -38,7 +37,7 @@ TEST(TestGetShmAddr, Basic)
 TEST(TestGetShmAddr, MallocFromShm_nullptr)
 {
     std::string chanName = "chanNameNone_test";
-    std::array<int64_t, RMA_DIM_MAX> dims= {2, 1};
+    std::array<int64_t, RMA_DIM_MAX> dims = {2, 1};
 
     EXPECT_THROW(MallocFromShm(chanName, dims), std::runtime_error);
 }

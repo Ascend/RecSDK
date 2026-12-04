@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=f-string-without-interpolation,logging-fstring-interpolation,possibly-used-before-assignment
 
 import os
 import time
@@ -47,7 +48,7 @@ def main(unused_argv):
     table_dim_split = 128
     table_size = 4000000
     table_dim = table_dim_split * table_num
-    table_shape_params = (table_size, table_dim)
+    table_shape_params = (table_size, table_dim)  # noqa: F841
     table_shape_split_params = (table_size, table_dim_split)
     table_dtype_params = np.float32
     swap_num = (shape_value * shape_value) // table_dim
@@ -75,27 +76,26 @@ def main(unused_argv):
             h2d_emb = npu_ops.gen_npu_ops.get_next(
                 output_types=[tf.float32],
                 output_shapes=[[swap_num, table_dim]],
-                channel_name=f"tdt_swap_h2d",
+                channel_name=f"tdt_swap_h2d",  # noqa: F541
             )[0]
 
         logging.info(f"h2d_emb shape: {h2d_emb}")
 
         swap_outs = [tf.gather(one_table, swap_out_pos) for one_table in tables]
         swap_out = tf.concat(swap_outs, axis=1)
-        swap_out_op = npu_ops.outfeed_enqueue_op(
-            channel_name=f"tdt_swap_d2h", inputs=[swap_out]
-        )
+        swap_out_op = npu_ops.outfeed_enqueue_op(channel_name=f"tdt_swap_d2h", inputs=[swap_out])  # noqa: F541
         with tf.control_dependencies([swap_out_op]):
-            nd_swap_pos = tf.expand_dims(swap_in_pos, 1)
+            expanded_swap_pos = tf.expand_dims(swap_in_pos, 1)
             var_num = len(tables)
             h2d_emb_split = tf.split(h2d_emb, var_num, axis=1)
 
             swap_in_op = [
-                tf.compat.v1.scatter_nd_update(tables[i], nd_swap_pos, h2d_emb_split[i])
-                for i in range(var_num)]
+                tf.compat.v1.scatter_nd_update(tables[i], expanded_swap_pos, h2d_emb_split[i]) for i in range(var_num)
+            ]
         with tf.control_dependencies(swap_in_op):
             train_ops = tf.no_op()
         return train_ops
+
     test_op = swap_op(index, index)
     with tf.compat.v1.Session(config=sess_config('ai_core')) as session:
         session.run(tf.compat.v1.global_variables_initializer())
@@ -108,15 +108,16 @@ def main(unused_argv):
 
         end_time = time.time()
         time_cost = (end_time - start_time) / (step - 100) * 1000 * 1000  # us
-        logging.info(f"Data size: {format_size(swap_num * table_dim * 4)}, average time cost: {time_cost} us, "
-              f"bandwidth = {swap_num * table_dim * 4 / 1024 / 1024 / 1024 / time_cost * 1000 * 1000} GB/s")
+        logging.info(
+            f"Data size: {format_size(swap_num * table_dim * 4)}, average time cost: {time_cost} us, "
+            f"bandwidth = {swap_num * table_dim * 4 / 1024 / 1024 / 1024 / time_cost * 1000 * 1000} GB/s"
+        )
 
     host_mgmt.destroy()
     logging.info('====================================')
 
 
 if __name__ == "__main__":
-
     os.environ['WHICH_OP'] = 'GEOP'
     os.environ["DEVICE_ID"] = str(device_id)
     os.environ["ASCEND_DEVICE_ID"] = str(device_id)

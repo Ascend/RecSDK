@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -19,7 +19,7 @@ import sysconfig
 
 import torch
 import torch.nn.functional as F
-import torch_npu
+import torch_npu  # noqa: F401
 
 torch.ops.load_library(f"{sysconfig.get_path('purelib')}/libfbgemm_npu_api.so")
 
@@ -35,24 +35,22 @@ def create_past_valid_lens(bs: int, past_len: int) -> torch.Tensor:
     return torch.randint(0, past_len, (bs,))
 
 
-def init_rel_pos_bias(pos_w: torch.Tensor,
-                      train_len: int,
-                      candidate_len: int,
-                      num_layers: int) -> (torch.Tensor, torch.Tensor):
+def init_rel_pos_bias(
+    pos_w: torch.Tensor, train_len: int, candidate_len: int, num_layers: int
+) -> (torch.Tensor, torch.Tensor):
     rel_pos_bias_list, identity_list = [], []
 
     max_len = train_len + candidate_len // 2
     max_len_x2 = train_len * 2 + candidate_len
     for layer_num in range(num_layers):
-        t = F.pad(pos_w[:2 * train_len - 1, layer_num], [0, train_len]).repeat(train_len)
+        t = F.pad(pos_w[: 2 * train_len - 1, layer_num], [0, train_len]).repeat(train_len)
         t = t[..., :-train_len].reshape(1, train_len, 3 * train_len - 2)
         r = (2 * train_len - 1) // 2
 
         _rel_pos_bias = t[:, :, r:-r]
-        _rel_pos_bias = torch.nn.functional.pad(_rel_pos_bias,
-                                                (0, candidate_len // 2, 0, candidate_len // 2),
-                                                'constant',
-                                                0.0)
+        _rel_pos_bias = torch.nn.functional.pad(
+            _rel_pos_bias, (0, candidate_len // 2, 0, candidate_len // 2), 'constant', 0.0
+        )
         _rel_pos_bias = _rel_pos_bias.unsqueeze(-1).repeat(1, 1, 2, 2).reshape(1, max_len_x2, max_len_x2)
 
         pos_indices = torch.arange(max_len).repeat(max_len).view(max_len, max_len).to(_rel_pos_bias.device)
@@ -74,7 +72,7 @@ def create_timestamps(train_len: int, candidate_len: int, past_valid_lens: torch
 
     if candidate_len <= 0:
         return timestamps
-    timestamps[:, -candidate_len // 2:] = train_len + 1
+    timestamps[:, -candidate_len // 2 :] = train_len + 1
     return timestamps
 
 
@@ -96,9 +94,9 @@ def create_bucket_timestamps(batchsize: int, s: int):
     return result
 
 
-def rab_time_golden(timestamps_weights: torch.Tensor,
-                    timestamps: torch.Tensor,
-                    bucket_divisor: float) -> (torch.Tensor, torch.Tensor):
+def rab_time_golden(
+    timestamps_weights: torch.Tensor, timestamps: torch.Tensor, bucket_divisor: float
+) -> (torch.Tensor, torch.Tensor):
     """
     rab time 正向仿真
     num_buckets = 128
@@ -133,14 +131,13 @@ def rab_time_backward_golden(rab_time_grad: torch.Tensor, bucket_timestamps: tor
     num_layers, b, s, _ = rab_time_grad.shape
     tsw_grad = torch.zeros(num_layers, NUM_BUCKETS, dtype=torch.float32).to(rab_time_grad.device)
 
-    bucket_timestamps_expand = (bucket_timestamps.reshape(b, s // 2, 1, s // 2, 1)
-                                .repeat(1, 1, 2, 1, 2)
-                                .reshape(b, s, s)
-                                .to(torch.int64))
+    bucket_timestamps_expand = (
+        bucket_timestamps.reshape(b, s // 2, 1, s // 2, 1).repeat(1, 1, 2, 1, 2).reshape(b, s, s).to(torch.int64)
+    )
     for n, grad in enumerate(rab_time_grad.to(torch.float32)):
-        tsw_grad[n], _ = torch.ops.mxrec.index_select_for_rank1_backward(grad.view(-1),
-                                                                         tsw_grad[n],
-                                                                         bucket_timestamps_expand.view(-1))
+        tsw_grad[n], _ = torch.ops.mxrec.index_select_for_rank1_backward(
+            grad.view(-1), tsw_grad[n], bucket_timestamps_expand.view(-1)
+        )
     return tsw_grad
 
 
@@ -161,7 +158,7 @@ def rab_pos_golden(rel_pos_bias: torch.Tensor, identity: torch.Tensor, past_vali
         rel_pos_bias_list[i, valid_len:, :] = rel_pos_bias[valid_len, :]
 
     rel_pos_bias_list = rel_pos_bias_list * (1 - identity) + identity * rel_pos_bias_list[0, 0, 0]
-    rel_pos_bias_list = rel_pos_bias_list[:, :identity.shape[0], :identity.shape[0]]
+    rel_pos_bias_list = rel_pos_bias_list[:, : identity.shape[0], : identity.shape[0]]
     return rel_pos_bias_list
 
 

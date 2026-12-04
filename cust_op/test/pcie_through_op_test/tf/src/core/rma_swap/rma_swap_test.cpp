@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -72,9 +72,9 @@ int ReadShmData(std::string name, bool save, std::string savePath)
 }
 
 // 仅用于pybind侧调用，write共享内存；
-int WriteShmData(std::string name, std::vector <int64_t>& shape, bool save, std::string savePath)
+int WriteShmData(std::string name, std::vector<int64_t>& shape, bool save, std::string savePath)
 {
-    std::array<int64_t, RMA_DIM_MAX> dims= {shape[0], shape[1]};
+    std::array<int64_t, RMA_DIM_MAX> dims = {shape[0], shape[1]};
 
     MxRec::RmaShmData* dataHead = MxRec::MallocFromShm(name, dims);
     if (dataHead == nullptr) {
@@ -105,4 +105,4 @@ int WriteShmData(std::string name, std::vector <int64_t>& shape, bool save, std:
     return 1;
 }
 
-}
+}  // namespace TfTest

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -18,7 +18,7 @@
 from dataclasses import dataclass
 
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 
 
 @dataclass
@@ -65,14 +65,8 @@ def build_relative_position(
             rel_pos_ids.abs(),
         ).float()
         log_pos = (
-            torch.ceil(
-                torch.log(abs_pos / mid)
-                / torch.log(torch.tensor((max_position - 1) / mid))
-                * (mid - 1)
-
-            ).long()
+            torch.ceil(torch.log(abs_pos / mid) / torch.log(torch.tensor((max_position - 1) / mid)) * (mid - 1)).long()
             + mid
-
         )
         bucket_pos = torch.where(abs_pos <= mid, rel_pos_ids, log_pos * sign).long()
         rel_pos_ids = bucket_pos
@@ -99,9 +93,7 @@ def create_binary_tensor(b: int, s: int):
 
 
 def create_score_scale(pos_att_type: str, d: int):
-    pos_att_type_list = tuple(
-        [x.strip() for x in pos_att_type.lower().split("|")] if pos_att_type else []
-    )
+    pos_att_type_list = tuple([x.strip() for x in pos_att_type.lower().split("|")] if pos_att_type else [])
 
     score_scale = d**-0.5
 
@@ -119,9 +111,7 @@ def create_test_data(args: DataArgs, npu_device):
     pos_key_layer = torch.rand(2 * args.s, args.n, args.d, dtype=torch.float16).uniform_(-1, 1)
     pos_query_layer = torch.rand(2 * args.s, args.n, args.d, dtype=torch.float16).uniform_(-1, 1)
 
-    relative_position = build_relative_position(
-        args.s, args.s, args.bucket_size, args.max_position, query_layer.device
-    )
+    relative_position = build_relative_position(args.s, args.s, args.bucket_size, args.max_position, query_layer.device)
     atten_mask = create_binary_tensor(args.b, args.s)
 
     score_scale = create_score_scale(args.pos_att_type, args.d)

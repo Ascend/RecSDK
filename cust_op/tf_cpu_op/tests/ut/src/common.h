@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -23,12 +23,12 @@ See the License for the specific language governing permissions and
 std::string GetCurrentTime();
 
 using RecBaseLogLevel = enum : int {
-        DEBUG,
-        INFO,
-        WARNING,
-        ERROR,
+    DEBUG,
+    INFO,
+    WARNING,
+    ERROR,
 };
 
-void RecBaseLog(int messageLevel, const char *message);
+void RecBaseLog(int messageLevel, const char* message);
 
-#endif // TESTS_RECBASE_COMMON_H
+#endif  // TESTS_RECBASE_COMMON_H
