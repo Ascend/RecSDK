@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,17 +14,18 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-import sysconfig
-import os
-from copy import deepcopy
+# pylint: disable=consider-using-in,ungrouped-imports
+import sysconfig  # noqa: F401
+import os  # noqa: F401
+from copy import deepcopy  # noqa: F401
 
 import pytest
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 import torch.nn.functional as F
-import numpy as np
+import numpy as np  # noqa: F401
 
-from test_target_mask import ScoreShapeParam, compute_target_mask_each_block_concat
+from test_target_mask import ScoreShapeParam, compute_target_mask_each_block_concat  # noqa: F401
 from test_common_utils import allclose
 
 

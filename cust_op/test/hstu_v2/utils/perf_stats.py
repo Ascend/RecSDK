@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation,logging-not-lazy
 import os
 import glob
 import argparse
@@ -22,10 +23,7 @@ import logging
 import pandas as pd
 
 # 配置 logging
-logging.basicConfig(
-    level=logging.INFO,
-    format='%(asctime)s - %(levelname)s - %(message)s'
-)
+logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
 logger = logging.getLogger(__name__)
 
 # 临时benchmark文件和结果文件路径
@@ -81,9 +79,7 @@ filtered['Task Duration(us)'] = pd.to_numeric(filtered['Task Duration(us)'], err
 filtered = filtered.dropna(subset=['Input Shapes', 'Input Data Types'])
 
 # 按 Op Name、Input Shapes 和 Input Data Types 分组，取 Task Start Time(us) 最小的记录
-result = filtered.loc[
-    filtered.groupby(['Op Name', 'Input Shapes', 'Input Data Types'])['Task Start Time(us)'].idxmin()
-]
+result = filtered.loc[filtered.groupby(['Op Name', 'Input Shapes', 'Input Data Types'])['Task Start Time(us)'].idxmin()]
 
 # 选择需要的列
 result = result[['Op Name', 'Input Shapes', 'Input Data Types', 'Task Start Time(us)', 'Task Duration(us)']]
@@ -110,8 +106,9 @@ if len(input_df) > 0:
     result_count = len(result)
     input_count = len(input_df)
     if result_count != input_count:
-        raise ValueError(f"行数不一致: perf_stats去重后有 {result_count} 条记录, "
-                         f"而tmp_benchmark.csv有 {input_count} 条记录")
+        raise ValueError(
+            f"行数不一致: perf_stats去重后有 {result_count} 条记录, 而tmp_benchmark.csv有 {input_count} 条记录"
+        )
     logger.info(f"行数校验通过: 两者都有 {input_count} 条记录")
 
 # 合并结果: 将Input Shapes和Task Duration追加到原始输入数据

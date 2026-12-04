@@ -1,3 +1,18 @@
+# Copyright 2025 Huawei Technologies Co., Ltd
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# pylint: disable=redefined-outer-name,unspecified-encoding
+
 import os
 from copy import deepcopy
 from dataclasses import dataclass
@@ -62,9 +77,7 @@ class GPUSmit:
         return col_on_score > row_on_score
 
     @staticmethod
-    def is_this_point_in_target_mask(
-        row_on_score, col_on_score, num_history, target_group_size
-    ):
+    def is_this_point_in_target_mask(row_on_score, col_on_score, num_history, target_group_size):
         if row_on_score >= num_history and col_on_score >= num_history and target_group_size > 0:
             target_index = (row_on_score - num_history) // target_group_size
             target_col_limit_left = num_history + target_index * target_group_size
@@ -78,7 +91,7 @@ def _duplicate(ub: torch.Tensor, value, mask_len):
 
 
 def _compute_col_start_and_end_on_score(block_id_k, block_w):
-    col_on_score_range = [block_id_k * block_w, (block_id_k + 1) * block_w] 
+    col_on_score_range = [block_id_k * block_w, (block_id_k + 1) * block_w]
     return col_on_score_range
 
 
@@ -86,9 +99,7 @@ def _is_this_line_on_context(row_on_score, param: ScoreShapeParam):
     return row_on_score < param.num_context
 
 
-def _process_line_on_context(
-    block_mask_this_line, col_on_score_range: list[int], param: ScoreShapeParam
-):
+def _process_line_on_context(block_mask_this_line, col_on_score_range: list[int], param: ScoreShapeParam):
     """
     从后向前看需要有多少个mask
     """
@@ -98,9 +109,7 @@ def _process_line_on_context(
         _duplicate(block_mask_this_line[-mask_len:], 0, mask_len)
 
 
-def _process_line_with_causal(
-    block_mask_this_line, row_on_score, col_on_score_range, param: ScoreShapeParam
-):
+def _process_line_with_causal(block_mask_this_line, row_on_score, col_on_score_range, param: ScoreShapeParam):
     """
     从后向前看需要有多少个mask
     """
@@ -110,12 +119,8 @@ def _process_line_with_causal(
         _duplicate(block_mask_this_line[-mask_len:], 0, mask_len)
 
 
-def process_one_block_of_target_mask(
-    block_mask, block_param: HstuBlockParam, param: ScoreShapeParam
-):
-    col_on_score_range = _compute_col_start_and_end_on_score(
-        block_param.block_id_k, block_param.block_w
-    )
+def process_one_block_of_target_mask(block_mask, block_param: HstuBlockParam, param: ScoreShapeParam):
+    col_on_score_range = _compute_col_start_and_end_on_score(block_param.block_id_k, block_param.block_w)
     if col_on_score_range[1] <= param.num_history:
         return
     mask_start_in_block = max(0, param.num_history - col_on_score_range[0])
@@ -138,16 +143,12 @@ def process_one_block_of_target_mask(
         _duplicate(block_mask_this_line[mask_start_in_block:], 0, mask_len)
 
 
-def _compute_target_mask_one_block_npu(
-    block_param: HstuBlockParam, param: ScoreShapeParam
-) -> torch.Tensor:
+def _compute_target_mask_one_block_npu(block_param: HstuBlockParam, param: ScoreShapeParam) -> torch.Tensor:
     """
     初始化mask为全1,遍历每个point, 经过context mask, casual mask, target mask. 扣去其中为0的部分
     """
     block_mask = torch.ones((block_param.block_h, block_param.block_w))
-    col_on_score_range = _compute_col_start_and_end_on_score(
-        block_param.block_id_k, block_param.block_w
-    )
+    col_on_score_range = _compute_col_start_and_end_on_score(block_param.block_id_k, block_param.block_w)
     for row_id_on_block in range(block_param.block_h):
         row_on_score = row_id_on_block + block_param.block_id_q * block_param.block_h
         block_mask_this_line = block_mask[row_id_on_block, :]
@@ -155,17 +156,13 @@ def _compute_target_mask_one_block_npu(
             _process_line_on_context(block_mask_this_line, col_on_score_range, param)
         else:
             # 滿足causul的条件一定不满足在context
-            _process_line_with_causal(
-                block_mask_this_line, row_on_score, col_on_score_range, param
-            )
+            _process_line_with_causal(block_mask_this_line, row_on_score, col_on_score_range, param)
     if _check_int_valid(param.num_target) and _check_int_valid(param.target_group_size):
         process_one_block_of_target_mask(block_mask, block_param, param)
     return block_mask
 
 
-def _compute_target_mask_one_block_gpu(
-    block_param: HstuBlockParam, param: ScoreShapeParam
-) -> torch.Tensor:
+def _compute_target_mask_one_block_gpu(block_param: HstuBlockParam, param: ScoreShapeParam) -> torch.Tensor:
     """
     初始化mask为全1,遍历每个point, 经过context mask, casual mask, target mask. 扣去其中为0的部分
     """
@@ -173,38 +170,25 @@ def _compute_target_mask_one_block_gpu(
 
     for row_id_on_block in range(block_param.block_h):
         for col_id_on_block in range(block_param.block_w):
-            row_on_score = (
-                row_id_on_block + block_param.block_id_q * block_param.block_h
-            )
-            col_on_score = (
-                col_id_on_block + block_param.block_id_k * block_param.block_w
-            )
+            row_on_score = row_id_on_block + block_param.block_id_q * block_param.block_h
+            col_on_score = col_id_on_block + block_param.block_id_k * block_param.block_w
             if param.num_context is not None and GPUSmit.is_this_point_in_context(
-                    row_on_score, param.num_context, col_on_score, param.num_history
+                row_on_score, param.num_context, col_on_score, param.num_history
             ):
                 continue
             if GPUSmit.is_this_point_in_casual_mask(row_on_score, col_on_score):
                 block_mask[row_id_on_block][col_id_on_block] = 0
             if param.num_context is not None and GPUSmit.is_this_point_in_target_mask(
-                    row_on_score, col_on_score, param.num_history, param.target_group_size
+                row_on_score, col_on_score, param.num_history, param.target_group_size
             ):
                 block_mask[row_id_on_block][col_id_on_block] = 0
     return block_mask
 
 
-def compute_target_mask_each_block_concat(
-    score_shape_param: ScoreShapeParam, use_npu
-) -> torch.Tensor:
-    block_num_on_q = (
-        score_shape_param.seq_len + score_shape_param.block_h - 1
-    ) // score_shape_param.block_h
-    block_num_on_k = (
-        score_shape_param.seq_len + score_shape_param.block_w - 1
-    ) // score_shape_param.block_w
-    score_mask_blocks = [
-        [None for _ in range(block_num_on_k)]
-        for _ in range(block_num_on_q)
-    ]
+def compute_target_mask_each_block_concat(score_shape_param: ScoreShapeParam, use_npu) -> torch.Tensor:
+    block_num_on_q = (score_shape_param.seq_len + score_shape_param.block_h - 1) // score_shape_param.block_h
+    block_num_on_k = (score_shape_param.seq_len + score_shape_param.block_w - 1) // score_shape_param.block_w
+    score_mask_blocks = [[None for _ in range(block_num_on_k)] for _ in range(block_num_on_q)]
     for block_id_q in range(block_num_on_q):
         for block_id_k in range(block_num_on_k):
             block_param = HstuBlockParam(
@@ -214,20 +198,14 @@ def compute_target_mask_each_block_concat(
                 score_shape_param.block_w,
             )
             if not use_npu:
-                block_mask = _compute_target_mask_one_block_gpu(
-                    block_param, score_shape_param
-                )
+                block_mask = _compute_target_mask_one_block_gpu(block_param, score_shape_param)
             else:
-                block_mask = _compute_target_mask_one_block_npu(
-                    block_param, score_shape_param
-                )
+                block_mask = _compute_target_mask_one_block_npu(block_param, score_shape_param)
             score_mask_blocks[block_id_q][block_id_k] = block_mask
 
-        score_mask_blocks[block_id_q] = torch.concat(
-            score_mask_blocks[block_id_q], dim=1
-        )
+        score_mask_blocks[block_id_q] = torch.concat(score_mask_blocks[block_id_q], dim=1)
     score_mask = torch.concat(score_mask_blocks, dim=0)
-    score_mask_without_padding = score_mask[:score_shape_param.seq_len, :score_shape_param.seq_len]
+    score_mask_without_padding = score_mask[: score_shape_param.seq_len, : score_shape_param.seq_len]
     return score_mask_without_padding
 
 
@@ -243,10 +221,10 @@ def cached_create_causal_mask(param: ScoreShapeParam) -> torch.Tensor:
     cached_file = f"cached_target_mask{param.target_group_size}.pt"
     if os.path.exists(cached_file):
         mask = torch.tril(torch.ones(param.seq_len, param.seq_len))
-        mask[:param.num_context, :param.seq_len - param.num_target] = 1
+        mask[: param.num_context, : param.seq_len - param.num_target] = 1
         if param.num_target > 0 and param.target_group_size > 0:
             target_mask = torch.load(cached_file)
-            mask[-param.num_target:, -param.num_target:] = target_mask[:param.num_target, :param.num_target]
+            mask[-param.num_target :, -param.num_target :] = target_mask[: param.num_target, : param.num_target]
         return mask
     else:
         _param = deepcopy(param)
@@ -254,7 +232,7 @@ def cached_create_causal_mask(param: ScoreShapeParam) -> torch.Tensor:
         _param.seq_len += MAX_NUM_TARGET - param.num_target
         mask = compute_target_mask_each_block_concat(_param, use_npu=False)
         torch.save(mask[-MAX_NUM_TARGET:, -MAX_NUM_TARGET:], cached_file)
-        return mask[:param.seq_len, :param.seq_len]
+        return mask[: param.seq_len, : param.seq_len]
 
 
 def create_target_mask(num_target: int, target_group_size: int) -> torch.Tensor:
@@ -269,11 +247,9 @@ def create_target_mask(num_target: int, target_group_size: int) -> torch.Tensor:
     return tril & mask
 
 
-def create_causal_mask(seqlen_q: int,
-                       seqlen_k: int = None,
-                       num_context: int = None,
-                       num_target: int = None,
-                       target_group_size: int = None) -> torch.Tensor:
+def create_causal_mask(
+    seqlen_q: int, seqlen_k: int = None, num_context: int = None, num_target: int = None, target_group_size: int = None
+) -> torch.Tensor:
     if seqlen_k is None:
         seqlen_k = seqlen_q
     # causal mask
@@ -281,7 +257,7 @@ def create_causal_mask(seqlen_q: int,
     # context mask
     if _check_int_valid(num_context):
         num_target = 0 if num_target is None else num_target
-        mask[:num_context, :seqlen_k - num_target] = 1
+        mask[:num_context, : seqlen_k - num_target] = 1
     # target mask
     if _check_int_valid(target_group_size) and _check_int_valid(num_target):
         mask[-num_target:, -num_target:] = create_target_mask(num_target, target_group_size)
@@ -314,9 +290,7 @@ def test_hstu_target_mask(seq_len, num_target, num_context, target_group_size, b
     result_gpu = compute_target_mask_each_block_concat(score_shape_param, use_npu=False)
     result_npu = create_causal_mask(seq_len, seq_len, num_context, num_target, target_group_size)
     write_tensor2file(result_npu)
-    assert torch.allclose(
-        result_gpu, result_npu, 1e-4, 1e-4
-    ), f"golden {result_gpu} result {result_npu} not close"
+    assert torch.allclose(result_gpu, result_npu, 1e-4, 1e-4), f"golden {result_gpu} result {result_npu} not close"
 
 
 if __name__ == "__main__":

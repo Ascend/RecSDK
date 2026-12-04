@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,7 +15,7 @@
 # limitations under the License.
 # ==============================================================================
 
-import subprocess
+import subprocess  # noqa: F401
 import sysconfig
 
 import numpy as np
@@ -38,7 +38,6 @@ def get_chip():
     return True
 
 
-
 def skip_seq_len(seq_len):
     block_len = 128
     if get_chip() and seq_len % block_len:
@@ -49,8 +48,11 @@ def skip_seq_len(seq_len):
 def jagged_data_gen(batch_size, max_seq_len, num_heads, attention_dim, data_type, mask_type):
     seq_lens = np.random.randint(1, max_seq_len + 1, batch_size)
 
-    seq_offset = torch.concat((torch.zeros((1,), dtype=torch.int32), \
-                               torch.cumsum(torch.from_numpy(seq_lens), axis=0))).to(torch.int32).numpy()
+    seq_offset = (
+        torch.concat((torch.zeros((1,), dtype=torch.int32), torch.cumsum(torch.from_numpy(seq_lens), axis=0)))
+        .to(torch.int32)
+        .numpy()
+    )
 
     max_seq_len = np.max(seq_lens)
     total_seqs = np.sum(seq_lens)
@@ -91,9 +93,13 @@ def generate_tensor(batch_size, max_seq_len, num_heads, attention_dim, data_type
         invalid_attn_mask = 1 - torch.triu(torch.ones(batch_size, num_heads, max_seq_len, max_seq_len), diagonal=1)
     else:
         invalid_attn_mask = torch.randint(0, 2, size=(batch_size, num_heads, max_seq_len, max_seq_len))
-    return q.to(data_type).to(f"npu:{device_id}"), k.to(data_type).to(f"npu:{device_id}"), v.to(data_type).to(
-        f"npu:{device_id}"), rel_attn_bias.to(data_type).to(f"npu:{device_id}"), invalid_attn_mask.to(data_type).to(
-        f"npu:{device_id}")
+    return (
+        q.to(data_type).to(f"npu:{device_id}"),
+        k.to(data_type).to(f"npu:{device_id}"),
+        v.to(data_type).to(f"npu:{device_id}"),
+        rel_attn_bias.to(data_type).to(f"npu:{device_id}"),
+        invalid_attn_mask.to(data_type).to(f"npu:{device_id}"),
+    )
 
 
 torch.npu.set_device(device_id)
@@ -105,7 +111,7 @@ class TestHstuJaggedDemo:
         need_pad_seq = []
         offset = 0
         for seq_len in seq_lens:
-            src_tensor = jagged_tensor[offset: offset + seq_len, :, :].reshape(seq_len, head_nums, atten_dim)
+            src_tensor = jagged_tensor[offset : offset + seq_len, :, :].reshape(seq_len, head_nums, atten_dim)
             need_pad_seq.append(src_tensor)
             offset = offset + seq_len
 
@@ -118,14 +124,13 @@ class TestHstuJaggedDemo:
 
         offset = 0
         for batch_id, seq_len in enumerate(seq_lens):
-            tensor[offset: offset + seq_len, :, :] = dense_tensor[batch_id, 0: seq_len, :, :]
+            tensor[offset : offset + seq_len, :, :] = dense_tensor[batch_id, 0:seq_len, :, :]
             offset = offset + seq_len
 
         return tensor
 
     @staticmethod
-    def custom_op_exec(q, k, v, seq_offset, bias, mask, max_seq_len, enable_bias, mask_type, silu_scale,
-                       data_type):
+    def custom_op_exec(q, k, v, seq_offset, bias, mask, max_seq_len, enable_bias, mask_type, silu_scale, data_type):
         q_npu = q.to(f"npu:{device_id}").to(data_type)
         k_npu = k.to(f"npu:{device_id}").to(data_type)
         v_npu = v.to(f"npu:{device_id}").to(data_type)
@@ -143,8 +148,9 @@ class TestHstuJaggedDemo:
         torch.npu.synchronize()
         return output.cpu().to(data_type).reshape(-1)
 
-    def gloden_op_exec(self, q, k, v, seq_offset, bias, mask, max_seq_len, enable_bias, mask_type, silu_scale,
-                       data_type):
+    def gloden_op_exec(
+        self, q, k, v, seq_offset, bias, mask, max_seq_len, enable_bias, mask_type, silu_scale, data_type
+    ):
         head_nums = q.shape[1]
         head_dim = q.shape[2]
         batch_size = bias.shape[0]
@@ -186,15 +192,17 @@ class TestHstuJaggedDemo:
         torch.npu.synchronize()
         return atten_output.to(data_type).reshape(-1)
 
-
     def execute(self, batch_size, max_seq_len, head_num, head_dim, enable_bias, mask_type, silu_scale, data_type):
-        q, k, v, seq_offset, bias, mask, max_seq_len = jagged_data_gen(batch_size, max_seq_len, head_num, head_dim,
-                                                                       data_type, mask_type)
+        q, k, v, seq_offset, bias, mask, max_seq_len = jagged_data_gen(
+            batch_size, max_seq_len, head_num, head_dim, data_type, mask_type
+        )
 
-        output = self.custom_op_exec(q, k, v, seq_offset, bias, mask, max_seq_len, enable_bias, mask_type, silu_scale,
-                                     data_type)
-        gloden = self.gloden_op_exec(q, k, v, seq_offset, bias, mask, max_seq_len, enable_bias, mask_type, silu_scale,
-                                     data_type)
+        output = self.custom_op_exec(
+            q, k, v, seq_offset, bias, mask, max_seq_len, enable_bias, mask_type, silu_scale, data_type
+        )
+        gloden = self.gloden_op_exec(
+            q, k, v, seq_offset, bias, mask, max_seq_len, enable_bias, mask_type, silu_scale, data_type
+        )
 
         if data_type == torch.bfloat16:
             res = torch.allclose(output, gloden, 5e-3, 5e-3)
@@ -213,8 +221,9 @@ class TestHstuJaggedDemo:
     @pytest.mark.parametrize("silu_scale", [0, 1 / 1024])
     @pytest.mark.parametrize("data_type", [torch.float32, torch.float16, torch.bfloat16])
     @pytest.mark.skipif(get_chip(), reason="This test case is Skipped for Ascend310P.")
-    def test_hstu_dens_forward(self, batch_size, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale,
-                               data_type):
+    def test_hstu_dens_forward(
+        self, batch_size, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale, data_type
+    ):
         self.execute(batch_size, max_seq_len, head_num, head_dim, enable_bias, mask_type, silu_scale, data_type)
 
     @pytest.mark.parametrize("head_num", [2])
@@ -225,8 +234,9 @@ class TestHstuJaggedDemo:
     @pytest.mark.parametrize("silu_scale", [0, 1 / 1024])
     @pytest.mark.parametrize("data_type", [torch.float32, torch.float16, torch.bfloat16])
     @pytest.mark.skipif(get_chip(), reason="This test case is Skipped for Ascend310P.")
-    def test_hstu_dens_forward_128bs(self, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale,
-                                     data_type):
+    def test_hstu_dens_forward_128bs(
+        self, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale, data_type
+    ):
         self.execute(128, max_seq_len, head_num, head_dim, enable_bias, mask_type, silu_scale, data_type)
 
     @pytest.mark.parametrize("head_num", [2])
@@ -237,8 +247,9 @@ class TestHstuJaggedDemo:
     @pytest.mark.parametrize("silu_scale", [0, 1 / 1024])
     @pytest.mark.parametrize("data_type", [torch.float32, torch.float16, torch.bfloat16])
     @pytest.mark.skipif(get_chip(), reason="This test case is Skipped for Ascend310P.")
-    def test_hstu_dens_forward_2048bs(self, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale,
-                                      data_type):
+    def test_hstu_dens_forward_2048bs(
+        self, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale, data_type
+    ):
         self.execute(2048, max_seq_len, head_num, head_dim, enable_bias, mask_type, silu_scale, data_type)
 
 
@@ -276,13 +287,9 @@ class TestHstuNormalDemo:
     @staticmethod
     def custom_op_exec(q, k, v, bias, mask, mask_type, max_seq_len, silu_scale, enable_bias, data_type):
         if enable_bias:
-            output = torch.ops.mxrec.hstu_dense(
-                q, k, v, mask, bias, mask_type, max_seq_len, silu_scale, "normal"
-            )
+            output = torch.ops.mxrec.hstu_dense(q, k, v, mask, bias, mask_type, max_seq_len, silu_scale, "normal")
         else:
-            output = torch.ops.mxrec.hstu_dense(
-                q, k, v, mask, None, mask_type, max_seq_len, silu_scale, "normal"
-            )
+            output = torch.ops.mxrec.hstu_dense(q, k, v, mask, None, mask_type, max_seq_len, silu_scale, "normal")
 
         torch.npu.synchronize()
         return output.cpu().to(data_type).reshape(-1)
@@ -306,17 +313,21 @@ class TestHstuNormalDemo:
         assert res
 
     max_seq_len = [1, 15, 31, 256, 768, 1023, 4095]
-    paramFalse = pytest.param(False,
-                              marks=pytest.mark.skipif(get_chip(), reason="This test case is Skipped for Ascend310P."))
-    paramFp32 = pytest.param(torch.float32,
-                             marks=pytest.mark.skipif(get_chip(), reason="This test case is Skipped for Ascend310P."))
-    parambF16 = pytest.param(torch.bfloat16,
-                             marks=pytest.mark.skipif(get_chip(), reason="This test case is Skipped for Ascend310P."))
+    paramFalse = pytest.param(
+        False, marks=pytest.mark.skipif(get_chip(), reason="This test case is Skipped for Ascend310P.")
+    )
+    paramFp32 = pytest.param(
+        torch.float32, marks=pytest.mark.skipif(get_chip(), reason="This test case is Skipped for Ascend310P.")
+    )
+    parambF16 = pytest.param(
+        torch.bfloat16, marks=pytest.mark.skipif(get_chip(), reason="This test case is Skipped for Ascend310P.")
+    )
     paramsSeqlen = []
     for i in max_seq_len:
         if skip_seq_len(i):
             paramsSeqlen.append(
-                pytest.param(i, marks=pytest.mark.skipif(True, reason="This test case is Skipped for Ascend310P.")))
+                pytest.param(i, marks=pytest.mark.skipif(True, reason="This test case is Skipped for Ascend310P."))
+            )
         else:
             paramsSeqlen.append(pytest.param(i))
 
@@ -328,6 +339,7 @@ class TestHstuNormalDemo:
     @pytest.mark.parametrize("mask_type", [mask_tril, mask_none, mask_custom])
     @pytest.mark.parametrize("silu_scale", [1 / 256])
     @pytest.mark.parametrize("data_type", [torch.float16, paramFp32, parambF16])
-    def test_hstu_dens_normal(self, batch_size, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale,
-                              data_type):
+    def test_hstu_dens_normal(
+        self, batch_size, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale, data_type
+    ):
         self.execute(batch_size, max_seq_len, head_num, head_dim, enable_bias, mask_type, silu_scale, data_type)

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -34,11 +34,13 @@ def generate_tensor(batch_size, max_seq_len, num_heads, attention_dim, data_type
         invalid_attn_mask = 1 - torch.triu(torch.ones(batch_size, num_heads, max_seq_len, max_seq_len), diagonal=1)
     else:
         invalid_attn_mask = torch.randint(0, 2, size=(batch_size, num_heads, max_seq_len, max_seq_len))
-    return (q.to(data_type).to("npu"),
-            k.to(data_type).to("npu"),
-            v.to(data_type).to("npu"),
-            rel_attn_bias.to(data_type).to("npu"),
-            invalid_attn_mask.to(data_type).to("npu"))
+    return (
+        q.to(data_type).to("npu"),
+        k.to(data_type).to("npu"),
+        v.to(data_type).to("npu"),
+        rel_attn_bias.to(data_type).to("npu"),
+        invalid_attn_mask.to(data_type).to("npu"),
+    )
 
 
 class TestHstuDenseDemo:
@@ -75,13 +77,9 @@ class TestHstuDenseDemo:
     @staticmethod
     def custom_op_exec(q, k, v, bias, mask, mask_type, max_seq_len, silu_scale, enable_bias, data_type):
         if enable_bias:
-            output = torch.ops.mxrec.hstu_dense(
-                q, k, v, mask, bias, mask_type, max_seq_len, silu_scale
-            )
+            output = torch.ops.mxrec.hstu_dense(q, k, v, mask, bias, mask_type, max_seq_len, silu_scale)
         else:
-            output = torch.ops.mxrec.hstu_dense(
-                q, k, v, mask, None, mask_type, max_seq_len, silu_scale
-            )
+            output = torch.ops.mxrec.hstu_dense(q, k, v, mask, None, mask_type, max_seq_len, silu_scale)
 
         torch.npu.synchronize()
         return output.cpu().to(data_type).reshape(-1)
@@ -112,6 +110,7 @@ class TestHstuDenseDemo:
     @pytest.mark.parametrize("mask_type", [MaskType.TRIL, MaskType.NONE, MaskType.CUSTOM])
     @pytest.mark.parametrize("silu_scale", [1 / 256])
     @pytest.mark.parametrize("data_type", [torch.float16, torch.float32, torch.bfloat16])
-    def test_hstu_dense_forward(self, batch_size, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale,
-                                data_type):
+    def test_hstu_dense_forward(
+        self, batch_size, head_num, max_seq_len, head_dim, enable_bias, mask_type, silu_scale, data_type
+    ):
         self.execute(batch_size, max_seq_len, head_num, head_dim, enable_bias, mask_type, silu_scale, data_type)

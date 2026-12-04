@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=consider-using-in,no-name-in-module
 import os
 import sys
 import sysconfig
@@ -21,12 +22,12 @@ import numpy as np
 import pytest
 import torch
 import torch.nn.functional as F
-import torch_npu
+import torch_npu  # noqa: F401
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 common_dir = os.path.abspath(os.path.join(current_dir, "..", "..", "common"))
 sys.path.append(common_dir)
-from utils import allclose
+from utils import allclose  # noqa: E402
 
 torch.npu.config.allow_internal_format = False
 torch.ops.load_library(f"{sysconfig.get_path('purelib')}/libfbgemm_npu_api.so")
@@ -47,7 +48,7 @@ torch.manual_seed(3)
 def jagged_data_gen(batch_size, max_seq_len, num_heads, attention_dim, mask_type, data_type):
     seq_lens = torch.randint(1, max_seq_len + 1, (batch_size,), dtype=torch.int64)
     seq_offset = torch.concat((torch.zeros((1,), dtype=torch.int64), torch.cumsum(seq_lens, axis=0))).numpy()
-    
+
     total_seqs = torch.sum(seq_lens)
 
     start = -1
@@ -81,7 +82,7 @@ class TestHstuJaggedDemo:
         """
         Convert jagged tensor to dense tensor.
         Args:
-            jagged_tensor: Jagged tensor. (bs, n, d) 
+            jagged_tensor: Jagged tensor. (bs, n, d)
             seq_lens: Sequence lengths. batch_size = len(seq_lens)
             max_seq_len: Maximum sequence length.
             head_num: Number of heads.
@@ -94,7 +95,7 @@ class TestHstuJaggedDemo:
 
         offset = 0
         for batch_id, seq_len in enumerate(seq_lens):
-            dense_tensor[batch_id, :seq_len, :, :] = jagged_tensor[offset: offset + seq_len, :, :]
+            dense_tensor[batch_id, :seq_len, :, :] = jagged_tensor[offset : offset + seq_len, :, :]
             offset = offset + seq_len
 
         return dense_tensor
@@ -113,7 +114,7 @@ class TestHstuJaggedDemo:
 
         offset = 0
         for batch_id, seq_len in enumerate(seq_lens):
-            tensor[offset: offset + seq_len, :, :] = dense_tensor[batch_id, 0: seq_len, :, :]
+            tensor[offset : offset + seq_len, :, :] = dense_tensor[batch_id, 0:seq_len, :, :]
             offset = offset + seq_len
 
         return tensor
@@ -122,22 +123,38 @@ class TestHstuJaggedDemo:
         seq_lens = torch.zeros(bias_grad.shape[0], dtype=torch.int64)
         for i in range(seq_lens.shape[0]):
             seq_lens[i] = seq_offset[i + 1] - seq_offset[i]
-        
+
         for batch, seq_len in enumerate(seq_lens):
-            equal = allclose(bias_grad[batch, :, :seq_len, :seq_len],
-                             bias_grad_golden[batch, :, :seq_len, :seq_len],
-                             loss, loss)
+            equal = allclose(
+                bias_grad[batch, :, :seq_len, :seq_len], bias_grad_golden[batch, :, :seq_len, :seq_len], loss, loss
+            )
             if not equal:
                 return False
 
         return True
 
-    def golden_op_exec(self, grad, q, k, v, bpos, bts, grad_pos, grad_ts, mask, max_seq_len, seq_offset, 
-                       mask_type, silu_scale, enable_bias, data_type):
+    def golden_op_exec(
+        self,
+        grad,
+        q,
+        k,
+        v,
+        bpos,
+        bts,
+        grad_pos,
+        grad_ts,
+        mask,
+        max_seq_len,
+        seq_offset,
+        mask_type,
+        silu_scale,
+        enable_bias,
+        data_type,
+    ):
         device = f"npu:{device_id}"
         head_nums = grad.shape[1]
         head_dim = grad.shape[2]
-        batch_size = bts.shape[0] # maybe get from mask
+        batch_size = bts.shape[0]  # maybe get from mask
 
         seq_lens = np.zeros((batch_size,)).astype(np.int64)
         for batch_id in range(batch_size):
@@ -164,10 +181,12 @@ class TestHstuJaggedDemo:
             bts = bts.to(device).float()
             bpos = bpos.to(device).float()
 
-            bts_b = bts.reshape(batch_size, 1, max_seq_len, max_seq_len)\
-                .expand(batch_size, head_nums, max_seq_len, max_seq_len)
-            bpos_b = bpos.reshape(1, 1, max_seq_len, max_seq_len)\
-                .expand(batch_size, head_nums, max_seq_len, max_seq_len)
+            bts_b = bts.reshape(batch_size, 1, max_seq_len, max_seq_len).expand(
+                batch_size, head_nums, max_seq_len, max_seq_len
+            )
+            bpos_b = bpos.reshape(1, 1, max_seq_len, max_seq_len).expand(
+                batch_size, head_nums, max_seq_len, max_seq_len
+            )
             if mask_type == mask_tril or mask_type == mask_custom:
                 bts_b = bts_b * mask
                 bpos_b = bpos_b * mask
@@ -191,7 +210,7 @@ class TestHstuJaggedDemo:
             qkb = qk
 
         real_silu_scale = 1 / max_seq_len if silu_scale == 0.0 else silu_scale
-        
+
         if mask_type == mask_tril or mask_type == mask_custom:
             score = F.silu(qkb) * real_silu_scale * mask
         else:
@@ -232,9 +251,25 @@ class TestHstuJaggedDemo:
         torch.npu.synchronize()
 
         return q_grad, k_grad, v_grad, bpos_grad, bts_grad
-    
-    def custom_op_exec(self, grad, q, k, v, bpos, bts, grad_pos, grad_ts, mask, seq_offset, 
-                       mask_type, max_seq_len, silu_scale, enable_bias, data_type):
+
+    def custom_op_exec(
+        self,
+        grad,
+        q,
+        k,
+        v,
+        bpos,
+        bts,
+        grad_pos,
+        grad_ts,
+        mask,
+        seq_offset,
+        mask_type,
+        max_seq_len,
+        silu_scale,
+        enable_bias,
+        data_type,
+    ):
         grad_npu = grad.to(f"npu:{device_id}")
         q_npu = q.to(f"npu:{device_id}")
         k_npu = k.to(f"npu:{device_id}")
@@ -248,32 +283,84 @@ class TestHstuJaggedDemo:
 
         if enable_bias:
             q_grad, k_grad, v_grad, bpos_grad, bts_grad = torch.ops.mxrec.hstu_dense_backward_fuxi(
-                grad_npu, q_npu, k_npu, v_npu, mask_npu, bpos_npu, bts_npu, "jagged", 
-                mask_type, max_seq_len, silu_scale, seq_offset
+                grad_npu,
+                q_npu,
+                k_npu,
+                v_npu,
+                mask_npu,
+                bpos_npu,
+                bts_npu,
+                "jagged",
+                mask_type,
+                max_seq_len,
+                silu_scale,
+                seq_offset,
             )
         else:
             q_grad, k_grad, v_grad, bpos_grad, bts_grad = torch.ops.mxrec.hstu_dense_backward_fuxi(
-                grad_npu, q_npu, k_npu, v_npu, mask_npu, None, None, "jagged",
-                mask_type, max_seq_len, silu_scale, seq_offset
+                grad_npu,
+                q_npu,
+                k_npu,
+                v_npu,
+                mask_npu,
+                None,
+                None,
+                "jagged",
+                mask_type,
+                max_seq_len,
+                silu_scale,
+                seq_offset,
             )
 
         torch.npu.synchronize()
-        return (q_grad.cpu(), k_grad.cpu(), v_grad.cpu(),
-                (enable_bias and bpos_grad.cpu()), (enable_bias and bts_grad.cpu()))
-    
+        return (
+            q_grad.cpu(),
+            k_grad.cpu(),
+            v_grad.cpu(),
+            (enable_bias and bpos_grad.cpu()),
+            (enable_bias and bts_grad.cpu()),
+        )
+
     def execute(self, batch_size, max_seq_len, head_num, head_dim, mask_type, silu_scale, enable_bias, data_type):
-        grad, q, k, v, bpos, bts, grad_pos, grad_ts, mask, max_seq_len, seq_offset = \
-            jagged_data_gen(batch_size, max_seq_len, head_num, head_dim, mask_type, data_type)
+        grad, q, k, v, bpos, bts, grad_pos, grad_ts, mask, max_seq_len, seq_offset = jagged_data_gen(
+            batch_size, max_seq_len, head_num, head_dim, mask_type, data_type
+        )
 
         grads = torch.cat((grad, grad_ts, grad_pos), -1) if enable_bias else grad
         q_grad, k_grad, v_grad, bpos_grad, bts_grad = self.custom_op_exec(
-            grads, q, k, v, bpos, bts, None, None, mask, seq_offset,
-            mask_type, max_seq_len, silu_scale, enable_bias, data_type
+            grads,
+            q,
+            k,
+            v,
+            bpos,
+            bts,
+            None,
+            None,
+            mask,
+            seq_offset,
+            mask_type,
+            max_seq_len,
+            silu_scale,
+            enable_bias,
+            data_type,
         )
 
         q_grad_golden, k_grad_golden, v_grad_golden, bpos_grad_golden, bts_grad_golden = self.golden_op_exec(
-            grad, q, k, v, bpos, bts, grad_pos, grad_ts, mask, max_seq_len, seq_offset, 
-            mask_type, silu_scale, enable_bias, data_type
+            grad,
+            q,
+            k,
+            v,
+            bpos,
+            bts,
+            grad_pos,
+            grad_ts,
+            mask,
+            max_seq_len,
+            seq_offset,
+            mask_type,
+            silu_scale,
+            enable_bias,
+            data_type,
         )
 
         loss = float32_pre
@@ -300,7 +387,6 @@ class TestHstuJaggedDemo:
             print(f"a: {a[diff]}")
             print(f"b: {b[diff]}")
             print("")
-        
 
         assert q_res, analysis(q_grad, q_grad_golden)
         assert k_res, analysis(k_grad, k_grad_golden)
@@ -316,8 +402,9 @@ class TestHstuJaggedDemo:
     @pytest.mark.parametrize("silu_scale", [1.0 / 256])
     @pytest.mark.parametrize("enable_bias", [True, False])
     @pytest.mark.parametrize("data_type", [torch.float16, torch.float32, torch.bfloat16])
-    def test_hstu_dens_jagged(self, batch_size, max_seq_len, head_num, head_dim, mask_type, silu_scale,
-                              enable_bias, data_type):
+    def test_hstu_dens_jagged(
+        self, batch_size, max_seq_len, head_num, head_dim, mask_type, silu_scale, enable_bias, data_type
+    ):
         self.execute(batch_size, max_seq_len, head_num, head_dim, mask_type, silu_scale, enable_bias, data_type)
 
     @pytest.mark.parametrize("max_seq_len", [16])
@@ -327,8 +414,9 @@ class TestHstuJaggedDemo:
     @pytest.mark.parametrize("silu_scale", [0.0])
     @pytest.mark.parametrize("enable_bias", [True, False])
     @pytest.mark.parametrize("data_type", [torch.float16, torch.float32, torch.bfloat16])
-    def test_hstu_dens_jagged_128bs(self, max_seq_len, head_num, head_dim, mask_type, silu_scale,
-                                    enable_bias, data_type):
+    def test_hstu_dens_jagged_128bs(
+        self, max_seq_len, head_num, head_dim, mask_type, silu_scale, enable_bias, data_type
+    ):
         self.execute(128, max_seq_len, head_num, head_dim, mask_type, silu_scale, enable_bias, data_type)
 
     @pytest.mark.parametrize("max_seq_len", [16])
@@ -338,8 +426,9 @@ class TestHstuJaggedDemo:
     @pytest.mark.parametrize("silu_scale", [0.0, 1.0 / 256])
     @pytest.mark.parametrize("enable_bias", [True, False])
     @pytest.mark.parametrize("data_type", [torch.float16, torch.float32, torch.bfloat16])
-    def test_hstu_dens_jagged_512bs(self, max_seq_len, head_num, head_dim, mask_type, silu_scale,
-                                    enable_bias, data_type):
+    def test_hstu_dens_jagged_512bs(
+        self, max_seq_len, head_num, head_dim, mask_type, silu_scale, enable_bias, data_type
+    ):
         self.execute(512, max_seq_len, head_num, head_dim, mask_type, silu_scale, enable_bias, data_type)
 
 
