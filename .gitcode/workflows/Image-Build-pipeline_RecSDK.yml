@@ -1,0 +1,314 @@
+name: Image-Build-pipeline_RecSDK
+
+on:
+  workflow_dispatch:
+    inputs:
+      recsdk_branch:
+        description: 'RecSDK 源码分支'
+        type: string
+        default: "develop"
+      image_version:
+        description: 'RecSDK 版本号'
+        type: choice
+        options:
+          - '26.2.0'
+          - '26.1.0'
+        default: "26.2.0"
+      cann_version:
+        description: 'CANN 版本号'
+        type: choice
+        options:
+          - '9.2.1'
+          - '9.1.0'
+        default: "9.2.1"
+  # schedule
+
+env:
+  REPO_URL: https://gitcode.com/${{ atomgit.repository }}
+
+  # ---- 产物位置 ----
+  REGISTRY: 'swr.cn-north-4.myhuaweicloud.com'
+  IMAGE_ORG_REPO: 'atlas-release/recsdk'
+
+  # ---- 双平台：build-and-push.sh 逐架构串行构建，推 tag-amd64 / tag-arm64，
+  PLATFORMS: 'linux/amd64,linux/arm64'
+
+  # ---- build context ----
+  BUILD_CONTEXT: 'docker'
+
+  # ---- 基础镜像中转映射 ----
+  MAP_UBUNTU2004: "ubuntu:20.04=swr.cn-southwest-2.myhuaweicloud.com/ascend_infra/base/ubuntu:20.04"
+  MAP_UBUNTU2204: "ubuntu:22.04=swr.cn-southwest-2.myhuaweicloud.com/ascend_infra/base/ubuntu:22.04"
+  MAP_OPENEULER: "openeuler/openeuler:22.03-lts-sp4=swr.cn-southwest-2.myhuaweicloud.com/ascend_infra/base/openeuler:22.03-lts-sp4"
+
+  # buildkit-dev 默认 buildkitTest
+  RUNNER_LABEL: 'buildkitTest'
+
+  # ---- OIDC ----
+  OIDC_ACCOUNT_ID: '0d336831568090260fd5c01450729240'
+  OIDC_REGION: 'cn-north-4'
+  OIDC_PROVIDER: 'pta_swr_nightly'
+  OIDC_DURATION: '3600'
+
+stages:
+  stage_prepare:
+    name: PrepareParams
+    select: selected_by_default
+    jobs:
+      pre_env:
+        name: pre_env
+        runs-on: [ self-hosted, default, x86, cpu=2 ]
+        env:
+          RECSDK_BRANCH: ${{ inputs.recsdk_branch }}
+          IMAGE_VERSION: ${{ inputs.image_version }}
+          CANN_VERSION: ${{ inputs.cann_version }}
+        outputs:
+          recsdk_branch: ${{ steps.export.outputs.recsdk_branch }}
+          image_version: ${{ steps.export.outputs.image_version }}
+          cann_version: ${{ steps.export.outputs.cann_version }}
+        steps:
+          - name: export-params
+            id: export
+            run: |
+              set -eu
+              output_file="$(printenv ATOMGIT_OUTPUT)"
+              printf 'recsdk_branch=%s\n' "${RECSDK_BRANCH}" >> "$output_file"
+              printf 'image_version=%s\n' "${IMAGE_VERSION}" >> "$output_file"
+              printf 'cann_version=%s\n' "${CANN_VERSION}" >> "$output_file"
+              printf 'resolved: branch=%s image=%s cann=%s\n' \
+                "${RECSDK_BRANCH}" "${IMAGE_VERSION}" "${CANN_VERSION}"
+
+  stage_build:
+    name: ImageBuild
+    select: selected_by_default
+    jobs:
+      # ==================== A2 / 910b ====================
+      tf_ubuntu_image_py37_a2:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu20.04-py3.7-tf
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-910b-ubuntu20.04-py3.7-tf
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A2
+          base_image_map: ${{ env.MAP_UBUNTU2004 }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      pt_ubuntu_image_py311_a2:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu22.04-py3.11-pt
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-910b-ubuntu22.04-py3.11-pt
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A2
+          base_image_map: ${{ env.MAP_UBUNTU2204 }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      tf_euler_image_py37_a2:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.7-tf
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-910b-openeuler22.03-py3.7-tf
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A2
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      pt_euler_image_py311_a2:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.11-pt
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-910b-openeuler22.03-py3.11-pt
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A2
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== A3 / a3 ====================
+      tf_ubuntu_image_py37_a3:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu20.04-py3.7-tf
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-a3-ubuntu20.04-py3.7-tf
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A3
+          base_image_map: ${{ env.MAP_UBUNTU2004 }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      pt_ubuntu_image_py311_a3:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu22.04-py3.11-pt
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-a3-ubuntu22.04-py3.11-pt
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A3
+          base_image_map: ${{ env.MAP_UBUNTU2204 }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      tf_euler_image_py37_a3:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.7-tf
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-a3-openeuler22.03-py3.7-tf
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A3
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      pt_euler_image_py311_a3:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.11-pt
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-a3-openeuler22.03-py3.11-pt
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A3
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      # ==================== A5 / 950 ====================
+      tf_ubuntu_image_py37_a5:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu20.04-py3.7-tf
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-950-ubuntu20.04-py3.7-tf
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A5
+          base_image_map: ${{ env.MAP_UBUNTU2004 }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      pt_ubuntu_image_py311_a5:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu22.04-py3.11-pt
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-950-ubuntu22.04-py3.11-pt
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A5
+          base_image_map: ${{ env.MAP_UBUNTU2204 }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      tf_euler_image_py37_a5:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.7-tf
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-950-openeuler22.03-py3.7-tf
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A5
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
+
+      pt_euler_image_py311_a5:
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        with:
+          dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.11-pt
+          harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-950-openeuler22.03-py3.11-pt
+          target_platforms: ${{ env.PLATFORMS }}
+          runner_label: ${{ env.RUNNER_LABEL }}
+          build_args: CORE_TYPE=A5
+          base_image_map: ${{ env.MAP_OPENEULER }}
+          harbor_registry: ${{ env.REGISTRY }}
+          harbor_image: ${{ env.IMAGE_ORG_REPO }}
+          build_context: ${{ env.BUILD_CONTEXT }}
+          oidc_account_id: ${{ env.OIDC_ACCOUNT_ID }}
+          region: ${{ env.OIDC_REGION }}
+          provider_name: ${{ env.OIDC_PROVIDER }}
+          audience: ${{ env.OIDC_PROVIDER }}
+          agency_name: ${{ env.OIDC_PROVIDER }}
+          duration_seconds: ${{ env.OIDC_DURATION }}
