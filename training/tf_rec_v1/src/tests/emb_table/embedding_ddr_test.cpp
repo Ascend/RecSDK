@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -51,8 +51,7 @@ protected:
         savePath << "test_ddr/device" << rankInfo_.rankId;
     }
 
-    void SetUp() {
-    }
+    void SetUp() {}
     void TearDown()
     {
         GlobalMockObject::reset();
@@ -65,9 +64,7 @@ protected:
         }
     }
 
-    static void TearDownTestCase()
-    {
-    }
+    static void TearDownTestCase() {}
 
     EmbInfo embInfo_;
     RankInfo rankInfo_;
@@ -134,7 +131,6 @@ TEST_F(EmbeddingDDRTest, TestSaveShouldCreateFileWhenSaveDeltaIsTrue)
     EXPECT_EQ(access(saveEmbeddingPathOne.str().c_str(), F_OK), 0);
 }
 
-
 TEST_F(EmbeddingDDRTest, TestLoadShouldThrowOckErrorWhenEmbCacheNoData)
 {
     const string tableName = "test1";
@@ -153,7 +149,7 @@ TEST_F(EmbeddingDDRTest, TestLoadShouldThrowOckErrorWhenEmbCacheNoData)
     stringstream newFileEmbeddingPath;
     newFileEmbeddingPath << savePathTwo.str() << "/" << tableName << "/embedding" << "/" << "slice.data";
 
-    if (rankInfo_.rankId==0) {
+    if (rankInfo_.rankId == 0) {
         RenameFilePath(fileKeyPath.str(), newFileKeyPath.str());
         RenameFilePath(fileEmbeddingPath.str(), newFileEmbeddingPath.str());
 
@@ -190,7 +186,7 @@ TEST_F(EmbeddingDDRTest, TestSaveEmbeddingShouldCreateFileWhenNoError)
     vector<vector<float>> testEmbeddings(keySize, vector<float>(table->embSize_));
     for (size_t i = 0; i < keySize; ++i) {
         for (size_t j = 0; j < table->embSize_; ++j) {
-            testEmbeddings[i][j] = float(i) ;
+            testEmbeddings[i][j] = float(i);
         }
     }
 
@@ -218,7 +214,7 @@ TEST_F(EmbeddingDDRTest, TestSaveOptimizerSlotShouldCreateFileWhenNoError)
     vector<vector<float>> optimizerSlots(keySize, vector<float>(doubleEmbDim));
     for (size_t i = 0; i < keySize; ++i) {
         for (size_t j = 0; j < doubleEmbDim; ++j) {
-            optimizerSlots[i][j] = float(i) ;
+            optimizerSlots[i][j] = float(i);
         }
     }
 
@@ -328,13 +324,13 @@ TEST_F(EmbeddingDDRTest, TestLoadOptimizerSlotShouldOptimizerSlotsSizeEqualSavek
     table->SetOptimizerInfo(info);
 
     stringstream filePath1;
-    filePath1 << savePath.str() << "/test1/" << info.optimName + "_" + info.optimParams[0]
-              << "/" << "slice_" << rankInfo_.rankId << ".data";
+    filePath1 << savePath.str() << "/test1/" << info.optimName + "_" + info.optimParams[0] << "/" << "slice_"
+              << rankInfo_.rankId << ".data";
     stringstream newFilePath1;
     newFilePath1 << savePath.str() << "/test1/" << info.optimName + "_" + info.optimParams[0] << "/" << "slice.data";
     stringstream filePath2;
-    filePath2 << savePath.str() << "/test1/" << info.optimName + "_" + info.optimParams[1]
-              << "/" << "slice_" << rankInfo_.rankId << ".data";
+    filePath2 << savePath.str() << "/test1/" << info.optimName + "_" + info.optimParams[1] << "/" << "slice_"
+              << rankInfo_.rankId << ".data";
     stringstream newFilePath2;
     newFilePath2 << savePath.str() << "/test1/" << info.optimName + "_" + info.optimParams[1] << "/" << "slice.data";
 
@@ -405,10 +401,10 @@ TEST_F(EmbeddingDDRTest, LoadEmbedding_Error)
     vector<vector<float>> embeddings;
     auto fileSys = make_unique<LocalFileSystem>();
     table->fileSystemPtr_ = move(fileSys);
-    
+
     EMOCK(&EmbeddingTable::CheckFileSystemPtr).stubs();
-    using ReadCharFunc = ssize_t (LocalFileSystem::*)(const string&, vector<vector<float>>&,
-        int64_t, vector<int64_t>, const size_t&);
+    using ReadCharFunc =
+        ssize_t (LocalFileSystem::*)(const string&, vector<vector<float>>&, int64_t, vector<int64_t>, const size_t&);
     EMOCK(static_cast<ReadCharFunc>(&LocalFileSystem::Read)).stubs().will(returnValue(-1));
     EXPECT_THROW(table->LoadEmbedding(savePath, embeddings), std::runtime_error);
 }
@@ -424,10 +420,10 @@ TEST_F(EmbeddingDDRTest, LoadOptimizerSlot_Error)
     table->SetOptimizerInfo(info);
     auto fileSys = make_unique<LocalFileSystem>();
     table->fileSystemPtr_ = move(fileSys);
-    
+
     EMOCK(&EmbeddingTable::CheckFileSystemPtr).stubs();
-    using ReadCharFunc = ssize_t (LocalFileSystem::*)(const string&, vector<vector<float>>&,
-        int64_t, vector<int64_t>, const size_t&);
+    using ReadCharFunc =
+        ssize_t (LocalFileSystem::*)(const string&, vector<vector<float>>&, int64_t, vector<int64_t>, const size_t&);
     EMOCK(static_cast<ReadCharFunc>(&LocalFileSystem::Read)).stubs().will(returnValue(-1));
     EXPECT_THROW(table->LoadOptimizerSlot(savePath, optimizerSlots), std::runtime_error);
 }
@@ -457,7 +453,7 @@ TEST_F(EmbeddingDDRTest, SaveEmbedding_Error)
     vector<vector<float>> testEmbeddings(keySize, vector<float>(table->embSize_));
     for (size_t i = 0; i < keySize; ++i) {
         for (size_t j = 0; j < table->embSize_; ++j) {
-            testEmbeddings[i][j] = float(i) ;
+            testEmbeddings[i][j] = float(i);
         }
     }
     auto fileSys = make_unique<LocalFileSystem>();

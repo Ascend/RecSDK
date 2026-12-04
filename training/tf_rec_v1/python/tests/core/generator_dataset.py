@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -54,8 +54,7 @@ def __get_data_generator(cfg: Config) -> Callable:
             item_ids = np.random.randint(0, cfg.item_range, (cfg.batch_size, cfg.item_feat_cnt))
             label_0 = np.random.randint(0, 2, (cfg.batch_size,))
 
-            yield {"item_ids": item_ids,
-                   "label_0": label_0}
+            yield {"item_ids": item_ids, "label_0": label_0}
             i += 1
 
     return data_generator
@@ -74,8 +73,10 @@ def generate_dataset(cfg: Config) -> DatasetV1Adapter:
 
     dataset = tf.compat.v1.data.Dataset.from_generator(
         generator=__get_data_generator(cfg),
-        output_types={"item_ids": cfg.key_type,
-                      "label_0": cfg.label_type},
-        output_shapes={"item_ids": tf.TensorShape([cfg.batch_size, cfg.item_feat_cnt]),
-                       "label_0": tf.TensorShape([cfg.batch_size])})
+        output_types={"item_ids": cfg.key_type, "label_0": cfg.label_type},
+        output_shapes={
+            "item_ids": tf.TensorShape([cfg.batch_size, cfg.item_feat_cnt]),
+            "label_0": tf.TensorShape([cfg.batch_size]),
+        },
+    )
     return dataset

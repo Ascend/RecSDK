@@ -1,4 +1,4 @@
-# Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+# Copyright 2022-2024 Huawei Technologies Co., Ltd
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -66,4 +66,3 @@ message(STATUS "Compiler id: ${CMAKE_CXX_COMPILER_ID}")
 message(STATUS "Compile flags: ${COMPILE_FLAGS}")
 message(STATUS "Link flags: ${LINK_FLAGS}")
 message(STATUS "Build Type: ${CMAKE_BUILD_TYPE}")
-

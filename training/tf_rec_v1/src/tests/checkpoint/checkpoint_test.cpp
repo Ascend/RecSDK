@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -648,7 +648,7 @@ TEST_F(CheckpointTest, ReadStreamForEmbData_EmptyDataElmtByte)
     auto embName = "test"s;
     auto ckptData = CkptData();
     auto ckpt = Checkpoint();
-    
+
     ckpt.ReadStreamForEmbData(transData, dataDir, dataElemBytes, ckptData, embName);
 }
 
@@ -674,11 +674,8 @@ TEST_F(CheckpointTest, SetTransDataSizeOk)
 
 TEST_F(CheckpointTest, SetDataHandler_InputFeatureTypes)
 {
-    vector<CkptFeatureType> featTypes = {
-        CkptFeatureType::FEAT_ADMIT_N_EVICT,
-        CkptFeatureType::DDR_KEY_FREQ_MAP,
-        CkptFeatureType::KEY_COUNT_MAP
-    };
+    vector<CkptFeatureType> featTypes = {CkptFeatureType::FEAT_ADMIT_N_EVICT, CkptFeatureType::DDR_KEY_FREQ_MAP,
+                                         CkptFeatureType::KEY_COUNT_MAP};
     auto ckpt = Checkpoint();
 
     ckpt.SetDataHandler(featTypes);

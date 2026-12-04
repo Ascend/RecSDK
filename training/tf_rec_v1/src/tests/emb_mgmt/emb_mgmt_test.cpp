@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -35,7 +35,7 @@ protected:
     int rankSize = 1;
     int localRankSize = 1;
     bool useStatic = false;
-    std::vector<int> maxStep = { 10, 5 };
+    std::vector<int> maxStep = {10, 5};
     vector<EmbInfo> embInfos;
     EmbInfo embInfo;
     string name = "model";
@@ -61,11 +61,11 @@ protected:
     string constantInitializerName = "constant_initializer";
     int nBatch = 10;
 
-    bool Float2TensorVec(const vector<vector<float>>& Datas, vector<Tensor>& tensors)
+    bool Float2TensorVec(const vector<vector<float>>& data, vector<Tensor>& tensors)
     {
         tensors.clear();
-        for (auto transferData: Datas) {
-            Tensor tmpTensor(tensorflow::DT_FLOAT, { (int)transferData.size() });
+        for (auto transferData : data) {
+            Tensor tmpTensor(tensorflow::DT_FLOAT, {(int)transferData.size()});
             auto tmpData = tmpTensor.flat<float>();
             for (uint j = 0; j < transferData.size(); ++j) {
                 tmpData(j) = transferData[j];
@@ -97,9 +97,9 @@ TEST_F(EmbMgmtTest, Initialize_HBM)
 {
     devVocabSize = HBM_DEVICE_SIZE;
     hostVocabSize = HBM_HOST_SIZE;
-    vector<size_t> vocabsize = { devVocabSize, hostVocabSize };
-    aoto param = EmbInfoParams(name, sendCount, embeddingSize, extEmbeddingSize, isSave)
-    embInfo = EmbInfo(params, vocabsize, initializeInfos);
+    vector<size_t> vocabsize = {devVocabSize, hostVocabSize};
+    aoto param = EmbInfoParams(name, sendCount, embeddingSize, extEmbeddingSize, isSave) embInfo =
+        EmbInfo(params, vocabsize, initializeInfos);
     embInfos.emplace_back(embInfo);
     vector<ThresholdValue> thresholdValues;
     thresholdValues.emplace_back(name, 1, 1, 1, true);
@@ -118,9 +118,9 @@ TEST_F(EmbMgmtTest, Evict)
 {
     size_t devVocabSize = DDR_DEVICE_SIZE;
     size_t hostVocabSize = DDR_HOST_SIZE;
-    vector<size_t> vocabsize = { devVocabSize, hostVocabSize };
-    aoto param = EmbInfoParams(name, sendCount, embeddingSize, extEmbeddingSize, isSave)
-    embInfo = EmbInfo(params, vocabsize, initializeInfos);
+    vector<size_t> vocabsize = {devVocabSize, hostVocabSize};
+    aoto param = EmbInfoParams(name, sendCount, embeddingSize, extEmbeddingSize, isSave) embInfo =
+        EmbInfo(params, vocabsize, initializeInfos);
     embInfos.emplace_back(embInfo);
     vector<ThresholdValue> thresholdValues;
     thresholdValues.emplace_back(name, 1, 1, 1, true);
@@ -142,9 +142,9 @@ TEST_F(EmbMgmtTest, Evict_HBM)
 #ifndef GTEST
     devVocabSize = HBM_DEVICE_SIZE;
     hostVocabSize = HBM_HOST_SIZE;
-    vector<size_t> vocabsize = { devVocabSize, hostVocabSize };
-    aoto param = EmbInfoParams(name, sendCount, embeddingSize, extEmbeddingSize, isSave)
-    embInfo = EmbInfo(params, vocabsize, initializeInfos);
+    vector<size_t> vocabsize = {devVocabSize, hostVocabSize};
+    aoto param = EmbInfoParams(name, sendCount, embeddingSize, extEmbeddingSize, isSave) embInfo =
+        EmbInfo(params, vocabsize, initializeInfos);
     embInfos.emplace_back(embInfo);
     vector<ThresholdValue> thresholdValues;
     thresholdValues.emplace_back(name, 1, 1, 1, true);
@@ -155,7 +155,7 @@ TEST_F(EmbMgmtTest, Evict_HBM)
     hybridMgmt->Initialize(allRank, embInfos, seed, thresholdValues, false);
 
     // evict test, hbm
-    vector<emb_key_t> keys = { 1, 3, 5, 7 };
+    vector<emb_key_t> keys = {1, 3, 5, 7};
     hybridMgmt->EvictKeys(name, keys);
 
     hybridMgmt->Destroy();

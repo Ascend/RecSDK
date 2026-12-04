@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -37,20 +37,19 @@ public:
     std::string m_embTableName = "table1";
     std::map<TransferChannel, std::string, TransferChannelCompare> m_channel2Str = {
         {TransferChannel::RESTORE_SECOND, "restore_second"},
-        {TransferChannel::D2H,            "d2h"},
-        {TransferChannel::RESTORE,        "restore"},
-        {TransferChannel::ALL2ALL,        "all2all"},
-        {TransferChannel::UNIQKEYS,       "uniquekeys"},
-        {TransferChannel::LOOKUP,         "lookup"},
-        {TransferChannel::MASK,           "mask"},
-        {TransferChannel::EVICT,          "evict"},
-        {TransferChannel::H2D,            "h2d"},
-        {TransferChannel::SWAP,           "swap"},
-        {TransferChannel::SAVE_D2H,       "save_d2h"},
-        {TransferChannel::SAVE_H2D,       "save_h2d"},
-        {TransferChannel::KEY_D2H,        "key_d2h"},
-        {TransferChannel::RECVSHAPE,      "recvshape"}
-    };
+        {TransferChannel::D2H, "d2h"},
+        {TransferChannel::RESTORE, "restore"},
+        {TransferChannel::ALL2ALL, "all2all"},
+        {TransferChannel::UNIQKEYS, "uniquekeys"},
+        {TransferChannel::LOOKUP, "lookup"},
+        {TransferChannel::MASK, "mask"},
+        {TransferChannel::EVICT, "evict"},
+        {TransferChannel::H2D, "h2d"},
+        {TransferChannel::SWAP, "swap"},
+        {TransferChannel::SAVE_D2H, "save_d2h"},
+        {TransferChannel::SAVE_H2D, "save_h2d"},
+        {TransferChannel::KEY_D2H, "key_d2h"},
+        {TransferChannel::RECVSHAPE, "recvshape"}};
 
     void TearDown()
     {

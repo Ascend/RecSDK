@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -39,13 +39,13 @@ void InitSSDEngine(CacheManager& manager, string embTableName, uint64_t ssdSize)
     ssdEngine->SetCompactPeriod(period);
     ssdEngine->SetCompactThreshold(1);
     ssdEngine->CreateTable(embTableName, {SSD_SAVE_PATH}, ssdSize);
-    vector<emb_cache_key_t> ssdKeys = {15, 25}; // 预设15， 25存储在SSD
+    vector<emb_cache_key_t> ssdKeys = {15, 25};  // 预设15， 25存储在SSD
     auto emb1 = new float(15.0f);
     auto emb2 = new float(25.0f);
     uint64_t extEmbeddingSize = 1;
     std::vector<float*> ssdEmbData = {{emb1}, {emb2}};
     auto& excludeMap = manager.preProcessMapper[embTableName].excludeDDRKeyCountMap;
-    excludeMap[15] = 3; // 初始化次数
+    excludeMap[15] = 3;  // 初始化次数
     excludeMap[25] = 5;
     ssdEngine->InsertEmbeddingsByAddr(embTableName, ssdKeys, ssdEmbData, extEmbeddingSize);
     delete emb1;
@@ -64,7 +64,7 @@ void InitDDREmbData(absl::flat_hash_map<string, HostEmbTable>& loadData, string&
     embInfo.ssdDataPath = {SSD_SAVE_PATH};
     mgmtEmbInfos.emplace_back(embInfo);
 
-    std::vector<std::vector<float>> t_embData; // 以DDR vocabSize=100设置
+    std::vector<std::vector<float>> t_embData;  // 以DDR vocabSize=100设置
     t_embData.assign(100, {});
     t_embData[0] = {1.0f};
     t_embData[1] = {2.0f};
@@ -134,9 +134,7 @@ protected:
     string embTableName2 = "table2";
     string embTableName3 = "table3";
 
-    void TearDown()
-    {
-    }
+    void TearDown() {}
 };
 
 TEST_F(CacheManagerTest, PutKey)
@@ -178,13 +176,11 @@ TEST_F(CacheManagerTest, EvictL3StorageEmbedding)
     LOG_INFO("test EvictL3StorageEmbedding end.");
 }
 
-TEST_F(CacheManagerTest, LoadTest)
-{
-}
+TEST_F(CacheManagerTest, LoadTest) {}
 
 TEST_F(CacheManagerTest, TransferDDR2L3Storage)
 {
-    std::vector<emb_cache_key_t> ssdKeys = {15, 25}; // 预设15， 25存储在SSD
+    std::vector<emb_cache_key_t> ssdKeys = {15, 25};  // 预设15， 25存储在SSD
     auto emb1 = (float*)malloc(sizeof(float));
     if (emb1 == nullptr) {
         return;
@@ -207,7 +203,7 @@ TEST_F(CacheManagerTest, TransferDDR2L3Storage)
 TEST_F(CacheManagerTest, GetTableUsage)
 {
     auto usage = cacheManager.GetTableUsage(embTableName);
-    EXPECT_EQ(usage, 2); // expect usage is 2
+    EXPECT_EQ(usage, 2);  // expect usage is 2
 }
 
 TEST_F(CacheManagerTest, ProcessSwapOutKeys)
@@ -261,7 +257,7 @@ TEST_F(CacheManagerTest, BackUpTrainStatus)
     cacheManager.BackUpTrainStatus();
 
     EXPECT_EQ(cacheManager.ddrKeyFreqMap[embTableName].minFreq, 1);
-    EXPECT_EQ(cacheManager.ddrKeyFreqMap[embTableName].Get(1), 3); // expect key 1 freq is 3
+    EXPECT_EQ(cacheManager.ddrKeyFreqMap[embTableName].Get(1), 3);  // expect key 1 freq is 3
 
     EXPECT_CALL(*m_embCachePtr, EmbeddingLookupAddrs(_, _, _, _)).Times(1).WillRepeatedly(Return(0));
     EXPECT_CALL(*m_embCachePtr, EmbeddingRemove(_, _, _)).Times(1).WillRepeatedly(Return(0));
@@ -275,7 +271,7 @@ TEST_F(CacheManagerTest, InsertL3StorageKey)
     cacheManager.preProcessMapper[embTableName].InsertL3StorageKey(key);
     auto space = cacheManager.preProcessMapper[embTableName].L3StorageAvailableSize();
 
-    EXPECT_EQ(space, 100 - 3); // expect space is ssdVocabSize : 100 - usage : 3
+    EXPECT_EQ(space, 100 - 3);  // expect space is ssdVocabSize : 100 - usage : 3
 
     size_t transNum = 1;
     std::vector<uint64_t> swapInKeys = {9};

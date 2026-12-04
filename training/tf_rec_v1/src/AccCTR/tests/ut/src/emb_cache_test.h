@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2023-2024. All rights reserved.
+/* Copyright 2023-2024 Huawei Technologies Co., Ltd
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
 You may obtain a copy of the License at
@@ -25,11 +25,10 @@ limitations under the License.
 #include "factory.h"
 #include "embedding_cache.h"
 
-
 class EmbCacheTest : public testing::Test {
 protected:
-    EmbCacheTest(){};
-    ~EmbCacheTest(){};
+    EmbCacheTest() {};
+    ~EmbCacheTest() {};
     static void SetUpTestCase();
     static void TearDownTestCase();
 
@@ -38,12 +37,15 @@ protected:
     void TearDown() override;
 
     static ock::ctr::EmbCacheManagerPtr SimpleCreateTable(std::string tableName, uint32_t hostVocabSize,
-            uint32_t embeddingSize, uint32_t extEmbeddingSize, uint32_t devVocabSize,
-            std::pair<float, float> normalPara = { 0, 0.05 }, float constPara = 0.233);
+                                                          uint32_t embeddingSize, uint32_t extEmbeddingSize,
+                                                          uint32_t devVocabSize,
+                                                          std::pair<float, float> normalPara = {0, 0.05},
+                                                          float constPara = 0.233);
 
     static ock::ctr::EmbCacheManagerPtr ConstZeroCreateTable(std::string tableName, uint32_t hostVocabSize,
-        uint32_t embeddingSize, uint32_t extEmbeddingSize, uint32_t devVocabSize, uint64_t prefillBufferSize = 50000,
-        uint8_t prefillThreadNum = 1);
+                                                             uint32_t embeddingSize, uint32_t extEmbeddingSize,
+                                                             uint32_t devVocabSize, uint64_t prefillBufferSize = 50000,
+                                                             uint8_t prefillThreadNum = 1);
 
     std::string tooLongTableName =
         "00000000010000000001000000000100000000010000000001000000000100000000010000000001000000000100000000010000000001"
@@ -58,4 +60,4 @@ protected:
         "00000000010000000001000000000100012";
 };
 
-#endif // CTR_EMB_CACHE_TEST_H
+#endif  // CTR_EMB_CACHE_TEST_H

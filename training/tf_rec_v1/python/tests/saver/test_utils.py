@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # coding: UTF-8
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=consider-using-with,unspecified-encoding
 
 import os
 import unittest
@@ -33,7 +34,7 @@ class TestCheckFilesInDirectories(unittest.TestCase):
         os.mkdir(root_path)
 
         data_path = os.path.join(root_path, "xx.meta.xx")
-        f = open(data_path, "w")
+        f = open(data_path, "w")  # noqa: SIM115
         f.write('model_checkpoint_path: "ckpt-123"')
         f.close()
 
@@ -48,7 +49,7 @@ class TestCheckFilesInDirectories(unittest.TestCase):
         os.mkdir(root_path)
 
         data_path = os.path.join(root_path, "xx.xxx.xx")
-        f = open(data_path, "w")
+        f = open(data_path, "w")  # noqa: SIM115
         f.write('model_checkpoint_path: "ckpt-123"')
         f.close()
 

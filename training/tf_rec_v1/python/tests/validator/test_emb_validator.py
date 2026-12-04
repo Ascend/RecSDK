@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # coding: UTF-8
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=function-redefined
 
 import unittest
 from unittest import mock
@@ -154,7 +155,7 @@ class TestCheckEmbLookupParams(unittest.TestCase):
         get_rank_size=mock.MagicMock(return_value=1),
     )
     @mock.patch("mx_rec.validator.emb_validator.ConfigInitializer")
-    def test_slice_host_vocabulary_size_err(self, validator_config_initializer):
+    def test_slice_host_vocabulary_size_err(self, validator_config_initializer):  # noqa: F811
         mock_config_init = MockConfigInitializer(use_static=True)
         validator_config_initializer.get_instance = mock.Mock(return_value=mock_config_init)
         table_params = {

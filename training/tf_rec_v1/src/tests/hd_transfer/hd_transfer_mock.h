@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -22,14 +22,14 @@ See the License for the specific language governing permissions and
 namespace MxRec {
 class HDTransferMock : public HDTransfer {
 public:
-    MOCK_METHOD4(Init, int(const std::vector<EmbInfo>& embInfos, uint32_t localRankId,
-                           bool isIncrementalCkpt, bool useLccl));
+    MOCK_METHOD4(Init,
+                 int(const std::vector<EmbInfo>& embInfos, uint32_t localRankId, bool isIncrementalCkpt, bool useLccl));
 
-    MOCK_METHOD5(Send, void(TransferChannel channel, const std::vector<Tensor>& tensors,
-                            int channelId, const std::string& embName, int batchId));
+    MOCK_METHOD5(Send, void(TransferChannel channel, const std::vector<Tensor>& tensors, int channelId,
+                            const std::string& embName, int batchId));
 
-    MOCK_METHOD5(RecvAcl, size_t(TransferChannel channel, int channelId,
-                                 const std::string& embName, int embeddingThreadId, int batchId));
+    MOCK_METHOD5(RecvAcl, size_t(TransferChannel channel, int channelId, const std::string& embName,
+                                 int embeddingThreadId, int batchId));
 
     MOCK_METHOD3(RecvOffsetsAcl, size_t(TransferChannel channel, int channelId, const std::string& embName));
 
@@ -41,4 +41,4 @@ public:
 
     MOCK_METHOD1(ClearTransChannel, void(int channelId));
 };
-} //  namespace MxRec
+}  //  namespace MxRec

@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+/* Copyright 2025 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -156,7 +156,7 @@ TEST_F(HybridMgmtTest, EvictKeys_RemoveEmbsByKeysOk)
     std::vector<MxRec::emb_cache_key_t> keys = {1, 2, 3};
     EXPECT_CALL(*m_embCachePtr, RemoveEmbsByKeys(_, _)).Times(1).WillRepeatedly(Return(0));
     (void)m_hybridMgmt.Evict();
-    
+
     EXPECT_NO_THROW(m_hybridMgmt.EvictKeys(embName, keys));
 }
 
@@ -233,8 +233,9 @@ TEST_F(HybridMgmtTest, LookUpAndRemoveAddrsShouldNotThrowExceptionWhenEmbeddingL
     m_hybridMgmt.DDRSwapKeyQue[info.name + "SwapIn"][info.channelId].Pushv(keys);
     m_hybridMgmt.HBMSwapKeyQue[info.name + "SwapIn"][info.channelId].Pushv(keys);
     m_hybridMgmt.HBMSwapKeyQue[info.name + "SwapOut"][info.channelId].Pushv(keys);
-    EXPECT_CALL(*m_embCachePtr,
-                EmbeddingLookupAddrs(_, _, _, _)).Times(4).WillRepeatedly(Return(0)); // expect call 4 times
+    EXPECT_CALL(*m_embCachePtr, EmbeddingLookupAddrs(_, _, _, _))
+        .Times(4)
+        .WillRepeatedly(Return(0));  // expect call 4 times
     EXPECT_CALL(*m_embCachePtr, EmbeddingRemove(_, _, _)).Times(1).WillRepeatedly(Return(0));
     EXPECT_CALL(*m_embCachePtr, Destroy()).Times(1).WillRepeatedly(Return());
     EXPECT_NO_THROW(m_hybridMgmt.LookUpAndRemoveAddrs(info));
@@ -277,8 +278,7 @@ TEST_F(HybridMgmtTest, LookUpAndRemoveAddrs_Error)
     m_hybridMgmt.DDRSwapKeyQue[info.name + "SwapIn"][info.channelId].Pushv(keys);
     m_hybridMgmt.HBMSwapKeyQue[info.name + "SwapIn"][info.channelId].Pushv(keys);
     m_hybridMgmt.HBMSwapKeyQue[info.name + "SwapOut"][info.channelId].Pushv(keys);
-    EXPECT_CALL(*m_embCachePtr,
-                EmbeddingLookupAddrs(_, _, _, _)).Times(AnyNumber()).WillRepeatedly(Return(0));
+    EXPECT_CALL(*m_embCachePtr, EmbeddingLookupAddrs(_, _, _, _)).Times(AnyNumber()).WillRepeatedly(Return(0));
     EXPECT_CALL(*m_embCachePtr, EmbeddingRemove(_, _, _)).Times(1).WillRepeatedly(Return(1));
     EXPECT_CALL(*m_embCachePtr, Destroy()).Times(AnyNumber()).WillRepeatedly(Return());
     EXPECT_THROW(m_hybridMgmt.LookUpAndRemoveAddrs(info), std::runtime_error);
@@ -378,22 +378,22 @@ TEST_F(HybridMgmtTest, UpdateDeltaInfoShouldUpdateCorrectlyWhenCalledWithValidPa
     m_hybridMgmt.UpdateDeltaInfo(embName, keyCountVec, timeStamp, batchId);
 
     auto& embMap = m_hybridMgmt.deltaMap[embName];
-    EXPECT_EQ(embMap.size(), 3); // expect embMap size : 3
-    EXPECT_EQ(embMap[1].totalCount, 10); // 10 is the expected totalCount for key 1
-    EXPECT_EQ(embMap[2].totalCount, 20); // 20 is the expected totalCount for key 2
-    EXPECT_EQ(embMap[3].totalCount, 30); // 30 is the expected totalCount for key 3
-    EXPECT_EQ(embMap[1].recentCount, 10); // 10 is the expected recentCount for key 1
-    EXPECT_EQ(embMap[2].recentCount, 20); // 20 is the expected recentCount for key 2
-    EXPECT_EQ(embMap[3].recentCount, 30); // 30 is the expected recentCount for key 3
-    EXPECT_EQ(embMap[1].isChanged, true); // verify isChanged for key 1
-    EXPECT_EQ(embMap[2].isChanged, true); // verify isChanged for key 2
-    EXPECT_EQ(embMap[3].isChanged, true); // verify isChanged for key 3
-    EXPECT_EQ(embMap[1].batchID, batchId); // verify batchID for key 1
-    EXPECT_EQ(embMap[2].batchID, batchId); // verify batchID for key 2
-    EXPECT_EQ(embMap[3].batchID, batchId); // verify batchID for key 3
-    EXPECT_EQ(embMap[1].lastUseTime, timeStamp); // verify lastUseTime for key 1
-    EXPECT_EQ(embMap[2].lastUseTime, timeStamp); // verify lastUseTime for key 2
-    EXPECT_EQ(embMap[3].lastUseTime, timeStamp); // verify lastUseTime for key 3
+    EXPECT_EQ(embMap.size(), 3);                  // expect embMap size : 3
+    EXPECT_EQ(embMap[1].totalCount, 10);          // 10 is the expected totalCount for key 1
+    EXPECT_EQ(embMap[2].totalCount, 20);          // 20 is the expected totalCount for key 2
+    EXPECT_EQ(embMap[3].totalCount, 30);          // 30 is the expected totalCount for key 3
+    EXPECT_EQ(embMap[1].recentCount, 10);         // 10 is the expected recentCount for key 1
+    EXPECT_EQ(embMap[2].recentCount, 20);         // 20 is the expected recentCount for key 2
+    EXPECT_EQ(embMap[3].recentCount, 30);         // 30 is the expected recentCount for key 3
+    EXPECT_EQ(embMap[1].isChanged, true);         // verify isChanged for key 1
+    EXPECT_EQ(embMap[2].isChanged, true);         // verify isChanged for key 2
+    EXPECT_EQ(embMap[3].isChanged, true);         // verify isChanged for key 3
+    EXPECT_EQ(embMap[1].batchID, batchId);        // verify batchID for key 1
+    EXPECT_EQ(embMap[2].batchID, batchId);        // verify batchID for key 2
+    EXPECT_EQ(embMap[3].batchID, batchId);        // verify batchID for key 3
+    EXPECT_EQ(embMap[1].lastUseTime, timeStamp);  // verify lastUseTime for key 1
+    EXPECT_EQ(embMap[2].lastUseTime, timeStamp);  // verify lastUseTime for key 2
+    EXPECT_EQ(embMap[3].lastUseTime, timeStamp);  // verify lastUseTime for key 3
 }
 
 TEST_F(HybridMgmtTest, HybridMgmt_ResetDeltaInfo_ShouldResetDeltaInfo_WhenCalled)
@@ -468,8 +468,7 @@ TEST_F(HybridMgmtTest, InitDataPipelineForDDRShouldInitializeQueuesWhenCalled)
     m_hybridMgmt.HBMSwapKeyQue[m_embTableName + "SwapOut"][0].Pushv(keys);
     m_hybridMgmt.HBMSwapKeyQue[m_embTableName + "SwapIn"][1].Pushv(keys);
     m_hybridMgmt.HBMSwapKeyQue[m_embTableName + "SwapOut"][1].Pushv(keys);
-    EXPECT_CALL(*m_embCachePtr,
-                EmbeddingLookupAddrs(_, _, _, _)).Times(AnyNumber()).WillRepeatedly(Return(0));
+    EXPECT_CALL(*m_embCachePtr, EmbeddingLookupAddrs(_, _, _, _)).Times(AnyNumber()).WillRepeatedly(Return(0));
     EXPECT_CALL(*m_embCachePtr, Destroy()).Times(1).WillRepeatedly(Return());
     m_hybridMgmt.InitDataPipelineForDDR(m_embTableName);
 
@@ -484,7 +483,7 @@ TEST_F(HybridMgmtTest, InitDataPipelineForDDRShouldInitializeQueuesWhenCalled)
     EXPECT_TRUE(m_hybridMgmt.EosL1Que.find(m_embTableName) != m_hybridMgmt.EosL1Que.end());
     EXPECT_TRUE(m_hybridMgmt.EosL2Que.find(m_embTableName) != m_hybridMgmt.EosL2Que.end());
 
-    EXPECT_EQ(m_hybridMgmt.lookUpSwapAddrsThreads.size(), 2); // lookUpSwapAddrsThreads size is 2
+    EXPECT_EQ(m_hybridMgmt.lookUpSwapAddrsThreads.size(), 2);  // lookUpSwapAddrsThreads size is 2
 }
 
 TEST_F(HybridMgmtTest, InitDataPipelineForL3StorageShouldInitializeQueuesWhenCalled)
@@ -586,7 +585,7 @@ TEST_F(HybridMgmtTest, EmbeddingReceiveDDR)
     m_hybridMgmt.isRunning = true;
     m_hybridMgmt.EosL2Que[info.name][info.channelId].Pushv(true);
     m_hybridMgmt.EosL2Que[info.name][info.channelId].Pushv(true);
-    
+
     std::vector<float> keys = {1, 2, 3};
     float* rawArray = new float[keys.size()];
     std::copy(keys.begin(), keys.end(), rawArray);
@@ -680,7 +679,7 @@ TEST_F(HybridMgmtTest, EmbeddingSendL3StorageShouldSendWhenInfoAndH2dEmbAreValid
     h2dEmb.push_back(Tensor());
     m_hybridMgmt.EmbeddingSendL3Storage(info, h2dEmb);
 
-    EXPECT_EQ(m_hybridMgmt.lastSendFinishCV.size(), 2); // lastSendFinishCV size is 2
+    EXPECT_EQ(m_hybridMgmt.lastSendFinishCV.size(), 2);  // lastSendFinishCV size is 2
 }
 
 TEST_F(HybridMgmtTest, EmbeddingLookUpAndSendL3StorageShouldSendWhenInfoAndH2dEmbAreValid)
@@ -694,7 +693,7 @@ TEST_F(HybridMgmtTest, EmbeddingLookUpAndSendL3StorageShouldSendWhenInfoAndH2dEm
 
     m_hybridMgmt.EmbeddingLookUpAndSendL3Storage(batchId, index, info, channelId);
 
-    EXPECT_EQ(m_hybridMgmt.lastSendFinishCV.size(), 2); // lastSendFinishCV size is 2
+    EXPECT_EQ(m_hybridMgmt.lastSendFinishCV.size(), 2);  // lastSendFinishCV size is 2
 }
 
 TEST_F(HybridMgmtTest, EmbeddingLookUpAndSendL3Storage_IndexOne)
@@ -831,9 +830,8 @@ TEST_F(HybridMgmtTest, SendGlobalUniqueVecShouldSendWhenTrainChannelAndUseSumSam
 TEST_F(HybridMgmtTest, CheckLookupAddrSuccessDDRShouldThrowExceptionWhenLookupAddrSuccessIsFalse)
 {
     m_hybridMgmt.lookupAddrSuccess = false;
-    m_hybridMgmt.lookUpSwapAddrsThreads.push_back(std::async(std::launch::deferred, []() {
-        throw std::runtime_error("Lookup failed");
-    }));
+    m_hybridMgmt.lookUpSwapAddrsThreads.push_back(
+        std::async(std::launch::deferred, []() { throw std::runtime_error("Lookup failed"); }));
     EXPECT_THROW(m_hybridMgmt.CheckLookupAddrSuccessDDR(), std::runtime_error);
 }
 
@@ -1022,7 +1020,7 @@ TEST_F(HybridMgmtTest, BuildAndSendH2DEmbedding_NotRunning)
     info.channelId = TRAIN_CHANNEL_ID;
     info.name = "test_table";
     float* ptr{nullptr};
-    std::array<int64_t, RMA_DIM_MAX> dims= {0, 0};
+    std::array<int64_t, RMA_DIM_MAX> dims = {0, 0};
 
     std::vector<float> keys = {1, 2, 3};
     float* rawArray = new float[keys.size()];

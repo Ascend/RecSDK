@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -29,14 +29,13 @@ TEST(LocalFileSystem, WriteAndReadFile)
     vector<int64_t> writeData = {0, 1, 2, 3, 4, 5};
     auto fileSystemHandler = make_unique<FileSystemHandler>();
     auto fileSystemPtr = fileSystemHandler->Create(filePath);
-    ssize_t res = fileSystemPtr->Write(filePath, reinterpret_cast<const char *>(writeData.data()),
-                                    writeData.size() * sizeof(int64_t));
+    ssize_t res = fileSystemPtr->Write(filePath, reinterpret_cast<const char*>(writeData.data()),
+                                       writeData.size() * sizeof(int64_t));
 
     ASSERT_EQ(writeData.size() * sizeof(int64_t), res);
     vector<int64_t> readData = {};
     readData.reserve(6);
-    res = fileSystemPtr->Read(filePath, reinterpret_cast<char *>(readData.data()),
-                                      writeData.size() * sizeof(int64_t));
+    res = fileSystemPtr->Read(filePath, reinterpret_cast<char*>(readData.data()), writeData.size() * sizeof(int64_t));
     ASSERT_EQ(writeData.size() * sizeof(int64_t), res);
 }
 

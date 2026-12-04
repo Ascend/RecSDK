@@ -1,4 +1,4 @@
-/* Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+/* Copyright 2024 Huawei Technologies Co., Ltd
 
 Licensed under the Apache License, Version 2.0 (the "License");
 you may not use this file except in compliance with the License.
@@ -32,8 +32,7 @@ using namespace testing;
 vector<emb_key_t> INPUT_KEYS = {1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 6, 6, 8, 9};
 
 inline void CompareHandleRet(vector<emb_cache_key_t>& leastFreqKeys, vector<freq_num_t>& leastFreq,
-                             vector<emb_key_t>& expectKeys,
-                             vector<freq_num_t>& expectFreq)
+                             vector<emb_key_t>& expectKeys, vector<freq_num_t>& expectFreq)
 {
     ASSERT_EQ(leastFreqKeys.size(), expectKeys.size());
     ASSERT_EQ(leastFreq.size(), expectFreq.size());

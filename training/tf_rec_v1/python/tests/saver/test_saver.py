@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # coding: UTF-8
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=attribute-defined-outside-init,consider-using-with
 
 import os
 import struct
@@ -350,7 +351,7 @@ class TestMergeFile(unittest.TestCase):
         os.mkdir(TestMergeFile.root_dir)
         for i in range(TestMergeFile.rank_size):
             file_path = os.path.join(TestMergeFile.root_dir, f"slice_{i}.data")
-            f = open(file_path, "wb")
+            f = open(file_path, "wb")  # noqa: SIM115
             if i % 2 == 0:
                 f.write(b"1")
             f.close()

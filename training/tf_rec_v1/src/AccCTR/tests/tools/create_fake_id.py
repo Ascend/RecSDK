@@ -1,4 +1,4 @@
-# Copyright (c) Huawei Technologies Co., Ltd. 2022-2024. All rights reserved.
+# Copyright 2022-2024 Huawei Technologies Co., Ltd
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
 # You may obtain a copy of the License at
@@ -11,6 +11,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=consider-using-with,redefined-builtin,unspecified-encoding
 
 import random
 import os
@@ -85,7 +86,7 @@ def write_file(ids, file_name):
     w = ""
     for id in ids:
         w += str(id) + ", "
-    f = open(file_name, 'a')
+    f = open(file_name, 'a')  # noqa: SIM115
     f.write(w + "\n")
     f.close()
 
