@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # coding: UTF-8
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -18,8 +18,7 @@
 import unittest
 from unittest import mock
 
-from rec_sdk_common.communication.hccl.hccl_info import get_rank_id, get_rank_size, \
-    get_local_rank_size, get_device_id, get_min_device_id
+from rec_sdk_common.communication.hccl.hccl_info import get_rank_id, get_rank_size, get_local_rank_size, get_device_id
 from rec_sdk_common.constants.constants import MPIParams, RankTableInfo
 
 

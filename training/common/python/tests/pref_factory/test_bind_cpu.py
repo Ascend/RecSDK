@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # coding: UTF-8
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -25,8 +25,9 @@ from rec_sdk_common.constants.constants import LogLevel
 
 
 class TestBindCpu(unittest.TestCase):
-    @mock.patch("os.environ", {MPIParams.OMPI_COMM_WORLD_LOCAL_SIZE.value: "1",
-                               MPIParams.OMPI_COMM_WORLD_RANK.value: "0"})
+    @mock.patch(
+        "os.environ", {MPIParams.OMPI_COMM_WORLD_LOCAL_SIZE.value: "1", MPIParams.OMPI_COMM_WORLD_RANK.value: "0"}
+    )
     @mock.patch.multiple(
         "rec_sdk_common.communication.hccl.hccl_info",
         get_local_rank_size=mock.MagicMock(return_value=1),

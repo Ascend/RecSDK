@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,19 +14,23 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-import random
-import sysconfig
+import random  # noqa: F401
+import sysconfig  # noqa: F401
 from pathlib import Path
 
 import pytest
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 import numpy as np
 
 torch.npu.config.allow_internal_format = False
 CURR_DIR = Path(__file__).resolve().parent
-torch.ops.load_library(str(CURR_DIR.parent.parent.parent /
-                           "framework/torch_plugin/torch_library/multislice_concat/build/libmultislice_concat.so"))
+torch.ops.load_library(
+    str(
+        CURR_DIR.parent.parent.parent
+        / "framework/torch_plugin/torch_library/multislice_concat/build/libmultislice_concat.so"
+    )
+)
 DEVICE = "npu:0"
 torch.npu.set_device(DEVICE)
 
@@ -53,7 +57,7 @@ def golden_func(input_data_np, concat_num, concat_size_np, slice_begin_np, slice
             curr_begin = slice_begin[j].item()
             curr_size = slice_length[j].item()
 
-            cur_column = input_data[:, curr_begin:curr_begin + curr_size]
+            cur_column = input_data[:, curr_begin : curr_begin + curr_size]
             all_columns.append(cur_column)
         if all_columns:
             new_matrix = torch.cat(all_columns, dim=1)
@@ -63,7 +67,7 @@ def golden_func(input_data_np, concat_num, concat_size_np, slice_begin_np, slice
             result_matrices.append(torch.tensor([]))
 
         offset += curr_concat_size
-    
+
     return result_matrices
 
 
@@ -91,7 +95,8 @@ def generate_data(batch_size, column_size, concat_num, input_type=np.float16):
     slice_begin = np.random.randint(0, column_size, size=total_slice_num, dtype=np.int32)
     slice_length_max = column_size - slice_begin
     slice_length = np.array(
-        [np.random.randint(low=1, high=max_length + 1) for max_length in slice_length_max], dtype=np.int32)
+        [np.random.randint(low=1, high=max_length + 1) for max_length in slice_length_max], dtype=np.int32
+    )
 
     return input_data, concat_size, slice_begin, slice_length
 
@@ -116,16 +121,20 @@ def test_multislice_concat_acc(batch_size, column_size, concat_num):
 
     results = get_result(input_data_np, concat_num, concat_size, slice_begin, slice_length)
 
-    check_result(goldens, results,
-        f"case: batch_size[{batch_size}] column_size[{column_size}] concat_num[{concat_num}]")
+    check_result(
+        goldens, results, f"case: batch_size[{batch_size}] column_size[{column_size}] concat_num[{concat_num}]"
+    )
 
 
 def test_input_tensor_dim():
     np.random.seed(88)
     _, concat_size_np, slice_begin_np, slice_size_np = generate_data(
-        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM)
+        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM
+    )
 
-    input_data_dim_1 = np.random.rand(32,).astype(np.float16)
+    input_data_dim_1 = np.random.rand(
+        32,
+    ).astype(np.float16)
     with pytest.raises(Exception) as ctx:
         _ = get_result(input_data_dim_1, DEFAULT_CONCAT_NUM, concat_size_np, slice_begin_np, slice_size_np)
 
@@ -141,37 +150,41 @@ def test_input_tensor_dim():
 def test_input_tensor_dtype():
     np.random.seed(88)
     _, concat_size_np, slice_begin_np, slice_size_np = generate_data(
-        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM)
+        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM
+    )
 
     input_data_np = np.random.rand(DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE).astype(np.int64)
     with pytest.raises(Exception) as ctx:
         _ = get_result(input_data_np, DEFAULT_CONCAT_NUM, concat_size_np, slice_begin_np, slice_size_np)
-    
+
     assert "input tensor type" in str(ctx.value)
 
     input_data_np = np.random.rand(DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE).astype(np.int32)
     with pytest.raises(Exception) as ctx:
         _ = get_result(input_data_np, DEFAULT_CONCAT_NUM, concat_size_np, slice_begin_np, slice_size_np)
-    
+
     assert "input tensor type" in str(ctx.value)
 
     input_data_np, concat_size, slice_begin, slice_length = generate_data(
-        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM, np.float32)
+        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM, np.float32
+    )
 
     goldens = golden_func(input_data_np, DEFAULT_CONCAT_NUM, concat_size, slice_begin, slice_length)
 
     results = get_result(input_data_np, DEFAULT_CONCAT_NUM, concat_size, slice_begin, slice_length)
 
-    check_result(goldens, results,
-        f"case: batch_size[{DEFAULT_BATCH_SIZE}] column_size[{DEFAULT_COLUMN_SIZE}] concat_num[{DEFAULT_CONCAT_NUM}]")
-
-
+    check_result(
+        goldens,
+        results,
+        f"case: batch_size[{DEFAULT_BATCH_SIZE}] column_size[{DEFAULT_COLUMN_SIZE}] concat_num[{DEFAULT_CONCAT_NUM}]",
+    )
 
 
 def test_input_tensor_row():
     np.random.seed(88)
     _, concat_size_np, slice_begin_np, slice_size_np = generate_data(
-        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM)
+        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM
+    )
 
     input_data_np = np.random.rand(65536, 32).astype(np.int64)
     with pytest.raises(Exception) as ctx:
@@ -183,7 +196,8 @@ def test_input_tensor_row():
 def test_input_tensor_column():
     np.random.seed(88)
     _, concat_size_np, slice_begin_np, slice_size_np = generate_data(
-        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM)
+        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM
+    )
 
     input_data_np = np.random.rand(32, 65536).astype(np.int64)
     with pytest.raises(Exception) as ctx:
@@ -221,16 +235,19 @@ def test_concat_size():
 def test_concat_num():
     np.random.seed(12)
 
-    input_data_np, concat_size_np, slice_begin_np, slice_size_np, = generate_data(
-        DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM)
+    (
+        input_data_np,
+        concat_size_np,
+        slice_begin_np,
+        slice_size_np,
+    ) = generate_data(DEFAULT_BATCH_SIZE, DEFAULT_COLUMN_SIZE, DEFAULT_CONCAT_NUM)
 
     with pytest.raises(Exception) as ctx:
         _ = get_result(input_data_np, 601, concat_size_np, slice_begin_np, slice_size_np)
-    
+
     assert "concat_num" in str(ctx.value)
 
     with pytest.raises(Exception) as ctx:
         _ = get_result(input_data_np, -1, concat_size_np, slice_begin_np, slice_size_np)
-    
-    assert "concat_num" in str(ctx.value)
 
+    assert "concat_num" in str(ctx.value)

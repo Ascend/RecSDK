@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -24,18 +24,18 @@
 namespace py = pybind11;
 
 namespace {
-    void GetShmInfo(py::module_& m);
+void GetShmInfo(py::module_& m);
 
-    void GetHostMgmt(py::module_& m);
+void GetHostMgmt(py::module_& m);
 
-    PYBIND11_MODULE(custom_pybind, m)
+PYBIND11_MODULE(custom_pybind, m)
 {
     m.def("get_shm_mem", &MxRec::GetShmAddr, py::arg("name"), py::arg("deviceId"), py::arg("capacity"));
 
     m.def("read_shm_mem", &TfTest::ReadShmData, py::arg("name"), py::arg("save") = false, py::arg("savePath") = "./");
 
-    m.def("write_shm_mem", &TfTest::WriteShmData, py::arg("name"), py::arg("shape"),
-    py::arg("save") = false, py::arg("savePath") = "./");
+    m.def("write_shm_mem", &TfTest::WriteShmData, py::arg("name"), py::arg("shape"), py::arg("save") = false,
+          py::arg("savePath") = "./");
 
     m.def("free_shm_mem", &MxRec::FreeShmAddr, py::arg("deviceId"));
 
@@ -43,7 +43,6 @@ namespace {
 
     GetHostMgmt(m);
 }
-
 
 void GetShmInfo(py::module_& m)
 {
@@ -66,4 +65,4 @@ void GetHostMgmt(py::module_& m)
         .def("destroy", &TfTest::HostMgmt::Destroy);
 }
 
-}
+}  // namespace

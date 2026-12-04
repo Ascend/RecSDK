@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -21,13 +21,12 @@ import unittest
 from unittest import mock
 from unittest.mock import mock_open, patch, MagicMock
 
-import rec_sdk_common.util
 from rec_sdk_common.constants.constants import CommonEnv, RankTableInfo
 from rec_sdk_common.communication.hccl.hccl_mgmt import (
     _get_chip_name,
     _determine_ranktable_format,
     _get_rank_info_with_ranktable,
-    _get_rank_info_without_ranktable
+    _get_rank_info_without_ranktable,
 )
 
 
@@ -47,10 +46,7 @@ class HCCLMGMTTest(unittest.TestCase):
         """
         os.environ[RankTableInfo.RANK_TABLE_FILE.value] = self.rank_table_file
 
-    @mock.patch(
-        "rec_sdk_common.communication.hccl.hccl_mgmt._determine_ranktable_format",
-        return_value=False
-    )
+    @mock.patch("rec_sdk_common.communication.hccl.hccl_mgmt._determine_ranktable_format", return_value=False)
     def test_get_rank_info_with_ranktable_when_attribute_error(self, mock_determine):
         with patch(
             "builtins.open",
@@ -79,14 +75,11 @@ class HCCLMGMTTest(unittest.TestCase):
           "version":"1.0"
         }"""
             ),
-        ) as mock_file:
+        ) as mock_file:  # noqa: F841
             with self.assertRaises(AttributeError):
                 rank_to_device_dict, local_rank_size = _get_rank_info_with_ranktable()
 
-    @mock.patch(
-        "rec_sdk_common.communication.hccl.hccl_mgmt._determine_ranktable_format",
-        return_value=False
-    )
+    @mock.patch("rec_sdk_common.communication.hccl.hccl_mgmt._determine_ranktable_format", return_value=False)
     def test_get_rank_info_with_ranktable_when_value_error(self, mock_determine):
         with patch(
             "builtins.open",
@@ -138,9 +131,10 @@ class HCCLMGMTTest(unittest.TestCase):
           "version":"1.0"
         }"""
             ),
-        ) as mock_file:
+        ) as mock_file:  # noqa: F841
             with self.assertRaises(ValueError):
                 rank_to_device_dict, local_rank_size = _get_rank_info_with_ranktable()
+
 
 class TestSetHcclInfoWithoutRanktable(unittest.TestCase):
     @mock.patch("os.environ", {CommonEnv.CM_WORKER_SIZE.value: "1", CommonEnv.CM_CHIEF_DEVICE.value: "0"})
@@ -160,6 +154,7 @@ class TestSetHcclInfoWithoutRanktable(unittest.TestCase):
     def test_ok(self):
         self.assertIsNotNone(_get_rank_info_without_ranktable())
 
+
 class TestGetChipName(unittest.TestCase):
     @mock.patch.dict("sys.modules", {"common_binding": MagicMock()})
     def test_ok(self):
@@ -169,17 +164,11 @@ class TestGetChipName(unittest.TestCase):
 
 
 class TestDetermineRanktableFormat(unittest.TestCase):
-    @mock.patch(
-        "rec_sdk_common.communication.hccl.hccl_mgmt._get_chip_name",
-        return_value="950PR_xxxx"
-    )
+    @mock.patch("rec_sdk_common.communication.hccl.hccl_mgmt._get_chip_name", return_value="950PR_xxxx")
     def test_new_chip_returns_true(self, mock_chip):
         self.assertTrue(_determine_ranktable_format())
 
-    @mock.patch(
-        "rec_sdk_common.communication.hccl.hccl_mgmt._get_chip_name",
-        return_value="910B"
-    )
+    @mock.patch("rec_sdk_common.communication.hccl.hccl_mgmt._get_chip_name", return_value="910B")
     def test_old_chip_returns_false(self, mock_chip):
         self.assertFalse(_determine_ranktable_format())
 

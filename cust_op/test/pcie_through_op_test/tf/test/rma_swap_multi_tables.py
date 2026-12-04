@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation,possibly-used-before-assignment
 
 import os
 import time
@@ -21,7 +22,7 @@ import argparse
 import logging
 
 import tensorflow as tf
-from npu_bridge.estimator import npu_ops
+from npu_bridge.estimator import npu_ops  # noqa: F401
 from npu_bridge.npu_init import util
 import numpy as np
 
@@ -43,17 +44,19 @@ def shm_op_swap(emb_tables, emb_table_num, swap_in_index_arr, swap_out_index_arr
             table_list.append(emb_tables[i])
         else:
             table_list.append(emb_tables[0])
-    shm_out_op = rma_ops.rma_swap_multi_tables(swap_in_index=swap_in_index_arr,
-                                               swap_out_index=swap_out_index_arr,
-                                               table_a=table_list[0],
-                                               table_b=table_list[1],
-                                               table_c=table_list[2],
-                                               table_d=table_list[3],
-                                               table_e=table_list[4],
-                                               table_f=table_list[5],
-                                               table_num=emb_table_num,
-                                               shm_swap_in=shm_swap_in_addr,
-                                               shm_swap_out=shm_swap_out_addr)
+    shm_out_op = rma_ops.rma_swap_multi_tables(
+        swap_in_index=swap_in_index_arr,
+        swap_out_index=swap_out_index_arr,
+        table_a=table_list[0],
+        table_b=table_list[1],
+        table_c=table_list[2],
+        table_d=table_list[3],
+        table_e=table_list[4],
+        table_f=table_list[5],
+        table_num=emb_table_num,
+        shm_swap_in=shm_swap_in_addr,
+        shm_swap_out=shm_swap_out_addr,
+    )
     return shm_out_op
 
 
@@ -71,7 +74,7 @@ def main(unused_argv):
     table_dim_split = 128
     table_size = 4000000
     table_dim = table_dim_split * table_num
-    table_shape_params = (table_size, table_dim)
+    table_shape_params = (table_size, table_dim)  # noqa: F841
     table_shape_split_params = (table_size, table_dim_split)
     table_dtype_params = np.float32
     swap_num = (shape_value * shape_value) // table_dim
@@ -97,10 +100,14 @@ def main(unused_argv):
     shm_in_str = str(swap_in_addr)
     swap_out_addr = custom_pybind.get_shm_mem("rma_swap_d2h", device_id, 50)
     shm_out_str = str(swap_out_addr)
-    rma_swap = shm_op_swap(emb_tables=tables,
-                           emb_table_num=table_num,
-                           swap_in_index_arr=index, swap_out_index_arr=index,
-                           shm_swap_in_addr=shm_in_str, shm_swap_out_addr=shm_out_str)
+    rma_swap = shm_op_swap(
+        emb_tables=tables,
+        emb_table_num=table_num,
+        swap_in_index_arr=index,
+        swap_out_index_arr=index,
+        shm_swap_in_addr=shm_in_str,
+        shm_swap_out_addr=shm_out_str,
+    )
     with tf.control_dependencies([rma_swap]):
         train_ops = tf.no_op()
     with tf.compat.v1.Session(config=sess_config('ai_core')) as session:
@@ -114,8 +121,10 @@ def main(unused_argv):
 
         end_time = time.time()
         time_cost = (end_time - start_time) / (step - 100) * 1000 * 1000  # us
-        logging.info(f"Data size: {format_size(swap_num * table_dim * 4)}, average time cost: {time_cost} us, "
-                     f"bandwidth = {swap_num * table_dim * 4 / 1024 / 1024 / 1024 / time_cost * 1000 * 1000} GB/s")
+        logging.info(
+            f"Data size: {format_size(swap_num * table_dim * 4)}, average time cost: {time_cost} us, "
+            f"bandwidth = {swap_num * table_dim * 4 / 1024 / 1024 / 1024 / time_cost * 1000 * 1000} GB/s"
+        )
 
     host_mgmt.destroy()
     logging.info('====================================')

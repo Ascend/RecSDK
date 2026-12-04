@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -16,24 +16,36 @@
 # ==============================================================================
 
 import os
-import sys
 import tempfile
 import unittest
 
-from rec_sdk_common.validator.validator import ClassValidator, Convert2intValidator, DirectoryValidator, IntValidator, \
-    NumValidator, OptionalIntValidator, OptionalStringValidator, OptionValidator, para_checker_decorator, \
-    StringValidator, ValueCompareValidator, FloatValidator, SSDFeatureValidator, ListValidator
+from rec_sdk_common.validator.validator import (
+    ClassValidator,
+    Convert2intValidator,
+    DirectoryValidator,
+    IntValidator,
+    NumValidator,
+    OptionalIntValidator,
+    OptionalStringValidator,
+    OptionValidator,
+    para_checker_decorator,
+    StringValidator,
+    ValueCompareValidator,
+    FloatValidator,
+    SSDFeatureValidator,
+    ListValidator,
+)
 
 
 class ParameterCheckerTest(unittest.TestCase):
-    def setUp(self):
+    def setUp(self):  # pylint: disable=useless-parent-delegation
         """
         准备步骤
         :return:无
         """
         super().setUp()
 
-    def tearDown(self):
+    def tearDown(self):  # pylint: disable=useless-parent-delegation
         """
         销毁步骤
         :return: 无
@@ -41,72 +53,71 @@ class ParameterCheckerTest(unittest.TestCase):
         super().tearDown()
 
     def test_length_list_validator(self):
-        self.assertTrue(ListValidator("val", [123, 456], IntValidator, list_max_length=2).
-                        check_list_length().check().is_valid())
+        self.assertTrue(
+            ListValidator("val", [123, 456], IntValidator, list_max_length=2).check_list_length().check().is_valid()
+        )
 
         try:
-            (ListValidator("val", [123, 456, 789], IntValidator, list_max_length=2).
-             check_list_length().check().is_valid())
+            (
+                ListValidator("val", [123, 456, 789], IntValidator, list_max_length=2)
+                .check_list_length()
+                .check()
+                .is_valid()
+            )
         except ValueError as exp:
             self.assertEqual(type(exp), ValueError)
         else:
             self.fail("ValueError not raised.")
 
         try:
-            (ListValidator("val", [123], IntValidator, list_min_length=2, list_max_length=3).
-             check_list_length().check().is_valid())
+            (
+                ListValidator("val", [123], IntValidator, list_min_length=2, list_max_length=3)
+                .check_list_length()
+                .check()
+                .is_valid()
+            )
         except ValueError as exp:
             self.assertEqual(type(exp), ValueError)
         else:
             self.fail("ValueError not raised.")
 
     def test_elem_of_list_validator(self):
-        self.assertTrue(ListValidator(
-            name="whatever",
-            value=[123, 1, 2],
-            sub_checker=IntValidator,
-            optional_check_list=["check_value"],
-            list_max_length=3,
-            sub_args={
-                "min_value": 1,
-                "max_value": 324
-            }).check_list_length().check().is_valid())
-
-        try:
-            self.assertTrue(ListValidator(
+        self.assertTrue(
+            ListValidator(
                 name="whatever",
                 value=[123, 1, 2],
                 sub_checker=IntValidator,
                 optional_check_list=["check_value"],
                 list_max_length=3,
-                sub_args={
-                    "min_value": 2,
-                    "max_value": 324
-                }).check_list_length().check().is_valid())
+                sub_args={"min_value": 1, "max_value": 324},
+            )
+            .check_list_length()
+            .check()
+            .is_valid()
+        )
+
+        try:
+            self.assertTrue(
+                ListValidator(
+                    name="whatever",
+                    value=[123, 1, 2],
+                    sub_checker=IntValidator,
+                    optional_check_list=["check_value"],
+                    list_max_length=3,
+                    sub_args={"min_value": 2, "max_value": 324},
+                )
+                .check_list_length()
+                .check()
+                .is_valid()
+            )
         except ValueError as exp:
             self.assertEqual(type(exp), ValueError)
         else:
             self.fail("ValueError not raised.")
 
     def test_mutil_layer_list_validator(self):
-        self.assertTrue(ListValidator(
-            name="whatever",
-            value=[[123, 1, 2]],
-            sub_checker=ListValidator,
-            list_max_length=3,
-            optional_check_list=["check_list_length"],
-            sub_args={
-                "sub_checker": IntValidator,
-                "optional_check_list": ["check_value"],
-                "list_max_length": 3,
-                "sub_args": {
-                    "min_value": 1,
-                    "max_value": 324
-                }
-            }).check_list_length().check().is_valid())
-
-        try:
-            self.assertTrue(ListValidator(
+        self.assertTrue(
+            ListValidator(
                 name="whatever",
                 value=[[123, 1, 2]],
                 sub_checker=ListValidator,
@@ -116,11 +127,33 @@ class ParameterCheckerTest(unittest.TestCase):
                     "sub_checker": IntValidator,
                     "optional_check_list": ["check_value"],
                     "list_max_length": 3,
-                    "sub_args": {
-                        "min_value": 2,
-                        "max_value": 324
-                    }
-                }).check_list_length().check().is_valid())
+                    "sub_args": {"min_value": 1, "max_value": 324},
+                },
+            )
+            .check_list_length()
+            .check()
+            .is_valid()
+        )
+
+        try:
+            self.assertTrue(
+                ListValidator(
+                    name="whatever",
+                    value=[[123, 1, 2]],
+                    sub_checker=ListValidator,
+                    list_max_length=3,
+                    optional_check_list=["check_list_length"],
+                    sub_args={
+                        "sub_checker": IntValidator,
+                        "optional_check_list": ["check_value"],
+                        "list_max_length": 3,
+                        "sub_args": {"min_value": 2, "max_value": 324},
+                    },
+                )
+                .check_list_length()
+                .check()
+                .is_valid()
+            )
         except ValueError as exp:
             self.assertEqual(type(exp), ValueError)
         else:
@@ -155,7 +188,8 @@ class ParameterCheckerTest(unittest.TestCase):
         self.assertFalse(StringValidator("val", '1,2').can_be_transformed2int().check().is_valid())
         self.assertTrue(StringValidator("val", '12').can_be_transformed2int().check().is_valid())
         self.assertFalse(
-            StringValidator("val", '12').can_be_transformed2int(min_value=100, max_value=200).check().is_valid())
+            StringValidator("val", '12').can_be_transformed2int(min_value=100, max_value=200).check().is_valid()
+        )
 
     def test_directory_black_list(self):
         try:
@@ -166,12 +200,17 @@ class ParameterCheckerTest(unittest.TestCase):
             self.fail("ValueError not raised.")
 
         self.assertTrue(DirectoryValidator("val", '/abc/d/e').with_blacklist(['/abc/d/']).check().is_valid())
-        self.assertTrue(DirectoryValidator("val", '/abc/d/e').with_blacklist(['/abc/d/'], exact_compare=True).check()
-                        .is_valid())
+        self.assertTrue(
+            DirectoryValidator("val", '/abc/d/e').with_blacklist(['/abc/d/'], exact_compare=True).check().is_valid()
+        )
         # if not exact compare, the /abc/d/e is children path of /abc/d/, so it is invalid
         try:
-            self.assertFalse(DirectoryValidator("val", '/abc/d/e').with_blacklist(['/abc/d/'], exact_compare=False)
-                             .check().is_valid())
+            self.assertFalse(
+                DirectoryValidator("val", '/abc/d/e')
+                .with_blacklist(['/abc/d/'], exact_compare=False)
+                .check()
+                .is_valid()
+            )
         except ValueError as exp:
             self.assertEqual(type(exp), ValueError)
         else:
@@ -198,7 +237,7 @@ class ParameterCheckerTest(unittest.TestCase):
         self.assertTrue(DirectoryValidator.check_is_children_path('/usr/bin/', '/usr/bin/bash'))
 
     def test_directory_soft_link(self):
-        tmp = tempfile.NamedTemporaryFile(delete=True)
+        tmp = tempfile.NamedTemporaryFile(delete=True)  # noqa: SIM115  # pylint: disable=consider-using-with
         temp_dir = tempfile.mkdtemp()
         path = os.path.join(temp_dir, 'link.ink')
         # make a soft link
@@ -218,16 +257,18 @@ class ParameterCheckerTest(unittest.TestCase):
             os.removedirs(temp_dir)
 
     def test_decorator(self):
-        @para_checker_decorator(check_option_list=[
-            ("class_arg", ClassValidator, {"classes": (bool,)}),
-            ("options_arg", OptionValidator, {"options": (1, 2, 3)}),
-            (["options_arg", "int_arg"], ValueCompareValidator, {"target": -1}, ["check_all_not_equal_to_target"]),
-            ("string_arg", OptionalStringValidator, {"max_len": 255}, ["check_string_length"]),
-            ("int_arg", IntValidator, {"min_value": 1, "max_value": 100}, ["check_value"]),
-            ("int_arg", OptionalIntValidator, {"min_value": 1, "max_value": 100}, ["check_value"]),
-            ("int_arg", NumValidator, {"min_value": 1, "max_value": 100}, ["check_value"]),
-            ("string_arg", Convert2intValidator, {"min_value": 1, "max_value": 100}, ["check_value"]),
-        ])
+        @para_checker_decorator(
+            check_option_list=[
+                ("class_arg", ClassValidator, {"classes": (bool,)}),
+                ("options_arg", OptionValidator, {"options": (1, 2, 3)}),
+                (["options_arg", "int_arg"], ValueCompareValidator, {"target": -1}, ["check_all_not_equal_to_target"]),
+                ("string_arg", OptionalStringValidator, {"max_len": 255}, ["check_string_length"]),
+                ("int_arg", IntValidator, {"min_value": 1, "max_value": 100}, ["check_value"]),
+                ("int_arg", OptionalIntValidator, {"min_value": 1, "max_value": 100}, ["check_value"]),
+                ("int_arg", NumValidator, {"min_value": 1, "max_value": 100}, ["check_value"]),
+                ("string_arg", Convert2intValidator, {"min_value": 1, "max_value": 100}, ["check_value"]),
+            ]
+        )
         def demo_func(class_arg: bool, options_arg: int, string_arg: str, int_arg: int):
             return True
 
@@ -238,61 +279,70 @@ class ParameterCheckerTest(unittest.TestCase):
         self.assertTrue(result)
 
     def test_ssd_feature_validator_when_size_0(self):
-        @para_checker_decorator(check_option_list=[
-            ("name", OptionalStringValidator, {"min_len": 1, "max_len": 255},
-             ["check_string_length", "check_whitelist"]),
-            (["ssd_vocabulary_size", "ssd_data_path", "host_vocabulary_size"], SSDFeatureValidator)])
-        def demo_func(name, host_vocabulary_size=0,
-                      ssd_vocabulary_size=0,
-                      ssd_data_path="./"):
+        @para_checker_decorator(
+            check_option_list=[
+                (
+                    "name",
+                    OptionalStringValidator,
+                    {"min_len": 1, "max_len": 255},
+                    ["check_string_length", "check_whitelist"],
+                ),
+                (["ssd_vocabulary_size", "ssd_data_path", "host_vocabulary_size"], SSDFeatureValidator),
+            ]
+        )
+        def demo_func(name, host_vocabulary_size=0, ssd_vocabulary_size=0, ssd_data_path="./"):
             return True
 
         try:
-            result = demo_func(name="host", host_vocabulary_size=0,
-                               ssd_vocabulary_size=0,
-                               ssd_data_path="./")
+            result = demo_func(name="host", host_vocabulary_size=0, ssd_vocabulary_size=0, ssd_data_path="./")
         except ValueError:
             result = False
         self.assertTrue(result)
 
     def test_ssd_feature_validator_when_size_not_0(self):
-        @para_checker_decorator(check_option_list=[
-            ("name", OptionalStringValidator, {"min_len": 1, "max_len": 255},
-             ["check_string_length", "check_whitelist"]),
-            (["ssd_vocabulary_size", "ssd_data_path", "host_vocabulary_size"], SSDFeatureValidator)])
-        def demo_func(name, host_vocabulary_size=0,
-                      ssd_vocabulary_size=0,
-                      ssd_data_path="./"):
+        @para_checker_decorator(
+            check_option_list=[
+                (
+                    "name",
+                    OptionalStringValidator,
+                    {"min_len": 1, "max_len": 255},
+                    ["check_string_length", "check_whitelist"],
+                ),
+                (["ssd_vocabulary_size", "ssd_data_path", "host_vocabulary_size"], SSDFeatureValidator),
+            ]
+        )
+        def demo_func(name, host_vocabulary_size=0, ssd_vocabulary_size=0, ssd_data_path="./"):
             return True
 
         try:
-            result = demo_func(name="host", host_vocabulary_size=0,
-                               ssd_vocabulary_size=1,
-                               ssd_data_path="./")
+            result = demo_func(name="host", host_vocabulary_size=0, ssd_vocabulary_size=1, ssd_data_path="./")
         except ValueError:
             result = False
         self.assertFalse(result)
 
     def test_ssd_feature_validator_when_softlink_path(self):
-        @para_checker_decorator(check_option_list=[
-            ("name", OptionalStringValidator, {"min_len": 1, "max_len": 255},
-             ["check_string_length", "check_whitelist"]),
-            (["ssd_vocabulary_size", "ssd_data_path", "host_vocabulary_size"], SSDFeatureValidator)])
-        def demo_func(name, host_vocabulary_size=1,
-                      ssd_vocabulary_size=1,
-                      ssd_data_path="./test_link"):
+        @para_checker_decorator(
+            check_option_list=[
+                (
+                    "name",
+                    OptionalStringValidator,
+                    {"min_len": 1, "max_len": 255},
+                    ["check_string_length", "check_whitelist"],
+                ),
+                (["ssd_vocabulary_size", "ssd_data_path", "host_vocabulary_size"], SSDFeatureValidator),
+            ]
+        )
+        def demo_func(name, host_vocabulary_size=1, ssd_vocabulary_size=1, ssd_data_path="./test_link"):
             return True
 
         test_file_name = "test_file"
         test_link_name = "test_link"
-        with os.fdopen(os.open(test_file_name, os.O_WRONLY | os.O_CREAT, 0o600), "w") as file:
+        with os.fdopen(os.open(test_file_name, os.O_WRONLY | os.O_CREAT, 0o600), "w") as file:  # noqa: F841
             pass
         os.symlink(test_file_name, test_link_name)
 
         try:
-            result = demo_func(name="host", host_vocabulary_size=0,
-                               ssd_vocabulary_size=1,
-                               ssd_data_path="./")
+            result = demo_func(name="host", host_vocabulary_size=0, ssd_vocabulary_size=1, ssd_data_path="./")
         except ValueError:
             result = False
         finally:
@@ -302,10 +352,20 @@ class ParameterCheckerTest(unittest.TestCase):
         self.assertFalse(result)
 
     def test_check_value_for_open_interval(self):
-        @para_checker_decorator(check_option_list=[
-            ("beta1", FloatValidator, {"min_value": 0, "max_value": 1},
-             ["check_value_for_open_interval", "check_value_for_right_open_interval",
-              "check_value_for_left_open_interval"])])
+        @para_checker_decorator(
+            check_option_list=[
+                (
+                    "beta1",
+                    FloatValidator,
+                    {"min_value": 0, "max_value": 1},
+                    [
+                        "check_value_for_open_interval",
+                        "check_value_for_right_open_interval",
+                        "check_value_for_left_open_interval",
+                    ],
+                )
+            ]
+        )
         def demo_func(beta1):
             return True
 

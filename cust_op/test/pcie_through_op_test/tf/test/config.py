@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation
 
 import os
 import logging
@@ -80,17 +81,20 @@ def compare_bin_file(base_bin_file, output_bin_file):
     if base.size != output.size:
         logging.info(f"{output_bin_file} length[{output.size}] not equal {base_bin_file} length[{base.size}]")
         return False
-    unequal_indices = np.where(np.abs(base - output) > 2**(-14))
+    unequal_indices = np.where(np.abs(base - output) > 2 ** (-14))
     if len(unequal_indices[0]) == 0:
         logging.info("两个数组完全相等")
         return True
     else:
         # 获取第一个不相等的位置
-        first_unequal_index =\
+        first_unequal_index = (
             (unequal_indices[0][0], unequal_indices[1][0]) if len(unequal_indices) > 1 else unequal_indices[0][0]
+        )
         logging.info(f"第一个不相等的位置: {first_unequal_index}")
-        logging.info(f"arr1[{first_unequal_index}] = {base[first_unequal_index]}, "
-              f"arr2[{first_unequal_index}] = {output[first_unequal_index]}")
+        logging.info(
+            f"arr1[{first_unequal_index}] = {base[first_unequal_index]}, "
+            f"arr2[{first_unequal_index}] = {output[first_unequal_index]}"
+        )
         return False
 
 
@@ -98,12 +102,13 @@ def sess_config(execute_type, dump_data=False, dump_path="./dump_output", dump_s
     if execute_type == 'ai_core':
         session_config = tf.compat.v1.ConfigProto(
             allow_soft_placement=False,
-            log_device_placement=False,)
+            log_device_placement=False,
+        )
         custom_op = session_config.graph_options.rewrite_options.custom_optimizers.add()
         custom_op.name = "NpuOptimizer"
-        custom_op.parameter_map["enable_data_pre_proc"].b = True   # 开启数据预处理下沉到Device侧执行
+        custom_op.parameter_map["enable_data_pre_proc"].b = True  # 开启数据预处理下沉到Device侧执行
         custom_op.parameter_map["mix_compile_mode"].b = True
-        custom_op.parameter_map["use_off_line"].b = True     # True表示在昇腾AI处理器上执行训练
+        custom_op.parameter_map["use_off_line"].b = True  # True表示在昇腾AI处理器上执行训练
         custom_op.parameter_map["iterations_per_loop"].i = 100
         if dump_data:
             custom_op.parameter_map["enable_dump"].b = True
@@ -113,9 +118,7 @@ def sess_config(execute_type, dump_data=False, dump_path="./dump_output", dump_s
         session_config = npu_config_proto(config_proto=session_config)
 
     elif execute_type == 'cpu':
-        session_config = tf.compat.v1.ConfigProto(
-            allow_soft_placement=True,
-            log_device_placement=False)
+        session_config = tf.compat.v1.ConfigProto(allow_soft_placement=True, log_device_placement=False)
 
     return session_config
 

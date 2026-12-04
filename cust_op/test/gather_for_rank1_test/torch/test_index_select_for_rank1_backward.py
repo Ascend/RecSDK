@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -37,7 +37,7 @@ def get_result_op(grad: torch.Tensor, x: torch.Tensor, index: torch.Tensor) -> t
 
 
 @pytest.mark.parametrize("embedding_dim", [129])
-@pytest.mark.parametrize("index_shape", [2 ** i for i in range(15)])
+@pytest.mark.parametrize("index_shape", [2**i for i in range(15)])
 @pytest.mark.parametrize("dtype", [torch.int32, torch.int64])
 def test_gather_for_rank1(embedding_dim, index_shape, dtype):
     torch_npu.npu.set_device(DEVICE)

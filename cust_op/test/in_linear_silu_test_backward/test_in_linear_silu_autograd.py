@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,20 +14,21 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
-import itertools
-import logging
+# pylint: disable=consider-using-from-import,ungrouped-imports
+import itertools  # noqa: F401
+import logging  # noqa: F401
 import sys
 import os
 
 # 添加当前目录到Python路径
 sys.path.append(os.path.dirname(os.path.abspath(__file__)))
-import sysconfig
-from pathlib import Path
+import sysconfig  # noqa: F401
+from pathlib import Path  # noqa: F401
 import pytest
-import fbgemm_gpu
-import numpy as np
+import fbgemm_gpu  # noqa: F401
+import numpy as np  # noqa: F401
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 import torch.nn as nn
 import torch.nn.functional as F
 
@@ -60,9 +61,7 @@ def ln_linear_silu_backward_npu(x, weight, bias, target, split_args):
     weight = torch.nn.Parameter(torch.Tensor(weight), requires_grad=True).to("npu")
     bias = torch.nn.Parameter(torch.Tensor(bias).to(torch.float32), requires_grad=True).to("npu")
 
-    user, value, query, key, _ = torch.ops.mxrec.in_linear_silu(
-      x, weight, bias, split_args
-    )
+    user, value, query, key, _ = torch.ops.mxrec.in_linear_silu(x, weight, bias, split_args)
     x.retain_grad()
     weight.retain_grad()
     bias.retain_grad()
@@ -83,10 +82,10 @@ def ln_linear_silu_backward_golden(x, weight, bias, target, split_arg_list):
         mixed_uvqk = F.linear(x, weight, bias)
     else:
         mixed_uvqk = F.linear(x, weight)
-    
+
     # 应用silu激活函数
     mixed_uvqk = F.silu(mixed_uvqk)
-    
+
     # 分割为user, value, query, key
     (user, value, query, key) = torch.split(
         mixed_uvqk,
@@ -101,22 +100,18 @@ def ln_linear_silu_backward_golden(x, weight, bias, target, split_arg_list):
     x_grad = x.grad.detach().cpu().clone().to(torch.float32)
     weight_grad = weight.grad.detach().cpu().clone().to(torch.float32)
     bias_grad = bias.grad.detach().cpu().clone().to(torch.float32)
-    
+
     return x_grad, weight_grad, bias_grad
 
 
 def excute(total_seqs, dim, data_type, is_diff_dim):
     if dim[0] <= 32 and is_diff_dim:
         return
-    x, weight, bias, target, split_args = get_data_autograd(total_seqs,
-                                        dim[0],
-                                        dim[1],
-                                        data_type,
-                                        is_diff_dim)
+    x, weight, bias, target, split_args = get_data_autograd(total_seqs, dim[0], dim[1], data_type, is_diff_dim)
     x_grad_golden, weight_grad_golden, bias_grad_golden = ln_linear_silu_backward_golden(
         x, weight, bias, target, split_args
     )
-   
+
     x_grad, weight_grad, bias_grad = ln_linear_silu_backward_npu(x, weight, bias, target, split_args)
 
     torch.npu.synchronize()
@@ -125,11 +120,11 @@ def excute(total_seqs, dim, data_type, is_diff_dim):
         loss = 1e-3
     elif data_type == torch.bfloat16:
         loss = 5e-3
-    
+
     x_res = allclose(x_grad, x_grad_golden, loss, loss, "x")
     weight_res = allclose(weight_grad, weight_grad_golden, loss, loss, "weight")
     bias_res = allclose(bias_grad, bias_grad_golden, loss, loss, "bias")
-    
+
     assert x_res and weight_res and bias_res
 
 
@@ -153,7 +148,4 @@ def test_in_linear_silu_backward_large(total_seqs, dim, data_type, is_diff_dim):
 
 if __name__ == "__main__":
     set_seed(0)
-    test_in_linear_silu_backward(total_seqs=1024,
-                                dim=(16, 64),
-                                data_type=torch.float16,
-                                is_diff_dim=True)
+    test_in_linear_silu_backward(total_seqs=1024, dim=(16, 64), data_type=torch.float16, is_diff_dim=True)

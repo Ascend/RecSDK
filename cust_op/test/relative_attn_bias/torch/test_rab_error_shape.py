@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=no-name-in-module
 
 import pytest
 import torch
@@ -71,7 +72,5 @@ def test_rab_pos(b, s, dtype):
     for _rel_pos_bias, _identity in test_cases:
         with pytest.raises(RuntimeError):
             torch.ops.mxrec.relative_attn_bias_pos(
-                rel_pos_bias=_rel_pos_bias,
-                identity=_identity,
-                past_valid_lens=past_valid_lens.tolist()
+                rel_pos_bias=_rel_pos_bias, identity=_identity, past_valid_lens=past_valid_lens.tolist()
             )

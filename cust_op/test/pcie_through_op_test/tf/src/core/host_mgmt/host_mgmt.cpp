@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -26,7 +26,7 @@ using namespace std;
 
 namespace TfTest {
 
-bool HostMgmt::Initialize(vector <ShmInfo>& shmInfos, int steps, int randomSeed, string transType)
+bool HostMgmt::Initialize(vector<ShmInfo>& shmInfos, int steps, int randomSeed, string transType)
 {
     MxRec::ConfigGlobalEnv();
 
@@ -47,7 +47,7 @@ bool HostMgmt::Initialize(vector <ShmInfo>& shmInfos, int steps, int randomSeed,
         RmaSwapTask();
     } else {
         size_t dataSize = shmInfos[0].shape[0] * shmInfos[0].shape[1] * sizeof(float);
-        if (aclrtMallocHost((void **)&tdtBuffer, dataSize) != ACL_ERROR_NONE) {
+        if (aclrtMallocHost((void**)&tdtBuffer, dataSize) != ACL_ERROR_NONE) {
             LOG_ERROR("Malloc tdt send data failed.");
             throw runtime_error("Malloc tdt send data failed.");
         }
@@ -60,9 +60,9 @@ bool HostMgmt::Initialize(vector <ShmInfo>& shmInfos, int steps, int randomSeed,
     return true;
 }
 
-bool HostMgmt::CreateChannel(vector <ShmInfo>& shmInfos)
+bool HostMgmt::CreateChannel(vector<ShmInfo>& shmInfos)
 {
-    for (auto& shmInfo: shmInfos) {
+    for (auto& shmInfo : shmInfos) {
         for (int c = static_cast<int>(TransferChannel::D2H); c <= static_cast<int>(TransferChannel::H2D); c++) {
             auto channel = static_cast<TransferChannel>(c);
             string channelName = shmInfo.channelName + "_" + TransferChannel2Str(channel);
@@ -73,7 +73,7 @@ bool HostMgmt::CreateChannel(vector <ShmInfo>& shmInfos)
                     return false;
                 }
             } else if (type == "TDT") {
-                CreateTdtChannel(channelName, shmInfo.deviceId, shmInfo.capacity); // 返回值校验
+                CreateTdtChannel(channelName, shmInfo.deviceId, shmInfo.capacity);  // 返回值校验
             } else {
                 LOG_ERROR("Unsupported transfer type {}.", type.c_str());
                 return false;
@@ -102,7 +102,7 @@ void HostMgmt::Destroy()
 
 void HostMgmt::RmaSwapTask()
 {
-    for (auto& shmInfo: mgmtShmInfos) {
+    for (auto& shmInfo : mgmtShmInfos) {
         auto swapInTask = [&]() {
             string channelName = shmInfo.channelName + "_" + TransferChannel2Str(TransferChannel::H2D);
             for (int step = 0; step < stepNum; ++step) {
@@ -131,13 +131,13 @@ void HostMgmt::RmaSwapTask()
 
 void HostMgmt::TdtSwapTask()
 {
-    for (auto& shmInfo: mgmtShmInfos) {
+    for (auto& shmInfo : mgmtShmInfos) {
         auto swapInTask = [&]() {
             string channelName = shmInfo.channelName + "_" + TransferChannel2Str(TransferChannel::H2D);
             for (int step = 0; step < stepNum; ++step) {
                 size_t dataSize = shmInfo.shape[0] * shmInfo.shape[1] * sizeof(float);
                 int64_t dims[2] = {shmInfo.shape[0], shmInfo.shape[1]};
-                SendByAclTdtV2(channelName, (float *)tdtBuffer, dataSize, dims);
+                SendByAclTdtV2(channelName, (float*)tdtBuffer, dataSize, dims);
                 LOG_INFO("H2D[{}] success.", step);
             }
         };
@@ -156,13 +156,13 @@ void HostMgmt::TdtSwapTask()
 
 void HostMgmt::JoinRmaSwapThread()
 {
-    for (auto& t: swapInThreads) {
+    for (auto& t : swapInThreads) {
         t.join();
     }
     swapInThreads.clear();
-    for (auto& t: swapOutThreads) {
+    for (auto& t : swapOutThreads) {
         t.join();
     }
     swapOutThreads.clear();
 }
-}
+}  // namespace TfTest

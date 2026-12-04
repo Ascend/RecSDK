@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -18,13 +18,14 @@
 from pathlib import Path
 import pytest
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 import numpy as np
 
 torch.npu.config.allow_internal_format = False
 CURR_DIR = Path(__file__).resolve().parent
-torch.ops.load_library(str(CURR_DIR.parent.parent.parent /
-                           "framework/torch_plugin/torch_library/ln_mul/build/libln_mul.so"))
+torch.ops.load_library(
+    str(CURR_DIR.parent.parent.parent / "framework/torch_plugin/torch_library/ln_mul/build/libln_mul.so")
+)
 
 
 def get_golden(x: np.ndarray, u: np.ndarray, gamma: np.ndarray, beta: np.ndarray, eps: float = 1e-5):
@@ -39,11 +40,11 @@ def get_golden(x: np.ndarray, u: np.ndarray, gamma: np.ndarray, beta: np.ndarray
     gamma_f = gamma.astype(np.float32)
     beta_f = beta.astype(np.float32)
 
-    mean = x_f.mean(axis=1, keepdims=True)          # [A, 1]
-    var = x_f.var(axis=1, keepdims=True, ddof=0)    # [A, 1]
-    rstd = 1.0 / np.sqrt(var + eps)                 # [A, 1]
+    mean = x_f.mean(axis=1, keepdims=True)  # [A, 1]
+    var = x_f.var(axis=1, keepdims=True, ddof=0)  # [A, 1]
+    rstd = 1.0 / np.sqrt(var + eps)  # [A, 1]
 
-    y = (x_f - mean) * rstd * gamma_f + beta_f      # broadcasting [A, R]
+    y = (x_f - mean) * rstd * gamma_f + beta_f  # broadcasting [A, R]
     y = y * u_f
     return y.astype(x.dtype)
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+ * Copyright 2024 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -249,7 +249,7 @@ TEST_F(LcalCommTest, EnablePeerAccessErr_InvalidRankSizeForPCIE)
 TEST_F(LcalCommTest, CommArgsSetBuffOk)
 {
     auto commArgs = CommArgs();
-    auto buff = new int8_t* [1];
+    auto buff = new int8_t*[1];
     buff[0] = nullptr;
 
     commArgs.SetBuff(buff);
@@ -259,7 +259,7 @@ TEST_F(LcalCommTest, CommArgsSetBuffOk)
 TEST_F(LcalCommTest, CommArgsSetBuffErr)
 {
     auto commArgs = CommArgs();
-    auto buff = new int8_t* [1];
+    auto buff = new int8_t*[1];
     buff[0] = nullptr;
 
     commArgs.rankSize = LCAL_MAX_RANK_SIZE + 1;

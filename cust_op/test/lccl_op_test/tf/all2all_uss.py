@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2024. All rights reserved.
+# Copyright 2024 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation,possibly-used-before-assignment,redefined-outer-name
 
 import argparse
 import os
@@ -24,10 +25,11 @@ import numpy as np
 import tensorflow as tf
 from mpi4py import MPI
 from tensorflow.core.protobuf.rewriter_config_pb2 import RewriterConfig
+
 # must load before mxrec_pybind
 ops_so = tf.load_op_library("/usr/local/python3.7.5/lib/python3.7/site-packages/mx_rec/libasc/librecsdk_tf_npu_ops.so")
 
-import mxrec_pybind
+import mxrec_pybind  # noqa: E402
 
 tf.compat.v1.disable_eager_execution()
 logging.basicConfig(level=logging.DEBUG)
@@ -90,7 +92,8 @@ class WideDeep:
                 restore=self.restore,
                 rank=rank_id,
                 rank_size=rank_size,
-                dim=dim)
+                dim=dim,
+            )
             self.alluss_result = tf.reshape(alluss_result_, [-1, dim])
         return self.alluss_result
 
@@ -98,14 +101,13 @@ class WideDeep:
 def verify_result(real_result: np.ndarray, golden: np.ndarray):
     loss = 1e-4
     minimum = 10e-10
-    
+
     result = np.abs(real_result - golden)
     deno = np.maximum(np.abs(real_result), np.abs(golden))
     result_atol = np.less_equal(result, loss)
     result_rtol = np.less_equal(result / np.add(deno, minimum), loss)
     if not result_rtol.all() and not result_atol.all():
-        if np.sum(result_rtol == 0) > real_result.size * loss and \
-            np.sum(result_atol == 0) > real_result.size * loss:
+        if np.sum(result_rtol == 0) > real_result.size * loss and np.sum(result_atol == 0) > real_result.size * loss:
             raise ValueError("precision error")
     logging.info("AllUss precision test pass")
 
@@ -128,7 +130,6 @@ if __name__ == "__main__":
     peer_mem_ = mxrec_pybind.get_peer_mem(rank_id, comm_server_rank_id, rank_size)
     logging.info(f"python peer_mem_ = {peer_mem_}")
     peer_mem = tf.constant(peer_mem_, dtype=tf.int64)
-
 
     # create session
     sess_config = tf.compat.v1.ConfigProto()
@@ -164,7 +165,7 @@ if __name__ == "__main__":
     for i in range(random_send_data_np.shape[0]):
         for j in range(len(random_send_data_np[i])):
             random_send_data_np[i][j] = rank_id * 100000 + i
-    
+
     restore = tf.convert_to_tensor(restore_np, dtype=tf.int32)
     shape = tf.convert_to_tensor(shape_np, dtype=tf.int32)
     random_send_data = tf.convert_to_tensor(random_send_data_np, dtype=tf.float32)
@@ -197,7 +198,7 @@ if __name__ == "__main__":
                     comm.Barrier()
                     logging.info("alluss finished")
                     train_finished = True
-            except tf.errors.OutOfRangeError as e:
+            except tf.errors.OutOfRangeError as e:  # noqa: F841
                 comm.Barrier()
                 logging.info("alluss test failed with error:{e}")
                 train_finished = True

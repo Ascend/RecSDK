@@ -1,10 +1,23 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright 2025. Huawei Technologies Co.,Ltd. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
+#
+# Licensed under the Apache License, Version 2.0 (the "License");
+# you may not use this file except in compliance with the License.
+# You may obtain a copy of the License at
+#
+# http://www.apache.org/licenses/LICENSE-2.0
+#
+# Unless required by applicable law or agreed to in writing, software
+# distributed under the License is distributed on an "AS IS" BASIS,
+# WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+# See the License for the specific language governing permissions and
+# limitations under the License.
+# pylint: disable=consider-using-generator
 import itertools
 import logging
 import random
-import sysconfig
+import sysconfig  # noqa: F401
 from collections import defaultdict
 from dataclasses import dataclass
 
@@ -17,10 +30,10 @@ from fbgemm_gpu.split_table_batched_embeddings_ops_common import (
 )
 from fbgemm_gpu.split_table_batched_embeddings_ops_training import SplitTableBatchedEmbeddingBagsCodegen
 from hybrid_torchrec.distributed.batched_embedding_kernel import HybridSplitTableBatchedEmbeddingBagsCodegen
-from torch.optim import Adam, Adagrad, SGD, SparseAdam
+from torch.optim import Adam, Adagrad, SGD, SparseAdam  # noqa: F401
 
-import torchrec
-from torchrec import JaggedTensor, KeyedJaggedTensor, PoolingType, ComputeDevice
+import torchrec  # noqa: F401
+from torchrec import JaggedTensor, KeyedJaggedTensor, PoolingType, ComputeDevice  # noqa: F401
 
 
 def set_seed(seed=42):
@@ -31,6 +44,7 @@ def set_seed(seed=42):
         torch.cuda.manual_seed_all(seed)
     torch.backends.cudnn.deterministic = True
     torch.backends.cudnn.benchmark = False
+
 
 set_seed()
 
@@ -47,7 +61,7 @@ TORCH_POOLING_MODE_TO_FBGEMM = {
 TORCH_OPTIMIZER_TO_FBGEMM = {
     SparseAdam: EmbOptimType.ADAM,
     Adagrad: EmbOptimType.EXACT_ADAGRAD,
-    SGD: EmbOptimType.EXACT_SGD
+    SGD: EmbOptimType.EXACT_SGD,
 }
 OPTIMIZER_PARAM = {
     SparseAdam: dict(lr=0.01),
@@ -119,7 +133,7 @@ def look_table(indices, offsets, jt_lst, tbe, lookup_params):
         kwargs = dict()
 
     output = tbe(indices, offsets, **kwargs)  # bs,dim
-    loss = torch.sum(output ** 2 / 2)
+    loss = torch.sum(output**2 / 2)
     loss.backward()
     return tbe.weights_dev
 
@@ -139,7 +153,8 @@ def verify_grad_aggregation(lookup_params):
 
     embedding_specs = [
         (num_embeddings, embedding_dim, EmbeddingLocation.DEVICE, ComputeDevice.NPU)
-        for (num_embeddings, embedding_dim) in lookup_params.tables]
+        for (num_embeddings, embedding_dim) in lookup_params.tables
+    ]
 
     if lookup_params.unique:
         ebc_class = HybridSplitTableBatchedEmbeddingBagsCodegen
@@ -153,7 +168,7 @@ def verify_grad_aggregation(lookup_params):
         pooling_mode=TORCH_POOLING_MODE_TO_FBGEMM[lookup_params.pooling_mode],
         feature_table_map=lookup_params.feature_map,
         use_accumulate=True,
-        accumulate_step=ACCUMULATE_STEP
+        accumulate_step=ACCUMULATE_STEP,
     )
 
     total_size = sum([num_embeddings * embedding_dim for (num_embeddings, embedding_dim) in lookup_params.tables])
@@ -168,7 +183,8 @@ def verify_grad_aggregation(lookup_params):
         device=torch.device(DEVICEID),
         pooling_mode=TORCH_POOLING_MODE_TO_FBGEMM[lookup_params.pooling_mode],
         feature_table_map=lookup_params.feature_map,
-        use_accumulate=False)
+        use_accumulate=False,
+    )
 
     tbe_no_grad_aggregation.weights_dev = torch.nn.Parameter(weights_test.clone()).to(DEVICEID)
 
@@ -191,11 +207,9 @@ def verify_grad_aggregation(lookup_params):
 
             indices_test = indices_test.to(DEVICEID)
             offsets_test = offsets_test.to(DEVICEID)
-            weights_grad_aggregation = look_table(indices_test,
-                                                  offsets_test,
-                                                  jt_lst,
-                                                  tbe_grad_aggregation,
-                                                  lookup_params)
+            weights_grad_aggregation = look_table(
+                indices_test, offsets_test, jt_lst, tbe_grad_aggregation, lookup_params
+            )
         weights_grad_aggregation_ls.append(weights_grad_aggregation)
 
         # with no grad aggregation
@@ -215,49 +229,44 @@ def verify_grad_aggregation(lookup_params):
         all_idx = all_idx.to(DEVICEID)
         all_offsets = all_offsets.to(DEVICEID)
 
-        weights_no_grad_aggregation = look_table(all_idx,
-                                                 all_offsets,
-                                                 all_jt_lst,
-                                                 tbe_no_grad_aggregation,
-                                                 lookup_params)
+        weights_no_grad_aggregation = look_table(
+            all_idx, all_offsets, all_jt_lst, tbe_no_grad_aggregation, lookup_params
+        )
         weights_no_grad_aggregation_ls.append(weights_no_grad_aggregation)
 
     for weights_aggregation, weights_no_aggregation in zip(weights_grad_aggregation_ls, weights_no_grad_aggregation_ls):
-        assert torch.allclose(weights_aggregation, weights_no_aggregation, rtol=1e-04, atol=1e-04
-                              ), "gloden and result is not closed"
+        assert torch.allclose(weights_aggregation, weights_no_aggregation, rtol=1e-04, atol=1e-04), (
+            "gloden and result is not closed"
+        )
 
 
 params = {
-    "tables": [[(1000, 32), (20000, 32), (3000, 32)]], # the same dim
+    "tables": [[(1000, 32), (20000, 32), (3000, 32)]],  # the same dim
     "mutile_hots": [[1, 1, 1], [2, 4, 8]],
     "batch_size": [4],
-    "pooling_model": [PoolingType.NONE],               # ec
-    "unique": [True],                                  # must True
+    "pooling_model": [PoolingType.NONE],  # ec
+    "unique": [True],  # must True
     "optim": [Adagrad, SparseAdam, SGD],
-    "feature_map": [[0, 1, 2]]
+    "feature_map": [[0, 1, 2]],
 }
 
 
 params_features = {
-    "tables": [[(4000, 128), (40000, 128), (3000, 128)]], # the same dim
+    "tables": [[(4000, 128), (40000, 128), (3000, 128)]],  # the same dim
     "mutile_hots": [[1, 1, 1, 1], [1, 3, 6, 9]],
     "batch_size": [8],
-    "pooling_model": [PoolingType.NONE],                  # ec
-    "unique": [True],                                     # must True
+    "pooling_model": [PoolingType.NONE],  # ec
+    "unique": [True],  # must True
     "optim": [Adagrad, SparseAdam, SGD],
-    "feature_map": [[0, 1, 1, 2], [0, 0, 1, 2], [0, 1, 2, 2]]  # 一表多feature
+    "feature_map": [[0, 1, 1, 2], [0, 0, 1, 2], [0, 1, 2, 2]],  # 一表多feature
 }
 
 
-@pytest.mark.parametrize("config", [
-    LookupParams(*v) for v in itertools.product(*params.values())
-])
+@pytest.mark.parametrize("config", [LookupParams(*v) for v in itertools.product(*params.values())])
 def test_verify_grad_aggregation(config: LookupParams):
     verify_grad_aggregation(config)
 
 
-@pytest.mark.parametrize("config", [
-    LookupParams(*v) for v in itertools.product(*params_features.values())
-])
+@pytest.mark.parametrize("config", [LookupParams(*v) for v in itertools.product(*params_features.values())])
 def test_verify_grad_aggregation_freature_map(config: LookupParams):
     verify_grad_aggregation(config)
