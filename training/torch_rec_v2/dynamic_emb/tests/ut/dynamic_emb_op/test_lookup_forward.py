@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025-2026. All rights reserved.
+# Copyright 2025-2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -184,10 +184,10 @@ def test_pooling_embeddings(dtype_int, dtype_float, device, combiner):
     src = torch.tensor(
         [[1.0, 2.0, 3.0, 4.0], [5.0, 6.0, 7.0, 8.0], [9.0, 10.0, 11.0, 12.0], [13.0, 14.0, 15.0, 16.0]],
         dtype=dtype_float,
-        device=f'npu:{device}',
+        device=f"npu:{device}",
     )
-    inverse = torch.tensor([0, 1, 2, 1, 3], dtype=dtype_int, device=f'npu:{device}')
-    offset = torch.tensor([10, 12, 13, 14, 15], dtype=dtype_int, device=f'npu:{device}')
+    inverse = torch.tensor([0, 1, 2, 1, 3], dtype=dtype_int, device=f"npu:{device}")
+    offset = torch.tensor([10, 12, 13, 14, 15], dtype=dtype_int, device=f"npu:{device}")
 
     batch_size = 2
     num_vec = 4
@@ -213,11 +213,11 @@ def test_pooling_embeddings(dtype_int, dtype_float, device, combiner):
     )
 
     #   npu torch算子
-    excepted = torch.zeros(batch_size, total_dims, dtype=dtype_float, device=f'npu:{device}')
+    excepted = torch.zeros(batch_size, total_dims, dtype=dtype_float, device=f"npu:{device}")
     pooler.pool(src, excepted, offset, inverse)
 
     #   自定义算子验证
-    result = torch.zeros(batch_size, total_dims, dtype=dtype_float, device=f'npu:{device}')
+    result = torch.zeros(batch_size, total_dims, dtype=dtype_float, device=f"npu:{device}")
     dynamic_emb_extensions.lookup_forward(
         src, result, offset, inverse, combiner, total_dims, accum_dims, ev_size, num_vec, batch_size
     )

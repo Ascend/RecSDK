@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -15,16 +15,17 @@
 # limitations under the License.
 # ==============================================================================
 # 系统库
+# pylint: disable=f-string-without-interpolation,logging-fstring-interpolation,logging-not-lazy,too-many-lines
 import logging
-import sysconfig
+import sysconfig  # noqa: F401
 import time
-from typing import Optional, Tuple, Dict, List
+from typing import Optional, Tuple, Dict, List  # noqa: F401
 
 # 三方库
 import pytest
 import torch
-import torch_npu
-import numpy as np
+import torch_npu  # noqa: F401
+import numpy as np  # noqa: F401
 
 # 本项目库
 import dynamic_emb_extensions
@@ -44,7 +45,6 @@ def block_bucketize_sparse_features_cpu(
     weights: Optional[torch.Tensor] = None,
     dtype: torch.dtype = torch.int64,
 ) -> Tuple[torch.Tensor, torch.Tensor, Optional[torch.Tensor], Optional[torch.Tensor], Optional[torch.Tensor]]:
-
     lengths = lengths.cpu().to(dtype=dtype, non_blocking=True).contiguous()
     indices = indices.cpu().to(dtype=dtype, non_blocking=True).contiguous()
     dist_type_per_feature = dist_type_per_feature.cpu().to(dtype=dtype, non_blocking=True).contiguous()
@@ -179,7 +179,7 @@ def compare_tensors(
             f"{name}: not matched\n"
             f"  Max difference: {max_diff:.2e}\n"
             f"  Mean difference: {mean_diff:.2e}\n"
-            f"  Mismatched elements: {mismatch_count}/{cpu_tensor.numel()} ({mismatch_ratio*100:.2f}%)"
+            f"  Mismatched elements: {mismatch_count}/{cpu_tensor.numel()} ({mismatch_ratio * 100:.2f}%)"
         )
         return False, error_msg
 
@@ -301,8 +301,9 @@ def test_block_bucketsize_consistency_by_scale(device, data_scale, dtype, my_siz
             error_messages.append(msg)
 
     # 断言结果一致
-    assert all_match,\
+    assert all_match, (
         f"{cfg['name']} (dtype={dtype}, my_size={my_size}) functional test failed\n{chr(10).join(error_messages)}"
+    )
 
 
 @pytest.mark.parametrize("dtype", [torch.int32, torch.int64])
@@ -369,7 +370,7 @@ def test_block_bucketsize_performance(
     # 测试NPU性能
     start_time = time.time()
     for _ in range(test_iter):
-        npu_res = dynamic_emb_extensions.block_bucketize_sparse_features(
+        npu_res = dynamic_emb_extensions.block_bucketize_sparse_features(  # noqa: F841
             lengths_npu, indices_npu, bucketize_pos, sequence, dist_type_npu, block_sizes_npu, my_size, weights_npu
         )
     npu_total_time = time.time() - start_time
@@ -389,10 +390,10 @@ def test_block_bucketsize_performance(
     )
     logging.info(f"  总索引数: {total_indices}, 测试迭代次数: {test_iter}")
     logging.info("-" * 80)
-    logging.info(f"CPU 性能:")
+    logging.info(f"CPU 性能:")  # noqa: F541
     logging.info(f"  总耗时: {cpu_total_time:.4f}s, 平均耗时: {cpu_avg_time_ms:.3f}ms/次")
     logging.info(f"  吞吐量: {cpu_throughput:.2f} M indices/sec")
-    logging.info(f"NPU 性能:")
+    logging.info(f"NPU 性能:")  # noqa: F541
     logging.info(f"  总耗时: {npu_total_time:.4f}s, 平均耗时: {npu_avg_time_ms:.3f}ms/次")
     logging.info(f"  吞吐量: {npu_throughput:.2f} M indices/sec")
     logging.info("-" * 80)
@@ -402,7 +403,6 @@ def test_block_bucketsize_performance(
 
 @pytest.mark.parametrize("device", ["npu:0"])
 def test_fixed_case_new_lengths_new_indices(device):
-
     logging.info("\n=== Fixed Case Test - Verify new_lengths and new_indices ===")
     lengths_npu = torch.tensor(
         [2, 2, 1, 1, 1, 1, 1, 1, 91, 91, 91, 91, 91, 91, 91, 91, 1, 1, 1, 1, 1, 1, 1, 1],

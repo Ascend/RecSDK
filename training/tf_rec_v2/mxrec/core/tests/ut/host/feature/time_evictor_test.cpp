@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -114,7 +114,7 @@ TEST_F(TimeEvictorTest, SaveAndLoadOK)
 
     timeEvictor.Save(testFilePath);
     timeEvictor.lastVisitedTimes_.clear();
-    
+
     timeEvictor.Load(testFilePath);
     EXPECT_EQ(timeEvictor.lastVisitedTimes_.size(), 4);
 }
@@ -127,7 +127,7 @@ TEST_EMOCK_F(TimeEvictorTest, UT_GetDeviceToHostChannelName_Match)
     EMOCK(acltdtDestroyChannel).stubs().with(any()).will(returnValue(ACL_SUCCESS));
 
     auto timeEvictor = TimeEvictor(0, tab00Name, 10);
-    auto d2HTransAclCh = dynamic_cast<rec_sdk::hdc::AclChannel *>(timeEvictor.d2hTransporter_.get());
+    auto d2HTransAclCh = dynamic_cast<rec_sdk::hdc::AclChannel*>(timeEvictor.d2hTransporter_.get());
     if (d2HTransAclCh == nullptr) {
         FAIL() << "nullptr ! dynamic_cast hdc::AclChannel error.";
     }
@@ -152,5 +152,5 @@ TEST_F(TimeEvictorTest, UT_LoadFlatHashMapFromBinaryFile_Fail)
     EXPECT_THROW(timeEvictor.Load(filePath), std::runtime_error);
 }
 
-}  // namespace feat
+}  // namespace feature
 }  // namespace rec_sdk

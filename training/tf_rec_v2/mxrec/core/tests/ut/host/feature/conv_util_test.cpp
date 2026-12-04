@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -72,5 +72,5 @@ TEST(ConvertVectorToTensorTest, EmptyVector)
     EXPECT_THROW(ConvertVectorToTensor1D(vec), std::invalid_argument);
 }
 
-}  // namespace util
+}  // namespace feature
 }  // namespace rec_sdk

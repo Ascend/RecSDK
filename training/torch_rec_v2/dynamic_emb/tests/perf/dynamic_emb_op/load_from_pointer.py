@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation
 import time
 import logging
 import pandas as pd
@@ -22,7 +23,7 @@ import dynamic_emb_extensions as demb
 
 
 # 设置日志
-logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(levelname)s - %(message)s')
+logging.basicConfig(level=logging.INFO, format="%(asctime)s - %(levelname)s - %(message)s")
 
 
 def get_dim_pointers_optimized(x_2d):
@@ -46,7 +47,7 @@ def test_load_from_pointer_perf(device, n, dim):
 
     # 数据准备
     # src: 数据源 (n, dim)
-    src = torch.randn(n, dim, dtype=torch.float32, device=f'npu:{device}')
+    src = torch.randn(n, dim, dtype=torch.float32, device=f"npu:{device}")
     # pointers: 计算源数据的指针
     pointers = get_dim_pointers_optimized(src)
     # dst: 目标张量，用于接收数据
@@ -64,7 +65,7 @@ def test_load_from_pointer_perf(device, n, dim):
     torch.npu.synchronize(device)
     # 记录结束时间
     end_time = time.perf_counter()
-    elapsed_time = (end_time - start_time) * 1e6 # 转换为微秒 (us)
+    elapsed_time = (end_time - start_time) * 1e6  # 转换为微秒 (us)
 
     return elapsed_time
 
@@ -73,7 +74,7 @@ def main():
     """主函数"""
     cur_device = 0
 
-    warmup_iter_num = 10 # 预热次数
+    warmup_iter_num = 10  # 预热次数
     # 预热阶段
     logging.info("Starting Warm up...")
     t_warm = None
@@ -103,17 +104,19 @@ def main():
         time_list = []
         for _ in range(repeats):
             time_list.append(test_load_from_pointer_perf(device, n, dim))
-        results.append({
-            'n': n,
-            'dim': dim,
-            'Time Average (us)': sum(time_list) / len(time_list),
-        })
+        results.append(
+            {
+                "n": n,
+                "dim": dim,
+                "Time Average (us)": sum(time_list) / len(time_list),
+            }
+        )
 
     # 导出结果
     df = pd.DataFrame(results)
     output_filename = "load_from_pointer_perf_results.txt"
     logging.info(df)
-    df.to_csv(output_filename, index=False, sep='\t')
+    df.to_csv(output_filename, index=False, sep="\t")
 
     logging.info(f"Performance test finished. Results saved to {output_filename}")
 

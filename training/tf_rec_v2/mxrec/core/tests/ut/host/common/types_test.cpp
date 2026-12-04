@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -23,8 +23,7 @@
 #include "common/types.h"
 
 namespace rec_sdk {
-namespace common  {
-
+namespace common {
 
 struct UtDataTypesMap {
     aclDataType aclDType;
@@ -39,18 +38,12 @@ struct UtAclTensorTypeStrMap {
 
 #define UT_DATA_TYPES_MAP_DEF(aclDType, tfDType) {(aclDType), (tfDType), (#aclDType)}
 std::vector<struct UtDataTypesMap> g_utDataTypesMap = {
-    UT_DATA_TYPES_MAP_DEF(ACL_FLOAT16, tensorflow::DT_HALF),
-    UT_DATA_TYPES_MAP_DEF(ACL_FLOAT, tensorflow::DT_FLOAT),
-    UT_DATA_TYPES_MAP_DEF(ACL_DOUBLE, tensorflow::DT_DOUBLE),
-    UT_DATA_TYPES_MAP_DEF(ACL_INT8, tensorflow::DT_INT8),
-    UT_DATA_TYPES_MAP_DEF(ACL_INT16, tensorflow::DT_INT16),
-    UT_DATA_TYPES_MAP_DEF(ACL_INT32, tensorflow::DT_INT32),
-    UT_DATA_TYPES_MAP_DEF(ACL_INT64, tensorflow::DT_INT64),
-    UT_DATA_TYPES_MAP_DEF(ACL_UINT8, tensorflow::DT_UINT8),
-    UT_DATA_TYPES_MAP_DEF(ACL_UINT16, tensorflow::DT_UINT16),
-    UT_DATA_TYPES_MAP_DEF(ACL_UINT32, tensorflow::DT_UINT32),
-    UT_DATA_TYPES_MAP_DEF(ACL_UINT64, tensorflow::DT_UINT64),
-    UT_DATA_TYPES_MAP_DEF(ACL_BOOL, tensorflow::DT_BOOL),
+    UT_DATA_TYPES_MAP_DEF(ACL_FLOAT16, tensorflow::DT_HALF),  UT_DATA_TYPES_MAP_DEF(ACL_FLOAT, tensorflow::DT_FLOAT),
+    UT_DATA_TYPES_MAP_DEF(ACL_DOUBLE, tensorflow::DT_DOUBLE), UT_DATA_TYPES_MAP_DEF(ACL_INT8, tensorflow::DT_INT8),
+    UT_DATA_TYPES_MAP_DEF(ACL_INT16, tensorflow::DT_INT16),   UT_DATA_TYPES_MAP_DEF(ACL_INT32, tensorflow::DT_INT32),
+    UT_DATA_TYPES_MAP_DEF(ACL_INT64, tensorflow::DT_INT64),   UT_DATA_TYPES_MAP_DEF(ACL_UINT8, tensorflow::DT_UINT8),
+    UT_DATA_TYPES_MAP_DEF(ACL_UINT16, tensorflow::DT_UINT16), UT_DATA_TYPES_MAP_DEF(ACL_UINT32, tensorflow::DT_UINT32),
+    UT_DATA_TYPES_MAP_DEF(ACL_UINT64, tensorflow::DT_UINT64), UT_DATA_TYPES_MAP_DEF(ACL_BOOL, tensorflow::DT_BOOL),
 };
 
 #define UT_ACL_TENSOR_TYPE_STR_MAP_DEF(aclTensorType) {(aclTensorType), (#aclTensorType)}
@@ -59,8 +52,7 @@ std::vector<struct UtAclTensorTypeStrMap> g_utAclTensorTypeStrMap = {
     UT_ACL_TENSOR_TYPE_STR_MAP_DEF(ACL_TENSOR_DATA_SLICE_TENSOR),
     UT_ACL_TENSOR_TYPE_STR_MAP_DEF(ACL_TENSOR_DATA_ABNORMAL),
     UT_ACL_TENSOR_TYPE_STR_MAP_DEF(ACL_TENSOR_DATA_END_TENSOR),
-    UT_ACL_TENSOR_TYPE_STR_MAP_DEF(ACL_TENSOR_DATA_END_OF_SEQUENCE)
-};
+    UT_ACL_TENSOR_TYPE_STR_MAP_DEF(ACL_TENSOR_DATA_END_OF_SEQUENCE)};
 
 TEST(UtTypesTest, TEST_GetAclTensorTypeStrLoopCheckOk)
 {

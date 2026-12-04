@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,14 +14,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation,unnecessary-comprehension
 
 
-import sysconfig
+import sysconfig  # noqa: F401
 import logging
 
 import pytest
 import torch
-import torch_npu
+import torch_npu  # noqa: F401
 
 import dynamic_emb_extensions
 
@@ -40,7 +41,7 @@ def test_unique_op_consistency(dtype, device, length, range_max):
     1. 验证 a[b] 是否能完全恢复原始输入。
     2. 验证 count c 是否与 a 中每个元素在恢复后张量中的出现次数一致。
     """
-    device_id = int(device.split(":")[-1])
+    device_id = int(device.split(":")[-1])  # noqa: F841
 
     # # 1. 生成测试数据
     if dtype == torch.uint64:
@@ -61,9 +62,9 @@ def test_unique_op_consistency(dtype, device, length, range_max):
     for i, idx in enumerate(b_cpu):
         s_cpu[i] = a_cpu[idx]
 
-    assert (
-        s_cpu.shape == tensor_1d_cpu.shape
-    ), f"Shape mismatch after restoration: s.shape={s_cpu.shape}, tensor_1d.shape={tensor_1d_cpu.shape}"
+    assert s_cpu.shape == tensor_1d_cpu.shape, (
+        f"Shape mismatch after restoration: s.shape={s_cpu.shape}, tensor_1d.shape={tensor_1d_cpu.shape}"
+    )
     restore_match = torch.equal(s_cpu, tensor_1d_cpu)
 
     # 校验 2: 验证计数正确性
@@ -108,9 +109,9 @@ def test_unique_op_consistency(dtype, device, length, range_max):
             logging.error(f"    counts in s:     {[(k, v) for k, v in sorted(count_map.items())]}")
 
     # 所有校验都通过
-    assert (
-        restore_match
-    ), "Restoration check failed: The tensor reconstructed by a[b] is not identical to the original tensor."
-    assert (
-        count_match
-    ), "Count check failed: The counts in 'c' do not match the occurrences of unique keys in the restored tensor."
+    assert restore_match, (
+        "Restoration check failed: The tensor reconstructed by a[b] is not identical to the original tensor."
+    )
+    assert count_match, (
+        "Count check failed: The counts in 'c' do not match the occurrences of unique keys in the restored tensor."
+    )

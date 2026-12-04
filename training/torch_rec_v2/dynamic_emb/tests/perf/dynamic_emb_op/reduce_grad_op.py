@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2026. All rights reserved.
+# Copyright 2026 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,6 +14,7 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=logging-fstring-interpolation
 
 import time
 import logging
@@ -41,7 +42,7 @@ class ReduceGradPerf:
 
         unique_indices, inverse = torch.unique(indices, sorted=False, return_inverse=True)
 
-        dev = f'npu:{self.device_id}'
+        dev = f"npu:{self.device_id}"
         dev_grads = grads.to(dev)
         dev_unique_indices = unique_indices.to(dev)
         dev_inverse = inverse.to(dev)
@@ -111,6 +112,7 @@ def main():
     logging.info("-" * 150)
     logging.info("平均耗时: %.2f us", sum(times) / len(times))
     logging.info("耗时范围: %.2f ~ %.2f us", min(times), max(times))
+
 
 if __name__ == "__main__":
     main()

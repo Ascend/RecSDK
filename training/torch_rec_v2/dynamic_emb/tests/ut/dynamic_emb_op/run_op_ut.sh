@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -33,8 +33,8 @@ ASCEND_CANN_PATH="${ASCEND_CANN_PACKAGE_PATH:-/usr/local/Ascend/ascend-toolkit/l
 PYBIND11_DIR=$(python3 -c 'import pybind11; print(pybind11.get_cmake_dir())')
 
 EXCLUDE_PATTERNS=(
-    "/usr/*"               
-    "${PYBIND11_DIR%/cmake}/*" 
+    "/usr/*"
+    "${PYBIND11_DIR%/cmake}/*"
     "${ASCEND_CANN_PATH}/*"
     "${COV_OUTPUT_DIR}/*"
 )
@@ -53,7 +53,7 @@ init_workspace(){
     if [ -d "${TARGET_OP_SO_DEST}" ]; then
         rm -rf "${TARGET_OP_SO_DEST}"
     fi
-    mkdir -p "${TARGET_OP_SO_DEST}" 
+    mkdir -p "${TARGET_OP_SO_DEST}"
 
     if [ -f "${TARGET_OP_SO_DEST}/dynamic_emb_extensions*.so" ]; then
         rm -f "${TARGET_OP_SO_DEST}/dynamic_emb_extensions*.so"
@@ -76,7 +76,7 @@ build_with_coverage(){
         -DSOC_VERSION="${SOC_VERSION}" \
         -DASCEND_CANN_PACKAGE_PATH="${ASCEND_CANN_PATH}" \
         -DENABLE_COVERAGE=ON
-    
+
     make clean
     make dynamic_emb_extensions -j$(nproc)
     cp -f "${TARGET_OP_BUILD_DIR}/dynamic_emb_extensions"*.so "${TARGET_OP_SO_DEST}/"

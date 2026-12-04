@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -14,14 +14,15 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# pylint: disable=f-string-without-interpolation,logging-fstring-interpolation
 
 import logging
 import time
 import pytest
 import torch
 import dynamic_emb_extensions
-logging.basicConfig(level=logging.INFO)
 
+logging.basicConfig(level=logging.INFO)
 
 
 def get_result(inputs, indices):
@@ -36,11 +37,11 @@ def get_ops_result(inputs, indices):
 @pytest.mark.parametrize("N", [1, 10, 100, 1000, 10000])
 @pytest.mark.parametrize("M", [5, 50, 500, 5000, 50000])
 @pytest.mark.parametrize("dim", [8, 64, 128])
-@pytest.mark.parametrize('val_type', [torch.float32, torch.float16, torch.bfloat16])
+@pytest.mark.parametrize("val_type", [torch.float32, torch.float16, torch.bfloat16])
 def test_gather_embedding(idx_type, N, M, dim, val_type):
     torch.npu.set_device(0)
-    inputs = torch.randn(N, dim, dtype=val_type, device=f'npu:0')
-    indices = torch.randint(0, N, (M, ), device=f'npu:0').to(idx_type)
+    inputs = torch.randn(N, dim, dtype=val_type, device=f"npu:0")  # noqa: F541
+    indices = torch.randint(0, N, (M,), device=f"npu:0").to(idx_type)  # noqa: F541
     result = get_ops_result(inputs, indices)
     expected = get_result(inputs, indices)
     diff = torch.abs(result.cpu() - expected.cpu())
@@ -66,7 +67,7 @@ def test_gather_embedding(idx_type, N, M, dim, val_type):
     base_time = time.time() - start_time
 
     # 计算加速比
-    speedup = base_time / custom_time if custom_time > 0 else float('inf')
+    speedup = base_time / custom_time if custom_time > 0 else float("inf")
     logging.info(f"\nN={N}, M={M}, dim={dim}, dtype={val_type}")
     logging.info(f"自定义op时间: {custom_time:.6f}s")
     logging.info(f"基准方法时间: {base_time:.6f}s")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-# Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+# Copyright 2025 Huawei Technologies Co., Ltd
 #
 # Licensed under the Apache License, Version 2.0 (the "License");
 # you may not use this file except in compliance with the License.
@@ -397,7 +397,7 @@ class TestEmbeddingLookup:
             ids = tf.constant([[1, 2, 4, 1], [1, 3, 10, 2]], dtype=tf.int64)
             lookup_res = mxrec.embedding_lookup(table, ids)
             # The shape must be [bs, seq_len, emb_dim].
-            assert lookup_res.shape == (2, 4, 8)
+            assert lookup_res.shape == (2, 4, 8)  # pylint: disable=no-member
 
     @staticmethod
     def test_mp_lookup_with_2p_ok(monkeypatch):
@@ -417,7 +417,7 @@ class TestEmbeddingLookup:
             ids = tf.constant([[1, 2, 4, 1], [1, 3, 10, 2]], dtype=tf.int64)
             lookup_res = mxrec.embedding_lookup(table, ids)
             # The shape must be [bs, seq_len, emb_dim].
-            assert lookup_res.shape == (2, 4, 8)
+            assert lookup_res.shape == (2, 4, 8)  # pylint: disable=no-member
 
 
 class TestGetSparseEmbedding:

@@ -1,5 +1,5 @@
 /*
- * Copyright (c) Huawei Technologies Co., Ltd. 2025. All rights reserved.
+ * Copyright 2025 Huawei Technologies Co., Ltd
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -91,7 +91,7 @@ TEST_F(CountFilterTest, SaveAndLoadOK)
 
     countFilter.Save(testFilePath);
     countFilter.histVisitedCnts_.clear();
-    
+
     countFilter.Load(testFilePath);
     EXPECT_EQ(countFilter.histVisitedCnts_.size(), 4);
 }
@@ -104,8 +104,8 @@ TEST_EMOCK_F(CountFilterTest, UT_GetDeviceToHostChannelName_Match)
     EMOCK(acltdtDestroyChannel).stubs().with(any()).will(returnValue(ACL_SUCCESS));
 
     auto countFilter = CountFilter(0, tab00Name, 10);
-    auto d2HTransAclCh = dynamic_cast<rec_sdk::hdc::AclChannel *>(countFilter.d2hTransporter_.get());
-    auto h2dTransAclCh = dynamic_cast<rec_sdk::hdc::AclChannel *>(countFilter.h2dTransporter_.get());
+    auto d2HTransAclCh = dynamic_cast<rec_sdk::hdc::AclChannel*>(countFilter.d2hTransporter_.get());
+    auto h2dTransAclCh = dynamic_cast<rec_sdk::hdc::AclChannel*>(countFilter.h2dTransporter_.get());
     if ((d2HTransAclCh == nullptr) || (h2dTransAclCh == nullptr)) {
         FAIL() << "nullptr ! dynamic_cast hdc::AclChannel error.";
     }
@@ -134,5 +134,5 @@ TEST_F(CountFilterTest, UT_LoadFlatHashMapFromBinaryFile_Fail)
     EXPECT_THROW(countFilter.Load(filePath), std::runtime_error);
 }
 
-}  // namespace feat
+}  // namespace feature
 }  // namespace rec_sdk
