@@ -56,10 +56,10 @@ public:
 
     __aicore__ inline bool IsRowActive(int32_t rowIdx) const
     {
-        if (!useFounds_) {
-            return true;
+        if (useFounds_ && foundsGm_.GetValue(static_cast<uint32_t>(rowIdx)) == 0U) {
+            return false;
         }
-        return foundsGm_.GetValue(static_cast<uint32_t>(rowIdx)) != 0U;
+        return GetRowPtr(rowIdx) != nullptr;
     }
 
     __aicore__ inline __gm__ WeightT* GetRowPtr(int32_t rowIdx) const

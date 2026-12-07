@@ -83,6 +83,18 @@ def test_dynamic_emb_sgd_with_pointer_hybrid(device, batch_size, embedding_dim, 
 
 
 @pytest.mark.parametrize("device", [0])
+@pytest.mark.parametrize(("batch_size", "num_hit_rows"), [(6, 3)])
+@pytest.mark.parametrize("embedding_dim", [128])
+@pytest.mark.parametrize("lr", [0.25])
+@pytest.mark.parametrize("iter_num", [1])
+@pytest.mark.parametrize("grad_type", [torch.float32])
+def test_dynamic_emb_sgd_with_pointer_hybrid_skips_null_rows(
+    device, batch_size, embedding_dim, lr, iter_num, grad_type, num_hit_rows
+):
+    run_sgd_pointer_hybrid_test(device, batch_size, embedding_dim, lr, iter_num, grad_type, num_hit_rows=num_hit_rows)
+
+
+@pytest.mark.parametrize("device", [0])
 @pytest.mark.parametrize("batch_size", _SGD_FUSED_BATCH)
 @pytest.mark.parametrize("embedding_dim", _SGD_FUSED_DIM)
 @pytest.mark.parametrize("lr", _SGD_LR)
