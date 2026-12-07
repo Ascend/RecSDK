@@ -451,12 +451,13 @@ def _run_single_step_compare(
     run_custom_update,
     *,
     weight_slice=None,
+    row_slice=slice(None),
 ) -> None:
     run_custom_update()
     torch.npu.synchronize()
     run_reference_optimizer_step(param_torch, optimizer_torch, test_grad)
     custom_result = values if weight_slice is None else values[:, weight_slice]
-    assert_close_by_grad_type(custom_result, param_torch.data, grad_type)
+    assert_close_by_grad_type(custom_result[row_slice], param_torch.data[row_slice], grad_type)
 
 
 def run_sgd_pointer_test(device, batch_size, embedding_dim, lr, iter_num, grad_type) -> None:
@@ -517,18 +518,25 @@ def run_sgd_fused_test(device, batch_size, embedding_dim, lr, iter_num, grad_typ
     )
 
 
-def run_sgd_pointer_hybrid_test(device, batch_size, embedding_dim, lr, iter_num, grad_type) -> None:
+def run_sgd_pointer_hybrid_test(
+    device, batch_size, embedding_dim, lr, iter_num, grad_type, *, num_hit_rows=None
+) -> None:
     param_torch = _make_trainable_param(batch_size, embedding_dim, grad_type, device)
     optimizer_torch = torch.optim.SGD([param_torch], lr=lr)
     values, test_grad = prepare_sgd_state(param_torch, optimizer_torch, grad_type, iter_num)
     val_dynamic_type = DTYPE_TO_DYNAMIC_EMB[grad_type]
     val_pointers = get_dim_pointers_optimized(values)
+    reference_grad = test_grad
+    if num_hit_rows is not None:
+        val_pointers[num_hit_rows:] = 0
+        reference_grad = test_grad.clone()
+        reference_grad[num_hit_rows:] = 0
 
     def run_custom_update():
         dynamic_emb_sgd_with_pointer_hybrid(test_grad, val_pointers, val_dynamic_type, lr)
 
     _run_single_step_compare(
-        param_torch, optimizer_torch, values, test_grad, grad_type, embedding_dim, run_custom_update
+        param_torch, optimizer_torch, values, reference_grad, grad_type, embedding_dim, run_custom_update
     )
 
 
@@ -626,13 +634,20 @@ def run_adamw_fused_test(device, batch_size, embedding_dim, optimizer_params, it
     )
 
 
-def run_adamw_pointer_hybrid_test(device, batch_size, embedding_dim, optimizer_params, iter_num, grad_type) -> None:
+def run_adamw_pointer_hybrid_test(
+    device, batch_size, embedding_dim, optimizer_params, iter_num, grad_type, *, num_hit_rows=None
+) -> None:
     param_torch = _make_trainable_param(batch_size, embedding_dim, grad_type, device)
     optimizer_torch = create_adamw_torch_optimizer(param_torch, optimizer_params)
     values, test_grad = prepare_adamw_state(param_torch, optimizer_torch, grad_type, iter_num)
     val_dynamic_type = DTYPE_TO_DYNAMIC_EMB[grad_type]
     val_pointers = get_dim_pointers_optimized(values)
     state_dim = adamw_state_dim(embedding_dim)
+
+    missed_rows_before = None
+    if num_hit_rows is not None:
+        val_pointers[num_hit_rows:] = 0
+        missed_rows_before = values[num_hit_rows:].clone()
 
     def run_custom_update():
         run_adamw_with_pointer_hybrid(test_grad, val_pointers, val_dynamic_type, state_dim, optimizer_params, iter_num)
@@ -646,7 +661,10 @@ def run_adamw_pointer_hybrid_test(device, batch_size, embedding_dim, optimizer_p
         embedding_dim,
         run_custom_update,
         weight_slice=slice(embedding_dim),
+        row_slice=slice(num_hit_rows),
     )
+    if missed_rows_before is not None:
+        torch.testing.assert_close(values[num_hit_rows:], missed_rows_before, rtol=0, atol=0)
 
 
 def run_adamw_fused_hybrid_test(device, batch_size, embedding_dim, optimizer_params, iter_num, grad_type) -> None:
