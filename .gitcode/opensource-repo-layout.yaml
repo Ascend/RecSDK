@@ -20,6 +20,11 @@ directories:
   - path: ./inference/kvcache_manager/docs/
     type: docs
 
+  # ---------- Agent 文档与脚本 ----------
+  # SKILL.md / references 为文档不扫描；可执行脚本按源码扫描
+  - path: ./.agent/
+    type: docs
+
   # ---------- 第三方（上游社区代码拷贝） ----------
   - path: ./third_party/
     type: third_party
