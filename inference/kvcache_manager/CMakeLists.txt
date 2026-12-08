@@ -86,6 +86,10 @@ target_compile_options(kvcache_npu_cpp PRIVATE
     -O3 -fvisibility=hidden -DWITH_PYBIND11=1
 )
 
+target_link_options(kvcache_npu_cpp PRIVATE
+    -Wl,-z,relro,-z,now
+)
+
 target_link_libraries(kvcache_npu_cpp PRIVATE
     ascendcl
     kvcache_kernel
