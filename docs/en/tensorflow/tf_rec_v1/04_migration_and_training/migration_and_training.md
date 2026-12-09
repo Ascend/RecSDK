@@ -166,7 +166,7 @@ Additionally, some parameters are added to `NPURunConfig` to improve training pe
 
 **Creating an Estimator Object**
 
-You need to migrate the TensorFlow Estimator object to `NPUEstimator`. Since the `NPUEstimator` class inherits from the `Estimator` class, you can directory change the API as follows during migration, and the parameters can remain unchanged.
+You need to migrate the TensorFlow Estimator object to `NPUEstimator`. Since the `NPUEstimator` class inherits from the `Estimator` class, you can directly change the API as follows during migration, and the parameters can remain unchanged.
 
 Original TensorFlow code:
 

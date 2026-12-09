@@ -14,7 +14,7 @@ norm_multiply_dropout(Tensor x, Tensor u, Tensor weight, Tensor bias, float eps,
 
 | 名称            | 输入/输出  | 参数类型   | 数据类型                     | 数据格式   | 范围                            | 说明                                                    |
 |---------------|--------|--------|--------------------------|--------|-------------------------------|-------------------------------------------------------|
-| x             | 输入     | Tensor | float32/float16/bfloat16 | [B, C] | B∈[1, 1000000]，C仅支持值为512、1024。 |                                                       |
+| x             | 输入     | Tensor | float32/float16/bfloat16 | [B, C] | B∈[1, 1000000]，C仅支持值为512、1024。 | 输入数据张量，用于归一化和dropout计算。                         |
 | u             | 输入     | Tensor | float32/float16/bfloat16 | [B, C] | B∈[1, 1000000]，C仅支持值为512、1024。 | 数据类型需与输入x数据类型保持一致。                                    |
 | weight        | 输入     | Tensor | float32/float16/bfloat16 | [C]    | C仅支持值为512、1024。               | 数据类型需与输入x数据类型保持一致。                                    |
 | bias          | 输入     | Tensor | float32/float16/bfloat16 | [C]    | C仅支持值为512、1024。               | 数据类型需与输入x数据类型保持一致。                                    |

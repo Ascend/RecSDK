@@ -54,13 +54,13 @@ RecSDK 在生成式推荐推理侧缺少 KV Cache 管理能力，HSTU/GR 路线�
 
 **非目标**
 
-- 不支持 FlexKV 场景：FlexKV 后端（分布式 KV 服务，CPU/SSD/远端分层存储）不在本期支持范围，host 存储仅支持 native 后端（pinned host 内存）。
+- 不支持 FlexKV 场景：FlexKV 后端（分布式 KV 服务，CPU/SSD/远端分层存储）不在本期支持范围，host 存储仅支持 native 后端（pinned memory）。
 - 与 FlexKV 绑定的 torch.export/AOTI 导出路径不在本期范围。
 - 仅做功能适配，无性能要求，不做针对 NPU 的专项性能优化。
 
 **约束说明**
 
-- host 存储后端支持 native（pinned host 内存）与 nop（不启用 host 存储）两种，不支持 FlexKV。
+- host 存储后端支持 native（pinned memory）与 nop（不启用 host 存储）两种，不支持 FlexKV。
 - 沿用社区库的实例约束：每个 device 仅允许一个 GPU KVCache manager 和一个推理实例。
 - CUDA 侧的 stream/event 异步语义在 NPU 上以多 stream 加 event 等价实现，onboard/offload 的 launch/wait/cancel、逐层同步行为对齐社区语义。
 - KV dtype 支持 bf16/fp16，与社区一致。
@@ -106,7 +106,7 @@ flowchart TB
     subgraph FRAME["推理框架层"]
         KM["KVCacheManager<br/>两级 lookup 合并 / offload 任务编排"]
         DKV["DeviceKVCache<br/>GPU 分页 KV 表与分页元数据"]
-        HKV["NativeHostKVStorage<br/>pinned host 内存池"]
+        HKV["NativeHostKVStorage<br/>pinned memory 内存池"]
     end
     subgraph ADAPT["NPU 适配层 · 本提案核心"]
         G1["GPUKVCacheManagerImpl<br/>页分配 / LRU / 驱逐"]
@@ -209,7 +209,7 @@ sequenceDiagram
 **目标**：将社区 CUDA 扩展的核心能力在 NPU 上等价实现。
 
 - `GPUKVCacheManagerImpl`：GPU 分页 KV 表的页分配与回收、user 到页的映射、LRU 驱逐、lookup/allocate/evict、offload 页锁定与回收；
-- `HostKVStorageImpl`：pinned host 内存池（按层容量、chunk 化分配）、host 侧 LRU、多 stream 异步 onboard/offload、超时判定与取消；
+- `HostKVStorageImpl`：pinned memory 内存池（按层容量、chunk 化分配）、host 侧 LRU、多 stream 异步 onboard/offload、超时判定与取消；
 - `KVOnloadHandle`/`KVOffloadHandle`：逐层事件同步，支持 onboard 搬运与上一层计算重叠；
 - `ScatterPagedKVCache`/`GatherPagedKVCache`：连续 buffer 与分页表之间的 KV 搬运，以 AscendC 算子实现并通过 pybind 暴露。
 

@@ -19,7 +19,7 @@ Before you install the Rec SDK Torch software package, prepare the following env
 |--|--|--|
 |Ascend hardware product driver and firmware|Ascend HDK 26.0.RC1 and its patch versions|Click [this link](https://www.hiascend.com/developer/download/commercial/result?module=cann), configure the package in **Edit Resource Selection** under supporting resources on the left, filter the required software package, and obtain the package after you confirm the version information.<br>For driver and firmware installation, see the [driver and firmware installation and upgrade guides](https://support.huawei.com/enterprise/en/ascend-computing/ascend-hdk-pid-252764743) that come with the hardware product.|
 |Ascend Docker Runtime|MindCluster 7.3.0|For details, see the **Installation** > **Installation Deployment** section of the [MindCluster Cluster Scheduling User Guide](https://www.hiascend.com/document/detail/en/mindcluster/730/clustersched/dlug/dlug_installation_017.html).|
-|CANN package|CANN 9.0.0|Refer to [CANN Quick Installation](https://www.hiascend.com/cann/download) to install the Ascend CANN software package (including the Toolkit and ops packages), and configure the environment variables.|
+|CANN package|CANN 9.0.0|Refer to [CANN Quick Installation](https://www.hiascend.com/cann/download) to install the Ascend CANN software package (including the Toolkit and operator packages), and configure the environment variables.|
 |PyTorch Ascend adaptation plugin|2.7.1|Click [this link](https://pytorch-package.obs.cn-north-4.myhuaweicloud.com/pta/Daily/v2.7.1/20260327.4/pytorch_v2.7.1_py311.tar.gz), obtain the `torch_npu-2.7.1*-cp311-*.whl` package according to the device architecture, and install it in the container.|
 
 > [!NOTE]

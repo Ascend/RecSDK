@@ -81,7 +81,7 @@ Management class for saving global configuration information, which uses the sin
 
 This class is automatically initialized via the `init()` function and does not require manual construction. This section lists only the public interfaces of this class. Other interfaces not mentioned here are internal and should not be called directly.
 
-**Call Example**
+**Example**
 
 |Interface|Purpose|Prototype|
 |--|--|--|
@@ -98,7 +98,7 @@ Data class for saving training task parameter configurations, such as the name o
 
 This class is automatically initialized via the `init()` function and does not require manual construction. This section lists only the public interfaces of this class. Other interfaces not mentioned here are internal and should not be called directly.
 
-**Call Example**
+**Example**
 
 |Interface|Purpose|
 |--|--|

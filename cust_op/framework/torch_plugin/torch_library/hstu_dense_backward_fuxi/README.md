@@ -15,7 +15,7 @@ torch.ops.mxrec.hstu_dense_backward_fuxi(Tensor grad, Tensor q, Tensor k, Tensor
 
 | 名称 | 输入/输出 | 数据类型 | 数据格式 | 备注 |
 |----|----|----|----|----|
-| grad | 输入| float32/float16/bfloat16 | [s_b, N, D] |  |
+| grad | 输入| float32/float16/bfloat16 | 无bias时维度[s_b, N, D]，有bias时维度[s_b, N, 3D] |  |
 | q | 输入| float32/float16/bfloat16 | [s_b, N, D] |  |
 | k | 输入| float32/float16/bfloat16 | [s_b, N, D] |  |
 | v | 输入| float32/float16/bfloat16 | [s_b, N, D] |  |
@@ -25,7 +25,7 @@ torch.ops.mxrec.hstu_dense_backward_fuxi(Tensor grad, Tensor q, Tensor k, Tensor
 | layout | 属性 | string | N/A | 当前仅支持"jagged"，“jagged”代表Q,K,V数据格式为s_b,N,D格式 |
 | mask_type | 属性 | int | N/A | 0:使用内置下三角掩码 1:使用内置上三角掩码(未支持) 2:不使用mask(即使mask传值) 3:使用自定义mask(需要输入mask) |
 | max_seq_len | 属性 | int | N/A | 表示模型最大序列长度 |
-| silu_scale | 属性 | float | N/A | 支持用户传入自定义silu_scale, 不传入时默认值为1/max_seq_len|
+| silu_scale | 属性 | float | N/A | 支持用户传入自定义silu_scale, 不传入或传入0.0时默认值为1/max_seq_len|
 | seq_offsets | 可选属性 | list[int64] | N/A | 表示每个序列的偏移，其中第一个序列的偏移一定是0，此选项只对jagged格式下生效，normal格式不生效。|
 | q_grad | 输出 | float32/float16/bfloat16 | [s_b, N, D] |  |
 | k_grad | 输出 | float32/float16/bfloat16 | [s_b, N, D] |  |

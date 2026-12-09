@@ -2,7 +2,7 @@
 
 > [English](https://gitcode.com/Ascend/RecSDK/blob/develop/docker/OVERVIEW.md) | 中文
 
-本文档基于 [docker](https://gitcode.com/Ascend/RecSDK/blob/develop/docker) 目录下的提供的 Dockerfile 文件整理得出，旨在帮助开发者快速了解并使用这些容器镜像。
+本文档基于 [docker](https://gitcode.com/Ascend/RecSDK/blob/develop/docker) 目录下提供的 Dockerfile 文件整理得出，旨在帮助开发者快速了解并使用这些容器镜像。
 
 ## 快速参考
 
