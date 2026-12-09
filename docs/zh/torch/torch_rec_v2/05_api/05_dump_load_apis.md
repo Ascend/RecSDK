@@ -275,6 +275,8 @@ ret_tensors, ret_scores = incremental_dump(
 undump_score = ret_scores[prefix_path]
 
 # 3. 校验：本次 forward 访问过的索引应出现在导出 keys 中
+# unique_indices_per_table: Dict[str, Set[int]]，记录本次 forward 中各动态嵌入表实际访问过的索引
+# 需由用户在训练代码中自行统计，例如 {"table_0": {1, 5, 9}, "table_1": {2, 7}}
 for table_name, indices in unique_indices_per_table.items():
     dumped_keys = set(ret_tensors[prefix_path][table_name][0].tolist())
     assert indices.issubset(dumped_keys)

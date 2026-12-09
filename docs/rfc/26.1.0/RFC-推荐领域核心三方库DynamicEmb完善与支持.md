@@ -132,7 +132,7 @@ DynamicEmb API 完善与支持主要分为**框架适配层 + 稀疏算子适配
 
 **目标**：`torch_rec_v2`框架侧 DynamicEmb API 接口在 NPU 上适配，实现100% API 支持度。
 
-截止`RecSDK 26.0.0`版本，对比原生[API 列表](https://github.com/NVIDIA/recsys-examples/blob/v25.09/corelib/dynamicemb/DynamicEmb_APIs.md)，`torch_rec_v2`支持度如下：
+截至`RecSDK 26.0.0`版本，对比原生[API 列表](https://github.com/NVIDIA/recsys-examples/blob/v25.09/corelib/dynamicemb/DynamicEmb_APIs.md)，`torch_rec_v2`支持度如下：
 
 | class                             | API                                                          | 是否支持 |
 | --------------------------------- | ------------------------------------------------------------ | -------- |

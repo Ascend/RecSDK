@@ -98,7 +98,7 @@ est.train(input_fn=lambda: input_fn(), hooks=hooks_list)    #est为创建的NPUE
 
 该类通过init()函数自动初始化，不需要手动进行构建。同时，本章节只列举该类中对外公开的接口，剩余未在此处公示的为内部接口，不推荐直接调用。
 
-**调用示例<a name="section73615361858"></a>**
+**使用示例<a name="section73615361858"></a>**
 
 |接口|作用|
 |--|--|

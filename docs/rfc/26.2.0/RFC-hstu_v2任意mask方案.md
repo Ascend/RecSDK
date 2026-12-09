@@ -247,7 +247,7 @@ Tensor call_attention_fusion_npu_impl(
 ## 功能验收
 
 - 支持任意 Mask 场景下 HSTU_V2 Attention 的正确计算
-- 覆盖无 Mask / 简单 Casual Mask / SLA Mask / 自定义复杂 Mask 四类场景
+- 覆盖无 Mask / 简单 Causal Mask / SLA Mask / 自定义复杂 Mask 四类场景
 
 ## 精度验收
 

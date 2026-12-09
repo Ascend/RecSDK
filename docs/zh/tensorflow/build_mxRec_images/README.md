@@ -85,7 +85,7 @@
     在安装CANN包时需要两个文件，分别是version.info（驱动版本文件）、ascend_install.info（固件驱动安装参数），这两个文件可以参考物理机上对应的文件将其拷贝到同一个目录下。
     其中，version.info默认安装在/usr/local/Ascend/driver/version.info；ascend_install.info文件默认路径是/etc/ascend_install.info。
 
-    具体构建镜像步骤参考centos-build下的Dockerfile
+    具体构建镜像步骤参考centos_build下的Dockerfile
 
     **建议**：根据实际需要**下载上述依赖到同一个目录下**，这样方便处理。同时，在使用Dockerfile构建镜像之前可以仔细看一下对应的
     Dockerfile，因为需要用户根据实际情况修改一下Dockerfile，构建镜像的步骤在Dockerfile中有详细的说明。
