@@ -73,9 +73,9 @@ offset_b = torch.tensor([0, 1, 3, 4])
 max_seqlens = 2  # 表示最大的offset偏移值
 
 # 执行算子
-concated_tensor = torch.ops.mxrec.concat_2d_jagged(max_seqlens, tensor_a, tensor_b, offset_a, offset_b)
+concatenated_tensor = torch.ops.mxrec.concat_2d_jagged(max_seqlens, tensor_a, tensor_b, offset_a, offset_b)
 # 执行split_2d_jagged以前向结果作为入参。
-split_tensor_a, split_tensor_b = torch.ops.mxrec.split_2d_jagged(concated_tensor, max_seqlens, offset_a, offset_b)
+split_tensor_a, split_tensor_b = torch.ops.mxrec.split_2d_jagged(concatenated_tensor, max_seqlens, offset_a, offset_b)
 ```
 
 **提示** \

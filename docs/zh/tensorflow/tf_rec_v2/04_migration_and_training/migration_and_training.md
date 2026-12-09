@@ -883,7 +883,7 @@ CMD_ROOT_PATH = '/usr/local/Ascend'
 
     在out\_dir目录生成精度比对结果，可参考《TensorFlow 1.15模型迁移指南》的“整网精度比对结果文件说明”章节进行数据分析，打开目录下的csv文件，从上向下查找第一个输出余弦相似度小于0.98的算子。
 
-4. 针对以上结果，还可以使用precision\_tool的<b>ni \(-n\) \[op\_name\] -g \[graph\] -a \[attr\] -s \[save sub graph deep\]</b>命令进行单层数据比对分析，具体可参考《TensorFlow 1.15模型迁移指南》的“[precision\_tool命令参考](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/920/migration/tfmigr1/docs/zh/tfadapter_1/migration/accuracy_debugging/precision_tool_ommand_ref.md)”章节。
+4. 针对以上结果，还可以使用precision\_tool的<b>ni \(-n\) \[op\_name\] -g \[graph\] -a \[attr\] -s \[save sub graph depth\]</b>命令进行单层数据比对分析，具体可参考《TensorFlow 1.15模型迁移指南》的“[precision\_tool命令参考](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/920/migration/tfmigr1/docs/zh/tfadapter_1/migration/accuracy_debugging/precision_tool_ommand_ref.md)”章节。
 
 5. 当precision\_data/npu/目录下同时存在debug\_0和debug\_1的时候，ni命令会同时解析两个文件夹下相同算子名的dump文件，从该解析结果中，可以比较直观地看出数据差异。
 

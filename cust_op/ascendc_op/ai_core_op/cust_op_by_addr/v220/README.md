@@ -152,7 +152,7 @@ run.sh脚本依次执行：
 ### scripts脚本
 
 * gen_data.py：生成embedding_lookup_by_addr算子（这里以embedding_lookup_by_addr算子为例）的输入数据和用于精度校
-验的golden数据，用户可自行修改测试的规模，如表的大小、查询的数量、表的dim等信息。
+验的golden数据，用户可自行修改测试的规模，如表的大小、查询的数量、表的维度等信息。
 * verify_result.py：将算子的输出和脚本生成的golden数据进行精度比对，比对规则为：允许误差精度loss：1e-4
 
 a) 绝对误差

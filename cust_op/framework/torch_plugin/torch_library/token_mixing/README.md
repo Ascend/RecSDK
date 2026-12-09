@@ -23,7 +23,6 @@ torch.ops.mxrec.token_mixing(Tensor x, Tensor gamma, Tensor beta, float epsilon 
 ### 算子调用示例
 
 ```python
-import sysconfig
 import torch
 import torch_npu
 import numpy as np

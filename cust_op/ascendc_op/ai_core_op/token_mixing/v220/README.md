@@ -37,9 +37,9 @@ token_mixing
 3. 算子将x与x_t相加得到tmp
 4. 输出张量y为对tmp最后一维归一化的结果(layernorm)
 
-例如：
+伪代码示例：
 
-```python
+```text
 x = [B, S, H]  # shape: [B,S,H]
 x_t = [B, H, S]  # shape: [B,H,S]
 y = layernorm(x+x_t, gamma, beta, epsilon=1e-7)  # shape: [128*211*211]
@@ -47,7 +47,7 @@ y = layernorm(x+x_t, gamma, beta, epsilon=1e-7)  # shape: [128*211*211]
 
 输入:
 
-```python
+```text
 x = torch.randn(4,32,32).to(torch.float32)
 x_t = x.permute(0, 2, 1)
 gamma = torch.ones(32)
@@ -56,7 +56,7 @@ beta = torch.zeros(32)
 
 输出：
 
-```python
+```text
 add = x + x_t
 layer_norm = torch.nn.LayerNorm(add.size()[2:], eps=1e-7)
 y = layer_norm(add)

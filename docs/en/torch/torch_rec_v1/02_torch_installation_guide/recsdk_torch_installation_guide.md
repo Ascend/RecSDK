@@ -50,7 +50,7 @@ Rec SDK Torch runs in an NPU environment. The following table describes the host
 
 | Dependency/Operation | Recommended Version | How to Obtain/Installation Instructions |
 | ------------------ | ----------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| CANN package | CANN 9.2.0 | See [CANN Quick Installation](https://www.hiascend.com/cann/download) to install the Ascend CANN software package, including the Toolkit and ops packages, and configure environment variables. |
+| CANN package | CANN 9.2.0 | See [CANN Quick Installation](https://www.hiascend.com/cann/download) to install the Ascend CANN software package, including the Toolkit and operator packages, and configure environment variables. |
 | PyTorch and TorchNPU | 2.7.1/2.10.0 | This is container dependency software. If it is not installed in the container, install it in the container.<br>For versions 2.7.1 and 2.10.0, go to the [TorchNPU 2.7.1/2.10.0 download](https://www.hiascend.com/developer/software/ai-frameworks/pytorch/download?versionId=175&ids=89dda9ba9de741349efa03687a487678%2C96%2C108%2C1%2C6%2C177%2C) page to obtain them.<br>When installing, select the corresponding installation command based on the PyTorch version, Python version (Python 3.11 is recommended), and CPU architecture.<br>If you need to uninstall it, run the `pip3 uninstall -y torch_npu torch` command. |
 
 > [!NOTE]

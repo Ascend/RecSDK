@@ -294,8 +294,7 @@ class EmbCacheEmbeddingBagCollection(EmbeddingBagCollection):
 ```python
 import torch
 from typing import List
-from torchrec_embcache.distributed import EmbCacheEmbeddingBagCollection, EmbCacheEmbeddingBagConfig
-from torchrec_embcache.distributed import EmbCacheEmbeddingBagConfig, InitializerType
+from torchrec_embcache.distributed import EmbCacheEmbeddingBagCollection, EmbCacheEmbeddingBagConfig, InitializerType
 
 emb_config = EmbCacheEmbeddingBagConfig(
     name="table0",

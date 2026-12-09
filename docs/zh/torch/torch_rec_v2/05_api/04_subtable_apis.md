@@ -78,7 +78,7 @@ class Topology:
 |intra_host_bw|float|可选| 当使用NPU设备时仅支持默认值为(600 \* 1024 \* 1024 \* 1024 / 1000)，不支持用户自定义。 |
 |inter_host_bw|float|可选| 当使用NPU设备时仅支持默认值为(12.5 \* 1024 \* 1024 \* 1024 / 1000)，不支持用户自定义。 |
 |bwd_compute_multiplier|float|可选| 当使用NPU设备时仅支持默认值为2，不支持用户自定义。                                |
-|custom_topology_data|torchrec.distribute.planner.types.CustomTopologyData|可选| 当使用NPU设备时仅支持默认值为None，不支持用户自定义。                             |
+|custom_topology_data|torchrec.distributed.planner.types.CustomTopologyData|可选| 当使用NPU设备时仅支持默认值为None，不支持用户自定义。                             |
 |weighted_feature_bwd_compute_multiplier|float|可选| 当使用NPU设备时仅支持默认值为1，不支持用户自定义。                                |
 |uneven_sharding_perf_multiplier|float|可选| 当使用NPU设备时仅支持默认值为1，不支持用户自定义。                                |
 
