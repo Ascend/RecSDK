@@ -25,7 +25,7 @@ def create_table(key_dtype, dim, name, emb_initializer, device_vocabulary_size=1
 |ssd_vocabulary_size|int|可选|开启SSD存储Embedding数据功能。默认值为“0”表示不开启。当值大于“0”时，要求host_vocabulary_size也大于“0”才能开启该功能。取值范围：0~10亿。<br>在动态扩容模式下（即use_dynamic_expansion=True时），默认使用片上内存作为唯一存储，此变量会被置0。请根据服务器的实际配置进行设置。|
 |ssd_data_path|<li>list[str]</li><li>Tuple[str]</li>|可选|默认为当前运行脚本所在路径。<li>当参数为空列表时，默认SSD存储路径为当前运行脚本所在路径。</li><li>当列表非空且路径有效时，将按顺序存储到相应路径中。</li><li>当路径对应磁盘空间不足时，会尝试下一个路径，直到所有磁盘空间不足时抛出异常。</li>|
 |is_save|bool|可选|是否保存Embedding数据，默认值为True。<br>取值范围：<li>True：保存Embedding数据。</li><li>False：不保存Embedding数据。</li>|
-|is_dp|bool|可选|是否使能稀疏表数据并行功能，默认值为“False”。<br>开启DP模式（is_dp=True）可以将表配置为数据并行，建议在存在10GB级小表，且当NPU侧为端到端瓶颈和稀疏表的NPU ALL2ALL通信量小于16MB时开启，能够带来一定的性能提升，稀疏通信收益15%左右。<br>注意，混用DP和MP模式进行续训时，功能、精度不会受到影响，但不建议使用。|
+|is_dp|bool|可选|是否使能稀疏表数据并行功能，默认值为False。<br>开启DP模式（is_dp=True）可以将表配置为数据并行，建议在存在10GB级小表，且当NPU侧为端到端瓶颈和稀疏表的NPU ALL2ALL通信量小于16MB时开启，能够带来一定的性能提升，稀疏通信收益15%左右。<br>注意，混用DP和MP模式进行续训时，功能、精度不会受到影响，但不建议使用。|
 |init_param|float|可选|Embedding初始化参数系数，默认值为1.0。取值范围：[-10, 10]。<br>当init_param参数设置超过1.0或者小于-1.0时，建议减小[batch_size](08_class_reference.md#featurespec)，避免显存占用过大导致程序异常。|
 |all2all_gradients_op|string|可选|分布式梯度回传后梯度聚合的方式，默认值为sum_gradients。<li>sum_gradients：所有rank的梯度相加。</li><li>sum_gradients_and_div_by_ranksize：所有rank梯度相加除以ranksize。</li>|
 |enable_merge|bool|可选|EmbeddingTable合并功能依据创建参数的一致性进行判定。若两个表的 key_dtype、dim、emb_initializer、is_save、is_dp、init_param、all2all_gradients_op以及可选的padding_keys_mask参数完全相同，则可合并为一个表。合并EmbeddingTable会有效减少CPU线程、Host与Device之间通信Channel的数量，从而节省系统资源。<br>合并的多个EmbeddingTable需要确定各表的ID相互独立，否则会影响精度（比如存在UserEmbeddingTable和ItemEmbeddingTable两张表待合并，那么UserID和ItemID内不能存在任何相同的值）。<br>当前仅支持片上内存动态扩容模式。<br>启用自动合表需要开启自动改图和一表多查功能。<li>False：默认值，表示不启用自动合并。</li><li>True：表示启用自动合并。</li>|

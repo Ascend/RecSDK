@@ -85,7 +85,7 @@ Depending on the base image, the dependencies to be downloaded vary.
     `version.info` (driver version file) and `ascend_install.info` (firmware driver installation parameters) are required for CANN installation. These two files can be copied from the corresponding files on the physical machine to the same directory.
     By default, `version.info` is installed at `/usr/local/Ascend/driver/version.info`, and the `ascend_install.info` file is located at `/etc/ascend_install.info`.
 
-    For specific image building steps, refer to the Dockerfile in the `centos-build` directory.
+    For specific image building steps, refer to the Dockerfile in the `centos_build` directory.
 
     **Recommendation**: **Download the preceding dependencies to the same directory** as required for easy handling. In addition, before using the Dockerfile to build the image, carefully review the corresponding
     Dockerfile, as you need to modify the Dockerfile based on the actual environment. The image building steps are detailed in the Dockerfile.

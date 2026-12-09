@@ -275,6 +275,8 @@ ret_tensors, ret_scores = incremental_dump(
 undump_score = ret_scores[prefix_path]
 
 # 3. Verification: The indexes accessed in this forward pass should appear in the exported keys
+# unique_indices_per_table: Dict[str, Set[int]]. Records the indexes actually accessed by each dynamic embedding table
+# in this forward pass. You need to collect it in your training code, for example, {"table_0": {1, 5, 9}, "table_1": {2, 7}}
 for table_name, indices in unique_indices_per_table.items():
     dumped_keys = set(ret_tensors[prefix_path][table_name][0].tolist())
     assert indices.issubset(dumped_keys)
