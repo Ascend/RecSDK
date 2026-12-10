@@ -34,6 +34,7 @@ import torch.distributed as dist
 import torch_npu
 from torch import Tensor, nn
 
+from dynamic_emb.distributed import dynamicemb_config
 from dynamic_emb.distributed.utils import tabulate
 from dynamic_emb.distributed.optimizers.base_dynamicemb_optimizer import (
     BaseDynamicEmbeddingOptimizerV2,
@@ -63,7 +64,6 @@ from dynamic_emb.distributed.dynamicemb_config import (
     DynamicEmbInitializerMode,
     DynamicEmbScoreStrategy,
     DynamicEmbEvictStrategy,
-    get_constraint_capacity,
     BATCH_SIZE_PER_DUMP,
 )
 from dynamic_emb.distributed.batched_dynamicemb_function import (
@@ -668,9 +668,30 @@ class BatchedDynamicEmbeddingTablesV2(nn.Module):
             if option.caching and option.training:
                 cache_option = deepcopy(option)
                 cache_option.bucket_capacity = 1024
-                capacity = get_constraint_capacity(
-                    option.local_hbm_for_values,
-                    option.embedding_dtype,
+                if option.local_hbm_for_values < 0:
+                    raise ValueError(f"local_hbm_for_values must be non-negative, got {option.local_hbm_for_values}")
+
+                # Cache rows use the embedding dtype for both weights and optimizer state.
+                dtype = option.embedding_dtype
+                # Reserve HBM for num_of_buckets_per_alloc buckets of bucket_capacity rows each.
+                min_cache_bytes = (
+                    cache_option.bucket_capacity
+                    * option.num_of_buckets_per_alloc
+                    * dtype.itemsize
+                    * (option.dim + dynamicemb_config.get_optimizer_state_dim(option.optimizer_type, option.dim, dtype))
+                )
+                if option.local_hbm_for_values < min_cache_bytes:
+                    logger.warning(
+                        "Increasing local cache HBM budget from %d to %d bytes (num_of_buckets_per_alloc=%d).",
+                        cache_option.local_hbm_for_values,
+                        min_cache_bytes,
+                        cache_option.num_of_buckets_per_alloc,
+                    )
+                    cache_option.local_hbm_for_values = min_cache_bytes
+
+                capacity = dynamicemb_config.get_constraint_capacity(
+                    cache_option.local_hbm_for_values,
+                    dtype,
                     option.dim,
                     option.optimizer_type,
                     cache_option.bucket_capacity,
