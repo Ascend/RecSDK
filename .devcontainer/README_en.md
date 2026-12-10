@@ -12,9 +12,9 @@ This directory contains the VS Code Dev Container configuration for building and
 | fbgemm-gpu    | 1.2.0         |
 | GCC           | 11.2.0        |
 | CMake         | 3.22.6        |
-| CANN          | 9.1.0         |
+| CANN          | 9.2.1         |
 | torch_npu     | 2.7.1         |
-| RecSDK-torch  | 26.1.0        |
+| RecSDK-torch  | 26.2.0        |
 
 ## Quick Start
 

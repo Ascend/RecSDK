@@ -22,7 +22,7 @@ if [[ "${BASH_SOURCE[0]}" == "${0}" ]]; then
 fi
 
 # RecSDK 基础版本号（所有组件统一）。版本更新时修改此处定义即可。
-readonly REC_SDK_BASE_VERSION="26.2.0"
+readonly REC_SDK_BASE_VERSION="26.3.0"
 
 # 获取 SDK 版本号
 # 用法: get_sdk_version
