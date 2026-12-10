@@ -4,6 +4,8 @@
 
 本文档基于 [docker](https://gitcode.com/Ascend/RecSDK/blob/develop/docker) 目录下提供的 Dockerfile 文件整理得出，旨在帮助开发者快速了解并使用这些容器镜像。
 
+> **注意**：请使用 root 权限创建容器，即容器内以 root 用户运行。
+
 ## 快速参考
 
 - 从哪里获取帮助

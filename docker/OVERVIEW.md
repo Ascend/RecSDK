@@ -4,6 +4,8 @@
 
 This document is compiled from the Dockerfiles provided in the [`docker`](https://gitcode.com/Ascend/RecSDK/blob/develop/docker) directory, aiming to help developers quickly understand and use these container images.
 
+> **Note**: Create the container with root privileges, i.e., run as the root user inside the container.
+
 ## Quick Reference
 
 - Where to get help
