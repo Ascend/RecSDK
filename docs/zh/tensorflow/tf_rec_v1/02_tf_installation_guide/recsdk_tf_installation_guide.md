@@ -19,7 +19,7 @@
 
 |依赖名称/操作|推荐版本|获取方式|
 |--|--|--|
-|CANN软件包和TensorFlow适配昇腾插件|CANN 9.0.0及以上|<li>请参考《[CANN快速安装](https://www.hiascend.com/cann/download)》安装昇腾CANN软件包（包含Toolkit和ops包），并配置环境变量。</li><li>TensorFlow适配昇腾插件请前往[tfa发布版本列表](https://gitcode.com/cann/tensorflow/releases)，根据实际安装的CANN版本选择名称中包含对应CANN版本号的release（如tfa_v0.0.48_9.0.0配套CANN 9.0.0），下载其中的npu_device或npu_bridge插件包。npu_device-2.6.5\*适配TensorFlow 2.6.5的版本；npu_bridge-1.15.0\*适配TensorFlow 1.15.0的版本。</li>|
+|CANN软件包和TensorFlow适配昇腾插件|CANN 9.2.0及以上|<li>请参考《[CANN快速安装](https://www.hiascend.com/cann/download)》安装昇腾CANN软件包（包含Toolkit和ops包），并配置环境变量。</li><li>TensorFlow适配昇腾插件请前往[tfa发布版本列表](https://gitcode.com/cann/tensorflow/releases)，根据实际安装的CANN版本选择名称中包含对应CANN版本号的release（如tfa_v0.0.48_9.0.0配套CANN 9.0.0），下载其中的npu_device或npu_bridge插件包。npu_device-2.6.5\*适配TensorFlow 2.6.5的版本；npu_bridge-1.15.0\*适配TensorFlow 1.15.0的版本。</li>|
 |昇腾硬件产品驱动和固件|Ascend HDK 26.0.RC1及补丁版本|单击[获取链接](https://www.hiascend.com/developer/download/commercial/result?module=cann)，在左侧配套资源的“编辑资源选择”中进行配置，筛选配套的软件包，确认版本信息后获取所需软件包。安装驱动与固件请参见相关硬件产品配套的《[驱动和固件安装升级指南](https://support.huawei.com/enterprise/zh/ascend-computing/ascend-hdk-pid-252764743)》。|
 |Ascend Docker Runtime|MindCluster 7.3.0|请参见《MindCluster 集群调度用户指南》的“安装 > [安装部署](https://www.hiascend.com/document/detail/zh/mindcluster/730/clustersched/dlug/dlug_installation_017.html)”章节进行安装。|
 |TensorFlow|TensorFlow 1.15.0和TensorFlow 2.6.5|请从[TensorFlow](https://github.com/tensorflow/tensorflow)仓库获取源码。Arm环境下TensorFlow官方未提供对应的whl包，如需在Arm环境下使用，可以从[链接](https://ascend-repo.obs.cn-east-2.myhuaweicloud.com/MindX/OpenSource/python/index.html)获取Arm的TensorFlow whl包。<br>若whl包下载受阻，可复制其链接并在新标签页中打开，即可顺利完成下载。|
