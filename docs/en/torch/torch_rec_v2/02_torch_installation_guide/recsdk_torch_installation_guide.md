@@ -51,7 +51,7 @@ Source packages to build are as follows.
 
 1. Set up the build environment.
 
-   Build in the container environment. See [README](../05_api/00_README.md).
+   Build in the container environment. See [RecSDK Image Build Overview](../../../../../docker/OVERVIEW.md).
 
 2. Open-source dependencies:
 
@@ -82,7 +82,7 @@ Source packages to build are as follows.
 
 4. Build custom operators.
 
-   See the corresponding [README](../05_api/00_README.md).
+   See the corresponding [README](../../../../../cust_op/ascendc_op/build/README.md).
 
 5. Build the `fbgemm_ascend` operator and its adaptation layer.
 
@@ -100,7 +100,7 @@ The dynamic sparse table in Rec SDK Torch supports the following compatible vers
 |--|--|--|
 |2.7.1|2.7.1|25.09|
 
-For other compatible software version information, see [RecSDK Image Creation (Using a Dockerfile)](../05_api/00_README.md).
+For other compatible software version information, see [RecSDK Supported Tags](../../../../../docker/supported_tags.md).
 
 **Downloading the Software Package**
 
@@ -138,15 +138,15 @@ Figure 1 Development environment configuration and training image build inside t
 **Key Steps**
 
 1. Prepare the host machine environment. See [Installation Prerequisites](#installation-prerequisites) to deploy the host environment.
-2. Build the base image. See [RecSDK Image Creation (Using a Dockerfile)](../05_api/00_README.md).
+2. Build the base image. See [RecSDK Image Build Overview](../../../../../docker/OVERVIEW.md).
 3. Start the container. See [Starting the Container](#section12808621121114).
 4. Install Rec SDK Torch. See [Installing Rec SDK Torch](#section182972951211).
 
 ### Building a Rec SDK Torch Training Image
 
-**Creating a Training Image with Debian 12**
+**Creating a Training Image with a Dockerfile**
 
-Use the Dockerfile and README in [RecSDK Image Creation (Using a Dockerfile)](../05_api/00_README.md) to create the image.
+Use the Dockerfile in [RecSDK Image Build Overview](../../../../../docker/OVERVIEW.md) to create the image.
 
 **Starting the Container<a id="section12808621121114"></a>**
 
