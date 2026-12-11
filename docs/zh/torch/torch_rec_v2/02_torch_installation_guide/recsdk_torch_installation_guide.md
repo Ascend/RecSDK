@@ -59,7 +59,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 
 1. 编译环境
 
-   容器环境编译，参考[README](../../build_torch_rec_v2_images/README.md)。
+   容器环境编译，参考[RecSDK镜像构建概览](../../../../../docker/OVERVIEW.zh.md)。
 
 2. 开源依赖：
 
@@ -108,7 +108,7 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 |--|--|--|
 |2.7.1|2.7.1|25.09|
 
-其他软件配套版本信息请参考[基础镜像构建](../../build_torch_rec_v2_images/README.md)。
+其他软件配套版本信息请参考[RecSDK镜像Tag支持列表](../../../../../docker/supported_tags.md)。
 
 **下载软件包<a name="section1852417242717"></a>**
 
@@ -146,15 +146,15 @@ pip3 install wheel "setuptools<70.0.0" scikit-build "tensordict<0.15"
 **关键步骤说明<a name="section15488921175211"></a>**
 
 1. 准备宿主机环境，请参见[安装依赖](#安装依赖)完成宿主机环境的部署。
-2. 构建基础镜像，请参见[使用Debian 12制作训练镜像](../../build_torch_rec_v2_images/README.md)。
+2. 构建基础镜像，请参见[RecSDK镜像构建概览](../../../../../docker/OVERVIEW.zh.md)。
 3. 启动容器，请参见[启动容器](#section12808621121114)。
 4. 安装Rec SDK Torch，请参见[安装Rec SDK Torch](#section182972951211)。
 
 ### 制作Rec SDK Torch训练镜像<a name="ZH-CN_TOPIC_0000002336268705"></a>
 
-**使用Debian 12制作训练镜像<a id="section104919392501"></a>**
+**使用Dockerfile制作训练镜像<a id="section104919392501"></a>**
 
-参考[基础镜像构建](../../build_torch_rec_v2_images/README.md)里的Dockerfile和README制作镜像。
+参考[RecSDK镜像构建概览](../../../../../docker/OVERVIEW.zh.md)里的Dockerfile制作镜像。
 
 **启动容器<a id="section12808621121114"></a>**
 
