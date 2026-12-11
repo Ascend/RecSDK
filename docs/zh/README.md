@@ -18,11 +18,9 @@ Rec SDK针对搜索推荐广告模型训练的应用场景需求，提供基于�
 |-|性能调优指南|performance_optimization/02_performance_tuning.md|本文档介绍如何进行性能调优。|[性能调优指南](./performance_optimization/02_performance_tuning.md)|
 |tensorflow/tf_rec_v1|TensorFlow_v1|-|介绍TensorFlow_v1的功能。|[链接](./tensorflow/tf_rec_v1/01_introduction/introduction.md)|
 |tensorflow/tf_rec_v2|TensorFlow_v2|-|介绍TensorFlow_v2的功能。|[链接](./tensorflow/tf_rec_v2/01_introduction/introduction.md)|
-|tensorflow/build_mxRec_images|TensorFlow镜像|-|指导用户根据已有镜像制作Rec SDK的训练镜像。|[链接](./tensorflow/build_mxRec_images/)|
 |torch/torch_rec_v1|Torch_v1|-|介绍Rec SDK Torch_v1的功能。|[链接](./torch/torch_rec_v1/)|
 |torch/torch_rec_v2|Torch_v2|-|介绍Rec SDK Torch_v2的功能。|[链接](./torch/torch_rec_v2/)|
-|torch/build_torch_rec_images|Torch_v1镜像|-|提供Rec SDK Torch_v1构建镜像的方式。|[链接](./torch/build_torch_rec_images/)|
-|torch/build_torch_rec_v2_images|Torch_v2镜像|-|提供Rec SDK Torch_v2构建镜像的方式。|[链接](./torch/build_torch_rec_v2_images/)|
+|docker|镜像构建概览|-|提供仓库根目录docker目录下的Rec SDK训练镜像Dockerfile、支持Tag及构建说明。|[链接](../../docker/OVERVIEW.zh.md)|
 |rec_ops|RecOps 算子列表|-|介绍Rec SDK基于Ascend C开发的推荐场景自定义算子集。|[链接](./rec_ops/)|
 |资源（resources）|-|-|提供Rec SDK公网地址等资源。|[资源](./resources/)|
 |图片（figures）|-|-|提供docs内各文档使用到的图片文件。|[图片](./figures/)|
