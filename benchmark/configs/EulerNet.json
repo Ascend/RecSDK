@@ -18,5 +18,5 @@
     ],
     "pip_install_self": true,
     "pip_install_requirements": true,
-    "extra_cmd": ["pip install Scikit-learn<1.5","unix2dos FuxiCTR/model_zoo/EulerNet/run_expid.py"]
-}  
+    "extra_cmd": ["pip install Scikit-learn<1.5", "unix2dos model_zoo/EulerNet/run_expid.py"]
+}
