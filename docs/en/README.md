@@ -18,11 +18,9 @@ Rec SDK addresses the application scenario requirements of search, recommendatio
 |-|Performance tuning guide|`performance_tuning.md`|Describes how to tune performance.|[Performance tuning guide](performance_optimization/02_performance_tuning.md)|
 |`tensorflow/tf_rec_v1`|TensorFlow_v1|-|Describes the functions of TensorFlow_v1.|[Link](./tensorflow/tf_rec_v1/01_introduction/introduction.md)|
 |`tensorflow/tf_rec_v2`|TensorFlow_v2|-|Describes the functions of TensorFlow_v2.|[Link](./tensorflow/tf_rec_v2/01_introduction/introduction.md)|
-|`tensorflow/build_mxRec_images`|TensorFlow image|-|Guides you in building the Rec SDK training image based on an existing image.|[Link](./tensorflow/build_mxRec_images/)|
 |`torch/torch_rec_v1`|Torch_v1|-|Describes the functions of Rec SDK Torch_v1.|[Link](./torch/torch_rec_v1/)|
 |`torch/torch_rec_v2`|Torch_v2|-|Describes the functions of Rec SDK Torch_v2.|[Link](./torch/torch_rec_v2/)|
-|`torch/build_torch_rec_images`|Torch_v1 image|-|Describes how to build the Rec SDK Torch_v1 image.|[Link](./torch/build_torch_rec_images/)|
-|`torch/build_torch_rec_v2_images`|Torch_v2 image|-|Describes how to build the Rec SDK Torch_v2 image.|[Link](./torch/build_torch_rec_v2_images/)|
+|`docker`|Image build overview|-|Provides Dockerfiles, supported tags, and build instructions of Rec SDK training images in the `docker` directory at the repository root.|[Link](../../docker/OVERVIEW.md)|
 |`rec_ops`|RecOps operator list|-|Describes the custom operator set that Rec SDK develops based on Ascend C for recommendation scenarios.|[Link](./rec_ops/)|
 |`Resources`|-|-|Provides resources such as the public network address of Rec SDK.|[Resources](./resources/)|
 |`Figures`|-|-|Provides the image files used by the documents in the docs repository.|[Figures](./figures/)|
