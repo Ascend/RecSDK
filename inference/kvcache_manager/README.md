@@ -1,6 +1,6 @@
 # recsys_kvcache_manager
 
-本组件是 Ascend 950PR 系列产品上面向生成式推荐模型（如 HSTU）推理场景的 KV cache 管理器，兼容 LLM 的 paged KV cache 格式，提供 KV 数据的缓存、存储与查询能力。组件以推荐系统 user ID 为粒度管理 KV cache，支持同一用户的历史 KV 跨请求复用。
+本组件是 Ascend 950PR&950DT 系列产品上面向生成式推荐模型（如 HSTU）推理场景的 KV cache 管理器，兼容 LLM 的 paged KV cache 格式，提供 KV 数据的缓存、存储与查询能力。组件以推荐系统 user ID 为粒度管理 KV cache，支持同一用户的历史 KV 跨请求复用。
 
 组件基于 PyTorch 生态，将 KV 数据组织在 NPU 显存与主机锁页内存两级存储中：NPU 显存保存当前推理可直接读取的分页缓存，主机内存保存可换入的历史前缀，显存不足时按 LRU 回收。主要能力有：
 
@@ -87,7 +87,7 @@ Python 版本要求：Python >= 3.9，推荐 3.11。
 
 | 昇腾硬件 | CANN | Python | PyTorch | TorchNPU | pybind11 |
 | --- | --- | --- | --- | --- | --- |
-| Ascend 950PR | 9.2.0 | 3.11 | 2.10.0+cpu | 2.10.0 | 2.10.3 |
+| Ascend 950PR&950DT | 9.2.0 | 3.11 | 2.10.0+cpu | 2.10.0 | 2.10.3 |
 
 `setup.py` 依赖 `torch.utils.cpp_extension`，编译前请确认当前环境可 `import torch` 与 `import torch_npu`。
 
