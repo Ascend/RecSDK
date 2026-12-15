@@ -65,6 +65,7 @@ stages:
           job_id: ops_A5_Arm
           build_kind: ops_A5
           runs_on_arch: arm
+          runs_on_label: recsdk
           runs_on_cpu: '32'
           image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:RecSDK_Driver_PT_Ubuntu22_20260507
           remote_url: ${{ env.REMOTE_URL }}
@@ -79,6 +80,7 @@ stages:
           job_id: ops_A5_X86
           build_kind: ops_A5
           runs_on_arch: x86
+          runs_on_label: recsdk
           runs_on_cpu: '32'
           image: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:RecSDK_PT_Driver_Ubuntu22_20260507
           remote_url: ${{ env.REMOTE_URL }}
@@ -474,5 +476,4 @@ stages:
           servicename: RecSDK
           Version: ${{ env.RELEASE_VERSION }}
           obs_bucket: ${{ env.OBS_BUCKET }}
-          obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
           run_id: ${{ jobs.Prepare.outputs.run_id }}

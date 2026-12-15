@@ -20,10 +20,6 @@ on:
         required: false
         type: string
         default: mindcluster
-      obs_prefix:
-        required: true
-        type: string
-        description: OBS prefix of this run's flat artifact directory
       run_id:
         required: true
         type: string
@@ -44,58 +40,42 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+          if ! command -v unzip >/dev/null; then
+            if command -v apt-get >/dev/null; then
+              apt-get update
+              apt-get install -y unzip
+            elif command -v dnf >/dev/null; then
+              dnf install -y unzip
+            elif command -v yum >/dev/null; then
+              yum install -y unzip
+            else
+              echo 'unzip is required; no supported package manager (apt-get, dnf, yum) found' >&2
+              exit 1
+            fi
+          fi
+          command -v unzip >/dev/null || { echo 'unzip installation failed' >&2; exit 1; }
           rm -rf -- /workspace/nightly/archive
-          mkdir -p /workspace/nightly/archive/{filelists,download,upload}
-      - name: 下载本轮构建文件列表
+          mkdir -p /workspace/nightly/archive/{download,upload}
+      - name: 下载本轮构建制品
         uses: download-artifact
         with:
-          pattern: recsdk-obs-keys-*
-          path: /workspace/nightly/archive/filelists/
+          pattern: nightly-build-*
+          path: /workspace/nightly/archive/download/
           merge-multiple: true
-      - name: 汇总本轮归档文件
-        id: archive_files
+      - name: 校验并解压本轮构建制品
         shell: bash
-        env:
-          OBS_PREFIX: ${{ inputs.obs_prefix }}
         run: |
           set -euo pipefail
           shopt -s nullglob
-          lists=( /workspace/nightly/archive/filelists/*.txt )
-          # Every successful build publishes one list; do not archive a partial download.
-          if [ "${#lists[@]}" -ne 22 ]; then echo "Expected 22 build file lists, found ${#lists[@]}" >&2; exit 1; fi
-          prefix="${OBS_PREFIX%/}/"
-          for list in "${lists[@]}"; do
-            test -s "$list" || { echo "Empty build file list: $list" >&2; exit 1; }
-            while IFS= read -r key; do
-              [[ "$key" == "$prefix"* && "${key#"$prefix"}" != */* && "$key" != "$prefix" ]] || {
-                echo "Unexpected archive key: $key" >&2; exit 1;
-              }
-            done < "$list"
+          artifacts=( /workspace/nightly/archive/download/artifacts_*.zip )
+          # Every successful build publishes one ZIP; do not archive a partial download.
+          if [ "${#artifacts[@]}" -ne 22 ]; then echo "Expected 22 build artifacts, found ${#artifacts[@]}" >&2; exit 1; fi
+          for artifact in "${artifacts[@]}"; do
+            test -s "$artifact" || { echo "Empty build artifact: $artifact" >&2; exit 1; }
+            unzip -tq "$artifact" || { echo "Invalid or empty build artifact: $artifact" >&2; exit 1; }
           done
-          {
-            echo 'keys<<OBS_ARCHIVE_KEYS'
-            cat -- "${lists[@]}" | sort -u
-            echo OBS_ARCHIVE_KEYS
-          } >> "$ATOMGIT_OUTPUT"
-      - name: 下载本次归档制品
-        uses: obs-download
-        with:
-          endpoint: obs.cn-north-4.myhuaweicloud.com
-          bucket: ${{ inputs.obs_bucket }}
-          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
-          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
-          key: ${{ steps.archive_files.outputs.keys }}
-          path: /workspace/nightly/archive/download/
-          enable-checkpoint: false
-          fail-on-error: true
-      - name: 整理归档目录
-        shell: bash
-        run: |
-          set -euo pipefail
-          # Preserve the old --flat layout even if the download retains key directories.
-          shopt -s globstar nullglob dotglob
-          for file in /workspace/nightly/archive/download/**/*; do
-            [ ! -f "$file" ] || mv -- "$file" /workspace/nightly/archive/upload/
+          for artifact in "${artifacts[@]}"; do
+            unzip -oq "$artifact" -d /workspace/nightly/archive/upload/
           done
       - name: 上传独立归档快照
         uses: obs-upload
