@@ -12,6 +12,10 @@ on:
       runs_on_arch:
         required: true
         type: string
+      runs_on_label:
+        required: false
+        type: string
+        default: default
       runs_on_cpu:
         required: false
         type: string
@@ -40,7 +44,7 @@ jobs:
     name: Build
     runs-on:
       - self-hosted
-      - default
+      - ${{ inputs.runs_on_label }}
       - ${{ inputs.runs_on_arch }}
       - cpu=${{ inputs.runs_on_cpu }}
     container:
@@ -53,7 +57,6 @@ jobs:
       SERVICE_BRANCH: ${{ inputs.service_branch }}
       SOURCE_COMMIT: ${{ inputs.source_commit }}
       BUILD_JOB: ${{ inputs.job_id }}
-      OBS_PREFIX: ${{ inputs.obs_prefix }}
     steps:
       - name: 初始化构建目录
         id: build_env
@@ -144,20 +147,23 @@ jobs:
         run: |
           set -eo pipefail
           source /workspace/nightly/build-env.sh
-          if ! command -v curl >/dev/null; then
+          for tool in curl zip; do
+            command -v "$tool" >/dev/null && continue
+            dependencies=( "$tool" )
+            if [ "$tool" = curl ]; then dependencies+=( ca-certificates ); fi
             if command -v apt-get >/dev/null; then
               apt-get update
-              apt-get install -y curl ca-certificates
+              apt-get install -y "${dependencies[@]}"
             elif command -v dnf >/dev/null; then
-              dnf install -y curl ca-certificates
+              dnf install -y "${dependencies[@]}"
             elif command -v yum >/dev/null; then
-              yum install -y curl ca-certificates
+              yum install -y "${dependencies[@]}"
             else
-              echo 'curl is required; no supported package manager (apt-get, dnf, yum) found' >&2
+              echo "$tool is required; no supported package manager (apt-get, dnf, yum) found" >&2
               exit 1
             fi
-          fi
-          command -v curl >/dev/null || { echo 'curl installation failed' >&2; exit 1; }
+            command -v "$tool" >/dev/null || { echo "$tool installation failed" >&2; exit 1; }
+          done
           case "$BUILD_KIND" in
             ops_A5)
               if ! command -v ccache >/dev/null; then apt-get update && apt-get install -y ccache; fi ;;
@@ -234,17 +240,16 @@ jobs:
           packages=( $PACKAGE_GLOB )
           if [ "${#packages[@]}" -eq 0 ]; then echo "No packages found: $PACKAGE_GLOB" >&2; exit 1; fi
           # Upload only the legacy package set, keeping OBS keys flat.
-          rm -rf -- /workspace/nightly/upload
-          mkdir -p /workspace/nightly/upload
+          rm -rf -- /workspace/nightly/upload /workspace/nightly/artifacts
+          mkdir -p /workspace/nightly/upload /workspace/nightly/artifacts
           for package in "${packages[@]}"; do
             cp -- "$package" "$package.json" "$package.sha256sum" /workspace/nightly/upload/
           done
           if [ -n "$BASELINE_NAME" ]; then
             cp -- "$BASELINE_NAME" "/workspace/nightly/upload/${BASELINE_NAME%.txt}_$BUILD_JOB.txt"
           fi
-          for artifact in /workspace/nightly/upload/*; do
-            printf '%s/%s\n' "${OBS_PREFIX%/}" "${artifact##*/}"
-          done > "/workspace/nightly/$BUILD_JOB.txt"
+          # GitCode retains the actual files for download and smoke-passed archiving.
+          (cd /workspace/nightly/upload && zip -r "../artifacts/artifacts_${BUILD_JOB}.zip" .)
       - name: 上传制品及元数据
         uses: obs-upload
         with:
@@ -257,11 +262,11 @@ jobs:
           if-no-files-found: error
           overwrite: true
           fail-on-error: true
-      - name: 保存归档所需文件列表
+      - name: 上传构建制品
         uses: upload-artifact
         with:
-          name: recsdk-obs-keys-${{ inputs.job_id }}
-          path: /workspace/nightly/${{ inputs.job_id }}.txt
+          name: nightly-build-${{ inputs.job_id }}
+          path: /workspace/nightly/artifacts/
           overwrite: true
           if-no-files-found: error
           retention-days: 7
