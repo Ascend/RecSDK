@@ -31,8 +31,8 @@ on:
         default: "develop"
 
 jobs:
-  JOB_compile:
-    name: JOB_compile
+  JOB_build:
+    name: JOB_build
     select: selected_by_default
     runs-on: [ self-hosted, "${{ inputs.runs_on_arch }}", cpu=32 ]
     container:
@@ -63,7 +63,7 @@ jobs:
               rm -fr ${ATOMGIT_WORKSPACE}/tempdir
           fi
 
-      - name: compile_clangtidy
+      - name: build_clangtidy
         run: |
           set -ex
           echo "ATOMGIT_WORKSPACE=${ATOMGIT_WORKSPACE}"
