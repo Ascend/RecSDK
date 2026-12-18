@@ -1603,7 +1603,7 @@ for key, cos in key_cos:
 
 #### 总体说明<a name="ZH-CN_TOPIC_0000002177276853"></a>
 
-在推理业务中，推荐模型中，部分算子（如where等）在NPU上亲和性差，会存在切分到CPU上进行运算的场景，所以针对TF的CPU算子，用SVE指令集进行性能优化。SVE相关资料可以查看[Introduction to SVE](https://developer.arm.com/documentation/102476/0100?lang=en)和[ARM C Language Extensions for SVE](https://developer.arm.com/documentation/100987/0000/?lang=en)。
+在推理业务中，推荐模型中，部分算子（如where等）在NPU上亲和性差，会存在切分到CPU上进行运算的场景，所以针对TF的CPU算子，用SVE指令集进行性能优化。SVE相关资料可以查看[Introduction to SVE](https://support.arm.com/documentation/102476/0101)和[ARM C Language Extensions for SVE](https://support.arm.com/architectures/arm-c-language-extensions)。
 
 本章节用SVE指令集优化了TF CPU侧的4个算子，分别是less、greater、floormod和where。
 
