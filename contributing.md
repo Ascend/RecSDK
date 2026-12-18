@@ -1,28 +1,28 @@
-# 为Ascend RecSDK贡献
+# 为Ascend Rec SDK贡献
 
-感谢您考虑为 Ascend RecSDK 做出贡献！我们欢迎任何形式的贡献，包括错误修复、功能增强、文档改进等，甚至只是反馈。无论您是经验丰富的开发者还是第一次参与开源项目，您的帮助都非常宝贵。
+感谢您考虑为Ascend Rec SDK做出贡献！我们欢迎任何形式的贡献，包括错误修复、功能增强、文档改进等，甚至只是反馈。无论您是经验丰富的开发者还是第一次参与开源项目，您的帮助都非常宝贵。
 
 您可以通过多种方式支持本项目：
 
-- 通过[RecSDK新手任务池](https://gitcode.com/Ascend/RecSDK/issues/1096)参与贡献。
-- 审查 Pull Request 并协助其他贡献者。
-- 传播项目：在博客文章、社交媒体上分享 RecSDK，或给仓库点个 ⭐。
+- 通过[Rec SDK新手任务池](https://gitcode.com/Ascend/RecSDK/issues/1096)参与贡献。
+- 审查Pull Request并协助其他贡献者。
+- 传播项目：在博客文章、社交媒体上分享Rec SDK，或给仓库点个⭐。
 
-参与贡献前，请先签署[开放项目贡献者许可协议（CLA）](https://clasign.osinfra.cn/sign/690ca9ddf91c03dee6082ab1)，并提前了解[《社区行为规范》](https://gitcode.com/Ascend/community/blob/master/docs/contributor/code-of-conduct.md)。
+参与贡献前，请先签署[开放项目贡献者许可协议（CLA）](https://clasign.osinfra.cn/sign/690ca9ddf91c03dee6082ab1)，并提前了解《[社区行为规范](https://gitcode.com/Ascend/community/blob/master/docs/contributor/code-of-conduct.md)》。
 
 ## 贡献方式
 
 ### Pull Request
 
-提交 PR 前，请先了解[《Pull Request (PR) 提交流程指南》](https://gitcode.com/Ascend/community/blob/master/docs/contributor/pr-guide.md)，掌握从 Fork 到提交、从代码审查到合并的完整 PR 流程。RecSDK 的具体 PR 流程、评审与合入规则参见 [Pull Request](#pullrequest)。
+提交PR前，请先了解《[Pull Request (PR) 提交流程指南](https://gitcode.com/Ascend/community/blob/master/docs/contributor/pr-guide.md)》，掌握从Fork到提交、从代码审查到合并的完整PR流程。Rec SDK的具体PR流程、评审与合入规则参见 [Pull Request](#pullrequest)。
 
 ### Issue
 
-提交 Issue 前，请先了解[《Issue 创建与处理指南》](https://gitcode.com/Ascend/community/blob/master/docs/contributor/issue-guide.md)，学习如何有效创建、分类和管理 Issue。如遇 bug，请[提交 Issue](https://gitcode.com/Ascend/RecSDK/issues)。
+提交Issue前，请先了解《[Issue 创建与处理指南](https://gitcode.com/Ascend/community/blob/master/docs/contributor/issue-guide.md)》，学习如何有效创建、分类和管理Issue。如遇bug，请[提交Issue](https://gitcode.com/Ascend/RecSDK/issues)。
 
 ### SIG会议
 
-可提前通过[sig-RecSDK Etherpad链接](https://etherpad.ascend.osinfra.cn/p/sig-RecSDK)进入共享文档 ，编辑申报议题，在[RecSDK SIG会议日历](https://meeting.ascend.osinfra.cn/?sig=sig-RecSDK)中找到对应会议链接并按时参会。
+可提前通过[sig-RecSDK Etherpad链接](https://etherpad.ascend.osinfra.cn/p/sig-RecSDK)进入共享文档，编辑申报议题，在[Rec SDK SIG会议日历](https://meeting.ascend.osinfra.cn/?sig=sig-RecSDK)中找到对应会议链接并按时参会。
 
 <a id="pullrequest"></a>
 
@@ -30,7 +30,7 @@
 
 ### PR 创建流程
 
-1. **Fork仓库**：在GitCode平台代码仓库右上角点击"Fork"按钮，Fork一份源代码到个人仓
+1. **Fork仓库**：在GitCode平台代码仓库右上角点击“Fork”按钮，Fork一份源代码到个人仓
 
 2. **克隆到本地**：
 
@@ -61,16 +61,16 @@
    git commit -m "[feat] add new feature"
    ```
 
-   本地提交代码前请先执行 pre-commit 检查，检查指导参见[《pre-commit 本地运行指南》](https://gitcode.com/Ascend/community/blob/master/docs/contributor/pre-commit-guide.md)。
+   本地提交代码前请先执行pre-commit检查，检查指导参见《[pre-commit 本地运行指南](https://gitcode.com/Ascend/community/blob/master/docs/contributor/pre-commit-guide.md)》。
 
-6. **推送到 Fork 仓库**
+6. **推送到Fork仓库**
 
    ```bash
    git push origin feature/your-feature-name
    ```
 
-7. **创建 Pull Request**
-   - 访问gitcode仓库页面
+7. **创建Pull Request**
+   - 访问GitCode仓库页面
    - 点击"Pull Request"或"合并请求"
    - 填写PR描述（见PR创建页面模板）
 
@@ -84,7 +84,7 @@
 2. **及时更新**
    - 定期同步上游主分支
    - 及时响应评审意见
-   - 保持 PR 活跃
+   - 保持PR活跃
 3. **清晰描述**
    - 详细描述变更原因和方式
    - 提供测试方法
@@ -92,7 +92,7 @@
 
 ### PR提交规范
 
-#### Commit 消息格式
+#### Commit消息格式
 
 所有提交必须遵循以下格式：
 
@@ -108,11 +108,11 @@
 - fix: Bug修复
 - docs: 文档更新
 - style: 代码格式（不影响功能，如空格、格式化等）
-- refactor: 重构（既不是 Bug 修复也不是新功能）
+- refactor: 重构（既不是Bug修复也不是新功能）
 - perf: 性能优化
 - test: 测试相关
 - chore: 构建/工具变更（如依赖更新、构建配置等）
-- ci: CI/CD 相关变更
+- ci: CI/CD相关变更
 
 #### Scope（范围，可选）
 
@@ -160,14 +160,14 @@
 #### 合入规则
 
 1. **Squash and Merge**
-   - 将 PR 的所有提交合并为一个提交
+   - 将PR的所有提交合并为一个提交
    - 保持主分支历史清晰
    - 提交消息使用PR标题
 2. **必须满足的条件**
    - ✅ 至少2位Maintainer或Committer的/lgtm，和1个/approve
 3. **禁止的操作**
-   - ❌ 禁止 Force Push 到主分支
-   - ❌ 禁止合并自己的 PR（必须有他人评审）
+   - ❌ 禁止Force Push到主分支
+   - ❌ 禁止合并自己的PR（必须有他人评审）
 
 #### 合并权限
 
@@ -199,11 +199,11 @@ CI检查项目有：
   * UT_cpp_tf1
 * 流水线：PR-pipeline_RecSDK
 
-任意一项失败可以通过详情链接查看具体问题。如果是CI自身故障，请[联系committer](https://gitcode.com/Ascend/community/blob/master/MindSDK/sigs/RecSDK/sig-info.yaml)，或通过评论"rebuild"尝试重新构建。
+任意一项失败可以通过详情链接查看具体问题。如果是CI自身故障，请[联系Committer](https://gitcode.com/Ascend/community/blob/master/MindSDK/sigs/RecSDK/sig-info.yaml)，或通过评论"rebuild"尝试重新构建。
 
 ## 分支与 Tag 命名规则
 
-RecSDK 是基于开源社区项目的二次开发仓库，分支与 Tag 命名遵循[《第三方开源仓库分支指南》](https://gitcode.com/Ascend/community/blob/master/docs/contributor/third-party-repo-branch-guide.md)。RecSDK 主要分支说明如下：
+Rec SDK是基于开源社区项目的二次开发仓库，分支与 Tag 命名遵循《[第三方开源仓库分支指南](https://gitcode.com/Ascend/community/blob/master/docs/contributor/third-party-repo-branch-guide.md)》。Rec SDK主要分支说明如下：
 
 | 分支 | 说明 | 维护状态 |
 | --- | --- | --- |
@@ -214,12 +214,12 @@ RecSDK 是基于开源社区项目的二次开发仓库，分支与 Tag 命名�
 ## 参考
 
 - 开发规范
-  - [《Ascend C++ 编码风格指南》](https://gitcode.com/Ascend/community/blob/master/docs/contributor/Ascend-cpp-coding-style-guide.md)
-  - [《Ascend Python 编码风格指南》](https://gitcode.com/Ascend/community/blob/master/docs/contributor/Ascend-python-coding-style-guide.md)
+  - 《[Ascend C++ 编码风格指南](https://gitcode.com/Ascend/community/blob/master/docs/contributor/Ascend-cpp-coding-style-guide.md)》
+  - 《[Ascend Python 编码风格指南](https://gitcode.com/Ascend/community/blob/master/docs/contributor/Ascend-python-coding-style-guide.md)》
 - 安全编程指导
-  - [《Ascend C++ 安全编程指南》](https://gitcode.com/Ascend/community/blob/master/docs/contributor/Ascend-cpp-secure-coding-guide.md)
-  - [《Ascend Python 安全编程指南》](https://gitcode.com/Ascend/community/blob/master/docs/contributor/Ascend-python-secure-coding-guide.md)
-- [《Ascend 安全编译选项指南 (C&C++)》](https://gitcode.com/Ascend/community/blob/master/docs/contributor/Ascend-secure-compile-guide.md)
+  - 《[Ascend C++ 安全编程指南](https://gitcode.com/Ascend/community/blob/master/docs/contributor/Ascend-cpp-secure-coding-guide.md)》
+  - 《[Ascend Python 安全编程指南](https://gitcode.com/Ascend/community/blob/master/docs/contributor/Ascend-python-secure-coding-guide.md)》
+- 《[Ascend 安全编译选项指南 (C&C++)](https://gitcode.com/Ascend/community/blob/master/docs/contributor/Ascend-secure-compile-guide.md)》
 - 更多社区相关规范，请访问 [Ascend 社区 community](https://gitcode.com/Ascend/community)
 
 ## Special Interest Group
@@ -243,7 +243,7 @@ RecSDK 是基于开源社区项目的二次开发仓库，分支与 Tag 命名�
 
 * 周期：每1个月举行一次例会，可通过[Ascend开源社区](https://meeting.ascend.osinfra.cn/)搜索、查看sig-RecSDK的会议链接。
 * 申报议题：通过[sig-RecSDK Etherpad链接](https://etherpad.ascend.osinfra.cn/p/sig-RecSDK)进入共享文档，编辑申报议题。
-* 参会人员：maintainer、committer、contributor等核心成员，其他对本SIG感兴趣的人员。
+* 参会人员：Maintainer、Committer、Contributor等核心成员，其他对本SIG感兴趣的人员。
 * 会议内容：讨论遗留问题和进展；当期申报的议题；需求评审、任务和优先级；需求规划和进展（roadmap）；新晋maintainer、committer准入评审。
 * 会议归档：会议纪要位于[sig-RecSDK Etherpad链接](https://etherpad.ascend.osinfra.cn/p/sig-RecSDK)。
 

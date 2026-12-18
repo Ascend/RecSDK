@@ -61,7 +61,7 @@ fbgemm_gpu软件包为TorchRec框架依赖，需安装CPU版本，且需和PyTor
 
 **问题现象**
 
-模型训练时，出现告警信息“The operator 'aten::_embedding_bag_backward' is not currently supported on the NPU backend and will fall back to run on the CPU。 This may have performance implications.”。表示embedding_bag反向算子没有NPU后端实现，将回退到CPU执行，并会导致训练性能下降。
+模型训练时，出现告警信息“The operator 'aten::_embedding_bag_backward' is not currently supported on the NPU backend and will fall back to run on the CPU. This may have performance implications.”。表示embedding_bag反向算子没有NPU后端实现，将回退到CPU执行，并会导致训练性能下降。
 
 **可能原因**
 

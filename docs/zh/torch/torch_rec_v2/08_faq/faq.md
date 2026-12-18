@@ -10,7 +10,7 @@ HCCL集群通信失败。
 
 - 多机节点的NPU device ip不能互相ping通。
 - 多机节点的NPU device的TLS配置不同。
-- 其他
+- 其他。
 
 **解决方案<a name="section181445017916"></a>**
 
@@ -55,7 +55,7 @@ HCCL集群通信失败。
 
     若配置不同，则需修改TLS配置。
 
-    ![](../../../figures/tf_rec_v1/zh-cn_image_0000001795706422.png)
+    ![TLS配置查询命令回显截图，展示两个节点各device的switch状态，用于比对配置是否一致](../../../figures/tf_rec_v1/zh-cn_image_0000001795706422.png)
 
 3. 其他集合通信相关问题可参考[HCCL集合通信库](https://www.hiascend.com/document/detail/zh/CANNCommunityEdition/910beta3/API/hcclug/docs/zh/user_guide/hccl_intro.md)的“故障诊断”章节。
 

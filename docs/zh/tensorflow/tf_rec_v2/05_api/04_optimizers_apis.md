@@ -35,7 +35,7 @@ def __init__(
 | beta_1        | Union[float, tf.Tensor] | 可选    | 第一矩的指数衰减率估计，默认值为0.9，取值范围：[0.0, 1.0)。       |
 | beta_2        | Union[float, tf.Tensor] | 可选    | 第二矩的指数衰减率估计，默认值为0.999，取值范围：[0.0, 1.0)。     |
 | epsilon       | Union[float, tf.Tensor] | 可选    | 加入此值到分母中，提高数据稳定性，默认值为1e-8，取值范围：[0.0, 1.0)。 |
-| name| str                     | 可选    | 优化器名称，默认值为"AdamWOptimizer"，长度范围：[1, 128]。  |
+| name| str                     | 可选    | 优化器名称，默认值为“AdamWOptimizer”，长度范围：[1, 128]。  |
 
 **返回值说明**
 
