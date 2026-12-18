@@ -100,7 +100,7 @@
 
     规避措施：找到MPI配置路径下的etc文件夹，在“openmpi-mca-params.conf”文件末尾添加以下两行配置项。
 
-    ```bash
+    ```ini
     btl_tcp_if_include = lo
     btl_tcp_if_exclude = docker0
     ```

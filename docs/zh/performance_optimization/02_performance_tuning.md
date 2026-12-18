@@ -1,13 +1,16 @@
 # 性能调优<a name="ZH-CN_TOPIC_0000002412005857"></a>
 
+本文档介绍训练模型在昇腾设备上的通用性能调优方法，涵盖性能调优介绍、cube/vector与host、PCIe、访存等瓶颈的分析方法，以及AI CPU算子消除、自定义Pass、多流、分核、batchsize调优等优化手段和案例，适用于需要进行性能优化分析与调优的开发人员。
+
 ## 性能调优流程<a name="ZH-CN_TOPIC_0000002414255969"></a>
 
 在计算越来越重要的今天，以GPU（Graphics Processing Unit）和NPU（Neural Network Processing Unit）为代表的并行计算设备，在人工智能和其他行业，都扮演着重要角色。计算的效率，或者称之为计算的性能，越来越得到广泛关注。
 
 本章节以性能的含义以及性能工具等基础概念介绍为出发点，介绍了训练模型在昇腾设备上的通用性能调优方法。对应的性能调优流程如[图1](#fig87871647115415)所示。
 
-**图 1**  性能调优流程图<a id="fig87871647115415"></a>
-![](../figures/performance_tuning/性能调优流程图.png "性能调优流程图")
+**图1** 性能调优流程图<a id="fig87871647115415"></a>
+
+![性能调优流程图：包含性能概述（目标、工具），优化分析（开箱、原因、案例）以及算子、分核等调优方法。](../figures/performance_tuning/性能调优流程图.png)
 
 ## 性能指标<a name="ZH-CN_TOPIC_0000002414375817"></a>
 
@@ -22,7 +25,7 @@
 
 ### 性能调优工具介绍<a name="ZH-CN_TOPIC_0000002380656610"></a>
 
-#### msprof工具介绍<a name="ZH-CN_TOPIC_0000002380816482"></a>
+#### msProf工具介绍<a name="ZH-CN_TOPIC_0000002380816482"></a>
 
 ##### PyTorch专用的性能采集<a name="ZH-CN_TOPIC_0000002414255973"></a>
 
@@ -123,7 +126,7 @@ with tf.compat.v1.Session(config=session_config) as sess:
 print(result)
 ```
 
-1. 需要在循环中运行推理，然后在模型开始推理一小段时间后，自行获取运行程序的pid，比如本次为9527，则运行如下命令动态采集数据：
+1. 需要在循环中运行推理，然后在模型开始推理一小段时间后，自行获取运行程序的PID，比如本次为9527，则运行如下命令动态采集数据：
 
     ```bash
     msprof --dynamic=on --pid=9527 --output=/home/projects/output --model-execution=on --runtime-api=on --aicpu=on
@@ -168,11 +171,11 @@ print(result)
 
 ### PyTorch技术栈<a name="ZH-CN_TOPIC_0000002414255977"></a>
 
-![](../figures/performance_tuning/zh-cn_image_0000002414375861.png)
+![PyTorch技术栈分层示意图：自推理框架、TorchAir套件到NPU运行时的软件构成](../figures/performance_tuning/zh-cn_image_0000002414375861.png)
 
 ### TensorFlow技术栈<a name="ZH-CN_TOPIC_0000002414375825"></a>
 
-![](../figures/performance_tuning/zh-cn_image_0000002380656654.png)
+![TensorFlow技术栈分层示意图：自pb模型、TF Adapter到NPU运行时的软件构成](../figures/performance_tuning/zh-cn_image_0000002380656654.png)
 
 ### 开箱<a name="ZH-CN_TOPIC_0000002380656618"></a>
 
@@ -190,11 +193,11 @@ print(result)
 
 程序性能由计算核心（Kernel）的执行时间主导，可以通过以下几处查看是否bound。
 
-1. npu-smi info查看利用率，如果利用率很高则很有可能就是bound，也有可能前期跑单个推理利用率比较低，多个推理并行时，利用率超过80%（一般认为这个值就已经很高了）；这种方式查看到的值是cube核上的cycle与时钟频率换算出来的cycle的比值，不包含vector core的占比，所以这个值是个初步查看，具体的需要从profiling里面的cycle自行计算；
+1. npu-smi info查看利用率，如果利用率很高则很有可能就是bound，也有可能前期跑单个推理利用率比较低，多个推理并行时，利用率超过80%（一般认为这个值就已经很高了）；这种方式查看到的值是Cube核上的cycle与时钟频率换算出来的cycle的比值，不包含Vector core的占比，所以这个值是个初步查看，具体的需要从profiling里面的cycle自行计算；
 
     通过profiling计算利用率，以下图为例：
 
-    ![](../figures/performance_tuning/zh-cn_image_0000002380816526.png)
+    ![profiling算子列表中的type、start time与aic_total_cycles字段，用于计算Cube利用率](../figures/performance_tuning/zh-cn_image_0000002380816526.png)
 
 2. 按照算子type筛选，比如这里筛选AI\_CORE，就是计算CUBE的利用率。
 3. 按照start time排序，计算第一个和最后一个时间戳的差值，就是这一整段的所有耗时。
@@ -217,7 +220,7 @@ cube/vector bound场景下的优化手段：
 
 profiling的timeline文件，通过chrome://tracing/网页打开，可以看到类似这样的算子下发。
 
-![](../figures/performance_tuning/zh-cn_image_0000002383562202.png)
+![chrome://tracing打开的profiling timeline视图，device侧存在大量气泡、算力未用满](../figures/performance_tuning/zh-cn_image_0000002383562202.png)
 
 如上图所示，device上存在大量气泡，卡算力未用满。
 
@@ -236,15 +239,15 @@ host侧有计算工作量的，通过TensorFlow原生的Profiler工具导出，�
 
 #### PCIe<a name="ZH-CN_TOPIC_0000002380656622"></a>
 
-最简单就是增大压力，PCIe时间明显变长，其他时间变化不大；
+最简单就是增大压力，PCIe时间明显变长，其他时间变化不大。
 
 PCIe的耗时在timeline文件中就是图中的model@inputcopy。
 
-![](../figures/performance_tuning/zh-cn_image_0000002414375865.png)
+![timeline中model@inputcopy任务片段，标识PCIe数据拷贝的耗时区间](../figures/performance_tuning/zh-cn_image_0000002414375865.png)
 
 实际速率指标：通过summary信息在pcie\_\*.csv文件汇总（profiling抓PCIe信息，参考：[www.hiascend.com](https://www.hiascend.com/document/detail/zh/canncommercial/82RC1/devaids/Profiling/atlasprofiling_16_0012.html)，相关变量为--sys-interconnection-profiling）；比如下图中的Tx\_p\_avg就是input的数据，平均速率为99.628MB/s。
 
-![](../figures/performance_tuning/zh-cn_image_0000002380656658.png)
+![pcie汇总表中的Tx_p_avg等速率字段，用于读取实际PCIe传输速率](../figures/performance_tuning/zh-cn_image_0000002380656658.png)
 
 理论数据计算：假设是PCIe5.0版本，每条PCIe Lane的双向传输速率接近 8GB/s，一般卡是x4的接口，则理论最大速率接近32GB/s，实际根据传输的文件大小不同，速率不一样；一般认为最大能达到80%的理论带宽；实际带宽与发送数据的shape和大小强相关。
 
@@ -261,13 +264,13 @@ PCIe的耗时在timeline文件中就是图中的model@inputcopy。
 
 1. 一般可以通过profiling文件，根据每个算子的数据搬运量和其消耗在搬运上的时间，来计算访存速率，判断是否存在访存bound。
 
-    ![](../figures/performance_tuning/zh-cn_image_0000002380816530.png)
+    ![profiling算子列表中的数据搬运量与mte2耗时字段，用于计算访存带宽](../figures/performance_tuning/zh-cn_image_0000002380816530.png)
 
     如上图所示，input的数据量是20000/48\*2\*8=6.5KB。其中，48是因为数据被分配到48个核上、2表示有两个20000的shape、8表示int64、mte2时间为1.051ms，所以计算其带宽为5.12MB/s。这个带宽远达不到理论带宽，肯定是有问题的。
 
 2. 直接通过profiling文件的aiv\_mte2\_ratio字段，判断是否超过0.8。如果有大量超过0.8的算子出现，则这一部分是需要进行优化的，如下图所示：
 
-    ![](../figures/performance_tuning/zh-cn_image_0000002414256021.png)
+    ![profiling算子列表按aiv_mte2_ratio排序，高占比算子存在访存bound](../figures/performance_tuning/zh-cn_image_0000002414256021.png)
 
 **分析方向<a name="section1559362095619"></a>**
 
@@ -291,7 +294,7 @@ PCIe的耗时在timeline文件中就是图中的model@inputcopy。
 4. 分核第一个数字是cube数量，第二个数字是vector数量；
 5. 最后三列性能均是通过1000/平均时间\*流数算出来的QPS值。
 
-    ![](../figures/performance_tuning/zh-cn_image_0000002477306400.png)
+    ![本地测试batching参数与QPS数据表，可见最大档位16bs、流数3时QPS最高](../figures/performance_tuning/zh-cn_image_0000002477306400.png)
 
     通过上面数据表格，可以看到最大档位为16bs，流数为3时，QPS最高。需要注意的是，这个数据本身是本地均匀压力测试，bs分布不代表线上真实情况，所以跟线上实际表现，不一定完全一致，只能作为定向的分析手段。
 
@@ -299,7 +302,7 @@ PCIe的耗时在timeline文件中就是图中的model@inputcopy。
 
 从线上环境抓取的bs数据如下，可以看到大多数bs都很小，90%都是bs 20以下的，86%是bs 16以下。
 
-![](../figures/performance_tuning/zh-cn_image_0000002380656662.png)
+![线上环境batchsize分布统计，多数请求的bs集中在较小取值区间](../figures/performance_tuning/zh-cn_image_0000002380656662.png)
 
 那么这里结合上面的本地测试性能，我们就可以选择最大档位为16，流数为3。
 
@@ -309,10 +312,10 @@ PCIe的耗时在timeline文件中就是图中的model@inputcopy。
 
 通过本地测试数据（12/24分核的场景），对比当单个batch size为20的请求过来时，NPU卡上的处理情况如下所示：
 
-![](../figures/performance_tuning/zh-cn_image_0000002380816534.png)
+![同一请求在最大bs 20与16配置下的算子耗时与核占用情况对比](../figures/performance_tuning/zh-cn_image_0000002380816534.png)
 
 - 如配置最大bs为20，则这个请求可以一次性跑完，耗时9.19ms，硬件资源只需要占用12/24的核数。
-- 如配置最大bs为16，则这个请求会被拆分为两个bs 10，两个bs 10并行跑完，耗时7.01ms，时间比直接跑bs 20要少，但是占用的硬件资源是24/48的核数，比直接跑bs 20多一倍，这样就会导致NPU利用率过高。
+- 如配置最大bs为16，则这个请求会被拆分为两个bs 10，并行跑完，耗时7.01ms，时间比直接跑bs 20要少，但是占用的硬件资源是24/48的核数，比直接跑bs 20多一倍，这样就会导致NPU利用率过高。
 
 通过修改最大bs配置，线上实际的平均时延无明显变化，但是NPU利用率平均下降5%，流量高峰时延劣化情况明显改善。
 
@@ -330,11 +333,11 @@ profiling采集：
 
 开箱：在未开启优化的场景（只沿用算子模式的配置，gatherV2高性能，Cube开启HF32），模型单次modelExecute需要51ms，离目标性能差距在10倍。
 
-![](../figures/performance_tuning/zh-cn_image_0000002414256025.png)
+![开箱阶段模型串行执行的profiling耗时，与目标性能存在明显差距](../figures/performance_tuning/zh-cn_image_0000002414256025.png)
 
 1. 因为串行执行，算子的耗时是稳定的，profiling上可以直接基于op\_name去重后分析单次推理的性能。
 
-    ![](../figures/performance_tuning/zh-cn_image_0000002496791749.png)
+    ![profiling算子表按op_name去重后的单次推理耗时明细，可看出task_wait占比](../figures/performance_tuning/zh-cn_image_0000002496791749.png)
 
 2. 这里通过按task\_duration倒排，可以看到每次推理执行时间在44ms左右，同时因为大量dynamic算子，引入了7ms左右的task\_wait时间（等待host调度）。
 
@@ -342,7 +345,7 @@ profiling采集：
 
     从结构上分析，这部分Gather来源于如下结构中第一个Gather。
 
-    ![](../figures/performance_tuning/zh-cn_image_0000002417307965.png)
+    ![计算图子结构中首个Gather算子的位置，其后接Where动态算子](../figures/performance_tuning/zh-cn_image_0000002417307965.png)
 
     这段子结构因为引入Where算子，后续算子的shape都不固定，所以引入动态子图，同时由于Where是3类算子（输出shape不固定），会导致动态图执行到Where算子后，将shape信息返回host，才能执行后续算子的shape推导。导致整网出现大量的task\_wait时间。
 
@@ -352,9 +355,9 @@ profiling分析--\>step2：
 
 通过自定义算子解决上述问题后，重新采集profiling进行分析。当前串行执行时间已经降低到9ms左右，同时default\_gather的性能对比原始场景性能有了极大提升。
 
-![](../figures/performance_tuning/zh-cn_image_0000002380816538.png)
+![自定义Gather算子替换后的profiling对比，串行执行时间明显下降](../figures/performance_tuning/zh-cn_image_0000002380816538.png)
 
-![](../figures/performance_tuning/zh-cn_image_0000002414256029.png)
+![DefaultGather与原始Gather算子在profiling中的耗时对比](../figures/performance_tuning/zh-cn_image_0000002414256029.png)
 
 然后这里没有被DefaultGather替代的算子，不在那个动态结构中，但是对于序列长度仅为4000的Gather算子，从理论分析也不需要180us+的时间（这里的问题实际上是因为GatherV2高性能模式在全载场景实现导致的）。从算子设计上，对于shape为400,50的table shape，直接全载之后，性能会有较大提升。
 
@@ -364,25 +367,25 @@ profiling分析--\>step3：
 
 通过CustomGather实现全载逻辑后替换剩余Gather算子，模型串行时间来到了6.1ms左右。在这个场景下，就可以针对模型的优化点去全量扫一遍。
 
-![](../figures/performance_tuning/zh-cn_image_0000002414375877.png)
+![CustomGather全载替换后profiling结果，模型串行时间进一步下降](../figures/performance_tuning/zh-cn_image_0000002414375877.png)
 
 继续分析瓶颈点，top的TopK和Equal，TopK算子因为底层不支持SIMT，所以通过vec上一套较为复杂的算法实现，导致时延很长，从算子上无优化空间。但是基于用户实际业务，这里的TopK的输入，也有包含padding的0，所以设计上如果给TopK算子传入有效长度，能大幅降低TopK算子的平均执行时间（对TP99影响不大，但会影响最大QPS）。这个优化点依赖用户上层框架改动传入实际长度，所以在这个示例中暂未实现。
 
 针对Equal算子，1,4000;400,1的shape执行在230us+，理论上距离vector算子的算力相差很远。这里实际是因为Int64的实现造成的，通过测试，同shape的Int32 Equal算子只需要30us不到，Int64相较于Int32，是线上肯定不可能需要近一个数量级以上的时间。这里针对这种双广播场景，单独设计了一个Equal的Int64实现，可以将Equal算子时延降到75us上下。
 
-同时，我们发现这里还有Unique、Where等AI CPU算子，
+同时，我们发现这里还有Unique、Where等AI CPU算子。
 
 算子需要依赖上层拆图（当前场景拆图逻辑受用户控制，在示例中未处理）。而Where算子，来源于以下这个结构，可以通过自定义Pass消除Where引入的动态结构。
 
-![](../figures/performance_tuning/zh-cn_image_0000002380656670.png)
+![引入Where算子的计算图子结构，可通过自定义Pass消除动态结构](../figures/performance_tuning/zh-cn_image_0000002380656670.png)
 
 同时针对这种batchMatmul，将运算逻辑替换为2,400, 300 \* 2, 300, 16后，性能也能有提升。
 
-![](../figures/performance_tuning/zh-cn_image_0000002380816542.png)
+![batchMatMul算子shape结构示意图，替换运算逻辑后可提升性能](../figures/performance_tuning/zh-cn_image_0000002380816542.png)
 
 最终模型在通过自定义Equal、消除Where，替换BMM后，串行时延到了4.6ms，基本满足性能需求。
 
-![](../figures/performance_tuning/zh-cn_image_0000002414256033.png)
+![优化完成后的profiling结果，串行时延基本满足性能需求](../figures/performance_tuning/zh-cn_image_0000002414256033.png)
 
 ## 性能调优方法<a name="ZH-CN_TOPIC_0000002380656626"></a>
 
@@ -406,7 +409,7 @@ profiling分析--\>step3：
 
 针对部分在NPU上执行的AI CPU算子，没有vector实现，同时上层有其他不好切到CPU侧的算子时，需要考虑通过改图，让AI CPU算子不依赖其他NPU算子。如下图，Bucketize算子依赖的Gather算子，索引来源于一大块NPU子图，这张子图本身不可能全部切到CPU执行。如果想把Bucketize算子切到CPU，需要分析Bucketize算子实际只直接依赖Gather算子，而Gather算子作为索引类算子，实际上可以针对Gather的Table做Bucketize而不是对Gather的结果做Bucketize（这里需要有table size 不会远大于gather output size的先验结论），如果将Bucketize挪至Gather的table分支上方，则发现squeeze算子实际上和Bucketize无顺序依赖，故可以将Bucketize挪到input上方，在CPU侧执行。
 
-![](../figures/performance_tuning/zh-cn_image_0000002417288229.png)
+![Bucketize依赖Gather索引的计算图结构，将Bucketize挪至table分支上方可在CPU执行](../figures/performance_tuning/zh-cn_image_0000002417288229.png)
 
 ### 自定义Pass<a name="ZH-CN_TOPIC_0000002380816502"></a>
 
@@ -420,25 +423,25 @@ Bmm算子内部本身有广播逻辑，如果周围有算子实现的正好是�
 2. Tile算子引入的一块128\*8\*300\*32\*4 = 37.5MB的访存，对其他实例的Cache命中率有影响。
 3. BMM算子本身的mte速度，因为广播变快。
 
-    ![](../figures/performance_tuning/zh-cn_image_0000002383734476.png)
+    ![bmm+tile算子结构图，删除Tile算子后可消除冗余广播与访存](../figures/performance_tuning/zh-cn_image_0000002383734476.png)
 
 **案例二：同源concat**
 
 该场景构图时使用concat实际上与Tile算子实现的相同功能，但是tile算子的搬入数据量，只有concat的1/240，同时，如果尾轴非对齐，concat算子还会有不少性能损失。
 
-![](../figures/performance_tuning/zh-cn_image_0000002417333869.png)
+![同源concat与Tile算子结构对比，concat搬入数据量远小于Tile](../figures/performance_tuning/zh-cn_image_0000002417333869.png)
 
 **案例三：广播BMM算子**
 
 可以观察到原始的BMM，做的是 1，32  300, 32的 matmul计算，在NPU硬件单元上，只能利用cube矩阵单元1/16的算子，有很大的算力浪费，这里因为首轴有广播，所以通过将广播轴缩到k轴上，将128  8 次  1，32  300, 32 替换为8 次 128, 32  300, 32的矩阵运算，提高整体的Cube利用率。这里引入的Reshape算子不在NPU上执行，引入的transpose算子影响比不上计算效率带来的提升，整体而言收益非常明显。
 
-![](../figures/performance_tuning/zh-cn_image_0000002417293733.png)
+![广播BMM算子结构图，将广播轴缩到k轴可提升Cube利用率](../figures/performance_tuning/zh-cn_image_0000002417293733.png)
 
 **案例四：Tile+Concat**
 
-通过交换tile/concat的执行顺序，将读访存量，从1\*32\*3+128\*32\*3 降到了 1\*32\*3+1\*96，下降98.5%，写访存量从128\*32\*3+128\*96下降到1\*96+128\*96, 下降50%。
+通过交换tile/concat的执行顺序，将读访存量，从1\*32\*3+128\*32\*3 降到了 1\*32\*3+1\*96，下降98.5%，写访存量从128\*32\*3+128\*96下降到1\*96+128\*96，下降50%。
 
-![](../figures/performance_tuning/zh-cn_image_0000002383574596.png)
+![交换Tile与Concat执行顺序前后的读写访存量对比结构图](../figures/performance_tuning/zh-cn_image_0000002383574596.png)
 
 ### 自定义算子<a name="ZH-CN_TOPIC_0000002414375841"></a>
 
@@ -456,24 +459,24 @@ TopK算子在推荐推理如TWINS模型中使用，该算子即使通过1.5.4中
 
 模型中，针对部分特征，采取了如下图实现的通过floormod进行分桶的方式处理，这里实现逻辑为0索引作为0，其余索引会针对一个数取余后+1作为分桶后的索引传递给Gather算子。当前，因为NPU实际上底层不直接支持int64的计算，floormod算子针对int64类型实际上是使用的scalar指令做运算，当入参数量多时，性能很差。从数学上，如果要将int64转换为两个int32计算，其计算逻辑和符号位的处理都很复杂。但基于这个结构，可以得到索引一定\>0的约束（否则Gather报错），同时floormod用于Gather索引分桶，所以除数（桶数）并不需要int64表达。因为底层fmod/除法指令只支持fp32/fp16的计算，分析除数如果转到fp32，在2^24-1（1677万）内不会出现精度损失，这个范围已经满足用户需求（实际上考虑算法需要桶数在2^21-1以内保证性能，也在大部分场景够用）。故设计算子可以设计为int64/fp32，在vec范围内有实现，可以避免scalar的问题。
 
-![](../figures/performance_tuning/zh-cn_image_0000002383735928.png)
+![floormod分桶计算结构图，0索引取0，其余索引取余后加1作为Gather索引](../figures/performance_tuning/zh-cn_image_0000002383735928.png)
 
 **案例三：自定义Gather算子**
 
 对于部分带有缺省值的特征，通过如下结构实现将<0的索引转为0向量，\>0的索引正常作为索引去Embedding。该结构中Where算子作为AI CPU算子，同时这个结构会被作为动态子图执行，性能很差。这里通过将该逻辑融入Gather算子中，在算子内部对每个索引值进行判断，然后将0向量或者embedding值搬到目标位置实现这一套逻辑，整体耗时减少3个数量级。
 
-![](../figures/performance_tuning/zh-cn_image_0000002383576056.png)
+![带缺省值特征的计算图结构，Where算子将负索引转为0向量](../figures/performance_tuning/zh-cn_image_0000002383576056.png)
 
 ### 多流<a name="ZH-CN_TOPIC_0000002414255997"></a>
 
 **使用背景<a name="section736814187110"></a>**
 
-在推荐推理场景下，模型大多存在算子数量大，算子shape小的特点，且通常会要求单次推理时间在合理范围内尽可能的提高吞吐量（单次推理的数据量\*单位时间内的推理次数）。由于算子shape小，通常会出现算力利用率低从而导致性能不佳的情况，一般需要开启多流并行推理，提升利用率，进而提升吞吐量。
+在推荐推理场景下，模型大多存在算子数量大，算子shape小的特点，且通常会要求单次推理时间在合理范围内尽可能地提高吞吐量（单次推理的数据量\*单位时间内的推理次数）。由于算子shape小，通常会出现算力利用率低从而导致性能不佳的情况，一般需要开启多流并行推理，提升利用率，进而提升吞吐量。
 
 **使用约束<a name="section1042475016118"></a>**
 
-1. 多流并行场景下，存在资源抢占，比如带宽，计算资源等，单个推理的时延，会比单流场景下单个推理的时延更长，在时延敏感场景使用需要做好时延控制；
-2. 多流如果不配合分核，可能会存在计算资源排队严重情况，需不需要配合分核一起使用，需要根据具体实际数据而定；
+1. 多流并行场景下，存在资源抢占，比如带宽、计算资源等，单个推理的时延，会比单流场景下单个推理的时延更长，在时延敏感场景使用需要做好时延控制。
+2. 多流如果不配合分核，可能会存在计算资源排队严重情况，需不需要配合分核一起使用，需要根据具体实际数据而定。
 3. 需要根据模型实际吞吐量，控制流数；流数越大，NPU利用率会越高，实际上卡的吞吐量就会越大，流数超过某个阈值之后，会存在不同流之间刷cache的现象，导致整体吞吐量下降。
 
 **具体案例<a name="section1470014569106"></a>**
@@ -522,7 +525,7 @@ TopK算子在推荐推理如TWINS模型中使用，该算子即使通过1.5.4中
 
 以下为真实模型数据，可以看到吞吐量随batchsize增大而增大。
 
-**表 1**  模型数据
+**表 1** 模型数据
 
 |batchsize|推理耗时（ms）|吞吐量|
 |--|--|--|
@@ -547,7 +550,7 @@ Host Bound问题主要由算子下发延迟、CPU计算负载过重两个因素�
 
 #### 绑核（进程亲和性绑定）
 
-将训练主进程、数据加载进程固定绑定到指定CPU核心，避免进程跨核心频繁迁移与上下文切换，大幅降低系统调度开销，加快Host侧算子调度、任务下发效率，减少NPU空闲等待时间。
+将训练主进程、数据加载进程固定绑定到指定CPU核心，避免进程跨核心频繁迁移与上下文切换，大幅降低系统调度开销，提升Host侧算子调度、任务下发效率，减少NPU空闲等待时间。
 
 #### 开启大页内存
 

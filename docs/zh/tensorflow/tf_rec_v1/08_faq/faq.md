@@ -10,11 +10,11 @@ HCCL集群通信失败。
 
 - 多机节点的NPU device ip不能互相ping通。
 - 多机节点的NPU device的TLS配置不同。
-- 其他
+- 其他。
 
 **解决方案<a name="section181445017916"></a>**
 
-1. 检查多机节点的NPU device ip是否能互相ping通。以双机集群（节点A、B），每个节点8卡示例。
+1. 检查多机节点的NPU device ip是否能互相ping通。以双机集群（节点A、B），每个节点8卡为例。
     1. 查询节点A的device ip：
 
         ```bash
@@ -55,9 +55,9 @@ HCCL集群通信失败。
 
     若配置不同，则需修改TLS配置。
 
-    ![](../../../figures/tf_rec_v1/zh-cn_image_0000001795706422.png)
+    ![执行hccn_tool查询各device的TLS状态开关的回显截图，用于对比两节点TLS配置是否相同](../../../figures/tf_rec_v1/zh-cn_image_0000001795706422.png)
 
-    TLS状态开关设置和证书信息修改的详细的方法请参照《HCCL集合通信库用户指南》的“参与集合通信的服务器TLS信息不一致，HCCL初始化失败”章节。
+    TLS状态开关设置和证书信息修改的详细方法请参照《HCCL集合通信库用户指南》的“参与集合通信的服务器TLS信息不一致，HCCL初始化失败”章节。
 
 3. 其他集合通信相关问题可参考《HCCL集合通信库用户指南》的“常见问题处理”章节。
 
@@ -113,9 +113,9 @@ export LD_LIBRARY_PATH=${so_path}:/usr/local/lib:$LD_LIBRARY_PATH
 
 **问题现象<a name="section76445285718"></a>**
 
-在使用基础镜像为Centos7.6的环境跑推荐模型时，遇到如下堆栈问题。
+在使用基础镜像为CentOS 7.6的环境跑推荐模型时，遇到如下堆栈问题。
 
-![](../../../figures/tf_rec_v1/zh-cn_image_0000002411341900.png)
+![使用glibc 2.17的CentOS 7.6镜像训练推荐模型时Core Dump报错的堆栈信息截图](../../../figures/tf_rec_v1/zh-cn_image_0000002411341900.png)
 
 **可能原因<a name="section7693101619818"></a>**
 

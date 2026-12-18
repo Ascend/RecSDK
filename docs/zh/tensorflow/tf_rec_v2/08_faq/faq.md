@@ -10,7 +10,7 @@ HCCL集群通信失败。
 
 - 多机节点的NPU device ip不能互相ping通。
 - 多机节点的NPU device的TLS（Transport Layer Security，传输层安全）配置不同。
-- 其他
+- 其他。
 
 **解决方案<a name="section181445017916"></a>**
 
@@ -79,7 +79,7 @@ Rec SDK TensorFlow编译使用了OpenMP，OpenMP将使用Thread Local Storage（
 
 **问题现象<a name="section76445285718"></a>**
 
-在使用基础镜像为CentOS 7.6的环境跑推荐模型时，遇到如下堆栈问题。
+在使用基础镜像为CentOS 7.6的环境运行推荐模型时，遇到如下堆栈问题。
 
 ![](../../../figures/tf_rec_v1/zh-cn_image_0000002411341900.png)
 

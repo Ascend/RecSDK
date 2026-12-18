@@ -12,7 +12,7 @@ RecOps 是 Rec SDK 基于 Ascend C 开发的推荐场景自定义算子集，为
 - 聚焦 Embedding、Attention、Optimizer 等关键计算路径的融合与加速
 - 支持 tf_rec、torch_rec 等主流推荐框架
 
-**代码仓地址：** [RecSDK 代码仓（GitCode）](https://gitcode.com/Ascend/RecSDK)
+**代码仓地址：** [Rec SDK 代码仓（GitCode）](https://gitcode.com/Ascend/RecSDK)
 
 ---
 
@@ -100,7 +100,7 @@ RecOps 是 Rec SDK 基于 Ascend C 开发的推荐场景自定义算子集，为
       <td>支持causal mask</td>
       <td>支持(context+history+target)</td>
       <td>支持(context+history+target)</td>
-      <td>causal mask由num_context, num_target,<br>target_group_size进行组合。可以其中某个为none，具体的参数组合参考特性分析</td>
+      <td>causal mask由num_context, num_target,<br>target_group_size进行组合，可以其中某个为none，具体的参数组合参考特性分析</td>
     </tr>
     <tr>
       <td>支持local_mask</td>
@@ -132,7 +132,7 @@ $$
 HSTU(q, k, v, mask, attn\_bias, silu\_scale) = (Silu(qk^{T} + attn\_bias) \times silu\_scale \times mask)v
 $$
 
-其中，`Silu` 为激活函数，`silu_scale` 为缩放系数。计算流程如图所示:
+其中，`Silu` 为激活函数，`silu_scale` 为缩放系数。计算流程如图所示：
 
 ![HSTU_V1 计算原理图](./pic/hstu_v1_forward_image.png)
 
@@ -164,7 +164,7 @@ $$
 | v                 | 输入    | 同q           | 同q | 同q                                                                                                     | |
 | mask              | 输入    | 同q            | [B, N, S, S]                         | NA                                                                                                     | S为模型最大序列长度max_seq_len<br>不使用mask时传入None<br>N与q保持一致                                                      |
 | attn_bias         | 输入    | 同q            | [B, N, S, S]                         | NA                                                                                                     | S为模型最大序列长度max_seq_len<br>不使用attn_bias时传入None<br>N与q保持一致                                                |
-| mask_type         | 输入    | int                                         | NA                                   | 0：使用内置下三角mask，不需要传入mask<br>1：使用内置上三角mask，不需要传入mask(当前暂不支持)<br>2：不使用mask<br>3：使用自定义mask，此时mask需要用户定义并传入 | NA                                                                                                              |
+| mask_type         | 输入    | int                                         | NA                                   | 0：使用内置下三角mask，不需要传入mask<br>1：使用内置上三角mask，不需要传入mask（当前暂不支持）<br>2：不使用mask<br>3：使用自定义mask，此时mask需要用户定义并传入 | NA                                                                                                              |
 | max_seq_len     | 输入    | int                                         | NA                                   | [1, 20480]                                                                                             | 表示模型Q序列最大长度                                                                                                     |
 
 | silu_scale        | 输入    | float                                       | NA                                   | NA                                                                                                     | 支持用户传入自定义缩放系数，不传入时默认为1/max_seq_len                                                                   |
@@ -183,17 +183,17 @@ $$
 | Atlas A2训练系列产品 | 是 |
 | Atlas A3训练系列产品 | 是 |
 | Ascend 950PR&950DT系列产品 | 是 |
-| Atlas 推理系列产品  | 是  |
+| Atlas推理系列产品  | 是  |
 
 #### 软件依赖
 
-**gcc**：版本建议 11.2.0
+**GCC**：版本建议 11.2.0
 
-**cmake** 版本建议 3.22.6
+**CMake**：版本建议 3.22.6
 
 **Python**：版本建议 3.11.0
 
-**CANN**：昇腾 CANN 工具包 [[下载地址](https://www.hiascend.com/cann/download)]，版本建议9.0.0。需正确设置环境变量：
+**CANN**：昇腾 CANN 工具包 [下载地址](https://www.hiascend.com/cann/download)，版本建议9.0.0。需正确设置环境变量：
 
 ```shell
 source /usr/local/Ascend/ascend-toolkit/set_env.sh

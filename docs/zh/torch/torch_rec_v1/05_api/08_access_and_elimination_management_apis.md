@@ -4,7 +4,7 @@
 
 **功能描述<a name="section634582619155"></a>**
 
-该类是一个扩展自JaggedTensor的类，用于表示带有时间戳信息的Jagged Tensor。该类在JaggedTensor的基础上增加了一个\_timestamps属性，存储与values对应的时间戳信息。用于特征淘汰时计算时间。
+该类是一个扩展自JaggedTensor的类，用于表示带有时间戳信息的Jagged Tensor。该类在JaggedTensor的基础上增加了一个\_timestamps属性，存储与values对应的时间戳信息，用于特征淘汰时计算时间。
 
 **函数原型<a name="section1483104721911"></a>**
 

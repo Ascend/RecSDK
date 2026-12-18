@@ -11,7 +11,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 >[!NOTE]
 >在train\_and\_evaluate场景下不支持多轮eval。
 
-**表 1**  little_demo文件说明
+**表 1** little_demo文件说明
 
 |文件名|说明|
 |--|--|
@@ -320,7 +320,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 
 **操作步骤<a name="section4206609112"></a>**
 
-多机训练的主要步骤为：下载Rec SDK TensorFlow镜像并创建容器后，修改SSH配置并启动服务，然后配置物理机节点之间的免密登录，最后配置little\_demo模型，进而拉起训练进程，实现多机训练。双机时可任选一节点为主节点。
+多机训练的主要步骤为：下载Rec SDK TensorFlow镜像并创建容器后，修改SSH配置并启动服务，然后配置物理机节点之间的免密登录，最后配置little\_demo模型，进而启动训练进程，实现多机训练。双机时可任选一节点为主节点。
 
 ![多机多卡训练操作步骤流程示意：获取镜像并配置容器、修改SSH配置并启动服务、物理机配置免密登录、配置little_demo模型后拉起训练进程](../../../figures/tf_rec_v1/8-3-5-视频解码.png)
 
@@ -406,7 +406,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 
 2. 配置little\_demo模型。
 
-    i. 使用以下命令查看8卡芯片的device IP，命令参考如下。
+    i. 使用以下命令查看8卡芯片的Device IP，命令参考如下。
 
         ```bash
         for i in {0..7}; do hccn_tool -i $i -ip -g ; done
@@ -414,7 +414,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 
     ii. 配置资源信息。
 
-        - ranktable方式启动时，所有节点中均需要“hccl\_json\_16p\_2\_host.json”配置文件，且文件内容一样。“hccl\_json\_16p\_2\_host.json”文件配置样例参考如下。
+        - rank table方式启动时，所有节点中均需要“hccl\_json\_16p\_2\_host.json”配置文件，且文件内容一样。“hccl\_json\_16p\_2\_host.json”文件配置样例参考如下。
 
             示例为双机节点“hccl\_json\_16p\_2\_host.json”配置，主节点的device信息需配置在第一个device中。\{device\_ip\}和\{host\_ip\}需要根据真实环境配置进行替换，rank\_id需要保持升序。
 
@@ -454,7 +454,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
             }
             ```
 
-        - no ranktable启动时，不需要配置HCCL JSON文件，但需要在所有备节点little\_demo模型代码的main.py中手动设置环境变量，修改如下：
+        - no rank table启动时，不需要配置HCCL JSON文件，但需要在所有备节点little\_demo模型代码的main.py中手动设置环境变量，修改如下：
 
             在main.py顶部import os的下一行添加如下代码：
 
@@ -468,8 +468,8 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
 
         1. num\_server修改为实际节点数（比如2）。
         2. 删除mpi\_args变量值中的“-mca btl\_tcp\_if\_exclude docker0”字符串。
-        3. 将“interface”的值修改为配置当前host ip的网卡名，可通过**ip addr**进行查询。
-        4. 使用ranktable启动方案时，还需修改export RANK\_TABLE\_FILE变量值中的json文件名称。例如：
+        3. 将“interface”的值修改为配置当前Host IP的网卡名，可通过**ip addr**进行查询。
+        4. 使用rank table启动方案时，还需修改export RANK\_TABLE\_FILE变量值中的json文件名称。例如：
 
             将
 
@@ -508,8 +508,8 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
             ```
 
             >[!NOTE]
-            >- -p 12345：容器内ssh server侦听端口号。
-            >- 8：单节点参与训练的device数。
+            >- -p 12345：容器内SSH server侦听端口号。
+            >- 8：单节点参与训练的Device数。
             >- 修改时请保留命令末尾的“python3.7 ${py} 2>&1 \| tee ...”部分，该部分为待运行程序入口及日志落盘重定向，缺失后训练任务无法启动且日志不再保存。
 
 3. 在每个节点上互相设置免密登录。
@@ -568,7 +568,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
         ssh {target_host_user}@{target_host_ip} -p 12345  # 验证免密登录目标ip指定端口
         ```
 
-4. 在主节点执行以下命令，拉起模型。**只需要在主节点拉起即可，备节点不需要手动拉起训练任务**，MPI会自动跳转过去拉起训练任务。
+4. 在主节点执行以下命令，启动模型。**只需要在主节点拉起即可，备节点不需要手动拉起训练任务**，MPI会自动跳转过去拉起训练任务。
     - rank table模式：
 
         ```bash
@@ -582,7 +582,7 @@ little_demo仅作参考学习，不支持在little_demo上适配用户自己的�
         ```
 
         >[!NOTE]
-        >执行完拉起训练任务后，请使用**exit**命令退出ssh-agent的bash进程，避免安全风险。
+        >执行完启动训练任务后，请使用**exit**命令退出ssh-agent的bash进程，避免安全风险。
 
 ### Rec SDK TensorFlow执行样例
 
