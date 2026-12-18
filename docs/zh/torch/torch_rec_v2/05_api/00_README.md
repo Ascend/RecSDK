@@ -12,7 +12,7 @@
 
 ## API详情
 
-注：后续API中带有`（TorchRec）`标记的表示该API为TorchRec原生API，其他API为Rec SDK Torch提供。
+注：后续API中带有`（TorchRec）`标记的表示该API为TorchRec原生API，其他API由Rec SDK Torch提供。
 
 ### 创表接口
 

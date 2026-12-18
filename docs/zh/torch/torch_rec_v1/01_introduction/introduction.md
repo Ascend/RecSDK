@@ -78,12 +78,12 @@ Rec SDK Torch为用户提供了哈希映射、Row-wise分表、EC/EBC查表模�
 
 ## 软件架构<a name="ZH-CN_TOPIC_0000002302229644"></a>
 
-**图 1**  软件架构图<a name="fig6490183721815"></a>
-![](../../../figures/torch_rec_v1/软件架构图.png "软件架构图")
+**图 1** 软件架构图<a name="fig6490183721815"></a>
+![Rec SDK Torch软件架构图，包含推荐接口层、推荐功能层、推荐加速层、推荐存储层与TorchRec-npu适配层等模块](../../../figures/torch_rec_v1/软件架构图.png "软件架构图")
 
 Rec SDK Torch基于TorchRec、推荐场景主流框架、CANN和各种硬件和网络，对于搜索、推荐、广告模型训练的应用场景需求，提供极简易用、高性能API，助力昇腾AI处理器完成搜索、推荐、广告等模型的高效训练。
 
-**表 1**  结构图模块介绍
+**表 1** 结构图模块介绍
 
 |Rec SDK Torch模块|说明|
 |--|--|
@@ -95,7 +95,7 @@ Rec SDK Torch基于TorchRec、推荐场景主流框架、CANN和各种硬件和�
 
 ## 支持的硬件和操作系统<a name="ZH-CN_TOPIC_0000002336268741"></a>
 
-**表 2**  支持的产品列表
+**表 2** 支持的产品列表
 <table border="1">
   <tr>
     <th>产品型号</th>

@@ -54,15 +54,15 @@ DynamicEmbDump(
 
 若传入的 `model` 中同时存在以下模块，接口会**静默跳过**、不做任何处理，且**不会**为此单独发出告警：
 
-- 尚未经分片器处理、仍为 TorchRec 原生 `EmbeddingCollection` / `EmbeddingBagCollection` 的嵌入模块；
-- 已完成 `DistributedModelParallel` 封装、但不属于上述 sharded 模块类型的其他子模块；
+- 尚未经分片器处理、仍为 TorchRec 原生 `EmbeddingCollection` / `EmbeddingBagCollection` 的嵌入模块。
+- 已完成 `DistributedModelParallel` 封装、但不属于上述 sharded 模块类型的其他子模块。
 - sharded 模块内部配置的**静态嵌入表**（非动态表），不会出现在 `get_score` 的返回值中。
 
 当前接口仅在以下情形发出告警：模型中**完全不存在** sharded 模块或动态嵌入表；或在 `set_score` 字典模式下指定的 collection 路径在模型中**不存在**。因此，当模型「部分嵌入已分片、部分嵌入未分片」时，未分片部分被忽略但用户侧可能无感知。
 
 **使用建议<a name="section_set_get_score_usage"></a>**
 
-1. **传入完整分片模型**：将对 `DistributedModelParallel(...)` 封装后的完整 `model` 传入接口，不要传入分片前的 `EmbeddingCollection`，也不要仅传入 DMP 内部的局部子模块。
+1. **传入完整分片模型**：将经 `DistributedModelParallel(...)` 封装后的完整 `model` 传入接口，不要传入分片前的 `EmbeddingCollection`，也不要仅传入 DMP 内部的局部子模块。
 2. **调用前核对 collection 路径**：首次使用前可先调用 `get_score(model)`，确认返回字典的外层 key（`module_path`，如 `model.embedding`）已覆盖业务侧所有需要参与 score 管理的 embedding collection。若预期 collection 未出现在返回值中，说明该 collection 尚未完成 sharded 化或未配置为动态表。
 3. **字典模式与路径保持一致**：`set_score` 使用 `Dict[str, Dict[str, int]]` 时，外层 key 必须与 `get_score` 返回的 `module_path` 完全一致；内层 key 为对应 collection 下的动态嵌入表名。
 4. **避免混合未分片嵌入**：若业务需要对多张表统一使用 score / 增量导出，应确保这些表均通过 `DynamicEmbeddingCollectionSharder`（或 Bag 对应的 Sharder）纳入 sharded 模块，勿将部分表保留在未分片的 `EmbeddingCollection` 中。

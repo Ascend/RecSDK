@@ -65,7 +65,7 @@
 
     - 添加防火墙规则
 
-        ```shell
+        ```bash
         iptables -D INPUT -p tcp -j ${规则名}
         iptables -F ${规则名}
         iptables -X ${规则名}

@@ -98,7 +98,7 @@ TensorFlow对Embedding的支持是通过变量实现的，用户需要预估每�
     ```
 
     >[!NOTE]
-    >- 调用sparse\_optimizer.apply\_gradients\(grads\_and\_vars\)更新梯度时，若使用的vars（如address）是tensor而非variable，需要保证vars的维度和grads的第一个维度相等。
+    >- 调用sparse\_optimizer.apply\_gradients\(grads\_and\_vars\)更新梯度时，若使用的vars（如address）是Tensor而非variable，需要保证vars的维度和grads的第一个维度相等。
     >- train\_address\_list地址列表需要是有效合法的，需通过[3. 获取嵌入表示结果（emb）和映射地址（addr）](#li16991598571)获取。若使用非法地址，运行时会抛出AI Core Error等错误。
 
 ### 动态shape<a name="ZH-CN_TOPIC_0000001630046445"></a>
@@ -287,7 +287,7 @@ Hot\_Embedding功能默认开启，无需配置。
 
 2. 在模型的路径下创建op\_impl\_mode.ini文件，内容如下：
 
-    ```bash
+    ```ini
     GatherV2=high_performance
     ```
 
@@ -423,7 +423,7 @@ init(train_steps=args.train_steps,
 |systemd-network|无|-|
 |dbus|无|-|
 
-**CentOS系统中RecSDK TensorFlow组件容器内的用户<a name="section1238015439358"></a>**
+**CentOS系统中Rec SDK TensorFlow组件容器内的用户<a name="section1238015439358"></a>**
 
 |用户|描述|初始密码|密码修改方法|
 |--|--|--|--|

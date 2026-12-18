@@ -93,7 +93,7 @@ Rec SDK TensorFlow为用户提供了动态扩容、动态shape、自动改图、
 
 Rec SDK TensorFlow基于推荐场景主流框架、CANN和各种硬件和网络，对于搜索、推荐、广告模型训练的应用场景需求，提供极简易用、高性能API，助力昇腾AI处理器完成搜索、推荐、广告等模型的高效训练。
 
-**表 1**  结构图模块介绍
+**表 1** 结构图模块介绍
 
 |Rec SDK TensorFlow模块|说明|
 |--|--|
@@ -104,10 +104,10 @@ Rec SDK TensorFlow基于推荐场景主流框架、CANN和各种硬件和网络�
 
 ## 支持的硬件和操作系统<a name="ZH-CN_TOPIC_0000001718204633"></a>
 
-**表 2**  支持的产品列表
+**表 2** 支持的产品列表
 
 |产品型号|产品架构|操作系统版本|
 |--|--|--|
 |Atlas A2训练系列产品|<li>ARM</li><li>x86_64</li>|<li>CentOS版本：7.6</li><li>openEuler版本：22.03</li><li>Ubuntu版本：20.04</li>|
-|Atlas A3训练系列产品|ARM|OpenEuler版本：22.03|
+|Atlas A3训练系列产品|ARM|openEuler版本：22.03|
 |Ascend 950PR系列产品|<li>x86_64</li><li>ARM</li>|<li>Debian版本：12</li><li>Ubuntu版本：22.04</li><li>openEuler版本：22.03</li>|

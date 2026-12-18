@@ -13,8 +13,9 @@
 
 <span style="font-size:14px;">
 
-🔹 **[2026.07.31]**：[Rec SDK 26.1.0 Release 版本发布](https://gitcode.com/Ascend/RecSDK/releases/v26.1.0)<br>
-🔹 **[2026.04.25]**：[Rec SDK 26.0.0 Release 版本发布](https://gitcode.com/Ascend/RecSDK/releases/v26.0.0)<br>
+🔹 **[2026-10-16]**：[Rec SDK 26.2.0 Release 版本发布](https://gitcode.com/Ascend/RecSDK/releases/v26.2.0)<br>
+🔹 **[2026-07-31]**：[Rec SDK 26.1.0 Release 版本发布](https://gitcode.com/Ascend/RecSDK/releases/v26.1.0)<br>
+🔹 **[2026-04-25]**：[Rec SDK 26.0.0 Release 版本发布](https://gitcode.com/Ascend/RecSDK/releases/v26.0.0)<br>
 
 </span>
 
@@ -98,7 +99,7 @@ Rec SDK版本分支的维护阶段如下：
 | ------------------- | -------- | ------------------------------------------------ |
 | 计划                | 1—3 个月 | 计划特性                                         |
 | 开发                | 6—12 个月   | 开发新特性并修复问题，定期发布新版本。针对不同的PyTorch版本采取不同的策略，常规分支的开发周期分别为6个月，长期支持分支的开发周期为12个月 |
-| 维护                |  1年/3.5年 | 常规分支维护1年,长期支持分支维护3.5年。对重大BUG进行修复，不合入新特性，并视BUG的影响发布补丁版本 |
+| 维护                |  1年/3.5年 | 常规分支维护1年，长期支持分支维护3.5年。对重大BUG进行修复，不合入新特性，并视BUG的影响发布补丁版本 |
 | 生命周期终止（EOL） | N/A      | 分支不再接受任何修改                             |
 
 ### torch_rec_v1 框架维护策略

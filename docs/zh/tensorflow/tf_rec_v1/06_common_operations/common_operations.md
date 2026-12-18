@@ -15,7 +15,7 @@
     ```
 
 2. 下载[Rec SDK](https://gitcode.com/Ascend/RecSDK/tree/develop/cust_op)。
-3. 解压压缩包，进入“cust\_op/ascendc\_op/ai\_core\_op/cust\_op\_by\_addr”路径。Atlas A2训练系列产品、Atlas A3训练系列产品、Atlas 推理系列产品进入v220目录；Ascend 950PR&950DT系列产品进入c310目录，参考以下命令编译并安装片上内存侧动态扩容算子包。
+3. 解压压缩包，进入“cust\_op/ascendc\_op/ai\_core\_op/cust\_op\_by\_addr”路径。Atlas A2训练系列产品、Atlas A3训练系列产品、Atlas推理系列产品进入v220目录；Ascend 950PR&950DT系列产品进入c310目录，参考以下命令编译并安装片上内存侧动态扩容算子包。
 
     ```bash
     bash run.sh
@@ -27,7 +27,7 @@ Rec SDK TensorFlow为Wheel包格式，安装、卸载日志记录在系统histor
 
 **查看安装、卸载的历史记录<a name="section1220492120526"></a>**
 
-当注销系统或者退出容器（Rec SDK TensorFlow通常是在容器中安装、运行）时会将history中的历史命令记录保存到“\~/.bash\_history”文件中。所以，可以直接查看“.bash\_history”文件就能找到Rec SDK TensorFlow安装、卸载记录。
+当注销系统或者退出容器（Rec SDK TensorFlow通常是在容器中安装、运行）时会将history中的历史命令记录保存到“\~/.bash\_history”文件中，所以直接查看“.bash\_history”文件就能找到Rec SDK TensorFlow安装、卸载记录。
 
 **修改历史记录的保存数量<a name="section56389529527"></a>**
 
