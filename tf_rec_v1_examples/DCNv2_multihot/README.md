@@ -19,7 +19,7 @@
 
 ### 1.1 onehot to multihot 数据转换
 
-参考 https://github.com/NVIDIA-Merlin/HugeCTR/blob/main/samples/dlrm/README.md 1.1-1.5完成数据集下载，multihot numpy文件的转
+参考 [https://github.com/NVIDIA-Merlin/HugeCTR/blob/main/samples/dlrm/README.md](https://github.com/NVIDIA-Merlin/HugeCTR/blob/main/samples/dlrm/README.md) 1.1-1.5完成数据集下载，multihot numpy文件的转
 换，会得到day_*_labels.npy, day_*_dense.npy and day_0_sparse.npy 假设存放于/data/criteo_all/data_npy文件夹下，还会得到转换为
 multihot的day_*_sparse_multi_hot.npz文件， 假设存放于/data/criteo_all/data_npz/ 文件夹下。
 注意：此时所占用空间大概需要7T总空间。
@@ -36,13 +36,13 @@ python convert_multi_hot_2_tfrecord.py --npz_path /data/criteo_all/data_npz --np
 
 ## 2.准备运行环境
 
-运行环境可以参考[mxRec用户指南](https://www.hiascend.com/document/detail/zh/mind-sdk/60rc2/mxRec/mxrecug/mxrecug_0010.html)
+运行环境可以参考[mxRec用户指南](https://gitcode.com/Ascend/RecSDK/blob/develop/docs/zh/tensorflow/tf_rec_v1/02_tf_installation_guide/recsdk_tf_installation_guide.md)
 “安装部署”章节进行准备。
 
 ## 3.安装mxRec
 
-mxRec软件包可以通过[mxRec用户指南](https://www.hiascend.com/document/detail/zh/mind-sdk/60rc2/mxRec/mxrecug/mxrecug_0010.html)
-“安装部署”>“环境准备”>“获取软件包”章节提供的链接进行下载，选择自己需要的架构（x86或者arm）的mxRec包。下载完成之后，将mxRec包解压，进入解压后的目录（mindxsdk-mxrec）
+mxRec软件包可以通过[mxRec用户指南](https://gitcode.com/Ascend/RecSDK/blob/develop/docs/zh/tensorflow/tf_rec_v1/02_tf_installation_guide/recsdk_tf_installation_guide.md)
+“安装部署”>“环境准备”>“获取Rec SDK TensorFlow软件包”章节提供的链接进行下载，选择自己需要的架构（x86或者arm）的mxRec包。下载完成之后，将mxRec包解压，进入解压后的目录（mindxsdk-mxrec）
 如下：
 
 ```shell
