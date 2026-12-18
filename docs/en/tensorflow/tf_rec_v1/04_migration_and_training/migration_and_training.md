@@ -1603,7 +1603,7 @@ for key, cos in key_cos:
 
 #### Overview
 
-In inference workloads for recommendation models, some operators, such as `where`, have poor affinity on the NPU and may be split to the CPU for execution. Therefore, TensorFlow CPU operators are optimized with the SVE instruction set. For more information about SVE, see [Introduction to SVE](https://developer.arm.com/documentation/102476/0100?lang=en) and [Arm C Language Extensions for SVE](https://developer.arm.com/documentation/100987/0000/?lang=en).
+In inference workloads for recommendation models, some operators, such as `where`, have poor affinity on the NPU and may be split to the CPU for execution. Therefore, TensorFlow CPU operators are optimized with the SVE instruction set. For more information about SVE, see [Introduction to SVE](https://support.arm.com/documentation/102476/0101) and [Arm C Language Extensions for SVE](https://support.arm.com/architectures/arm-c-language-extensions).
 
 This section uses the SVE instruction set to optimize four TensorFlow CPU operators: `less`, `greater`, `floormod`, and `where`.
 
