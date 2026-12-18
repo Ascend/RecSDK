@@ -1,5 +1,7 @@
 # 推荐全栈介绍
 
+本文档介绍推荐全栈解决方案，Rec SDK联合fbgemm-ascend与HierarchicalKV-ascend提供从框架、算子到存储的端到端能力，支撑超大规模推荐场景，适用于搜索推荐广告场景的模型训练与部署人员。
+
 ## 简介
 
 ### 产品背景
@@ -12,7 +14,7 @@ Rec SDK 作为面向互联网市场搜索推荐广告场景的应用使能SDK产
 
 图1 产品架构图
 
-![推荐全栈架构图](../figures/rec_full_stack/全栈架构图.png)
+![推荐全栈分层架构图，自下而上为昇腾硬件、CANN软件栈、AI框架与适配层、应用层与开发工具](../figures/rec_full_stack/全栈架构图.png)
 
 **架构图说明：**
 
@@ -29,7 +31,7 @@ Rec SDK 作为面向互联网市场搜索推荐广告场景的应用使能SDK产
 3. AI框架与适配层
 
     - AI框架：兼容 PyTorch、TensorFlow 业界主流框架。
-    - 框架适配：通过 PyTorch-Adapter（Inductor-ascend、Triton-ascend）、TensorFlow-Adapter 实现模型在昇腾平台的无缝迁移与运行。
+    - 框架适配：通过 PyTorch-Adapter（Inductor-Ascend、Triton-Ascend）、TensorFlow-Adapter 实现模型在昇腾平台的无缝迁移与运行。
 
 4. 应用层
 
@@ -78,7 +80,7 @@ Rec SDK的功能涉及：
 
 - 大规模稀疏表特有功能。支持加速卡内存、主机内存、主机磁盘多级存储，支持多机存储，支持动态扩容。规模可超10TB。
 
-Rec SDK由多个组件构成，包含`tf_rec_v1`、`tf_rec_v2`、`torch_rec_v1`、`torch_rec_v2`和`rec_ops`多个内部组件，参见表3：
+Rec SDK由多个组件构成，包含`tf_rec_v1`、`tf_rec_v2`、`torch_rec_v1`、`torch_rec_v2`和`rec_ops`内部组件，参见表3：
 
 表3 Rec SDK组件说明
 
@@ -102,7 +104,7 @@ Rec SDK由多个组件构成，包含`tf_rec_v1`、`tf_rec_v2`、`torch_rec_v1`�
 
 核心功能：
 
-- Ascend 定制算子：提供 AscendC 实现的核心推荐算子，并向上提供 Python 绑定。
+- Ascend 定制算子：提供 Ascend C 实现的核心推荐算子，并向上提供 Python 绑定。
 
 - PyTorch 生态无缝集成：与 Torch、TorchRec 等组件协同，直接复用 `torch.ops.fbgemm.*` 接口。
 
@@ -161,7 +163,7 @@ Rec SDK由多个组件构成，包含`tf_rec_v1`、`tf_rec_v2`、`torch_rec_v1`�
 |              | [CATLASS](https://gitcode.com/cann/catlass)                   | 高性能矩阵乘类算子模板库，提供GEMM类算子的模板化实现与性能优化模块；此外，在 Inductor-Ascend 遇到矩阵乘相关算子时，CATLASS 可通过模板生成高性能内核并配合 autotuning 机制自动选择最优的 tile 配置                               | 加速推荐模型中大量存在的矩阵运算，为矩阵乘类算子提供标杆性能模板 |
 |              | [Triton-Ascend](https://gitcode.com/Ascend/triton-ascend)                                                                       | 基于昇腾平台的Triton编译框架，支持将Python编写的算子编译为高效NPU内核；此外，Triton-Ascend 是昇腾平台中 PyTorch 后端编译链的关键后端，负责接收 Inductor-Ascend 生成的 Triton DSL 代码，并最终编译、优化生成可在昇腾硬件上高效执行的机器码 | 支持动态shape场景下的算子编译优化，拓展推荐模型的灵活性      |
 | 算子融合 | [AutoFuse](https://www.hiascend.com/document/detail/zh/canncommercial/850/graph/autofuse/autofuse_1_0001.html)                  | 基于Ascend C的自动融合框架，自动识别融合范围并生成融合算子代码                                                                                                                    | 减少推荐网络中Vector计算间的内存搬运，缓解Memory Bound问题，提升执行性能 |
-|              | [Inductor-Ascend](https://gitcode.com/Ascend/pytorch/blob/v2.7.1/torch_npu/_inductor/docs/overview/overview.md)                 | Inductor-Ascend在继承PyTorch社区Inductor能力的基础上，针对昇腾Ascend硬件，进行了亲和性改进和优化。其目标是：提供昇腾亲和的torch.compile图模式后端；生成昇腾亲和的Triton DSL，支持基于triton的算子自动融合；支持动态shape        | 与`torch_rec_v1/v2`协同，支持PyTorch模型的自动编译优化       |
+|              | [Inductor-Ascend](https://gitcode.com/Ascend/pytorch/blob/v2.7.1/torch_npu/_inductor/docs/overview/overview.md)                 | Inductor-Ascend在继承PyTorch社区Inductor能力的基础上，针对昇腾Ascend硬件，进行了亲和性改进和优化。其目标是：提供昇腾亲和的torch.compile图模式后端；生成昇腾亲和的Triton DSL，支持基于Triton的算子自动融合；支持动态shape        | 与`torch_rec_v1/v2`协同，支持PyTorch模型的自动编译优化       |
 | 框架适配 | [PyTorch-Adapter](https://www.hiascend.com/document/detail/zh/Pytorch/730/productoverview/docs/zh/overview/product_overview.md) | PyTorch框架的昇腾适配层，使PyTorch模型能运行在昇腾设备上                                                                                                                    | 支撑`torch_rec_v1/v2`在NPU上的运行                           |
 |              | [TensorFlow-Adapter](https://www.hiascend.com/document/detail/zh/TensorFlowCommunity/850/index/index.html)                      | TensorFlow框架的昇腾适配层，使TensorFlow模型能运行在昇腾设备上                                                                                                              | 支撑`tf_rec_v1/v2`在NPU上的运行                              |
 | 数据处理 | [ops-df](https://gitcode.com/cann/ops-df)| 基于华为 Ascend 硬件生态和 Ascend C 编程语言开发的高性能 DataFrame 处理库，为 Ascend 平台提供高效的数据处理能力 | 支撑推荐领域特征/数据处理 |
@@ -207,7 +209,7 @@ Rec SDK由多个组件构成，包含`tf_rec_v1`、`tf_rec_v2`、`torch_rec_v1`�
 
 | 术语      | 定义                                                         |
 | --------- | ------------------------------------------------------------ |
-| HBM       | HBM（High Bandwidth Memory，高带宽内存） 是一种高性能 DRAM。 |
+| HBM       | HBM（High Bandwidth Memory，高带宽内存）是一种高性能 DRAM。 |
 | Embedding | Embedding指的是将离散的、高维的数据（如单词、句子、图像像素）映射到一个低维、稠密的连续向量空间的过程，这个生成的向量就被称为该数据的“嵌入向量”。 |
 | 稀疏特征  | 稀疏特征是机器学习与数据挖掘中一个非常基础且重要的概念。它与稠密特征相对，指的是在大多数情况下取值为0（或为空、假），仅在少数情况下有非零（或非空）取值的特征。 |
 | 特征准入  | 在模型训练或推理前，判断一个从未出现过的特征（如新上架的商品ID、新注册的用户ID）是否值得被加入模型的Embedding词典中的决策过程。 |

@@ -20,7 +20,7 @@
 
 如果用户已经在TorchRec上搭建了网络，则按照接口对应关系进行替换，如[表1](#table16435142101913)所示。
 
-**表 1**  接口对应关系
+**表 1** 接口对应关系
 <a id="table16435142101913"></a>
 
 |TorchRec接口|Rec SDK Torch接口|接口功能描述|
@@ -287,7 +287,7 @@ class NpuFusedHSTUAttention(HSTUAttention):
 
 ##### 背景
 
-以非FSDP2模式为例，Recsys-GR模型在不同架构（x86/ARM）及主频的CPU环境下，端到端训练性能存在显著差距。对比两类硬件环境，device侧设备规格参数相同，核心区别在于CPU架构规格与主频差异，低主频ARM环境性能劣化严重，据此初步判定存在Host Bound瓶颈。
+以非FSDP2模式为例，Recsys-GR模型在不同架构（x86/ARM）及主频的CPU环境下，端到端训练性能存在显著差距。对比两类硬件环境，Device侧设备规格参数相同，核心区别在于CPU架构规格与主频差异，低主频ARM环境性能劣化严重，据此初步判定存在Host Bound瓶颈。
 
 ##### 分析
 
@@ -411,7 +411,7 @@ def set_worker_id(self, worker_id: int, num_workers: int) -> None:
 
 ###### 2. 开启大页内存池
 
-Linux默认4KB内存页会产生大量TLB Miss和缺页中断，大页内存可大幅降低该开销。详见[开启大页内存池](https://www.hiascend.com/document/detail/zh/Pytorch/730/ptmoddevg/trainingmigrguide/performance_tuning_0070.html)
+Linux默认4KB内存页会产生大量TLB Miss和缺页中断，大页内存可大幅降低该开销。详见[开启大页内存池](https://www.hiascend.com/document/detail/zh/Pytorch/730/ptmoddevg/trainingmigrguide/performance_tuning_0070.html)。
 
 在模型run.sh脚本中使能OS开启透明大页内存：
 
@@ -468,7 +468,7 @@ def bind_memory_to_numa0():
 ###### 5. 其他调优方向
 
 - 业务框架层数据并行策略优化，如采用流水线并行等。
-- 编译优化，详见：[编译优化技术介绍](https://www.hiascend.com/document/detail/zh/Pytorch/730/ptmoddevg/trainingmigrguide/performance_tuning_0062.html)
+- 编译优化，详见：[编译优化技术介绍](https://www.hiascend.com/document/detail/zh/Pytorch/730/ptmoddevg/trainingmigrguide/performance_tuning_0062.html)。
 - BIOS参数调优，如开启超频、高性能模式等。
 
 ### DLRM（DCNv2）模型适配

@@ -26,7 +26,7 @@ def save(self, sess, save_path, global_step=None, latest_filename=None, meta_gra
 |--|--|--|--|
 |sess|Session|必选|需要保存模型的Session。|
 |save_path|str|必选|模型保存路径。支持本地文件系统和HDFS文件系统，长度范围为[1, 1024]。<li>使用HDFS路径保存数据时，日志中会打印“hdfsWrite: FSDataOutputStream#write error”的日志，该日志不影响数据保存，可忽略。</li><li>多节点使用HDFS进行训练时，要使用相同的HDFS路径作为保存路径。</li><li>在使用多卡训练时，save_path不需要传入带卡ID的参数，多卡训练的结果将自动合并保存在save_path中。在后续多卡进行模型加载时，也会自动加载属于本卡的参数。</li>|
-|global_step|int, np.int64|可选|在checkpoint文件名补充训练步数，默认值为None，取值范围为[0, 2147483647]。|
+|global_step|int, np.int64|可选|在checkpoint文件名中补充训练步数，默认值为None，取值范围为[0, 2147483647]。|
 |latest_filename|str|可选|protocol buffer文件的可选名称，该文件将包含最新checkpoint列表，默认为None。长度范围为[1, 50]。|
 |meta_graph_suffix|str|可选|MetaGraphDef文件的后缀，默认为meta，长度范围为[1, 50]。|
 |write_meta_graph|bool|可选|是否写入MetaGraph文件，默认为True。<br>取值范围：<li>True：写入MetaGraph文件。</li><li>False：不写入MetaGraph文件。</li>|

@@ -61,7 +61,7 @@ bash run_docker.sh 容器名 镜像名称
 
 > [!NOTE]
 >
-> - 容器内使用NPU设备依赖宿主机已安装Ascend Docker Runtime并将其注册为docker默认运行时，此时`ASCEND_VISIBLE_DEVICES`环境变量才能将NPU设备正确挂载进容器。Ascend Docker Runtime的安装请参见《MindCluster 集群调度用户指南》的“安装 > 安装部署”章节。
+> - 容器内使用NPU设备依赖宿主机已安装Ascend Docker Runtime并将其注册为Docker默认运行时，此时`ASCEND_VISIBLE_DEVICES`环境变量才能将NPU设备正确挂载进容器。Ascend Docker Runtime的安装请参见《MindCluster 集群调度用户指南》的“安装 > 安装部署”章节。
 > - 若宿主机未注册Ascend Docker Runtime为默认运行时，需在docker run命令中显式挂载NPU设备节点，例如：`--device=/dev/davinci0`（按需添加各NPU设备）、`--device=/dev/davinci_manager --device=/dev/devmm_svm --device=/dev/hisi_hdc`。
 
 ### 刷新容器内环境变量<a id="refresh_container_env"></a>
@@ -92,14 +92,14 @@ npu-smi info
 
 ## 搭建模型
 
-**图 1**  模型创建流程<a name="fig55046491373"></a>
-![](../../../figures/torch_rec_v1/模型创建流程.png "模型创建流程")
+**图 1** 模型创建流程<a name="fig55046491373"></a>
+![模型创建流程图：依次定义Batch与Dataset、初始化分布式环境、定义模型、完成训练](../../../figures/torch_rec_v1/模型创建流程.png "模型创建流程")
 
 Rec SDK Torch关键接口说明：
 
 |接口名称|接口功能描述|
 |--|--|
-|[HashEmbeddingBagConfig](../05_api/02_table_creation_apis.md#hashembeddingbagconfig)|稀疏表配置，配置稀疏表大小，维度等|
+|[HashEmbeddingBagConfig](../05_api/02_table_creation_apis.md#hashembeddingbagconfig)|稀疏表配置，配置稀疏表大小、维度等|
 |[HashEmbeddingBagCollection](../05_api/02_table_creation_apis.md#hashembeddingbagcollection)|创建稀疏表，根据配置信息创建稀疏表|
 |[get_default_hybrid_sharders](../05_api/05_subtable_apis.md#get_default_hybrid_sharders)|获取分表器，用于获取稀疏表在分布式训练场景下的分表策略|
 |[HybridTrainPipelineSparseDist](../05_api/06_pipeline_apis.md#hybridtrainpipelinesparsedist)|创建pipeline，通过pipeline迭代数据集并进行训练|

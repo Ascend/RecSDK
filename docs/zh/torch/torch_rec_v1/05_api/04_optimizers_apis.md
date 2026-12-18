@@ -207,7 +207,7 @@ class CombinedOptimizer(KeyedOptimizer):
 
 **返回值说明**
 
-- 成功：返回合并后优化器。
+- 成功：返回合并后的优化器。
 - 失败：抛出异常。
 
 **使用示例**

@@ -21,14 +21,14 @@ def create_table(key_dtype, dim, name, emb_initializer, device_vocabulary_size=1
 |name|str|必选|稀疏表的表名，只能包含数字、字母、下划线和特殊符号“.”。表名长度范围：[1, 100]。<br>稀疏表的表名需要保持唯一，不能重复。|
 |emb_initializer|TensorFlow的初始化器类型|必选|嵌入层初始值生成器。|
 |device_vocabulary_size|int|可选|Device侧嵌入层数量，默认值为1。取值范围：1~10亿。当设置超过25600000时，请保证内存和磁盘空间足够，或者开启片上内存侧动态扩容功能，或者减小稀疏表dim的大小。请根据服务器的实际配置进行设置。<br>如果启用DDR/SSD存储，即host_vocabulary_size不为0，则需要device_vocabulary_size≥连续2个batch去重后的key个数，要求片上内存能存放至少2个batch数据，此时片上内存仅作为cache。|
-|host_vocabulary_size|int|可选|Host侧DDR存储的嵌入层数量，默认值为0。取值范围为：0~10亿。<li>取值为0时表示不开启Host侧DDR功能，如果不启用SSD存储，需要确保DDR能存储全量数据；</li><li>不为0时表示开启，此时需要关闭片上内存侧的动态扩容，即use_dynamic_expansion=False，默认使用DDR内存侧的动态扩容模式。如果host_vocabulary_size设置为大于1亿的值，请保证内存和磁盘空间足够，或者减小稀疏表dim的大小。</li>在动态扩容模式下（即use_dynamic_expansion=True时），默认使用片上内存作为唯一存储，此变量会被置0。超过单机内存时会出现OOM。请根据服务器的实际配置进行设置。|
+|host_vocabulary_size|int|可选|Host侧DDR存储的嵌入层数量，默认值为0。取值范围为：0~10亿。<li>取值为0时表示不开启Host侧DDR功能，如果不启用SSD存储，需要确保DDR能存储全量数据。</li><li>不为0时表示开启，此时需要关闭片上内存侧的动态扩容，即use_dynamic_expansion=False，默认使用DDR内存侧的动态扩容模式。如果host_vocabulary_size设置为大于1亿的值，请保证内存和磁盘空间足够，或者减小稀疏表dim的大小。</li>在动态扩容模式下（即use_dynamic_expansion=True时），默认使用片上内存作为唯一存储，此变量会被置0。超过单机内存时会出现OOM。请根据服务器的实际配置进行设置。|
 |ssd_vocabulary_size|int|可选|开启SSD存储Embedding数据功能。默认值为“0”表示不开启。当值大于“0”时，要求host_vocabulary_size也大于“0”才能开启该功能。取值范围：0~10亿。<br>在动态扩容模式下（即use_dynamic_expansion=True时），默认使用片上内存作为唯一存储，此变量会被置0。请根据服务器的实际配置进行设置。|
 |ssd_data_path|<li>list[str]</li><li>Tuple[str]</li>|可选|默认为当前运行脚本所在路径。<li>当参数为空列表时，默认SSD存储路径为当前运行脚本所在路径。</li><li>当列表非空且路径有效时，将按顺序存储到相应路径中。</li><li>当路径对应磁盘空间不足时，会尝试下一个路径，直到所有磁盘空间不足时抛出异常。</li>|
 |is_save|bool|可选|是否保存Embedding数据，默认值为True。<br>取值范围：<li>True：保存Embedding数据。</li><li>False：不保存Embedding数据。</li>|
 |is_dp|bool|可选|是否使能稀疏表数据并行功能，默认值为False。<br>开启DP模式（is_dp=True）可以将表配置为数据并行，建议在存在10GB级小表，且当NPU侧为端到端瓶颈和稀疏表的NPU ALL2ALL通信量小于16MB时开启，能够带来一定的性能提升，稀疏通信收益15%左右。<br>注意，混用DP和MP模式进行续训时，功能、精度不会受到影响，但不建议使用。|
 |init_param|float|可选|Embedding初始化参数系数，默认值为1.0。取值范围：[-10, 10]。<br>当init_param参数设置超过1.0或者小于-1.0时，建议减小[batch_size](08_class_reference.md#featurespec)，避免显存占用过大导致程序异常。|
 |all2all_gradients_op|string|可选|分布式梯度回传后梯度聚合的方式，默认值为sum_gradients。<li>sum_gradients：所有rank的梯度相加。</li><li>sum_gradients_and_div_by_ranksize：所有rank梯度相加除以ranksize。</li>|
-|enable_merge|bool|可选|EmbeddingTable合并功能依据创建参数的一致性进行判定。若两个表的 key_dtype、dim、emb_initializer、is_save、is_dp、init_param、all2all_gradients_op以及可选的padding_keys_mask参数完全相同，则可合并为一个表。合并EmbeddingTable会有效减少CPU线程、Host与Device之间通信Channel的数量，从而节省系统资源。<br>合并的多个EmbeddingTable需要确定各表的ID相互独立，否则会影响精度（比如存在UserEmbeddingTable和ItemEmbeddingTable两张表待合并，那么UserID和ItemID内不能存在任何相同的值）。<br>当前仅支持片上内存动态扩容模式。<br>启用自动合表需要开启自动改图和一表多查功能。<li>False：默认值，表示不启用自动合并。</li><li>True：表示启用自动合并。</li>|
+|enable_merge|bool|可选|EmbeddingTable合并功能依据创建参数的一致性进行判定。若两个表的 key_dtype、dim、emb_initializer、is_save、is_dp、init_param、all2all_gradients_op以及可选的padding_keys_mask参数完全相同，则可合并为一个表。合并EmbeddingTable会有效减少CPU线程、Host与Device之间通信Channel的数量，从而节省系统资源。<br>合并的多个EmbeddingTable需要确保各表的ID相互独立，否则会影响精度（比如存在UserEmbeddingTable和ItemEmbeddingTable两张表待合并，那么UserID和ItemID内不能存在任何相同的值）。<br>当前仅支持片上内存动态扩容模式。<br>启用自动合表需要开启自动改图和一表多查功能。<li>False：默认值，表示不启用自动合并。</li><li>True：表示启用自动合并。</li>|
 |padding_keys|<li>int64</li><li>list[int64]</li><li>None</li>|可选|该参数通常为数据集中sparse特征中的key。默认值为None，此时需设置padding_keys_mask=False、padding_keys_len=None，表示正常训练更新。若值为int64/list[int64]，则需设置padding_keys_mask=True、padding_keys_len=shape，其中shape为该key对应数据集中sparse特征的shape，表示该key对应的Embedding不需要更新。|
 |padding_keys_mask|bool|可选|该参数用于表示padding_keys对应的Embedding是否需要更新。默认值为False，此时需设置padding_keys=None、padding_keys_len=None，表示正常训练更新；为True时，需设置padding_keys=int64/list[int64]、padding_keys_len=int32，表示不需要更新。|
 |padding_keys_len|<li>int32</li><li>None</li>|可选|该参数表示数据集中sparse特征的shape，通常为batch size * 特征向量维度。默认值为None，此时需设置padding_keys=None、padding_keys_mask=False，表示正常训练更新。若值为int32，则需设置padding_keys=int64/list[int64]、padding_keys_mask=True，表示padding_keys对应的Embedding不需要更新。|
@@ -91,7 +91,7 @@ table_capacity = sparse_hashtable.capacity()   # 获取返回稀疏表的容量�
 
 Rec SDK TensorFlow模型训练框架，稀疏特征表查询接口。
 
-当前仅支持一表一查和一表多查。若存在一表多查的情况下，查询次数最大值为128。
+当前仅支持一表一查和一表多查。在一表多查的情况下，查询次数最大值为128。
 
 暂不支持tf.SparseTensor数据类型，若是tf.SparseTensor，需转成tf.Tensor。示例代码如下：
 
@@ -191,7 +191,7 @@ dense_variables, sparse_variables = get_dense_and_sparse_variable()
 
 **功能描述<a name="section634582619155"></a>**
 
-读取当前step已保存的稀疏表checkpoint，以key-value形式保存为numpy文件，其中key为查询ID，value为嵌入层表示。以下情况可支持使用export接口导出稀疏表数据：
+读取当前step已保存的稀疏表checkpoint，以key-value形式保存为NumPy文件，其中key为查询ID，value为嵌入层表示。以下情况可支持使用export接口导出稀疏表数据：
 
 - 片上内存模式（非动态扩容）
 - DDR模式

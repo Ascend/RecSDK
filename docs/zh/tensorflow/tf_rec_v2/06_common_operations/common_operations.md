@@ -6,7 +6,7 @@ Rec SDK TensorFlow为Wheel包格式，安装、卸载日志记录在系统histor
 
 **查看安装、卸载的历史记录<a name="section1220492120526"></a>**
 
-当注销系统或者退出容器（Rec SDK TensorFlow通常是在容器中安装、运行）时会将history中的历史命令记录保存到`~/.bash_history`文件中。所以，可以直接查看`.bash_history`文件就能找到Rec SDK TensorFlow安装、卸载记录。
+当注销系统或者退出容器（Rec SDK TensorFlow通常是在容器中安装、运行）时会将history中的历史命令记录保存到`~/.bash_history`文件中，所以直接查看`.bash_history`文件就能找到Rec SDK TensorFlow安装、卸载记录。
 
 **修改历史记录的保存数量<a name="section56389529527"></a>**
 

@@ -4,7 +4,7 @@
 
 ## 快速导航：场景决策表
 
-根据您的场景和瓶颈类型，快速定位到对应章节：
+根据用户的场景和瓶颈类型，快速定位到对应章节：
 
 | 场景 | 瓶颈类型 | 现象特征 | 跳转章节 |
 |------|---------|---------|---------|
@@ -14,7 +14,7 @@
 | **训练** | Host编译瓶颈 | 模型编译耗时长、首轮迭代慢 | [PyTorch host调优](#pytorch-host调优) |
 | **训练** | Device计算瓶颈 | NPU利用率低、算子耗时集中 | [PyTorch device调优](#pytorch-device调优) / [TensorFlow device调优](#tensorflow-device调优) |
 | **训练** | Device通信瓶颈 | 通信耗时占比高、多卡扩展效率低 | [通信优化](#通信优化) |
-| **训练** | Device IO瓶颈 | 数据加载耗时高、NPU等待数据 | [PyTorch device调优](#pytorch-device调优) |
+| **训练** | Device I/O瓶颈 | 数据加载耗时高、NPU等待数据 | [PyTorch device调优](#pytorch-device调优) |
 | **训练** | Device内存瓶颈 | 显存不足、OOM | [PyTorch device调优](#pytorch-device调优) |
 | **推理** | 多实例资源抢占 | 多实例部署时性能波动 | [吞吐优化](#吞吐优化) |
 | **推理** | 多Stream并发卡死 | 并发场景出现卡死/死锁 | [吞吐优化](#吞吐优化) |
@@ -38,7 +38,7 @@ Rec SDK适配了PyTorch、TensorFlow，可以参考以下AI框架层的调优流
 
 ### 数据采集
 
-在模型代码中通过框架层接口调用，可获取框架层算子信息、CANN层算子信息、底层NPU算子信息以及算子内存占用信息等。基于工具获取的数据可用于分析算子性能，识别host、device、通信、IO瓶颈：
+在模型代码中通过框架层接口调用，可获取框架层算子信息、CANN层算子信息、底层NPU算子信息以及算子内存占用信息等。基于工具获取的数据可用于分析算子性能，识别host、device、通信、I/O瓶颈：
 
 * [Ascend PyTorch Profiler](https://www.hiascend.com/document/detail/zh/canncommercial/900/devaids/Profiling/atlasprofiling_16_0033.html)：PyTorch框架的性能数据采集接口，支持采集算子耗时、通信耗时、内存占用等多维度数据。
 * [TensorFlow Profiling API](https://www.hiascend.com/document/detail/zh/canncommercial/900/devaids/Profiling/atlasprofiling_16_0037.html)：TensorFlow框架的性能数据采集接口，支持采集算子级、图级性能数据用于瓶颈分析。
@@ -108,14 +108,14 @@ compare_tools支持比较GPU与NPU之间、NPU与NPU之间的性能差异，通�
 
 #### PyTorch device调优
 
-* [数据IO优化](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/data_loading_optimization.md)：优化数据加载和预处理流程，减少NPU等待数据的时间，提升数据供给效率。
+* [数据I/O优化](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/data_loading_optimization.md)：优化数据加载和预处理流程，减少NPU等待数据的时间，提升数据供给效率。
 * 融合算子替换
   * [RotaryMul & RotaryMulGrad](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/RotaryMul-RotaryMulGrad.md)：将旋转位置编码的乘法与梯度计算融合为单个算子，减少kernel launch开销和显存访问次数。
   * [RmsNorm & RmsNormGrad](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/RmsNorm-RmsNormGrad.md)：将RMS归一化及其梯度计算融合，减少中间结果的显存读写，提升LLM模型训练效率。
   * [ScaledMaskedSoftmax & ScaledMaskedSoftmaxGrad](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/ScaledMaskedSoftmax-ScaledMaskedSoftmaxGrad.md)：将缩放掩码Softmax及其梯度融合，适用于注意力机制中的掩码计算场景。
   * [MatmulAllReduce](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/MatmulAllReduce.md)：将矩阵乘与AllReduce通信融合，减少中间结果回落host的开销，加速分布式训练。
   * [FlashAttentionScore](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/FlashAttentionScore.md)：高性能注意力计算融合算子，显著降低显存占用和计算耗时，适用于大模型训练。
-  * [SwiGlu](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/SwiGlu.md)：将Swish激活与GLU门控融合为单个算子，减少FFN层的显存访问和kernel开销。
+  * [SwiGLU](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/SwiGlu.md)：将Swish激活与GLU门控融合为单个算子，减少FFN层的显存访问和kernel开销。
 * [融合优化器替换](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/fusion_opt.md)：将优化器更新步骤融合为单个算子，减少小算子数量和显存访问，加速反向传播后的参数更新。
 * 亲和算子替换
   * [矩阵索引 IndexPut](https://www.hiascend.com/document/detail/zh/Pytorch/2600/ptmoddevg/trainingmigrguide/FrameworkPTAdapter/26.0.0/zh/pytorch_model_migration_fine_tuning/indexput_operator_replacement.md)：用昇腾亲和实现替换原生IndexPut算子，解决原生算子在NPU上性能较差的问题。
@@ -125,7 +125,7 @@ compare_tools支持比较GPU与NPU之间、NPU与NPU之间的性能差异，通�
 
 #### TensorFlow device调优
 
-* [混合精度训练](https://www.hiascend.com/document/detail/zh/TensorFlowCommercial/900/migration/tfmigr1/tfmigr1_000042.html)：使用float16与float32混合计算，在保持精度的同时利用NPU的半算力优势提升训练速度。
+* [混合精度训练](https://www.hiascend.com/document/detail/zh/TensorFlowCommercial/900/migration/tfmigr1/tfmigr1_000042.html)：使用float16与float32混合计算，在保持精度的同时利用NPU的半精度算力优势提升训练速度。
 * [亲和算子替换](https://www.hiascend.com/document/detail/zh/TensorFlowCommercial/900/migration/tfmigr1/tfmigr1_000046.html)：用昇腾亲和算子替换TensorFlow原生算子，解决部分算子在NPU上性能不佳的问题。
 * [训练迭代循环下沉](https://www.hiascend.com/document/detail/zh/TensorFlowCommercial/900/migration/tfmigr1/tfmigr1_000048.html)：将训练迭代循环下沉到device侧执行，减少host与device之间的交互次数，提升迭代效率。
 * [AOE自动调优](https://www.hiascend.com/document/detail/zh/TensorFlowCommercial/900/migration/tfmigr1/tfmigr1_000052.html)：自动调优引擎，根据硬件特征自动优化算子编译策略，无需手动调参即可提升性能。
