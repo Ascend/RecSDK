@@ -40,7 +40,7 @@ If you need the Rec SDK TensorFlow source code, you can obtain it from the [sour
 
 ### Installing from Source
 
-Before you build the source code, follow the [CANN Software Installation Guide](https://www.hiascend.com/en-sg/document/detail/en/CANNCommunityEdition/latest/softwareinst/instg/instg_0000.html?OS=Ubuntu&InstallType=local) to install the CANN development kit software package. Then, follow the [TF Adapter Installation Guide](https://www.hiascend.com/en-sg/document/detail/en/TensorFlowCommunity/latest/migration/tfmigr1/tfmigr1_000009.html) to install the TensorFlow framework plugin package for Ascend adaptation.
+Before you build the source code, follow the [CANN Software Installation Guide](https://www.hiascend.com/en-sg/document/detail/en/CANNCommunityEdition/latest/softwareinst/instg/instg_0000.html?OS=Ubuntu&InstallType=local) to install the CANN development kit software package. Then, follow the [TF Adapter Installation Guide](https://www.hiascend.com/en-sg/document/detail/en/TensorFlowCommunity/latest/migration/tfmigr1/docs/en/tfadapter_1/installation/tfadapter_install.md) to install the TensorFlow framework plugin package for Ascend adaptation.
 
 1. Build environment dependencies:
    - Python3.7.5

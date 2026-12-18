@@ -1,7 +1,7 @@
 # 介绍
 
 推荐模型中，部分算子如（select等）在NPU上亲和性差，会存在切分到CPU上进行运算的场景，所以针对tf的cpu算子，用sve指令集进行性能优化；
-sve相关资料可以查看[Introduction to SVE](https://developer.arm.com/documentation/102476/0100?lang=en)和[ARM C Language Extensions for SVE](https://developer.arm.com/documentation/100987/0000/?lang=en)
+sve相关资料可以查看[Introduction to SVE](https://support.arm.com/documentation/102476/0101)和[ARM C Language Extensions for SVE](https://support.arm.com/architectures/arm-c-language-extensions)
 
 使用模板特化方法，使得某些固定类型的入参（入参维度均为1维）会走到本次sve指令优化的算子中，涉及的算子及路径如下：
 
