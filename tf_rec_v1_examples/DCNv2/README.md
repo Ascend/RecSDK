@@ -21,13 +21,13 @@
 
 ## 2.准备运行环境
 
-运行环境可以参考[Rec SDK用户指南](https://www.hiascend.com/document/detail/zh/mind-sdk/60rc3/mxRec/mxrecug/mxrecug_0004.html)
+运行环境可以参考[Rec SDK用户指南](https://gitcode.com/Ascend/RecSDK/blob/develop/docs/zh/tensorflow/tf_rec_v1/02_tf_installation_guide/recsdk_tf_installation_guide.md)
 “安装部署”章节进行准备。
 
 ## 3.安装Rec SDK
 
-Rec SDK软件包可以通过[Rec SDK用户指南](https://www.hiascend.com/document/detail/zh/mind-sdk/60rc3/mxRec/mxrecug/mxrecug_0004.html)
-“安装部署”>“环境准备”>“获取软件包”章节提供的链接进行下载，选择自己需要的架构（x86或者arm）的Rec SDK包。下载完成之后，将Rec SDK包解压，进入解压后的目录（mindxsdk-mxrec）
+Rec SDK软件包可以通过[Rec SDK用户指南](https://gitcode.com/Ascend/RecSDK/blob/develop/docs/zh/tensorflow/tf_rec_v1/02_tf_installation_guide/recsdk_tf_installation_guide.md)
+“安装部署”>“环境准备”>“获取Rec SDK TensorFlow软件包”章节提供的链接进行下载，选择自己需要的架构（x86或者arm）的Rec SDK包。下载完成之后，将Rec SDK包解压，进入解压后的目录（mindxsdk-mxrec）
 如下：
 
 ```shell
