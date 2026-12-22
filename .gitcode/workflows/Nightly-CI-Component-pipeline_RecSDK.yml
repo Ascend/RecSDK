@@ -4,8 +4,8 @@
 name: Nightly-CI-Component-pipeline_RecSDK
 on:
   schedule:
-    # UTC 22:15 = Beijing time 06:15 the next day.
-    - cron: '15 22 * * *'
+    # Daily at 03:15 Beijing time (platform schedule timezone).
+    - cron: '15 3 * * *'
 env:
   RELEASE_VERSION: 26.3.0
   OBS_BUCKET: mindcluster
