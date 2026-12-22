@@ -15,6 +15,8 @@ export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
 export OMP_NUM_THREADS=12
 export WORLD_SIZE=2
 export ASCEND_RT_VISIBLE_DEVICES=0,1
+# HCCL在NPU侧使用的通信端口动态分配
+export HCCL_NPU_SOCKET_PORT_RANGE="auto"
 
 #---------------------------------------------
 # prof related

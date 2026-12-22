@@ -20,6 +20,8 @@ fi
 
 export PYTORCH_NPU_ALLOC_CONF=expandable_segments:True
 export CUDA_DEVICE_MAX_CONNECTIONS=1
+# HCCL在NPU侧使用的通信端口动态分配
+export HCCL_NPU_SOCKET_PORT_RANGE="auto"
 
 RECSYS_DIR=$(realpath ../)
 HSTU_DIR=$RECSYS_DIR/hstu

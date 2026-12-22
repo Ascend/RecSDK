@@ -13,4 +13,6 @@
 # See the License for the specific language governing permissions and
 # limitations under the License.
 # ==============================================================================
+# HCCL在NPU侧使用的通信端口动态分配
+export HCCL_NPU_SOCKET_PORT_RANGE="auto"
 torchrun --rdzv-backend=c10d --rdzv-endpoint=localhost:6000 --nnodes=1 --nproc-per-node=2 main.py
