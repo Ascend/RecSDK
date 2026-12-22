@@ -15,7 +15,7 @@ on:
       runs_on_label:
         required: false
         type: string
-        default: default
+        default: version
       runs_on_cpu:
         required: false
         type: string
@@ -41,7 +41,7 @@ on:
         type: string
 jobs:
   Build:
-    name: Build
+    name: Build_${{ inputs.job_id }}
     runs-on:
       - self-hosted
       - ${{ inputs.runs_on_label }}
@@ -195,7 +195,7 @@ jobs:
         env:
           OBS_DEP_PATH: ${{ steps.build_env.outputs.obs_path }}
         run: bash ".nightly-workflow/.gitcode/workflows/scripts/nightly_prepare_dependencies.sh"
-      - name: 编译并打包产品
+      - name: build_package
         shell: bash
         run: bash ".nightly-workflow/.gitcode/workflows/scripts/nightly_build_package.sh"
       - name: 生成制品信息和源码基线
