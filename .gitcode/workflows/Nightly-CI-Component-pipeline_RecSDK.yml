@@ -1,11 +1,11 @@
 # RecSDK Nightly: legacy business logic adapted to the new platform.
 # Archive runs only after all six smoke jobs pass.
 
-name: Test-Nightly-CI-Component-pipeline_RecSDK
+name: Nightly-CI-Component-pipeline_RecSDK
 on:
-  workflow_dispatch: {}
   schedule:
-    - cron: '0 19 * * *'
+    # UTC 22:15 = Beijing time 06:15 the next day.
+    - cron: '15 22 * * *'
 env:
   RELEASE_VERSION: 26.3.0
   OBS_BUCKET: mindcluster
@@ -52,14 +52,14 @@ stages:
               echo "Source baseline: $SERVICE_BRANCH@$source_commit"
               run_id="$(TZ=Asia/Shanghai date +%Y%m%d).${ATOMGIT_RUN_NUMBER:?ATOMGIT_RUN_NUMBER is required}"
               echo "run_id=$run_id" >> "$ATOMGIT_OUTPUT"
-              echo "obs_prefix=RecSDK/daily/actions_migration/version/$RELEASE_VERSION/$run_id" >> "$ATOMGIT_OUTPUT"
+              echo "obs_prefix=RecSDK/daily/version/$RELEASE_VERSION/$run_id" >> "$ATOMGIT_OUTPUT"
   stage_1:
     select: selected_by_default
     name: 编译构建
     fail_fast: false
     jobs:
       ops_A5_Arm:
-        name: ops_A5_Arm
+        name: Build_ops_A5_Arm
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: ops_A5_Arm
@@ -74,7 +74,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       ops_A5_X86:
-        name: ops_A5_X86
+        name: Build_ops_A5_X86
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: ops_A5_X86
@@ -89,7 +89,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       mxrec_X86:
-        name: mxrec_X86
+        name: Build_mxrec_X86
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: mxrec_X86
@@ -102,7 +102,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       mxrec_Arm:
-        name: mxrec_Arm
+        name: Build_mxrec_Arm
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: mxrec_Arm
@@ -115,7 +115,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       ops_A2_Arm:
-        name: ops_A2_Arm
+        name: Build_ops_A2_Arm
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: ops_A2_Arm
@@ -128,7 +128,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       ops_A2_X86:
-        name: ops_A2_X86
+        name: Build_ops_A2_X86
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: ops_A2_X86
@@ -141,7 +141,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       hybrid_torchrec_Arm:
-        name: hybrid_torchrec_Arm
+        name: Build_hybrid_torchrec_Arm
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: hybrid_torchrec_Arm
@@ -154,7 +154,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       hybrid_torchrec_X86:
-        name: hybrid_torchrec_X86
+        name: Build_hybrid_torchrec_X86
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: hybrid_torchrec_X86
@@ -167,7 +167,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       ops_A3_Arm:
-        name: ops_A3_Arm
+        name: Build_ops_A3_Arm
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: ops_A3_Arm
@@ -180,7 +180,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       ops_A3_X86:
-        name: ops_A3_X86
+        name: Build_ops_A3_X86
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: ops_A3_X86
@@ -193,7 +193,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       torchrec_Arm:
-        name: torchrec_Arm
+        name: Build_torchrec_Arm
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: torchrec_Arm
@@ -206,7 +206,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       torchrec_X86:
-        name: torchrec_X86
+        name: Build_torchrec_X86
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: torchrec_X86
@@ -219,7 +219,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       build_kvcache_Arm:
-        name: build_kvcache_Arm
+        name: Build_kvcache_Arm
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: build_kvcache_Arm
@@ -232,7 +232,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       build_kvcache_X86:
-        name: build_kvcache_X86
+        name: Build_kvcache_X86
         uses: .gitcode/workflows/.nightly_build.yml
         with:
           job_id: build_kvcache_X86
@@ -245,7 +245,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       mxrec_X86_v2:
-        name: mxrec_X86_v2
+        name: Build_mxrec_X86_v2
         needs: [mxrec_X86]
         uses: .gitcode/workflows/.nightly_build.yml
         with:
@@ -259,7 +259,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       mxrec_Arm_v2:
-        name: mxrec_Arm_v2
+        name: Build_mxrec_Arm_v2
         needs: [mxrec_Arm]
         uses: .gitcode/workflows/.nightly_build.yml
         with:
@@ -273,7 +273,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       ops_A2_TF_Arm:
-        name: ops_A2_TF_Arm
+        name: Build_ops_A2_TF_Arm
         needs: [hybrid_torchrec_Arm]
         uses: .gitcode/workflows/.nightly_build.yml
         with:
@@ -287,7 +287,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       ops_A2_TF_X86:
-        name: ops_A2_TF_X86
+        name: Build_ops_A2_TF_X86
         needs: [hybrid_torchrec_X86]
         uses: .gitcode/workflows/.nightly_build.yml
         with:
@@ -301,7 +301,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       torchrec_v2_Arm:
-        name: torchrec_v2_Arm
+        name: Build_torchrec_v2_Arm
         needs: [torchrec_Arm]
         uses: .gitcode/workflows/.nightly_build.yml
         with:
@@ -315,7 +315,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       torchrec_v2_X86:
-        name: torchrec_v2_X86
+        name: Build_torchrec_v2_X86
         needs: [torchrec_X86]
         uses: .gitcode/workflows/.nightly_build.yml
         with:
@@ -329,7 +329,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       ops_310P_Arm:
-        name: ops_310P_Arm
+        name: Build_ops_310P_Arm
         needs: [ops_A2_TF_Arm]
         uses: .gitcode/workflows/.nightly_build.yml
         with:
@@ -343,7 +343,7 @@ stages:
           obs_bucket: ${{ env.OBS_BUCKET }}
           obs_prefix: ${{ jobs.Prepare.outputs.obs_prefix }}
       ops_310P_X86:
-        name: ops_310P_X86
+        name: Build_ops_310P_X86
         needs: [ops_A2_TF_X86]
         uses: .gitcode/workflows/.nightly_build.yml
         with:
@@ -361,14 +361,16 @@ stages:
     name: 冒烟测试
     fail_fast: false
     # Keep testing after a failure, but block stage_3 unless all six smoke jobs pass.
-    # Run one smoke environment at a time; continue after a failed task.
-    # Legacy display names use the INI number; internal IDs preserve the existing serial order.
+    # Run steps 1 -> 2 -> 3 and 4 -> 5 -> 6 as two independent chains.
+    # Displayed step numbers match the INI numbers (step1 is Smoke_6).
     jobs:
       Smoke_1:
         permissions:
           repository: read
           id-token: write
         name: Test_nightlySmoke_step6
+        needs: [Smoke_2]
+        if: ${{ always() }}
         uses: .gitcode/workflows/.nightly_smoke.yml
         with:
           task_id: smoke_1
@@ -384,7 +386,7 @@ stages:
           repository: read
           id-token: write
         name: Test_nightlySmoke_step5
-        needs: [Smoke_1]
+        needs: [Smoke_3]
         if: ${{ always() }}
         uses: .gitcode/workflows/.nightly_smoke.yml
         with:
@@ -401,8 +403,6 @@ stages:
           repository: read
           id-token: write
         name: Test_nightlySmoke_step4
-        needs: [Smoke_2]
-        if: ${{ always() }}
         uses: .gitcode/workflows/.nightly_smoke.yml
         with:
           task_id: smoke_3
@@ -418,7 +418,7 @@ stages:
           repository: read
           id-token: write
         name: Test_nightlySmoke_step3
-        needs: [Smoke_3]
+        needs: [Smoke_5]
         if: ${{ always() }}
         uses: .gitcode/workflows/.nightly_smoke.yml
         with:
@@ -435,7 +435,7 @@ stages:
           repository: read
           id-token: write
         name: Test_nightlySmoke_step2
-        needs: [Smoke_4]
+        needs: [Smoke_6]
         if: ${{ always() }}
         uses: .gitcode/workflows/.nightly_smoke.yml
         with:
@@ -452,8 +452,6 @@ stages:
           repository: read
           id-token: write
         name: Test_nightlySmoke_step1
-        needs: [Smoke_5]
-        if: ${{ always() }}
         uses: .gitcode/workflows/.nightly_smoke.yml
         with:
           task_id: smoke_6

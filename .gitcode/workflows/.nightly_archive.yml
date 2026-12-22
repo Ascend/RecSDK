@@ -77,6 +77,13 @@ jobs:
           for artifact in "${artifacts[@]}"; do
             unzip -oq "$artifact" -d /workspace/nightly/archive/upload/
           done
+      - name: Generate legacy snapshot path
+        id: archive_path
+        shell: bash
+        run: |
+          set -euo pipefail
+          timestamp="$(TZ=Asia/Shanghai date +%Y%m%d%H%M%S)"
+          echo "snapshot_prefix=version_snapshot/${{ inputs.servicename }}-${{ inputs.Version }}-$timestamp" >> "$ATOMGIT_OUTPUT"
       - name: 上传独立归档快照
         uses: obs-upload
         with:
@@ -85,7 +92,7 @@ jobs:
           access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
           secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
           artifact-path: /workspace/nightly/archive/upload/
-          object-prefix: RecSDK/daily/actions_migration/version_snapshot/${{ inputs.Version }}/${{ inputs.run_id }}/
+          object-prefix: ${{ steps.archive_path.outputs.snapshot_prefix }}/
           if-no-files-found: error
           overwrite: true
           fail-on-error: true
@@ -97,7 +104,7 @@ jobs:
           access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
           secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
           artifact-path: /workspace/nightly/archive/upload/
-          object-prefix: RecSDK/daily/actions_migration/version_snapshot/latest/${{ inputs.servicename }}/
+          object-prefix: version_snapshot/latest/${{ inputs.servicename }}/
           if-no-files-found: error
           overwrite: true
           fail-on-error: true
