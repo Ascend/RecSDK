@@ -41,7 +41,7 @@ on:
         type: string
 jobs:
   Build:
-    name: Build_${{ inputs.job_id }}
+    name: Build_RecSDK
     runs-on:
       - self-hosted
       - ${{ inputs.runs_on_label }}

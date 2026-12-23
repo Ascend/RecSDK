@@ -25,7 +25,7 @@ stages:
         name: 准备运行路径和源码基线
         runs-on:
           - self-hosted
-          - default
+          - version
           - arm
           - cpu=16
         outputs:

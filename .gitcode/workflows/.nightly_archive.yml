@@ -30,6 +30,7 @@ jobs:
     select: selected_by_default
     runs-on:
       - self-hosted
+      - version
       - arm
       - cpu=16
     container:
