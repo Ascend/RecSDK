@@ -26,7 +26,7 @@ on:
         description: Run date and number, e.g. 20261123.3
 jobs:
   Archive:
-    name: 冒烟产物归档
+    name: Archive_artifacts
     select: selected_by_default
     runs-on:
       - self-hosted
