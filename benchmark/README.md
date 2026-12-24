@@ -431,7 +431,7 @@ NV Recsys-examples 的 NPU 适配补丁通过 Python `import` 导入依赖库并
 
 | 模型 | 依赖库 |
 |--|--|
-| GR Ranking、GR Ranking 2B、GR Ranking 7B | `fbgemm_ascend`、`rec_cust_ops`、`ops_rec` |
+| GR Ranking、GR Ranking 2B、GR Ranking 7B | `fbgemm_ascend`、`ops_rec` |
 | GR Retrieval | `fbgemm_ascend`、`ops_rec` |
 
 各依赖库的导入方式和用途与上文 HSTU_META 模型的运行依赖说明相同。
@@ -1081,26 +1081,7 @@ pip3 uninstall -y fbgemm_ascend
 pip3 install fbgemm_ascend-*.whl
 ```
 
-#### 3.2 安装rec_cust_ops
-
-下载[RecSDK](https://gitcode.com/Ascend/RecSDK)源码，按如下指令进行算子相关包的编译和安装：
-
-```bash
-# 配置CANN环境变量
-source /usr/local/Ascend/cann/set_env.sh
-
-# 编译并安装rec_cust_ops算子包
-cd RecSDK/cust_op
-git submodule update --init --recursive
-bash build_whl.sh
-cd dist
-pip3 uninstall -y rec_cust_ops
-pip3 install rec_cust_ops*.whl
-```
-
-rec_cust_ops算子包更多编译安装说明请参见[rec_cust_ops编译安装](https://gitcode.com/Ascend/RecSDK/blob/develop/cust_op/README.md#build_recsdk_cust_ops)。
-
-#### 3.3 安装ops_rec
+#### 3.2 安装ops_rec
 
 `ops_rec`提供`hstu_jagged`等HSTU融合算子，从[ops-rec](https://gitcode.com/Ascend/ops-rec)源码编译安装。算子依赖CATLASS源码，编译前需初始化submodule：
 
