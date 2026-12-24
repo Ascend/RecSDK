@@ -26,7 +26,7 @@ import torch.nn as nn
 from easydict import EasyDict as edict
 import torch._inductor.fx_passes.fuse_attention as fuse_attention
 @functools.lru_cache(None)
-def new_sfdp_init():
+def new_sfdp_init(*args, **kwargs):
     return
 fuse_attention._sfdp_init = new_sfdp_init
 
