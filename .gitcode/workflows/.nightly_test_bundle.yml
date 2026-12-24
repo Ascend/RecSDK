@@ -1,0 +1,112 @@
+# After builds succeed, archive the latest round from the production OBS prefix.
+name: RecSDK_nightly_test_bundle
+on:
+  workflow_call:
+    secrets:
+      MINDCLUSTER_OBS_AK:
+        required: true
+      MINDCLUSTER_OBS_SK:
+        required: true
+    inputs:
+      VERSION:
+        required: true
+        type: string
+      IMAGE_FLAG:
+        required: true
+        type: string
+      obs_bucket:
+        required: false
+        type: string
+        default: mindcluster
+jobs:
+  Archive:
+    name: 归档测试包
+    select: selected_by_default
+    runs-on: [self-hosted, version, arm, cpu=16]
+    permissions:
+      repository: read
+    container:
+      image: ${{ inputs.IMAGE_FLAG }}
+      options: --user root
+    env:
+      VERSION: ${{ inputs.VERSION }}
+      OBS_BUCKET: ${{ inputs.obs_bucket }}
+      ZIP_NAME: RecSDK-${{ inputs.VERSION }}-latest.zip
+      OBS_PREFIX: RecSDK/daily/version/${{ inputs.VERSION }}/latest_zip
+    steps:
+      - name: 准备测试包目录
+        shell: bash
+        run: |
+          set -euo pipefail
+          command -v zip >/dev/null || { echo 'zip is required for test bundle archiving' >&2; exit 1; }
+          command -v obsutil >/dev/null || { echo 'obsutil is required to list existing build artifacts' >&2; exit 1; }
+          rm -rf -- .nightly/test-bundle
+          mkdir -p .nightly/test-bundle/upload
+
+      - name: 查找 OBS 中最新的构建轮次
+        id: select_artifacts
+        shell: bash
+        env:
+          OBS_ACCESS_KEY: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          OBS_SECRET_KEY: ${{ secrets.MINDCLUSTER_OBS_SK }}
+        run: |
+          set -euo pipefail
+          prefix="RecSDK/daily/version/${VERSION}/"
+          uri="obs://${OBS_BUCKET}/$prefix"
+          listing="$(obsutil ls "$uri" -s -limit=-1 -e=obs.cn-north-4.myhuaweicloud.com -i="$OBS_ACCESS_KEY" -k="$OBS_SECRET_KEY")"
+          objects="$(printf '%s\n' "$listing" | awk -v uri="$uri" '
+            index($0, uri) == 1 && $0 !~ /\/$/ { print substr($0, length(uri) + 1) }
+          ')"
+          source_folder="$(printf '%s\n' "$objects" |
+            sed -nE 's@^([0-9]{8}\.[0-9]+)/.+$@\1@p' | sort -V | tail -n 1)"
+          if [ -z "$source_folder" ]; then
+            printf 'No build directory found under %s. Skipping test bundle upload.\n' "$uri"
+            exit 0
+          fi
+          printf 'Selected build %s%s/\n' "$uri" "$source_folder"
+          {
+            printf 'keys<<TEST_BUNDLE_KEYS\n'
+            printf '%s\n' "$objects" | awk -v prefix="$prefix" -v folder="$source_folder/" '
+              index($0, folder) == 1 { print prefix $0 }
+            '
+            printf 'TEST_BUNDLE_KEYS\n'
+          } >> "$ATOMGIT_OUTPUT"
+
+      - name: 下载最新轮次的构建制品
+        if: ${{ steps.select_artifacts.outputs.keys != '' }}
+        uses: obs-download
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: ${{ inputs.obs_bucket }}
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          key: ${{ steps.select_artifacts.outputs.keys }}
+          path: .nightly/test-bundle/artifacts/
+          enable-checkpoint: false
+          fail-on-error: true
+
+      - name: 打包测试制品
+        if: ${{ steps.select_artifacts.outputs.keys != '' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          zip -q -j -r ".nightly/test-bundle/upload/$ZIP_NAME" .nightly/test-bundle/artifacts/
+
+      - name: 上传最新测试包
+        if: ${{ steps.select_artifacts.outputs.keys != '' }}
+        uses: obs-upload
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: ${{ inputs.obs_bucket }}
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          artifact-path: .nightly/test-bundle/upload/
+          object-prefix: ${{ env.OBS_PREFIX }}/
+          if-no-files-found: error
+          overwrite: true
+          fail-on-error: true
+
+      - name: 输出测试包地址
+        if: ${{ steps.select_artifacts.outputs.keys != '' }}
+        shell: bash
+        run: printf 'obs://%s/%s/%s\n' "$OBS_BUCKET" "$OBS_PREFIX" "$ZIP_NAME"

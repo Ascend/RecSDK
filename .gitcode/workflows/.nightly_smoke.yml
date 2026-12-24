@@ -111,7 +111,7 @@ jobs:
           JS
       - name: 执行 RecSDK 夜间冒烟测试
         id: smoke
-        uses: openlibing/test-action/pytest-orch@v1.0.13
+        uses: openlibing/test-action/pytest-orch@v1.0.16
         with:
           testcase-config-file: ${{ inputs.testcase_config_file }}
           scheduler-secret: ${{ secrets.SCHEDULER_SECRET }}

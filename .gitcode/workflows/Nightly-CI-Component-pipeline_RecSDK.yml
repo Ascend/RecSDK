@@ -10,7 +10,7 @@ env:
   RELEASE_VERSION: 26.3.0
   OBS_BUCKET: mindcluster
   REMOTE_URL: https://gitcode.com/Ascend/RecSDK.git
-  SERVICE_BRANCH: develop
+  SERVICE_BRANCH: release_v26.3.0
   TESTCASE_BRANCH: main
   ARCHIVE_IMAGE: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:SDK_20251230_1
 # Stages are sequential barriers; needs only links jobs within the same stage.
@@ -58,6 +58,39 @@ stages:
     name: 编译构建
     fail_fast: false
     jobs:
+      Archive_test_bundle:
+        name: 归档测试包
+        needs:
+          - ops_A5_Arm
+          - ops_A5_X86
+          - mxrec_X86
+          - mxrec_Arm
+          - ops_A2_Arm
+          - ops_A2_X86
+          - hybrid_torchrec_Arm
+          - hybrid_torchrec_X86
+          - ops_A3_Arm
+          - ops_A3_X86
+          - torchrec_Arm
+          - torchrec_X86
+          - build_kvcache_Arm
+          - build_kvcache_X86
+          - mxrec_X86_v2
+          - mxrec_Arm_v2
+          - ops_A2_TF_Arm
+          - ops_A2_TF_X86
+          - torchrec_v2_Arm
+          - torchrec_v2_X86
+          - ops_310P_Arm
+          - ops_310P_X86
+        uses: .gitcode/workflows/.nightly_test_bundle.yml
+        permissions:
+          repository: read
+        secrets: inherit
+        with:
+          VERSION: ${{ env.RELEASE_VERSION }}
+          IMAGE_FLAG: ${{ env.ARCHIVE_IMAGE }}
+          obs_bucket: ${{ env.OBS_BUCKET }}
       ops_A5_Arm:
         name: Build_ops_A5_Arm
         uses: .gitcode/workflows/.nightly_build.yml
@@ -467,7 +500,7 @@ stages:
     name: 冒烟产物归档
     jobs:
       Archive:
-        name: 冒烟产物归档
+        name: Archive_artifacts
         uses: .gitcode/workflows/.nightly_archive.yml
         with:
           IMAGE_FLAG: ${{ env.ARCHIVE_IMAGE }}
