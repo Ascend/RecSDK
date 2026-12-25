@@ -84,7 +84,7 @@ stages:
     jobs:
       # ==================== A2 / 910b ====================
       tf_ubuntu_image_py37_a2:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu20.04-py3.7-tf
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-910b-ubuntu20.04-py3.7-tf
@@ -103,7 +103,7 @@ stages:
           duration_seconds: ${{ env.OIDC_DURATION }}
 
       pt_ubuntu_image_py311_a2:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu22.04-py3.11-pt
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-910b-ubuntu22.04-py3.11-pt
@@ -122,7 +122,7 @@ stages:
           duration_seconds: ${{ env.OIDC_DURATION }}
 
       tf_euler_image_py37_a2:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.7-tf
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-910b-openeuler22.03-py3.7-tf
@@ -141,7 +141,7 @@ stages:
           duration_seconds: ${{ env.OIDC_DURATION }}
 
       pt_euler_image_py311_a2:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.11-pt
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-910b-openeuler22.03-py3.11-pt
@@ -161,7 +161,7 @@ stages:
 
       # ==================== A3 / a3 ====================
       tf_ubuntu_image_py37_a3:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu20.04-py3.7-tf
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-a3-ubuntu20.04-py3.7-tf
@@ -180,7 +180,7 @@ stages:
           duration_seconds: ${{ env.OIDC_DURATION }}
 
       pt_ubuntu_image_py311_a3:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu22.04-py3.11-pt
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-a3-ubuntu22.04-py3.11-pt
@@ -199,7 +199,7 @@ stages:
           duration_seconds: ${{ env.OIDC_DURATION }}
 
       tf_euler_image_py37_a3:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.7-tf
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-a3-openeuler22.03-py3.7-tf
@@ -218,7 +218,7 @@ stages:
           duration_seconds: ${{ env.OIDC_DURATION }}
 
       pt_euler_image_py311_a3:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.11-pt
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-a3-openeuler22.03-py3.11-pt
@@ -238,7 +238,7 @@ stages:
 
       # ==================== A5 / 950 ====================
       tf_ubuntu_image_py37_a5:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu20.04-py3.7-tf
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-950-ubuntu20.04-py3.7-tf
@@ -257,7 +257,7 @@ stages:
           duration_seconds: ${{ env.OIDC_DURATION }}
 
       pt_ubuntu_image_py311_a5:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-ubuntu22.04-py3.11-pt
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-950-ubuntu22.04-py3.11-pt
@@ -276,7 +276,7 @@ stages:
           duration_seconds: ${{ env.OIDC_DURATION }}
 
       tf_euler_image_py37_a5:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.7-tf
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-950-openeuler22.03-py3.7-tf
@@ -295,7 +295,7 @@ stages:
           duration_seconds: ${{ env.OIDC_DURATION }}
 
       pt_euler_image_py311_a5:
-        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.0.0
+        uses: pipelineascode/buildkit-dev/.gitcode/workflows/reusable-build-image.yml@v2.3.0
         with:
           dockerfile_url: ${{ env.REPO_URL }}/blob/${{ jobs.pre_env.outputs.recsdk_branch }}/docker/Dockerfile.${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-openEuler22.03-py3.11-pt
           harbor_tag: ${{ jobs.pre_env.outputs.image_version }}-cann${{ jobs.pre_env.outputs.cann_version }}-950-openeuler22.03-py3.11-pt
