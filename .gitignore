@@ -42,3 +42,6 @@ cust_op/ascendc_op/ai_core_op/*/c310/*/build.sh
 cust_op/ascendc_op/ai_core_op/*/v220/*/build.sh
 cust_op/ascendc_op/ai_core_op/*/c310/*/CMakePresets.json
 cust_op/ascendc_op/ai_core_op/*/v220/*/CMakePresets.json
+
+# demo_frm 推理服务测试数据（由 benchmark 训练产物生成，不入库）
+inference/framework/demo_frm/testdata/
