@@ -27,6 +27,7 @@ inference/framework/demo_frm/
 ├── tests/
 │   └── test_dlrm_infer.cpp      DT 用例 TC-01~09
 ├── tools/
+│   ├── run_inference.sh         一键推理脚本（编译 → 准备数据 → 跑推理）
 │   ├── golden2bin.py            golden.npz → bin/（B1/B32/B128，离线一次性）
 │   ├── gen_metric_bin.py        端到端指标（10 万条）→ metric/（离线一次性）
 │   └── prepare_testdata.sh      一键生成 testdata/golden/bin + metric
@@ -38,7 +39,46 @@ inference/framework/demo_frm/
 
 ---
 
-## 2. 手动运行步骤（照抄即可）
+## 2. 一键运行脚本（推荐）
+
+进入容器后，在仓库根目录直接执行 `tools/run_inference.sh` 即可完成
+**编译构建 → 准备输入数据（testdata 为空时自动生成）→ 模型加载/warm_up → golden 对拍 → 端到端指标**。
+
+```bash
+# 容器内、仓库根目录：
+cd /workspace/FrmBranch/RecSDK
+bash inference/framework/demo_frm/tools/run_inference.sh              # 默认 1 卡
+bash inference/framework/demo_frm/tools/run_inference.sh --card 6     # 指定物理卡 6
+bash inference/framework/demo_frm/tools/run_inference.sh --card 6 --rebuild --prepare-data  # 强制全流程重来
+```
+
+| 参数 | 说明 | 默认 |
+|---|---|---|
+| `--card <id>` | 物理卡号（`ASCEND_RT_VISIBLE_DEVICES`） | 1 |
+| `--device <id>` | 逻辑卡号（透传 `--device`） | 0 |
+| `--model <path>` | 模型包 .pt2 路径（默认取自 benchmark 根目录，见下） | `$BENCH_ROOT/models/dlrm_meta/dlrm/dlrm_aoti_npu.pt2` |
+| `--golden-bin-dir <dir>` | golden 三档二进制目录 | `inference/framework/demo_frm/testdata/golden/bin` |
+| `--metric-dir <dir>` | 端到端指标目录 | `inference/framework/demo_frm/testdata/golden/metric` |
+| `--threshold <f>` | 精度阈值 | `1e-4` |
+| `--batches <list>` | 对拍档位 | `B1,B32,B128` |
+| `--metric-batch <n>` | 端到端分批大小 | `1024` |
+| `--benchmark-dir <dir>` | benchmark 仓根目录（数据准备与模型路径基准，也可改脚本顶部 `BENCH_ROOT`） | `/workspace/RecSDK/benchmark` |
+| `--rebuild` | 强制重新编译（默认 build 存在则跳过） | 关 |
+| `--prepare-data` | 强制重新生成 testdata（默认已存在则跳过） | 关 |
+| `--no-verify-metric` / `--no-warmup` / `--no-verify` | 透传给服务 | — |
+
+> 说明：
+>
+> - 编译器使用容器内已有的 gcc/g++（容器默认即 gcc 11.2.0，已验证可编可跑）；如需换工具链，
+>   自行 `export CC=... CXX=...` 后再执行脚本。
+> - 脚本会强制设置 `ASCEND_RT_VISIBLE_DEVICES=$card`（容器 ENV 自带的 `0..7` 会被覆盖），
+>   避免 `--device 0` 误落到其他物理卡。
+> - testdata/ 不入库（`.gitignore` 忽略），首次 clone 后为空；脚本检测到 manifest.json 缺失时
+>   自动调用 `prepare_testdata.sh` 从 benchmark 生成，无需手工干预。
+
+---
+
+## 3. 手动运行步骤（照抄即可）
 
 > 命令默认在**容器内**执行（标注"宿主机"的除外）。模型/数据位于另一仓：
 > `/workspace/RecSDK/benchmark/`（模型包、train.txt、golden.npz、特征字典），需要通过训练DLRM_META模型得到。
@@ -96,15 +136,15 @@ ls -lh /workspace/RecSDK/benchmark/models/dlrm_meta/dlrm/dlrm_aoti_npu.pt2  # 2.
 ```bash
 cd /workspace/FrmBranch/RecSDK/inference/framework/demo_frm
 rm -rf build && mkdir -p build && cd build
-export CC=/opt/openEuler/gcc-toolset-12/root/usr/bin/gcc
-export CXX=/opt/openEuler/gcc-toolset-12/root/usr/bin/g++
 cmake .. -DCMAKE_BUILD_TYPE=Release
 make -j8
 # 成功时生成: dlrm_infer_service、test_dlrm_infer
 ```
 
-> 编译器建议 **gcc-toolset-12**（12.3.1）：与 libtorch 构建链的 libstdc++ ABI 保持一致
-> （此前 CPU 侧遇到过 ABI 冲突；CMake 已内置 `--no-as-needed` 链接 libpython 等关键配置）。
+> 编译器使用容器内已有的 gcc/g++（容器默认即 gcc 11.2.0，与 libtorch 构建链的 libstdc++ ABI 兼容，
+> 已实测可编可跑；CMake 已内置 `--no-as-needed` 链接 libpython 等关键配置）。
+> 如需换工具链，先 `export CC=... CXX=...` 再执行。
+> 推荐直接用一键脚本（第 2 节），无需手工编译。
 
 ### 步骤 5：设置运行环境（关键）
 
@@ -160,7 +200,7 @@ cd /workspace/FrmBranch/RecSDK
 
 ---
 
-## 3. DT 用例
+## 4. DT 用例
 
 ```bash
 cd /workspace/FrmBranch/RecSDK
@@ -183,7 +223,7 @@ inference/framework/demo_frm/build/test_dlrm_infer \
 
 ---
 
-## 4. 环境确认结论（2026-12-15 已完成，实测通过）
+## 5. 环境确认结论（2026-12-15 已完成，实测通过）
 
 C++ 侧 AOTI NPU 接口已在容器内确认并最终化，关键结论：
 
@@ -193,7 +233,7 @@ C++ 侧 AOTI NPU 接口已在容器内确认并最终化，关键结论：
 | NPU runner | torch_npu 的 `AOTIModelContainerRunnerNpu` **符号未导出**；需自定义公有转发子类（暴露 protected 基类构造）注册进 `getAOTIModelRunnerRegistry()["npu"]`（已在 `model_loader.cpp` 实现） |
 | 设备注册 | 必须 `c10::register_privateuse1_backend("npu")`，否则 `c10::Device("npu:0")` 解析失败（已在 `model_loader.cpp` 实现） |
 | Python 依赖 | 依赖链 `libtorch_npu.so → libtorch_python.so`（362 个 Python C-API 符号）：需链接 libpython3.11 且 **`--no-as-needed`**（否则被链接器丢弃）；**不初始化解释器会崩**——服务/测试 main 必须 `Py_Initialize(); PyEval_SaveThread();`（仅解释器引导，不运行 Python 代码） |
-| 编译工具链 | gcc-toolset-12（12.3.1）+ CMake ✅ |
+| 编译工具链 | 容器默认 gcc/g++（11.2.0）+ CMake ✅ |
 
 确认命令参考：
 
@@ -206,7 +246,7 @@ grep -n "register_privateuse1_backend" $TP/torch/include/c10/core/DeviceType.h
 
 ---
 
-## 5. 精度标准
+## 6. 精度标准
 
 - 三档（B1/B32/B128）输出与 `golden.npz` 参考 `max|diff| < 1e-4`；
 - **端到端（10 万条）**：accuracy/AUC 与参考对齐（阈值 1e-3）+ `max|pred-ref| < 1e-4`；
@@ -214,7 +254,7 @@ grep -n "register_privateuse1_backend" $TP/torch/include/c10/core/DeviceType.h
 
 ---
 
-## 6. 常见问题
+## 7. 常见问题
 
 | 现象 | 处理 |
 |---|---|
