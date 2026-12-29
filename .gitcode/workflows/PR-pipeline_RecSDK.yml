@@ -15,6 +15,14 @@ env:
   PR_ID: ${{ atomgit.event.pull_request.number }}
   org_name: "Ascend"
 
+concurrency:
+  max: 120
+  exceed-action: QUEUE
+  enable: true
+  preemption:
+    enable: true
+    events: [mr_id]
+
 stages:
   stage_0:
     name: CodeCheck
