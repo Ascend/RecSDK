@@ -393,7 +393,7 @@ stages:
     select: selected_by_default
     name: 冒烟测试
     fail_fast: false
-    # Keep testing after a failure, but block stage_3 unless all six smoke jobs pass.
+    # A failed smoke job blocks its dependents and stage_3.
     # Run steps 1 -> 2 -> 3 and 4 -> 5 -> 6 as two independent chains.
     # Displayed step numbers match the INI numbers (step1 is Smoke_6).
     jobs:
@@ -403,7 +403,6 @@ stages:
           id-token: write
         name: Test_nightlySmoke_step6
         needs: [Smoke_2]
-        if: ${{ always() }}
         uses: .gitcode/workflows/.nightly_smoke.yml
         with:
           task_id: smoke_1
@@ -420,7 +419,6 @@ stages:
           id-token: write
         name: Test_nightlySmoke_step5
         needs: [Smoke_3]
-        if: ${{ always() }}
         uses: .gitcode/workflows/.nightly_smoke.yml
         with:
           task_id: smoke_2
@@ -452,7 +450,6 @@ stages:
           id-token: write
         name: Test_nightlySmoke_step3
         needs: [Smoke_5]
-        if: ${{ always() }}
         uses: .gitcode/workflows/.nightly_smoke.yml
         with:
           task_id: smoke_4
@@ -469,7 +466,6 @@ stages:
           id-token: write
         name: Test_nightlySmoke_step2
         needs: [Smoke_6]
-        if: ${{ always() }}
         uses: .gitcode/workflows/.nightly_smoke.yml
         with:
           task_id: smoke_5
