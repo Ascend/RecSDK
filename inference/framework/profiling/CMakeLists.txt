@@ -11,8 +11,11 @@ add_library(ascend_prof SHARED
   src/config_perf.cpp
   src/config_util.cpp
   src/logger.cpp
+  src/profiler_manager.cpp
+  src/profiling_control.cpp
+  src/window_controller.cpp
 )
-target_include_directories(ascend_prof PUBLIC include PRIVATE src)
+target_include_directories(ascend_prof PUBLIC include PRIVATE src include/ascend_prof)
 target_compile_options(ascend_prof PRIVATE -Wall -Wextra -Werror)
 
 # ---- 单测（可选，无需 NPU） ----
@@ -34,4 +37,19 @@ if(BUILD_TESTING)
   target_include_directories(test_logger PRIVATE include src)
   target_link_libraries(test_logger PRIVATE GTest::gtest_main pthread)
   add_test(NAME logger COMMAND test_logger)
+
+  add_executable(test_state_machine
+    tests/test_state_machine.cpp
+    src/profiler_manager.cpp
+    src/profiling_control.cpp
+    src/window_controller.cpp
+    src/config_output.cpp
+    src/config_parse.cpp
+    src/config_perf.cpp
+    src/config_util.cpp
+    src/logger.cpp
+  )
+  target_include_directories(test_state_machine PRIVATE include src include/ascend_prof tests)
+  target_link_libraries(test_state_machine PRIVATE GTest::gtest_main pthread)
+  add_test(NAME state_machine COMMAND test_state_machine)
 endif()
