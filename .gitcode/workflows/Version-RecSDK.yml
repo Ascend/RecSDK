@@ -1,0 +1,145 @@
+name: Version-CI-pipeline-newRecSDK-master
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '35 4 * * *'
+
+stages:
+  stage_prepare:
+    name: prepare
+    select: selected_by_default
+    jobs:
+      Prepare_tag:
+        runs-on: [ self-hosted, version, x86, cpu=2 ]
+        outputs:
+          source_repo: ${{ steps.resolve.outputs.source_repo }}
+          source_sha: ${{ steps.resolve.outputs.source_sha }}
+          obs_prefix: ${{ steps.resolve.outputs.obs_prefix }}
+        steps:
+          - name: Resolve release and archive batch
+            id: resolve
+            shell: bash
+            env:
+              REPOSITORY: ${{ atomgit.repository }}
+            run: |
+              set -euo pipefail
+              source_repo="$REPOSITORY"
+              [[ "$source_repo" =~ ^[A-Za-z0-9_-][A-Za-z0-9_.-]*/[A-Za-z0-9_-][A-Za-z0-9_.-]*$ ]]
+              echo "source_repo=$source_repo" >> "$ATOMGIT_OUTPUT"
+              sha="$(git ls-remote --exit-code "https://gitcode.com/$source_repo.git" refs/heads/release_v26.3.0 | cut -f1)"
+              [[ "$sha" =~ ^[a-f0-9]{40}$ && "$ATOMGIT_RUN_NUMBER" =~ ^[0-9]+$ ]]
+              batch="$(TZ=Asia/Shanghai date +%Y%m%d).$ATOMGIT_RUN_NUMBER"
+              echo "source_sha=$sha" >> "$ATOMGIT_OUTPUT"
+              echo "obs_prefix=newRecSDK/daily/version/26.3.0/$batch" >> "$ATOMGIT_OUTPUT"
+  stage_build:
+    name: build
+    select: selected_by_default
+    jobs:
+      PT_Arm:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: arm
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:RecSDK_TorchRec_v1_20260818_02
+          PACKAGE: 'torch_rec_v1'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      PT_Arm_v2:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: arm
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:RecSDK_Driver_PT_Ubuntu22_20260519
+          PACKAGE: 'torch_rec_v2'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      TF_Arm:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: arm
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:RecSDK_Driver_TF_Ubuntu18_20260507
+          PACKAGE: 'tf_rec_v1'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      TF_Arm_v2:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: arm
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:RecSDK_Driver_TF_Ubuntu18_20260507
+          PACKAGE: 'tf_rec_v2'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      ops_all_Arm_2100:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: arm
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:RecSDK_TorchRec_v1_20260818_02
+          PACKAGE: '2.10.0'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      ops_all_Arm_271:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: arm
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_arm:RecSDK_Driver_PT_Ubuntu22_20260507
+          PACKAGE: '2.7.1'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      PT_X86:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: x86
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:RecSDK_TorchRec_v1_20260818_02
+          PACKAGE: 'torch_rec_v1'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      PT_X86_v2:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: x86
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:RecSDK_PT_Driver_Ubuntu22_20260519
+          PACKAGE: 'torch_rec_v2'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      TF_X86:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: x86
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:RecSDK_TF_Driver_Ubuntu18_20260507
+          PACKAGE: 'tf_rec_v1'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      TF_X86_v2:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: x86
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:RecSDK_TF_Driver_Ubuntu18_20260507
+          PACKAGE: 'tf_rec_v2'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      ops_all_X86_2100:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: x86
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:RecSDK_TorchRec_v1_20260818_02
+          PACKAGE: '2.10.0'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
+      ops_all_X86_271:
+        uses: .gitcode/workflows/.version_build_recsdk.yml
+        with:
+          runs_on_arch: x86
+          IMAGE_FLAG: swr.cn-north-4.myhuaweicloud.com/ascend-mindx/mindx_x86:RecSDK_PT_Driver_Ubuntu22_20260507
+          PACKAGE: '2.7.1'
+          SOURCE_REPO: ${{ jobs.Prepare_tag.outputs.source_repo }}
+          SOURCE_SHA: ${{ jobs.Prepare_tag.outputs.source_sha }}
+          obs_prefix: ${{ jobs.Prepare_tag.outputs.obs_prefix }}
