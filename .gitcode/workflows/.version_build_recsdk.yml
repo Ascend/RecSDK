@@ -1,0 +1,113 @@
+name: Version Build RecSDK
+on:
+  workflow_call:
+    inputs:
+      IMAGE_FLAG:
+        required: true
+        type: string
+      runs_on_arch:
+        required: true
+        type: string
+      PACKAGE:
+        required: true
+        type: string
+      SOURCE_REPO:
+        required: true
+        type: string
+      SOURCE_SHA:
+        required: true
+        type: string
+      obs_prefix:
+        required: true
+        type: string
+
+jobs:
+  JOB_compile:
+    name: JOB_compile
+    select: selected_by_default
+    runs-on: [ self-hosted, version, "${{ inputs.runs_on_arch }}", cpu=32 ]
+    container:
+      image: ${{ inputs.IMAGE_FLAG }}
+      options: --user root
+    steps:
+      - name: Prepare Git for TF checkout
+        if: ${{ inputs.PACKAGE == 'tf_rec_v1' || inputs.PACKAGE == 'tf_rec_v2' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          if command -v git >/dev/null &&
+             dpkg --compare-versions "$(git --version | awk '{print $3}')" ge 2.18 &&
+             test -x "$(git --exec-path)/git-remote-https"; then
+            git --version
+            exit 0
+          fi
+
+          # Ubuntu 18.04 ships Git 2.17. Install into the job container only.
+          tmp=$(mktemp -d)
+          trap 'rm -rf -- "$tmp"' EXIT
+          cd "$tmp"
+          if ! command -v wget >/dev/null || ! command -v curl-config >/dev/null || ! command -v xz >/dev/null ||
+             ! command -v make >/dev/null || ! command -v gcc >/dev/null ||
+             [[ ! -f /usr/include/zlib.h ]]; then
+            apt-get update
+            DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+              wget build-essential libcurl4-openssl-dev zlib1g-dev xz-utils
+          fi
+          archive=git-2.43.7.tar.xz
+          wget -T 30 -t 3 -O "$archive" "https://mirrors.edge.kernel.org/pub/software/scm/git/$archive"
+          echo "657e2374455d9e62f6cdb3e7c55d867b6db5404d744e97e112cc5b0db687a19f  $archive" | sha256sum -c -
+          tar -xf "$archive"
+          make -C git-2.43.7 -j4 prefix=/usr/local NO_TCLTK=1 NO_GETTEXT=1 \
+            NO_EXPAT=1 NO_OPENSSL=1 NO_PERL=1 install
+          hash -r
+          command -v git
+          git --version
+          dpkg --compare-versions "$(git --version | awk '{print $3}')" ge 2.18
+          test -x "$(git --exec-path)/git-remote-https"
+      - name: Checkout workflow scripts
+        uses: checkout
+        with:
+          path: tooling
+      - name: Checkout pinned component
+        uses: checkout
+        with:
+          repository: https://gitcode.com/${{ inputs.SOURCE_REPO }}.git
+          ref: ${{ inputs.SOURCE_SHA }}
+          path: RecSDK
+          fetch-depth: 0
+      - name: Build and verify packages
+        shell: bash
+        env:
+          SOURCE_REPO: ${{ inputs.SOURCE_REPO }}
+          SOURCE_SHA: ${{ inputs.SOURCE_SHA }}
+          BUILD_ARCH: ${{ inputs.runs_on_arch }}
+          PACKAGE: ${{ inputs.PACKAGE }}
+        run: |
+          set -eu
+          cd -P "${ATOMGIT_WORKSPACE:?}"
+          bash tooling/.gitcode/workflows/scripts/version_build_recsdk.sh
+      - name: Archive packages
+        uses: upload-artifact
+        with:
+          name: RecSDK-${{ inputs.PACKAGE }}-${{ inputs.runs_on_arch }}
+          path: artifacts/
+          overwrite: true
+      - name: Validate OBS destination
+        shell: bash
+        env:
+          OBS_PREFIX: ${{ inputs.obs_prefix }}
+        run: |
+          set -eu
+          batch="${OBS_PREFIX##*/}"
+          [[ "$batch" =~ ^[0-9]{8}[.][0-9]+$ ]]
+          [[ "$OBS_PREFIX" == "newRecSDK/daily/version/26.3.0/$batch" ]]
+      - name: Upload packages and metadata
+        uses: obs-upload
+        with:
+          endpoint: obs.cn-north-4.myhuaweicloud.com
+          bucket: mindcluster
+          access-key: ${{ secrets.MINDCLUSTER_OBS_AK }}
+          secret-key: ${{ secrets.MINDCLUSTER_OBS_SK }}
+          artifact-path: artifacts/
+          object-prefix: ${{ inputs.obs_prefix }}/
+          if-no-files-found: error
