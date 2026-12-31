@@ -84,7 +84,8 @@ bool ProfilerManager::StartWindow(int duration_seconds)
     state_ = WindowState::collecting;
     last_window_ = WindowStats();
     last_window_.startMs = NowMs();
-    window_.Arm(duration_seconds);
+    // duration<=0 时使用已配置的自动时长（`set duration=`），与 SetAutoDuration 配合。
+    window_.Arm(duration_seconds > 0 ? duration_seconds : config_.autoDurationSeconds);
     LogState("collecting started");
     return true;
 }
@@ -102,6 +103,7 @@ bool ProfilerManager::StopWindow()
         // aclprofStop 失败 → 后端不可信，降级 DISABLED 不重试
         LogState("stop failed -> disabled: " + backend_->LastError());
         state_ = WindowState::disabled;
+        window_.Disarm();
         return false;
     }
     window_.Disarm();
@@ -123,14 +125,35 @@ WindowStats ProfilerManager::LastWindow() const
     return last_window_;
 }
 
-const Config& ProfilerManager::config() const
+Config ProfilerManager::config() const
 {
+    std::lock_guard<std::mutex> lock(mu_);
     return config_;
 }
 
 void ProfilerManager::OnDeadlineReached()
 {
     StopWindow();
+}
+
+bool ProfilerManager::SetAutoDuration(int duration_seconds)
+{
+    std::lock_guard<std::mutex> lock(mu_);
+    if (state_ != WindowState::ready) {
+        return false;  // 仅 READY 时生效（窗口未启动）
+    }
+    if (duration_seconds <= 0) {
+        return false;
+    }
+    config_.autoDurationSeconds = duration_seconds;
+    return true;
+}
+
+bool ProfilerManager::WindowExpired() const
+{
+    std::lock_guard<std::mutex> lock(mu_);
+    // 仅在采集状态按 deadline 判定，避免降级/未启动时管理线程反复触发。
+    return state_ == WindowState::collecting && window_.Expired();
 }
 
 void ProfilerManager::SetBackendForTest(std::shared_ptr<ProfilingBackend> backend)
@@ -146,6 +169,7 @@ void ProfilerManager::ResetForTest()
     state_ = WindowState::disabled;
     last_window_ = WindowStats();
     config_ = Config();
+    window_.Disarm();
 }
 
 }  // namespace ascend_prof

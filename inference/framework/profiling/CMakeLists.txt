@@ -14,6 +14,7 @@ add_library(ascend_prof SHARED
   src/profiler_manager.cpp
   src/profiling_control.cpp
   src/window_controller.cpp
+  src/control_server.cpp
 )
 target_include_directories(ascend_prof PUBLIC include PRIVATE src include/ascend_prof)
 target_compile_options(ascend_prof PRIVATE -Wall -Wextra -Werror)
@@ -52,4 +53,20 @@ if(BUILD_TESTING)
   target_include_directories(test_state_machine PRIVATE include src include/ascend_prof tests)
   target_link_libraries(test_state_machine PRIVATE GTest::gtest_main pthread)
   add_test(NAME state_machine COMMAND test_state_machine)
+
+  add_executable(test_control_server
+    tests/test_control_server.cpp
+    src/control_server.cpp
+    src/profiler_manager.cpp
+    src/profiling_control.cpp
+    src/window_controller.cpp
+    src/config_output.cpp
+    src/config_parse.cpp
+    src/config_perf.cpp
+    src/config_util.cpp
+    src/logger.cpp
+  )
+  target_include_directories(test_control_server PRIVATE include src include/ascend_prof tests)
+  target_link_libraries(test_control_server PRIVATE GTest::gtest_main pthread)
+  add_test(NAME control_server COMMAND test_control_server)
 endif()
