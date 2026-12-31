@@ -45,3 +45,12 @@ cust_op/ascendc_op/ai_core_op/*/v220/*/CMakePresets.json
 
 # demo_frm 推理服务测试数据（由 benchmark 训练产物生成，不入库）
 inference/framework/demo_frm/testdata/
+
+# 工作树与 SDD 工作区
+/.worktrees/
+/.superpowers/
+
+# 覆盖率构建产物（覆盖率脚本仅本地使用，不入库）
+**/build-cov/*
+*.gcov
+**/tools/coverage.sh
