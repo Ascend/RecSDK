@@ -41,10 +41,15 @@ public:
 
     WindowState State() const;
     WindowStats LastWindow() const;
-    const Config& config() const;
+    Config config() const;
 
     // 窗口自动停止期限到达。
     void OnDeadlineReached();
+
+    // 设置 auto 窗口默认时长（`set duration=` 命令）。仅 READY 且 >0 时生效。
+    bool SetAutoDuration(int duration_seconds);
+    // 当前窗口是否已到 deadline（ControlServer 管理线程轮询）。
+    bool WindowExpired() const;
 
     // ---- 单测注入 ----
     void SetBackendForTest(std::shared_ptr<ProfilingBackend> backend);
